@@ -36,10 +36,11 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         raise ValueError('the selected system does not support explicit inline cache ownership')
     out.mkdir(parents=True,exist_ok=True)
     host=platform in ('cpmsim','altair','cromemco','romwbw');m2=platform=='model2';kp=platform=='kaypro'
-    if kp and personality=='ANSI':raise ValueError('Kaypro ANSI renderer is not qualified')
     preamble='M2BANK EQU %d\n'%(m2 or kp)
     if kp:
         bios=symbols(workspace/'build/kaypro/bios.lst')
+        if personality=='ANSI' and bios['KP_Y']!=bios['KP_X']+1:
+            raise ValueError('Kaypro ANSI requires adjacent BIOS X/Y fields')
         preamble+='CRT_COL EQU 0%04XH\nCRT_ROW EQU 0%04XH\n'%(bios['KP_X'],bios['KP_Y'])
     elif not host:
         bios=symbols(workspace/('build/trs80m2/bios.lst' if m2 else 'build/bios/bios.lst'))
@@ -53,6 +54,12 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         bios=symbols(workspace/'build/romwbw/bios.lst')
         text=f"WB_TXA EQU 0{bios['WB_TXA']:04X}H\n"+text.replace('OUT (1),A','CALL WB_TXA')
         text=text.replace('        CALL WB_TXA\n        RET','        JP WB_TXA\n')
+        raw='D_RAW:\n        LD HL,(1)\n        LD DE,66\n        ADD HL,DE\n        JP (HL)'
+        assert text.count(raw)==1
+        text=text.replace(raw,f"D_RAW:\n        JP 0{bios['BIOS']+69:04X}H")
+    if kp and personality=='ANSI':
+        text=text.replace('        JP Z,D_RAW','        JR Z,D_RAW',2)
+        text=text.replace('        JP Z,A_BEGIN','        JR Z,A_BEGIN',1)
         raw='D_RAW:\n        LD HL,(1)\n        LD DE,66\n        ADD HL,DE\n        JP (HL)'
         assert text.count(raw)==1
         text=text.replace(raw,f"D_RAW:\n        JP 0{bios['BIOS']+69:04X}H")
@@ -72,7 +79,7 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         # its known address on each input call and retain the allocation page.
         text=text.replace(raw,f"D_RAW:\n        JP 0{bios['BIOS']+69:04X}H")
         text=text.replace('        CALL CMTX\n        RET', '        JP CMTX\n')
-    if platform in ('cromemco','romwbw'):
+    if platform in ('cromemco','romwbw','kaypro'):
         if personality=='ANSI':
             # Equivalent short branches keep the frozen 1,792-byte complete
             # display-path budget and existing relocation-header limit.
@@ -121,6 +128,7 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         'payload_sha256':hashlib.sha256(code).hexdigest(),
         'carrier_sha256':hashlib.sha256(carrier).hexdigest(),
         'expanded_source_sha256':hashlib.sha256(text.encode()).hexdigest()}
+    if kp:report['mapped_stack_bytes']=labels['D_TOP']-labels['D_STACK']
     assert report['full_budgeted_path_bytes']<=report['full_path_limit_bytes'],report
     (out/'footprint.json').write_text(json.dumps(report,indent=2)+'\n')
     return carrier,report

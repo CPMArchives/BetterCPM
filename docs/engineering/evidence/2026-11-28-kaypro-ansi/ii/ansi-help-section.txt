@@ -1,0 +1,24 @@
+HELP - Reading topics
+
+Type HELP to open the default archive. The supplied index groups commands by
+task. Choose a group and then a command. When the archive has no index, choose a
+topic from its member list.
+
+HELP PIP opens the PIP topic. HELP PIP SELECTORS opens [0] PIP selectors
+directly.
+
+Press the digit or letter shown beside a section or link. Within a topic, . or >
+advances one page and , or < goes back one page. Press Q or Ctrl-C to return one
+level. At the top level either key exits to the command prompt.
+
+With a screen personality such as ADM3A loaded, HELP keeps the title at the top
+and the available keys at the bottom. On a plain console the prompt follows the
+text.
+
+
+
+
+
+
+
+0 Select  Q Back

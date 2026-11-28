@@ -43,13 +43,14 @@ The console is the early 80 × 24 mapped display, with CR/LF, backspace,
 clear, scroll and basic ESC= addressing. Screen output switches to a protected
 stack before enabling the low-memory overlay, then restores the latch and
 caller stack. Full terminal/control-code qualification is still pending.
-The shared ADM3A and VT52 personalities have a native mapped-video renderer.
+The shared ADM3A, VT52 and ANSI personalities have native mapped-video renderers.
 They share the BIOS cursor coordinates, copy only visible cells across the
 128-byte row stride, preserve latch/IFF, and run mapped intervals on a private
 high-memory stack. TCAP 2.0 provides absolute positioning, erasure and the
 personality's supported rendition. Each module carries the Kaypro backend bit
 64 and the exact private resident binding. Other-platform and public native
-MCON providers are refused. Native ANSI is not admitted by this builder yet.
+MCON providers are refused. ANSI retains the shared streaming grammar, with
+reverse video and conceal projected onto the monochrome display.
 There is no clock provider.
 
 The early latch is at 1CH: bit 7 maps ROM/video, bit 6 controls the motor,
@@ -171,7 +172,7 @@ power/physical hardware failure is not covered by the emulator acceptance.
 
 The engineering System Disk includes the checked CCP/CPX, caches,
 CONFIG/PDSCONF, SYSGEN, STAT, PATH/NDR, batch support, RSX/ECHO, native
-ADM3A/VT52 and qualification probes. The same build produces separate data
+ADM3A/VT52/ANSI and qualification probes. The same build produces separate data
 utility disks from the canonical portable utility builders: three SS disks
 or two DS disks. Runtime companions stay with HELP and NOAH. Each disk is
 fitted using the actual native allocation and directory limits; the manifest
@@ -180,16 +181,16 @@ have no boot parameter record and should be mounted in B: after booting the
 System Disk. Keep a blank B: disk for SYSGEN instead of installing over a
 utility disk.
 
-For full-screen HELP, load a personality and mount utility disk 1 in B:.
+For full-screen HELP, use `RSX LOAD ANSI` (or ADM3A/VT52) and mount utility disk 1 in B:.
 Use `PATH /A B0:` to find utilities and their overlay/library companions;
-then run `HELP` or `HELP HELP`. `RSX UNLOAD ADM3A` (or VT52) returns the
+then run `HELP` or `HELP HELP`. `RSX UNLOAD ANSI` (or ADM3A/VT52) returns the
 unloaded 56 KiB floor. The display is optional, not permanently reserved.
 Utility identification queries cover the shipped COM collection. Functional
 acceptance covers HELP frames, binary PIP/COMPARE/MD5SUM, NOAH archive and
 PATH-overlay operations, ERA, SUBMIT, and TIME's missing-provider result;
 identification alone does not qualify all commands or options.
 
-DUP/SYSBUILD, physical formatting, cross-format interchange, ANSI and broader
+DUP/SYSBUILD, physical formatting, cross-format interchange, broader
 utility/terminal qualification, final startup/sign-on defaults, corresponding
 source/license companions and release packaging remain separate work.
 No new geometry is advertised as writable.
@@ -200,3 +201,28 @@ for the retained two-model administration checks.
 See [initial hardware evidence](../../../docs/engineering/evidence/2026-11-28-kaypro/README.md)
 for the first HALT/NMI prototype, and [current core evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-core/README.md)
 for bounded polling, common-core boot and engineering acceptance.
+
+## ANSI engineering acceptance
+
+The ANSI backend fits a 1,761-byte complete display path under the existing
+1,792-byte limit; its payload is 1,506 bytes and ordinary allocation is
+1,536 bytes. It uses the same exact private MCON bit-64 binding and protected
+mapping discipline. The 23-byte private mapped stack has a checked guard and
+one untouched spare byte, bounding the tested mapped call depth to 22 bytes.
+The builder rejects a BIOS whose X/Y fields no longer have the required
+adjacent layout. The caller/helper allowances remain unchanged.
+
+The comparison suite runs the established native CRT ANSI controller on an
+independent Z80 CPU core as its reference. It compares all 1,920 cells, cursor
+coordinates and parser/rendition/wrap/margin/save state with real Kaypro
+execution for 22 cases. Guest streams are verified byte-for-byte after
+assembly, and progress is observed above the low-memory overlay. This covers
+all erase modes, narrow and bottom scrolling regions, delayed wrap, reusable
+saved cursors, atomic SGR validation, conceal, bounded/malformed strings,
+saturated motion, partial CSI across calls, direct operations and invalid
+coordinates. It also checks underlying RAM, stack, IFF and latch preservation.
+
+The reference-only test dependency is the existing z80pack CPU source at
+`~/projects/git/z80pack` and a C compiler. It is not used to provide Kaypro
+hardware or disk services. Reference source/binary/CPU hashes and exact
+results are retained with [ANSI evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-ansi/README.md).

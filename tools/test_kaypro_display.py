@@ -16,7 +16,7 @@ def fixture(out,personality):
         ORG 0100H
         LD SP,02000H
         XOR A
-        LD (02F00H),A
+        LD (07000H),A
         LD HL,03000H
         LD DE,03001H
         LD BC,3071
@@ -106,10 +106,10 @@ def fixture(out,personality):
         LD A,1
         CALL T2_EMIT
         LD A,7
-        LD (02F00H),A
+        LD (07000H),A
         JP 0
 FAIL:   LD A,0FFH
-        LD (02F00H),A
+        LD (07000H),A
         JP 0
 POS:    LD A,2
         CALL T2_EMIT
@@ -120,7 +120,7 @@ SAY:    LD C,9
         JP 5
 CHAR:   LD C,2
         JP 5
-WAIT:   LD (02F00H),A
+WAIT:   LD (07000H),A
 INPUT:  LD E,0FFH
         LD C,6
         CALL 5
@@ -225,7 +225,7 @@ def main():
             for phase in range(1,7):
                 deadline=time.monotonic()+90
                 while time.monotonic()<deadline:
-                    status=s.memory(0x2f00,1)[0]
+                    status=s.memory(0x7000,1)[0]
                     if status==255:raise AssertionError(personality+': guest mapping/IFF/admission failure')
                     if status==phase:break
                     time.sleep(.1)
@@ -241,7 +241,7 @@ def main():
                 s.paste('x')
                 print(f'PASS: Kaypro {model} {personality}: native phase {phase}',flush=True)
             deadline=time.monotonic()+90
-            while s.memory(0x2f00,1)!=bytes([7]) and time.monotonic()<deadline:time.sleep(.1)
+            while s.memory(0x7000,1)!=bytes([7]) and time.monotonic()<deadline:time.sleep(.1)
             command(s,'RSX LOAD ECHO',timeout=180)
             command(s,'AECHO','Hello from ECHO.RSX',180)
             command(s,'RSX UNLOAD ECHO',timeout=180)

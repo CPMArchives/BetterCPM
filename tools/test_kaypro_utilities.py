@@ -12,6 +12,7 @@ from component_registry import utility_identities
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--image-dir',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--display',choices=('ADM3A','VT52','ANSI'),help='load this native personality for the binary workflow')
     p.add_argument('--workflow-only',action='store_true',help='skip already-recorded version queries; still verify media and the complete binary workflow')
     p.add_argument('--emulator-home',type=Path,default=Path.home()/'CPM/VirtualKaypro')
     a=p.parse_args();src=a.image_dir.resolve();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
@@ -54,6 +55,7 @@ def main():
     screens=[]
     with KayproSession(jar,out/'classes',config(a.emulator_home,work,model,[work/'drivea.logdisk',work/'driveb.logdisk']),work) as s:
         s.wait_screen('A0>',45)
+        if a.display:screens.append(command(s,'RSX LOAD '+a.display,timeout=180))
         for text,marker in [('PATH /A B0:',None),('PIP B:COPY.BIN=B:INPUT.BIN',None),
                 ('COMPARE B:INPUT.BIN B:COPY.BIN','FILES IDENTICAL'),
                 ('MD5SUM B:COPY.BIN',hashlib.md5(fixture).hexdigest()),
@@ -72,12 +74,15 @@ def main():
             time.sleep(.1)
         else:raise AssertionError('SUBMIT did not run both commands:\n'+screen)
         screens.append(screen)
+        if a.display:
+            screens.append(command(s,'RSX UNLOAD '+a.display,timeout=180))
+            screens.append(command(s,'STAT MEM','Maximum loadable COM: 57344 bytes',180))
     for name in ['INPUT.BIN','COPY.BIN']:
         target=work/name;cpm(work,work/'driveb.logdisk','0:'+name,target)
         if target.read_bytes()!=fixture:raise AssertionError('Independent binary extraction differs: '+name)
     (work/'screens.txt').write_text('\n--- screen ---\n'.join(screens))
     (out/'result.json').write_text(json.dumps({'status':'PASS','model':model,'compatibility_id':candidate['contract']['compatibility_id'],
-        'utility_versions':queried,'workflow_only':a.workflow_only,'all_media_files_independently_verified':True,'binary_io_sha256':hashlib.sha256(fixture).hexdigest(),
+        'utility_versions':queried,'workflow_only':a.workflow_only,'display':a.display,'all_media_files_independently_verified':True,'binary_io_sha256':hashlib.sha256(fixture).hexdigest(),
         'checks':['PIP copy','COMPARE equality','MD5 agrees with host','NOAH PATH overlay add/test/extract','ERA','TIME missing provider','SUBMIT two commands','independent extracted binary comparison'],
         'provenance':provenance},indent=2)+'\n')
 

@@ -1,0 +1,24 @@
+HELP - Browse online help
+
+HELP [topic [section]] [/S=filespec] [/R]
+
+0  Reading topics   1  Finding a topic  2  Choosing a sourc
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+0-2 Select  Q Exit

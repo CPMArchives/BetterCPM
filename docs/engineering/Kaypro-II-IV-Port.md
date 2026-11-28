@@ -37,7 +37,7 @@ queries and identical setters through a checked control overlay; changes,
 unbinding and formatting are refused. The shared CONFIG startup/PDS/IOBYTE
 menus are integrated, and native `SYSGEN B:` installs an empty matching disk
 with source/file checks and boot metadata committed last. Ordinary portable
-RSXs retain the shared manager. Native ADM3A/VT52 use a protected-stack,
+RSXs retain the shared manager. Native ADM3A/VT52/ANSI use a protected-stack,
 128-byte-stride video backend and exact private binding; other-platform and
 public native providers are refused. There is no clock provider. Separate
 native utility data disks are generated from the common portable builders.
@@ -52,3 +52,6 @@ and [common-core evidence](evidence/2026-11-28-kaypro-core/README.md).
 
 See [native display and utility evidence](evidence/2026-11-28-kaypro-display/README.md)
 for the next engineering milestone.
+
+See [ANSI comparison and integrated checks](evidence/2026-11-28-kaypro-ansi/README.md)
+for the native ANSI extension and current image cohort.

@@ -175,7 +175,7 @@ def compile_image(assembler):
         "        ASEG\n        ORG 0100H\n        LD DE,MSG\n        LD C,9\n        CALL 5\n        JP 0\nMSG: DB 'KAYPRO STARTUP PASS',13,10,'$'\n        END\n",0x100,256)))
     from build_integrated_display import build as build_display
     display_reports={}
-    for personality in ('ADM3A','VT52'):
+    for personality in ('ADM3A','VT52','ANSI'):
         carrier,report=build_display(ROOT,out/'display'/personality,'kaypro',personality,
                                      assembler,inline_cache=True)
         files.append((personality+'.RSX',carrier));display_reports[personality]=report
