@@ -43,8 +43,14 @@ The console is the early 80 × 24 mapped display, with CR/LF, backspace,
 clear, scroll and basic ESC= addressing. Screen output switches to a protected
 stack before enabling the low-memory overlay, then restores the latch and
 caller stack. Full terminal/control-code qualification is still pending.
-No integrated display personality is admitted yet; other-platform MCON
-providers are explicitly refused. There is no clock provider.
+The shared ADM3A and VT52 personalities have a native mapped-video renderer.
+They share the BIOS cursor coordinates, copy only visible cells across the
+128-byte row stride, preserve latch/IFF, and run mapped intervals on a private
+high-memory stack. TCAP 2.0 provides absolute positioning, erasure and the
+personality's supported rendition. Each module carries the Kaypro backend bit
+64 and the exact private resident binding. Other-platform and public native
+MCON providers are refused. Native ANSI is not admitted by this builder yet.
+There is no clock provider.
 
 The early latch is at 1CH: bit 7 maps ROM/video, bit 6 controls the motor,
 bit 5 density, bits 0–1 select drives and bit 2 selects the IV's side.
@@ -108,6 +114,7 @@ python3 -B tools/launch_kaypro.py \
   --image-dir build/kaypro-ii/profiles/kaypro-ii/kaypro/build/kaypro
 ```
 
+Add `--utility-disk 1` to mount the HELP/NOAH utility disk in B: immediately.
 The launcher prints a reusable `Launch.command` for that session. Its changes
 persist in the private session disks. `--prepare-only` creates the session and
 launcher without opening a GUI. No automatic banner is configured; use
@@ -162,11 +169,29 @@ power/physical hardware failure is not covered by the emulator acceptance.
 
 ## Scope and remaining work
 
-The engineering image includes the checked CCP/CPX, caches, CONFIG/PDSCONF,
-SYSGEN, STAT, PATH/NDR, batch support, RSX/ECHO and qualification probes. It is
-not yet the final System/Utilities disk organization. DUP/SYSBUILD, physical
-formatting, cross-format disk interchange, broader utility/screen qualification,
-final startup/sign-on defaults and release packaging remain separate work.
+The engineering System Disk includes the checked CCP/CPX, caches,
+CONFIG/PDSCONF, SYSGEN, STAT, PATH/NDR, batch support, RSX/ECHO, native
+ADM3A/VT52 and qualification probes. The same build produces separate data
+utility disks from the canonical portable utility builders: three SS disks
+or two DS disks. Runtime companions stay with HELP and NOAH. Each disk is
+fitted using the actual native allocation and directory limits; the manifest
+records its full image hash and every CP/M-padded file hash. Utility disks
+have no boot parameter record and should be mounted in B: after booting the
+System Disk. Keep a blank B: disk for SYSGEN instead of installing over a
+utility disk.
+
+For full-screen HELP, load a personality and mount utility disk 1 in B:.
+Use `PATH /A B0:` to find utilities and their overlay/library companions;
+then run `HELP` or `HELP HELP`. `RSX UNLOAD ADM3A` (or VT52) returns the
+unloaded 56 KiB floor. The display is optional, not permanently reserved.
+Utility identification queries cover the shipped COM collection. Functional
+acceptance covers HELP frames, binary PIP/COMPARE/MD5SUM, NOAH archive and
+PATH-overlay operations, ERA, SUBMIT, and TIME's missing-provider result;
+identification alone does not qualify all commands or options.
+
+DUP/SYSBUILD, physical formatting, cross-format interchange, ANSI and broader
+utility/terminal qualification, final startup/sign-on defaults, corresponding
+source/license companions and release packaging remain separate work.
 No new geometry is advertised as writable.
 
 See [configuration/install evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-admin/README.md)

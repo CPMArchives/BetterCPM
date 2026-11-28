@@ -517,7 +517,14 @@ RXM_BAD:
         RET
 RXM_LEGACY:
         IF PL_KP EQ 1
-        JP RXM_MBAD                    ; no native display backend admitted yet
+        ; Absolute BIOS cursor fields require an exact checked resident ID.
+        LD HL,(RXM_BASE)
+        LD DE,15
+        ADD HL,DE
+        LD A,(HL)
+        DEC A
+        JR NZ,RXM_MBAD
+        LD B,64                        ; Kaypro mapped-video backend
         ELSE
         IF PL_WBW EQ 1
         ; Native callbacks contain absolute protected BIOS leaf addresses.
@@ -550,7 +557,7 @@ RXM_LEGACY:
         ENDIF                         ; Altair backend selection
         ENDIF                         ; Cromemco backend selection
         ENDIF                         ; RomWBW backend selection
-        ENDIF                         ; Kaypro backend exclusion
+        ENDIF                         ; Kaypro backend selection
         LD      HL,(RXM_DATA)
         LD      DE,8
         ADD     HL,DE

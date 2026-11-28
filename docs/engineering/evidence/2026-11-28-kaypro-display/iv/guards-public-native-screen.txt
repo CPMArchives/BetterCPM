@@ -1,0 +1,36 @@
+A0> RSX LOAD B:BAD
+
+RSX module or profile error
+
+A0>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A0> RSX LOAD B:BAD
+
+RSX module or profile error
+
+A0> RSX LIST
+
+No RSXs loaded
+
+TPA available: 56K
+
+A0>

@@ -1,0 +1,257 @@
+
+A0> PATH /A B0:
+PATH: $$: | A0: | B0:
+
+A0>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+
+A0> PATH /A B0:
+PATH: $$: | A0: | B0:
+
+A0> PIP B:COPY.BIN=B:INPUT.BIN
+
+A0>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+
+A0> PATH /A B0:
+PATH: $$: | A0: | B0:
+
+A0> PIP B:COPY.BIN=B:INPUT.BIN
+
+A0> COMPARE B:INPUT.BIN B:COPY.BIN
+FILE 1: B:INPUT.BIN
+FILE 2: B:COPY.BIN
+FILE1 OFF  FILE2 OFF  FILE1          FILE2
+SUMMARY:
+FILE 1: B:INPUT.BIN
+FILE 2: B:COPY.BIN
+FILE 1 LENGTH: 2304
+FILE 2 LENGTH: 2304
+POSITIONS EXAMINED: 2304
+BYTE PAIRS COMPARED: 2304
+BYTE MISMATCHES: 0
+ADDITIONAL IN FILE 1: 0
+ADDITIONAL IN FILE 2: 0
+UNDISPLAYED DIFFERENCES: 0
+FILES IDENTICAL
+
+A0>
+
+--- screen ---
+
+A0> COMPARE B:INPUT.BIN B:COPY.BIN
+FILE 1: B:INPUT.BIN
+FILE 2: B:COPY.BIN
+FILE1 OFF  FILE2 OFF  FILE1          FILE2
+SUMMARY:
+FILE 1: B:INPUT.BIN
+FILE 2: B:COPY.BIN
+FILE 1 LENGTH: 2304
+FILE 2 LENGTH: 2304
+POSITIONS EXAMINED: 2304
+BYTE PAIRS COMPARED: 2304
+BYTE MISMATCHES: 0
+ADDITIONAL IN FILE 1: 0
+ADDITIONAL IN FILE 2: 0
+UNDISPLAYED DIFFERENCES: 0
+FILES IDENTICAL
+
+A0> MD5SUM B:COPY.BIN
+B0:
+136654676b4aed7ed5dffff8ad58ef36 *COPY.BIN
+1 file calculated.
+
+A0>
+
+--- screen ---
+SUMMARY:
+FILE 1: B:INPUT.BIN
+FILE 2: B:COPY.BIN
+FILE 1 LENGTH: 2304
+FILE 2 LENGTH: 2304
+POSITIONS EXAMINED: 2304
+BYTE PAIRS COMPARED: 2304
+BYTE MISMATCHES: 0
+ADDITIONAL IN FILE 1: 0
+ADDITIONAL IN FILE 2: 0
+UNDISPLAYED DIFFERENCES: 0
+FILES IDENTICAL
+
+A0> MD5SUM B:COPY.BIN
+B0:
+136654676b4aed7ed5dffff8ad58ef36 *COPY.BIN
+1 file calculated.
+
+A0> NOAH /ADD B:SMOKE.ARK B:INPUT.BIN
+B0:INPUT.BIN
+NOAH: ARC update verified and published.
+1 file added.
+
+A0>
+
+--- screen ---
+POSITIONS EXAMINED: 2304
+BYTE PAIRS COMPARED: 2304
+BYTE MISMATCHES: 0
+ADDITIONAL IN FILE 1: 0
+ADDITIONAL IN FILE 2: 0
+UNDISPLAYED DIFFERENCES: 0
+FILES IDENTICAL
+
+A0> MD5SUM B:COPY.BIN
+B0:
+136654676b4aed7ed5dffff8ad58ef36 *COPY.BIN
+1 file calculated.
+
+A0> NOAH /ADD B:SMOKE.ARK B:INPUT.BIN
+B0:INPUT.BIN
+NOAH: ARC update verified and published.
+1 file added.
+
+A0> NOAH /TEST B:SMOKE.ARK
+Archive B0:SMOKE.ARK
+INPUT.BIN: CRC OK
+1 file checked; see CRC results above.
+
+A0>
+
+--- screen ---
+BYTE MISMATCHES: 0
+ADDITIONAL IN FILE 1: 0
+ADDITIONAL IN FILE 2: 0
+UNDISPLAYED DIFFERENCES: 0
+FILES IDENTICAL
+
+A0> MD5SUM B:COPY.BIN
+B0:
+136654676b4aed7ed5dffff8ad58ef36 *COPY.BIN
+1 file calculated.
+
+A0> NOAH /ADD B:SMOKE.ARK B:INPUT.BIN
+B0:INPUT.BIN
+NOAH: ARC update verified and published.
+1 file added.
+
+A0> NOAH /TEST B:SMOKE.ARK
+Archive B0:SMOKE.ARK
+INPUT.BIN: CRC OK
+1 file checked; see CRC results above.
+
+A0> ERA B:INPUT.BIN
+
+A0>
+
+--- screen ---
+
+A0> MD5SUM B:COPY.BIN
+B0:
+136654676b4aed7ed5dffff8ad58ef36 *COPY.BIN
+1 file calculated.
+
+A0> NOAH /ADD B:SMOKE.ARK B:INPUT.BIN
+B0:INPUT.BIN
+NOAH: ARC update verified and published.
+1 file added.
+
+A0> NOAH /TEST B:SMOKE.ARK
+Archive B0:SMOKE.ARK
+INPUT.BIN: CRC OK
+1 file checked; see CRC results above.
+
+A0> ERA B:INPUT.BIN
+
+A0> NOAH /X /Y B:SMOKE.ARK B:
+Archive B0:SMOKE.ARK
+B0:INPUT.BIN: extracted and verified.
+1 file extracted.
+
+A0>
+
+--- screen ---
+1 file calculated.
+
+A0> NOAH /ADD B:SMOKE.ARK B:INPUT.BIN
+B0:INPUT.BIN
+NOAH: ARC update verified and published.
+1 file added.
+
+A0> NOAH /TEST B:SMOKE.ARK
+Archive B0:SMOKE.ARK
+INPUT.BIN: CRC OK
+1 file checked; see CRC results above.
+
+A0> ERA B:INPUT.BIN
+
+A0> NOAH /X /Y B:SMOKE.ARK B:
+Archive B0:SMOKE.ARK
+B0:INPUT.BIN: extracted and verified.
+1 file extracted.
+
+A0> TIME
+
+No TIME provider is loaded; service status 01
+
+A0>
+
+--- screen ---
+A0> NOAH /TEST B:SMOKE.ARK
+Archive B0:SMOKE.ARK
+INPUT.BIN: CRC OK
+1 file checked; see CRC results above.
+
+A0> ERA B:INPUT.BIN
+
+A0> NOAH /X /Y B:SMOKE.ARK B:
+Archive B0:SMOKE.ARK
+B0:INPUT.BIN: extracted and verified.
+1 file extracted.
+
+A0> TIME
+
+No TIME provider is loaded; service status 01
+
+A0> SUBMIT B:SMOKE
+
+A0> HELLO
+KAYPRO STARTUP PASS
+
+A0> HELLO
+KAYPRO STARTUP PASS

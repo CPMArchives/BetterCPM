@@ -99,6 +99,9 @@ class KayproSession:
     def screen(self):
         return self.request('SCREEN','SCREEN')
 
+    def video(self):
+        return bytes.fromhex(self.request("VIDEO","VIDEO"))
+
     def paste(self, value):
         return self.request('PASTE\t'+base64.b64encode(value.encode()).decode(),'OK')
 

@@ -76,8 +76,7 @@ def compile_image(assembler):
     es = symbols(out/'extensions.lst')
     gateway = component('gateway', read('src/system/gateway.mac'), L['SYSTEM'], L['BDOS']-L['SYSTEM'],
                         {'core.inc':core})
-    # CPX controls are common. Unsupported geometry setters have no executable
-    # overlay here; the resident API rejects them before attempting a load.
+    # CPX controls and fixed-geometry discovery share a checked overlay.
     tail = read('src/bios/config.mac').split('CPTCOUNT EQU',1)[1].split('CF_GETPH:',1)[0]
     config = ('        INCLUDE layout.inc\n'+equ(es,('EX_RETURN','BCX_MVAL'))+
               '        ASEG\n        ORG LY_CFG\n'+
@@ -174,6 +173,13 @@ def compile_image(assembler):
         "        ASEG\n        ORG 0100H\n        LD C,199\n        CALL 5\n        JP 0\n        END\n",0x100,128)))
     files.append(('HELLO.COM',component('hello',
         "        ASEG\n        ORG 0100H\n        LD DE,MSG\n        LD C,9\n        CALL 5\n        JP 0\nMSG: DB 'KAYPRO STARTUP PASS',13,10,'$'\n        END\n",0x100,256)))
+    from build_integrated_display import build as build_display
+    display_reports={}
+    for personality in ('ADM3A','VT52'):
+        carrier,report=build_display(ROOT,out/'display'/personality,'kaypro',personality,
+                                     assembler,inline_cache=True)
+        files.append((personality+'.RSX',carrier));display_reports[personality]=report
+    (out/'display-reports.json').write_text(json.dumps(display_reports,indent=2)+'\n')
     from build_kaypro_install import build as build_installer
     files.append(build_installer(component,payload,files,bs,sides))
     (out/'diskdefs').write_text(diskdefs(sides))
@@ -182,6 +188,8 @@ def compile_image(assembler):
     for drive in 'ab':
         raw = image(sides,payload,files if drive=='a' else [])
         (disks/f'drive{drive}.logdisk').write_bytes(raw)
+    from build_kaypro_utilities import build as build_utilities
+    build_utilities(assembler,out,sides,payload)
     if selected_contract(assembler) != contract:
         raise ValueError('Kaypro inputs changed during compilation')
     (out/'candidate.json').write_text(json.dumps({'target':'kaypro','model':'II' if sides==1 else 'IV','status':'engineering image; guest checks pending',

@@ -20,10 +20,16 @@ def main():
     parser.add_argument('--emulator-home',type=Path,default=Path.home()/'CPM/VirtualKaypro')
     parser.add_argument('--work',type=Path,help='fresh session directory; preserves edits when emulator exits')
     parser.add_argument('--prepare-only',action='store_true')
+    parser.add_argument('--utility-disk',type=int,help='mount this numbered utility data disk in B:')
     args=parser.parse_args()
     image=args.image_dir.resolve();home=args.emulator_home.resolve()
     candidate=json.loads((image/'candidate.json').read_text())
     model=candidate['model']
+    utility=None
+    if args.utility_disk is not None:
+        media=json.loads((image/'utilities-manifest.json').read_text())['disks']
+        if not 1<=args.utility_disk<=len(media):parser.error('utility disk number outside this disk set')
+        utility=media[args.utility_disk-1]['disk']
     if args.work:
         work=args.work.resolve();work.mkdir(parents=True,exist_ok=False)
     else:
@@ -32,7 +38,8 @@ def main():
     paths=[]
     for letter in 'ab':
         path=work/f'drive{letter}.logdisk'
-        shutil.copyfile(image/f'disks/drive{letter}.logdisk',path);paths.append(path)
+        source=image/'disks'/(utility if letter=='b' and utility else f'drive{letter}.logdisk')
+        shutil.copyfile(source,path);paths.append(path)
     classes=work/'classes';jar=home/'VirtualKaypro.jar'
     provenance=compile_harness(jar,classes)
     properties=config(home,work,model,paths)
@@ -41,7 +48,7 @@ def main():
     import shlex
     launch.write_text('#!/bin/sh\nset -eu\ncd '+shlex.quote(str(work))+'\nexec '+shlex.join(command)+'\n')
     launch.chmod(0o755)
-    (work/'session.json').write_text(json.dumps({'model':model,'image_dir':str(image),
+    (work/'session.json').write_text(json.dumps({'model':model,'image_dir':str(image),'utility_disk':utility,
          'compatibility_id':candidate['contract']['compatibility_id'],'provenance':provenance},indent=2)+'\n')
     print(launch,flush=True)
     if not args.prepare_only:subprocess.run(command,cwd=work,check=True)

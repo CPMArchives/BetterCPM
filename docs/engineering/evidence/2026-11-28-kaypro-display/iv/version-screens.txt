@@ -1,0 +1,689 @@
+
+A0> B:HELP /VER
+HELP 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Topic Help Reader
+
+A0>
+--- screen ---
+
+A0> B:HELP /VER
+HELP 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Topic Help Reader
+
+A0> B:NOAH /VER
+NOAH 1.0 (022)
+  - - -
+ | BetterCP/M Utilities
+ | Archive Utility
+
+A0>
+--- screen ---
+
+A0> B:HELP /VER
+HELP 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Topic Help Reader
+
+A0> B:NOAH /VER
+NOAH 1.0 (022)
+  - - -
+ | BetterCP/M Utilities
+ | Archive Utility
+
+A0> B:CLS /VER
+CLS 1.0 (014-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clear Screen
+
+A0>
+--- screen ---
+HELP 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Topic Help Reader
+
+A0> B:NOAH /VER
+NOAH 1.0 (022)
+  - - -
+ | BetterCP/M Utilities
+ | Archive Utility
+
+A0> B:CLS /VER
+CLS 1.0 (014-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clear Screen
+
+A0> B:COMPARE /VER
+COMPARE 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Binary File Comparison
+
+A0>
+--- screen ---
+NOAH 1.0 (022)
+  - - -
+ | BetterCP/M Utilities
+ | Archive Utility
+
+A0> B:CLS /VER
+CLS 1.0 (014-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clear Screen
+
+A0> B:COMPARE /VER
+COMPARE 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Binary File Comparison
+
+A0> B:COPY /VER
+COPY 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Copying
+
+A0>
+--- screen ---
+CLS 1.0 (014-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clear Screen
+
+A0> B:COMPARE /VER
+COMPARE 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Binary File Comparison
+
+A0> B:COPY /VER
+COPY 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Copying
+
+A0> B:CPX /VER
+CPX 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command Processor Extension Management
+
+A0>
+--- screen ---
+COMPARE 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Binary File Comparison
+
+A0> B:COPY /VER
+COPY 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Copying
+
+A0> B:CPX /VER
+CPX 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command Processor Extension Management
+
+A0> B:CRCKSUM /VER
+CRCKSUM 1.0 (011-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Integrity Checking
+
+A0>
+--- screen ---
+COPY 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Copying
+
+A0> B:CPX /VER
+CPX 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command Processor Extension Management
+
+A0> B:CRCKSUM /VER
+CRCKSUM 1.0 (011-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Integrity Checking
+
+A0> B:DASM /VER
+DASM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Z80 Disassembler
+
+A0>
+--- screen ---
+CPX 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command Processor Extension Management
+
+A0> B:CRCKSUM /VER
+CRCKSUM 1.0 (011-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Integrity Checking
+
+A0> B:DASM /VER
+DASM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Z80 Disassembler
+
+A0> B:DDT /VER
+DDT 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Dynamic Debugging Tool
+
+A0>
+--- screen ---
+CRCKSUM 1.0 (011-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Integrity Checking
+
+A0> B:DASM /VER
+DASM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Z80 Disassembler
+
+A0> B:DDT /VER
+DDT 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Dynamic Debugging Tool
+
+A0> B:DIR /VER
+DIR 1.0 (018-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Directory Listing
+
+A0>
+--- screen ---
+DASM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Z80 Disassembler
+
+A0> B:DDT /VER
+DDT 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Dynamic Debugging Tool
+
+A0> B:DIR /VER
+DIR 1.0 (018-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Directory Listing
+
+A0> B:DLINK /VER
+DLINK 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Checked LINK Report Capture
+
+A0>
+--- screen ---
+DDT 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Dynamic Debugging Tool
+
+A0> B:DIR /VER
+DIR 1.0 (018-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Directory Listing
+
+A0> B:DLINK /VER
+DLINK 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Checked LINK Report Capture
+
+A0> B:DSYM /VER
+DSYM 1.0 (004-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified LINK Symbol Conversion
+
+A0>
+--- screen ---
+DIR 1.0 (018-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Directory Listing
+
+A0> B:DLINK /VER
+DLINK 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Checked LINK Report Capture
+
+A0> B:DSYM /VER
+DSYM 1.0 (004-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified LINK Symbol Conversion
+
+A0> B:DUMP /VER
+DUMP 1.0 (008)
+  - - -
+ | BetterCP/M Utilities
+ | Hexadecimal File Display
+
+A0>
+--- screen ---
+DLINK 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Checked LINK Report Capture
+
+A0> B:DSYM /VER
+DSYM 1.0 (004-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified LINK Symbol Conversion
+
+A0> B:DUMP /VER
+DUMP 1.0 (008)
+  - - -
+ | BetterCP/M Utilities
+ | Hexadecimal File Display
+
+A0> B:ERA /VER
+ERA 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Deletion
+
+A0>
+--- screen ---
+DSYM 1.0 (004-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified LINK Symbol Conversion
+
+A0> B:DUMP /VER
+DUMP 1.0 (008)
+  - - -
+ | BetterCP/M Utilities
+ | Hexadecimal File Display
+
+A0> B:ERA /VER
+ERA 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Deletion
+
+A0> B:MD5SUM /VER
+MD5SUM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | MD5 File Digests
+
+A0>
+--- screen ---
+DUMP 1.0 (008)
+  - - -
+ | BetterCP/M Utilities
+ | Hexadecimal File Display
+
+A0> B:ERA /VER
+ERA 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Deletion
+
+A0> B:MD5SUM /VER
+MD5SUM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | MD5 File Digests
+
+A0> B:MOVE /VER
+MOVE 1.0 (007-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Moving
+
+A0>
+--- screen ---
+ERA 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Deletion
+
+A0> B:MD5SUM /VER
+MD5SUM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | MD5 File Digests
+
+A0> B:MOVE /VER
+MOVE 1.0 (007-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Moving
+
+A0> B:NDR /VER
+NDR 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Named Directory Management
+
+A0>
+--- screen ---
+MD5SUM 1.0 (005-dev)
+  - - -
+ | BetterCP/M Utilities
+ | MD5 File Digests
+
+A0> B:MOVE /VER
+MOVE 1.0 (007-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Moving
+
+A0> B:NDR /VER
+NDR 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Named Directory Management
+
+A0> B:PATCH /VER
+PATCH 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified Binary Patching
+
+A0>
+--- screen ---
+MOVE 1.0 (007-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Moving
+
+A0> B:NDR /VER
+NDR 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Named Directory Management
+
+A0> B:PATCH /VER
+PATCH 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified Binary Patching
+
+A0> B:PATH /VER
+PATH 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Numeric Command Search Path
+
+A0>
+--- screen ---
+NDR 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Named Directory Management
+
+A0> B:PATCH /VER
+PATCH 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified Binary Patching
+
+A0> B:PATH /VER
+PATH 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Numeric Command Search Path
+
+A0> B:PIP /VER
+PIP 1.0 (033-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File and Device Transfers
+
+A0>
+--- screen ---
+PATCH 1.0 (003-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Verified Binary Patching
+
+A0> B:PATH /VER
+PATH 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Numeric Command Search Path
+
+A0> B:PIP /VER
+PIP 1.0 (033-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File and Device Transfers
+
+A0> B:REN /VER
+REN 1.0 (012-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Renaming
+
+A0>
+--- screen ---
+PATH 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Numeric Command Search Path
+
+A0> B:PIP /VER
+PIP 1.0 (033-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File and Device Transfers
+
+A0> B:REN /VER
+REN 1.0 (012-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Renaming
+
+A0> B:RSX /VER
+RSX 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Resident Extension Management
+
+A0>
+--- screen ---
+PIP 1.0 (033-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File and Device Transfers
+
+A0> B:REN /VER
+REN 1.0 (012-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Renaming
+
+A0> B:RSX /VER
+RSX 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Resident Extension Management
+
+A0> B:STAT /VER
+STAT 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File, Disk and System Information
+
+A0>
+--- screen ---
+REN 1.0 (012-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File Renaming
+
+A0> B:RSX /VER
+RSX 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Resident Extension Management
+
+A0> B:STAT /VER
+STAT 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File, Disk and System Information
+
+A0> B:SUBMIT /VER
+SUBMIT 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command File Execution
+
+A0>
+--- screen ---
+RSX 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Resident Extension Management
+
+A0> B:STAT /VER
+STAT 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File, Disk and System Information
+
+A0> B:SUBMIT /VER
+SUBMIT 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command File Execution
+
+A0> B:TIME /VER
+TIME 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clock Display and Setting
+
+A0>
+--- screen ---
+STAT 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File, Disk and System Information
+
+A0> B:SUBMIT /VER
+SUBMIT 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Command File Execution
+
+A0> B:TIME /VER
+TIME 1.0 (006-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Clock Display and Setting
+
+A0> B:TYPE /VER
+TYPE 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Text File Display
+
+A0>
+--- screen ---
+
+A0> B:USER /VER
+USER 1.0 (013-dev)
+  - - -
+ | BetterCP/M Utilities
+ | User Area Selection
+
+A0>
+--- screen ---
+
+A0> B:USER /VER
+USER 1.0 (013-dev)
+  - - -
+ | BetterCP/M Utilities
+ | User Area Selection
+
+A0> B:VER /VER
+VER 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | System Version Information
+
+A0>
+--- screen ---
+
+A0> B:USER /VER
+USER 1.0 (013-dev)
+  - - -
+ | BetterCP/M Utilities
+ | User Area Selection
+
+A0> B:VER /VER
+VER 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | System Version Information
+
+A0> B:WARM /VER
+WARM 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Warm Boot Request
+
+A0>
+--- screen ---
+USER 1.0 (013-dev)
+  - - -
+ | BetterCP/M Utilities
+ | User Area Selection
+
+A0> B:VER /VER
+VER 1.0 (015-dev)
+  - - -
+ | BetterCP/M Utilities
+ | System Version Information
+
+A0> B:WARM /VER
+WARM 1.0 (002-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Warm Boot Request
+
+A0> B:XSUB /VER
+XSUB 1.0 (008-dev)
+  - - -
+ | BetterCP/M Utilities
+ | Batch Program Input Support
+
+A0>

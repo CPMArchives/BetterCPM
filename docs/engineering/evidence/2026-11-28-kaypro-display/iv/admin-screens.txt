@@ -1,0 +1,206 @@
+Saved cold-start command: disabled
+Saved H/M/V choices: 2 0 0
+Pending changes: none (new invocation).
+Saved drive defaults (system disk A:):
+Saved physical-drive profiles:
+0
+[ A ] Type of drive (inches):     5
+[ B ] Number of tracks:           40
+[ C ] Number of sides:            2
+[ D ] Step rate (ms):             6
+[ E ] Motor spin-up (1/4 sec):    0
+[ F ] Head settling time (ms):    0
+1
+[ A ] Type of drive (inches):     5
+[ B ] Number of tracks:           40
+[ C ] Number of sides:            2
+[ D ] Step rate (ms):             6
+[ E ] Motor spin-up (1/4 sec):    0
+[ F ] Head settling time (ms):    0
+Saved logical-drive bindings:
+A: 0: Kaypro fixed DS
+B: 1: Kaypro fixed DS
+
+A0>
+
+--- screen ---
+CONFIG 1.0 (021-dev)
+
+[ A ] Startup command
+[ B ] Cold-boot IOBYTE
+[ F ] Command environment / PDS
+[ S ] Save configuration
+Kaypro: fixed A/B geometry; Ctrl-C exits.
+Your choice: []]
+
+A0>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+KAYPRO STARTUP PASS
+
+A0> HELLO;HELLO
+KAYPRO STARTUP PASS
+
+A0> KAYPRO STARTUP PASS
+
+A0>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+KAYPRO STARTUP PASS
+
+A0> HELLO;HELLO
+KAYPRO STARTUP PASS
+
+A0> KAYPRO STARTUP PASS
+
+A0> SYSGEN B:
+SYSGEN B: validating matched source and empty target...
+Copying verified system files...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+KAYPRO STARTUP PASS
+
+A0> HELLO;HELLO
+KAYPRO STARTUP PASS
+
+A0> KAYPRO STARTUP PASS
+
+A0> SYSGEN B:
+SYSGEN B: validating matched source and empty target...
+Copying verified system files...
+Reopening and verifying installed files...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+KAYPRO STARTUP PASS
+
+A0> HELLO;HELLO
+KAYPRO STARTUP PASS
+
+A0> KAYPRO STARTUP PASS
+
+A0> SYSGEN B:
+SYSGEN B: validating matched source and empty target...
+Copying verified system files...
+Reopening and verifying installed files...
+Writing verified system area; boot record commits last...
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+KAYPRO STARTUP PASS
+
+A0> HELLO;HELLO
+KAYPRO STARTUP PASS
+
+A0> KAYPRO STARTUP PASS
+
+A0> SYSGEN B:
+SYSGEN B: validating matched source and empty target...
+Copying verified system files...
+Reopening and verifying installed files...
+Writing verified system area; boot record commits last...
+KAYPRO SYSGEN INSTALL PASS
+
+
+
+
+
+
+
+
+
+
+
+
+--- screen ---
+Saved cold-start command: HELLO
+Saved H/M/V choices: 2 1 1
+Pending changes: none (new invocation).
+Saved drive defaults (system disk A:):
+Saved physical-drive profiles:
+0
+[ A ] Type of drive (inches):     5
+[ B ] Number of tracks:           40
+[ C ] Number of sides:            2
+[ D ] Step rate (ms):             6
+[ E ] Motor spin-up (1/4 sec):    0
+[ F ] Head settling time (ms):    0
+1
+[ A ] Type of drive (inches):     5
+[ B ] Number of tracks:           40
+[ C ] Number of sides:            2
+[ D ] Step rate (ms):             6
+[ E ] Motor spin-up (1/4 sec):    0
+[ F ] Head settling time (ms):    0
+Saved logical-drive bindings:
+A: 0: Kaypro fixed DS
+B: 1: Kaypro fixed DS
+
+A0>

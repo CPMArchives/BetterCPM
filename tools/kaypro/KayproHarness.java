@@ -61,6 +61,13 @@ public class KayproHarness {
                 String[] words = line.split("\\t", -1);
                 switch (words[0]) {
                     case "SCREEN": reply("SCREEN", screen(crt)); break;
+                    case "VIDEO": {
+                        machine.stop();
+                        StringBuilder cells = new StringBuilder();
+                        for (int i=0; i<3072; ++i) cells.append(String.format("%02x",crt.read(0x3000+i)));
+                        machine.start();
+                        reply("VIDEO",cells.toString()); break;
+                    }
                     case "PASTE":
                         machine.getKeyboard().paste(new String(Base64.getDecoder().decode(words[1]), StandardCharsets.UTF_8));
                         reply("OK", "PASTE"); break;

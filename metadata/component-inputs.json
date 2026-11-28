@@ -70,7 +70,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -420,7 +421,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -482,7 +484,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -544,7 +547,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -678,7 +682,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1400,7 +1405,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1463,7 +1469,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1527,7 +1534,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1602,7 +1610,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1665,7 +1674,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1799,7 +1809,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -1933,7 +1944,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2067,7 +2079,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2721,7 +2734,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2827,7 +2841,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2930,7 +2945,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3012,7 +3028,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3424,7 +3441,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3529,7 +3547,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3654,7 +3673,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3788,7 +3808,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5087,7 +5108,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5146,7 +5168,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5193,7 +5216,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5349,7 +5373,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5459,7 +5484,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5520,7 +5546,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5584,7 +5611,8 @@
         "trs80gp",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5808,7 +5836,8 @@
         "trs80m2",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5853,7 +5882,8 @@
         "trs80m2",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5908,7 +5938,8 @@
         "trs80m2",
         "altair",
         "cromemco",
-        "romwbw"
+        "romwbw",
+        "kaypro"
       ],
       "profile": "default",
       "build_mode": "cross",

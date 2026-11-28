@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "command": "python3 -B tools/test_component_inputs.py",
+      "count": 14
+    },
+    {
+      "command": "python3 -B tools/test_build_profiles.py",
+      "count": 11
+    },
+    {
+      "command": "python3 -B tools/test_config_validation.py",
+      "count": 3
+    },
+    {
+      "command": "python3 -B tools/test_kaypro_geometry.py",
+      "count": 1
+    }
+  ],
+  "command_echo_regression": {
+    "status": "PASS",
+    "command": "TIME",
+    "result": "No TIME provider is loaded",
+    "matches_complete_command_line": true
+  },
+  "launcher_media": {
+    "II": "PASS",
+    "IV": "PASS",
+    "checks": "Private A matches the System Disk; B matches utility disk 1 manifest SHA-256."
+  }
+}

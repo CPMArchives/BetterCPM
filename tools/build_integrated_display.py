@@ -35,14 +35,18 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
     if inline_cache and 'CACHE_INLINE_1' not in (workspace/'src/system/r3cache.mac').read_text():
         raise ValueError('the selected system does not support explicit inline cache ownership')
     out.mkdir(parents=True,exist_ok=True)
-    host=platform in ('cpmsim','altair','cromemco','romwbw');m2=platform=='model2'
-    preamble='M2BANK EQU %d\n'%m2
-    if not host:
+    host=platform in ('cpmsim','altair','cromemco','romwbw');m2=platform=='model2';kp=platform=='kaypro'
+    if kp and personality=='ANSI':raise ValueError('Kaypro ANSI renderer is not qualified')
+    preamble='M2BANK EQU %d\n'%(m2 or kp)
+    if kp:
+        bios=symbols(workspace/'build/kaypro/bios.lst')
+        preamble+='CRT_COL EQU 0%04XH\nCRT_ROW EQU 0%04XH\n'%(bios['KP_X'],bios['KP_Y'])
+    elif not host:
         bios=symbols(workspace/('build/trs80m2/bios.lst' if m2 else 'build/bios/bios.lst'))
         pos,col=('M2_POS','M2_COL') if m2 else ('M4CURSOR','M4COLUMN')
         assert not m2 or max(bios[pos]+1,bios[col])<0xf800
         preamble+='CRT_POS EQU 0%04XH\nCRT_COL EQU 0%04XH\n'%(bios[pos],bios[col])
-    text=preamble+source(personality,'host' if host else 'crt')
+    text=preamble+source(personality,'kaypro' if kp else 'host' if host else 'crt')
     if platform=='romwbw':
         # The checked BIOS leaf preserves AF/BC/DE/HL around HBIOS. It replaces
         # unused halt code without growing the resident reservation or TPA.
@@ -86,7 +90,7 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         relocations=relocation_offsets(code,alternate,0x101),reconstruction_class='STATEFUL',
         init_offset=labels['D_ACTIVATE']-0x8000,
         cache_footer_inline=inline_cache,
-        callable_services=[(b'MCON',1,0,labels['D_ENTRY']-0x8000,32 if platform=='romwbw' else 16 if platform=='cromemco' else 8 if platform=='altair' else 2 if host else 4 if m2 else 1),
+        callable_services=[(b'MCON',1,0,labels['D_ENTRY']-0x8000,64 if kp else 32 if platform=='romwbw' else 16 if platform=='cromemco' else 8 if platform=='altair' else 2 if host else 4 if m2 else 1),
                            (b'TCAP',2,0,labels['D_TCAP']-0x8000,0)])
     context=workspace/'build/profile/context.json'
     contract=None
@@ -107,10 +111,10 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         'payload_bytes':len(code),'resident_profile_bytes':resident,
         'helper_code_bytes':table['T2_CODE_END']-table['T2_OPEN'],
         'helper_data_bytes':table['T2_END']-table['T2_CODE_END'],
-        'helper_bytes':len(helper),'shared_bios_state_bytes':0 if host else 3,
+        'helper_bytes':len(helper),'shared_bios_state_bytes':0 if host else 2 if kp else 3,
         'call_site_allowance_bytes':32,'stack_allowance_bytes':32,
         'full_path_limit_bytes':1792 if personality=='ANSI' else 1280,
-        'full_budgeted_path_bytes':resident+len(helper)+(0 if host else 3)+64,
+        'full_budgeted_path_bytes':resident+len(helper)+(0 if host else 2 if kp else 3)+64,
         'generic_rsx_bytes_excluded':1024,'permanent_display_reservation_bytes':0,
         'cache_footer_bytes':10,'inline_cache_ownership':inline_cache,
         'compatibility_id':None if contract is None else contract['compatibility_id'],
@@ -125,7 +129,7 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('workspace',type=Path)
-    p.add_argument('--platform',choices=('cpmsim','model4','model2','altair','cromemco','romwbw'),required=True)
+    p.add_argument('--platform',choices=('cpmsim','model4','model2','altair','cromemco','romwbw','kaypro'),required=True)
     p.add_argument('--personality',choices=('ADM3A','VT52','ANSI'),default='ADM3A')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--inline-cache',action='store_true')
