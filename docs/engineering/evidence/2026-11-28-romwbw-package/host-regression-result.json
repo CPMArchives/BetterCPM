@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": {
+    "shared_profiles": 11,
+    "component_inputs": 14,
+    "component_registry": 9
+  },
+  "commands": [
+    "python3 -B tools/test_build_profiles.py",
+    "python3 -B tools/test_component_inputs.py",
+    "python3 -B tools/test_component_registry.py"
+  ],
+  "note": "Recorded from successful host runs before the connection interruption; implementation unchanged since those runs."
+}

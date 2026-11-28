@@ -1,0 +1,171 @@
+[DISK] Validated disk0: <workspace>/build/romwbw-package-config-03/source.img (8519680 bytes)
+[DISK] Validated disk1: <workspace>/build/romwbw-package-config-03/target.img (8519680 bytes)
+CPU mode: Z80
+RomWBW mode: 512KB ROM + 512KB RAM, bank switching enabled
+Auto-boot: configured NVRAM for '2' (this run only)
+Console escape: ^E - reserved by the emulator, the guest never sees it (--escape=none to disable)
+Instruction limit: 40000000000 - the run stops there with exit status 124 (--max-instructions=0 for none)
+RomWBW v3.5.1 (from <workspace>/build/romwbw-emulator/emu_avw.rom)
+Starting execution at 0x0000 in ROM bank 0
+
+
+RetroBrew SBC [SBC_simh_std] Boot Loader
+NV Switches Found
+
+AutoBoot in 0 Seconds (<esc> aborts, <enter> now)...
+
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+A0> CONFIG /HELP
+CONFIG: /SHOW /STARTUP="text" /DEFAULT /IOBYTE=n
+RomWBW: /LOGICAL=B|C|D /UNIT=n | /UNBIND, optionally /SAVE
+No arguments: shared startup, PDS and IOBYTE menus; block bindings.
+
+A0> CONFIG /STARTUP="HELLO"
+Save pending cold-boot changes on system disk A: (Y/N)?
+Pending cold-boot changes saved and verified.
+
+A0> CONFIG /IOBYTE=85
+Save disk-boot IOBYTE (Y/N)? Disk-boot IOBYTE saved; live unchanged.
+
+A0> CONFIG /SHOW
+Live IOBYTE (decimal): 149
+Saved disk-boot IOBYTE (decimal): 85
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 2
+B: unbound
+C: unbound
+D: unbound
+Saved cold-start command: HELLO
+Saved H/M/V choices: 2 0 0
+
+A0> CONFIG /LOGICAL=B /UNIT=3 /SAVE
+B: binding updated.
+Block configuration saved and verified.
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 2
+B: HBIOS unit 3
+C: unbound
+D: unbound
+
+A0> CONFIG
+CONFIG 1.0 (021-dev)
+
+[ A ] Startup command
+[ B ] Cold-boot IOBYTE
+[ C ] Block device bindings
+[ F ] Command environment / PDS
+[ S ] Save configuration
+Select A/B/C/F/S, or Ctrl-C to exit.
+Your choice: [ ]Your choice: [F]
+Command Environment / PDS
+
+Active H/M/V bytes: 192 0 0
+Saved choices H/M/V: 2 0 0
+Pending choices H/M/V: 2 0 0
+Pending PDS bytes (includes 12 metadata): 204
+Next cold boot maximum COM (no RSXs): 57344
+
+Changes apply next cold boot. Save from main menu.
+A History: 0 Off, 1 128, 2 192, 3 384 bytes
+B MCL storage: 0 Off, 1 128 bytes
+C VAR storage: 0 Off, 1 128, 2 256, 3 512 bytes
+MCL: interactive lines. VAR: command substitution.
+^C Return
+Your choice: [ ]Your choice: [A]
+Command Environment / PDS
+
+Active H/M/V bytes: 192 0 0
+Saved choices H/M/V: 2 0 0
+Pending choices H/M/V: 3 0 0
+Pending PDS bytes (includes 12 metadata): 396
+Next cold boot maximum COM (no RSXs): 57088
+
+Changes apply next cold boot. Save from main menu.
+A History: 0 Off, 1 128, 2 192, 3 384 bytes
+B MCL storage: 0 Off, 1 128 bytes
+C VAR storage: 0 Off, 1 128, 2 256, 3 512 bytes
+MCL: interactive lines. VAR: command substitution.
+^C Return
+Your choice: [ ]Your choice: [A]
+Command Environment / PDS
+
+Active H/M/V bytes: 192 0 0
+Saved choices H/M/V: 2 0 0
+Pending choices H/M/V: 0 0 0
+Pending PDS bytes (includes 12 metadata): 12
+Next cold boot maximum COM (no RSXs): 57472
+
+Changes apply next cold boot. Save from main menu.
+A History: 0 Off, 1 128, 2 192, 3 384 bytes
+B MCL storage: 0 Off, 1 128 bytes
+C VAR storage: 0 Off, 1 128, 2 256, 3 512 bytes
+MCL: interactive lines. VAR: command substitution.
+^C Return
+Your choice: [ ]Your choice: [B]
+Command Environment / PDS
+
+Active H/M/V bytes: 192 0 0
+Saved choices H/M/V: 2 0 0
+Pending choices H/M/V: 0 1 0
+Pending PDS bytes (includes 12 metadata): 140
+Next cold boot maximum COM (no RSXs): 57344
+
+Changes apply next cold boot. Save from main menu.
+A History: 0 Off, 1 128, 2 192, 3 384 bytes
+B MCL storage: 0 Off, 1 128 bytes
+C VAR storage: 0 Off, 1 128, 2 256, 3 512 bytes
+MCL: interactive lines. VAR: command substitution.
+^C Return
+Your choice: [ ]Your choice: [C]
+Command Environment / PDS
+
+Active H/M/V bytes: 192 0 0
+Saved choices H/M/V: 2 0 0
+Pending choices H/M/V: 0 1 1
+Pending PDS bytes (includes 12 metadata): 268
+Next cold boot maximum COM (no RSXs): 57216
+
+Changes apply next cold boot. Save from main menu.
+A History: 0 Off, 1 128, 2 192, 3 384 bytes
+B MCL storage: 0 Off, 1 128 bytes
+C VAR storage: 0 Off, 1 128, 2 256, 3 512 bytes
+MCL: interactive lines. VAR: command substitution.
+^C Return
+Your choice: [ ]Your choice: []
+CONFIG 1.0 (021-dev)
+
+[ A ] Startup command
+[ B ] Cold-boot IOBYTE
+[ C ] Block device bindings
+[ F ] Command environment / PDS
+[ S ] Save configuration
+Select A/B/C/F/S, or Ctrl-C to exit.
+Your choice: [ ]Your choice: [S]
+Save startup defaults
+
+[ A ] Save pending cold-boot changes only
+[ B ] Save all current settings as startup defaults
+BREAK (^C) returns without saving.
+Your choice: [ ]Your choice: [A]
+Save pending cold-boot changes on system disk A: (Y/N)?
+Pending cold-boot changes saved and verified.
+
+Push ENTER for menu.Save startup defaults
+
+[ A ] Save pending cold-boot changes only
+[ B ] Save all current settings as startup defaults
+BREAK (^C) returns without saving.
+Your choice: [ ]Your choice: []
+CONFIG 1.0 (021-dev)
+
+[ A ] Startup command
+[ B ] Cold-boot IOBYTE
+[ C ] Block device bindings
+[ F ] Command environment / PDS
+[ S ] Save configuration
+Select A/B/C/F/S, or Ctrl-C to exit.
+Your choice: [ ]Your choice: []
+
+A0> _

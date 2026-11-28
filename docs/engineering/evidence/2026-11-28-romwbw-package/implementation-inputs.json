@@ -1,0 +1,22 @@
+{
+  "source_commit": "c0f8d599966d9d21ab56f2395f182d068368bdd6",
+  "source_tree": "99f5c8b6bb0668df85a333303602b63823d1e877",
+  "tested_implementation_inputs": {
+    "src/platform/romwbw/sysgen.mac": "3ef6ec5c3028223907b26bf877ac232ef80c10a6170069e93e7b2e0a6d65a1c8",
+    "src/platform/romwbw/package.inc": "89af82819306e5725382948c3f7589710c0047538e9c7a4fc955fc862939283b",
+    "tools/build_romwbw.py": "9a06261389fda9053bf8ba7a51770f9fa9081fef0add6c1540e8c8e096330fba",
+    "tools/checked_system_package.py": "3029b0ddf0c0d1c65b8ef710c43c419c655837fd83337b7ce39ec8ca027a9e68",
+    "tools/romwbw_system_package.py": "4d991e2c9f1b13ab4372928d41e95c76306162cf2efc8cce3571c3c2fef10550"
+  },
+  "system_image_sha256": "399b59d333afbf285a4f3426a2ce25040fb57f58f1afc61610caae14a6462653",
+  "additional_test_runner_commit": "1d2e28de3f0eb8225dac670216fe9d19c2e37912",
+  "runner_sha256": {
+    "test_romwbw_package.py": "628199ffb174af5d51776b06910ee549e4fe1de4d7d57e0bc98889b7d6739423",
+    "test_romwbw_package_io.py": "d7a649899c43b398ed585448e2258186f6b07f505820e578ef0924f598270e13",
+    "test_romwbw_install.py": "2ed5b8f927abde7bf5e5bd8c9dccd3839dd82af731b27c7bf74dc8934ed01f44",
+    "test_romwbw_config.py": "e082dfa86b05f452c424cf6c94a5db0806e0bbf48b91d94280a581b1376ee114",
+    "test_romwbw_system.py": "181d1c083c6095124516766c5f4e26c162b5149dd954d7a5394679003a0fe5cd",
+    "qualify_romwbw_compatibility.py": "fde123769a896e291b392653839c6b4045b1559b5e4d9ea63387bbefde03235f",
+    "qualify_romwbw_display.py": "6a1c7871934c584e93cc62d3ad733e312cf76da6b72c9d2d547f13b87e488dc3"
+  }
+}
