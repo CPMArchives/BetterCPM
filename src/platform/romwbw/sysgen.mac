@@ -226,14 +226,18 @@ SG_OPEN:
         INC A
         JP Z,SG_FAIL
 SG_INIT:
-        LD DE,03000H
-        LD C,26
-        CALL 5
+        LD HL,03000H
+        LD (SG_BUF),HL
+        XOR A
+        LD (SG_BATCH),A
         LD HL,0FFFFH
         LD (SG_CRC),HL
         LD HL,0
         LD (SG_NREC),HL
 SG_READ:
+        LD DE,(SG_BUF)
+        LD C,26
+        CALL 5
         LD DE,(SG_FCB)
         LD C,20
         CALL 5
@@ -241,9 +245,10 @@ SG_READ:
         JR Z,SG_DATA
         CP 1
         JP NZ,SG_FAIL
+        CALL SG_FLUSH
         JR SG_CLOSE
 SG_DATA:
-        LD HL,03000H
+        LD HL,(SG_BUF)
         LD DE,(SG_CRC)
         LD BC,128
         CALL U_CRC
@@ -254,12 +259,17 @@ SG_DATA:
         LD A,(SG_PHASE)
         CP 1
         JR NZ,SG_READ
-        LD DE,SG_DST
-        LD C,21
-        CALL 5
-        OR A
-        JP NZ,SG_FAIL
-        JR SG_READ
+        LD HL,(SG_BUF)
+        LD DE,128
+        ADD HL,DE
+        LD (SG_BUF),HL
+        LD A,(SG_BATCH)
+        INC A
+        LD (SG_BATCH),A
+        CP 32
+        JR NZ,SG_READ
+        CALL SG_FLUSH
+        JP SG_READ
 SG_CLOSE:
         LD DE,(SG_FCB)
         LD C,16
@@ -313,6 +323,37 @@ SG_LEARN:
         DEC A
         LD (SG_LEFT),A
         JP NZ,SG_FILE
+        RET
+; A 4 KiB copy batch reduces drive-context/ALV rebuilds by up to 32x.
+; 3000h..3FFFh is owned scratch; reserved-sector/header use follows file passes.
+SG_FLUSH:
+        LD A,(SG_BATCH)
+        OR A
+        RET Z
+        LD (SG_BLEFT),A
+        LD HL,03000H
+        LD (SG_WPTR),HL
+SG_WLOOP:
+        LD DE,(SG_WPTR)
+        LD C,26
+        CALL 5
+        LD DE,SG_DST
+        LD C,21
+        CALL 5
+        OR A
+        JP NZ,SG_FAIL
+        LD HL,(SG_WPTR)
+        LD DE,128
+        ADD HL,DE
+        LD (SG_WPTR),HL
+        LD A,(SG_BLEFT)
+        DEC A
+        LD (SG_BLEFT),A
+        JR NZ,SG_WLOOP
+        LD HL,03000H
+        LD (SG_BUF),HL
+        XOR A
+        LD (SG_BATCH),A
         RET
 SG_NONEM:
         LD DE,SG_NONMT
@@ -374,6 +415,10 @@ SG_PHASE: DB 0
 SG_DIRTY: DB 0
 SG_CRC: DW 0FFFFH
 SG_NREC: DW 0
+SG_BUF: DW 03000H
+SG_WPTR: DW 0
+SG_BATCH: DB 0
+SG_BLEFT: DB 0
 SG_SRC: DS 36
 SG_DST: DS 36
 SG_HEAD: DB 'BWCF',3,4,255,095H
