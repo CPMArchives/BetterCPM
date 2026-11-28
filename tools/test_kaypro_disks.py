@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exercise fixed-profile DUP INIT/COPY/CHECK on disposable native Kaypro media."""
-import argparse,json,shutil,time,hashlib,subprocess
+import argparse,json,shutil,time,hashlib,subprocess,re
 from pathlib import Path
 from kaypro_control import KayproSession,compile_harness,sha
 from kaypro_media import image,parameters
@@ -134,7 +134,8 @@ def main():
             with session(work,protected=phase=='protected-check') as s:
                 s.wait_screen('A0>',45);command(s,'RSX LOAD ANSI',timeout=180)
                 s.paste('DUP /CHECK B:\r');screen=s.wait_screen('Check complete',900);ready(s)
-                if 'Unreadable sectors: 0' not in screen:raise AssertionError('Check did not report zero errors:\n'+screen)
+                if not re.search(r'Unreadable sectors:\s*0+\b',screen):
+                    raise AssertionError('Check did not report zero errors:\n'+screen)
                 (work/'screen.txt').write_text(screen)
                 command(s,'RSX UNLOAD ANSI',timeout=180);command(s,'STAT MEM','Maximum loadable COM: 57344 bytes',180)
             assert (work/'driveb.logdisk').read_bytes()==before
