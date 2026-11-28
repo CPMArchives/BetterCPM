@@ -7,6 +7,10 @@ class Terminal:
     def __init__(self, simulator, work, *, command=None, cwd=None):
         self.master, slave = pty.openpty()
         self.command = command or [str(simulator),'-z','-R','-M1','-f0','-r',str(simulator.parent/'roms'),'-c',str(work/'system.conf'),'-d',str(work/'disks')]
+        if any(x.startswith('--romwbw=') for x in self.command) and not any(x.startswith('--escape=') for x in self.command):
+            # Match the release launcher: keep every guest key, and avoid
+            # the host debugger's per-instruction stdin polling overhead.
+            self.command=[*self.command,'--escape=none']
         environment = dict(os.environ, XDG_CONFIG_HOME=str(work/'config'))
         self.process = subprocess.Popen(self.command,cwd=cwd or work,stdin=slave,stdout=slave,stderr=slave,env=environment)
         os.close(slave)
