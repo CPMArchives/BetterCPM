@@ -104,6 +104,10 @@ def main():
         checks.append('corrupt saved configuration rejected before OS entry')
     finally:t.close()
     faulty=out/'io-fault.img';faulty.write_bytes(pristine)
+    if candidate.get('release_candidate'):
+        # This destructive I/O probe belongs only on the disposable fault copy.
+        subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',str(faulty),
+                        str(image/'afailio.bin'),'0:AFAILIO.COM'],cwd=out,check=True)
     t=terminal('injected-io-error',disk=faulty,second=None)
     try:
         t.prompt();t.type_command('AFAILIO');t.expect('ROMWBW IO FAULT READY')
