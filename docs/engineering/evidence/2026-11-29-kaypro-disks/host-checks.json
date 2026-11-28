@@ -55,7 +55,7 @@
     }
   },
   "qualifiers_sha256": {
-    "test_kaypro_disks.py": "d261ea58b4303c9e50511668d1f2a7dc1b646736a9a3c1bc8d2b5ba753cfa21c",
+    "test_kaypro_disks.py": "5ff9a8150d9dd65b487fbd1c44f162acc0ad7296b226ebe6d76a43f0f008a31c",
     "test_kaypro_format_capability.py": "c3dae7cbecd19e4b2459570af58ce38a26eec1381202e7b38816098bb6384b7b",
     "test_kaypro_system.py": "7e0325452539ab36b58bc4d8dc350f6fc0b4bc99b98ad15677479200ab6ef448",
     "test_kaypro_admin.py": "e7f5122d18150d40bdfc5c4dadbc88514a930272795d44ca55d76da53860216b",
