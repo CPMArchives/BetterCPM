@@ -94,6 +94,13 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     shutil.copy2(source/'system.img',out/'system.img')
     shutil.copy2(source/'diskdefs',out/'diskdefs')
+    candidate = json.loads((source/'candidate.json').read_text())
+    if candidate.get('release_candidate'):
+        # Add private probes only to the disposable qualification copy.
+        for name in ('AFILE','ATPA','AIOTEST','AFAILIO'):
+            probe=source/(name.lower()+'.bin')
+            subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',str(out/'system.img'),
+                            str(probe),'0:'+name+'.COM'],cwd=out,check=True)
     simulator,rom=a.simulator.resolve(),a.rom.resolve()
     command=[str(simulator),'--romwbw='+str(rom),'--disk0='+str(out/'system.img'),
              '--boot=2','--no-config','--strict-io','--max-instructions=2000000000']

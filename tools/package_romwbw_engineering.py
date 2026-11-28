@@ -28,6 +28,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('workspace','emulator-root','format-result','system-result','compatibility-result','rom-source','output'):
         p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--release-result',type=Path,help='all release gates; produce 1.3 assets instead of an engineering bundle')
     a=p.parse_args();workspace=a.workspace.resolve();image=workspace/'build/romwbw'
     emulator=a.emulator_root.resolve();out=a.output.resolve()
     if subprocess.check_output(['git','diff','HEAD','--name-only'],cwd=ROOT):
@@ -49,6 +50,15 @@ def main():
             p.error('acceptance differs from host: '+name)
         receipts[name]=d
     if receipts['compatibility']['qualified_passes']!=269:p.error('incomplete automatic compatibility acceptance')
+    release_proof=None
+    if a.release_result:
+        from qualify_romwbw_release import REQUIRED
+        release_proof=json.loads(a.release_result.read_text())
+        if release_proof['status']!='PASS' or release_proof['system_sha256']!=sha(raw) or set(release_proof['gates'])!=REQUIRED or any(r['status']!='PASS' for r in release_proof['gates'].values()):
+            p.error('incomplete or different release acceptance')
+        if release_proof['simulator_sha256']!=sha(binary.read_bytes()) or release_proof['rom_sha256']!=pin['rom']['sha256']:
+            p.error('release acceptance differs from host')
+        if not json.loads((image/'candidate.json').read_text()).get('release_candidate'):p.error('release candidate required')
     sources=source_files(ROOT)
     sources={n:d for n,d in sources.items() if n.split('/')[0] in ('src','tools','metadata','third_party','LICENSES') or n in ('LICENSE','README.md','docs/LICENSING.md','docs/SOURCE-BUILD.md','docs/engineering/RomWBW-Block-Device-Interface.md')}
     verify_members(sources,forbidden_digests(ROOT))
@@ -64,13 +74,16 @@ def main():
     for project,entry in pin['sources'].items():
         for name,expected in entry['files'].items():
             data=(emulator/project/name).read_bytes()
-            if hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()!=expected:
+            patched=provenance.get('patched_sources_sha256',{}).get(project+'/'+name)
+            if (sha(data)!=patched if patched else hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()!=expected):
                 p.error('emulator source differs: '+project+'/'+name)
             sources['Host/'+project+'/'+name]=data
     recipe=ROOT/'third_party/romwbw-rom'
     rp=json.loads((recipe/'provenance.json').read_text())
     if sha((recipe/'build_emu_rom.sh').read_bytes())!=rp['sha256']:p.error('ROM build recipe differs')
     sources['Host/romwbw_emu/roms/build_emu_rom.sh']=(recipe/'build_emu_rom.sh').read_bytes()
+    if provenance.get('patched_sources_sha256'):
+        sources['Host/romwbw-console-transport.py']=(emulator/'romwbw-console-transport.py').read_bytes()
     sources['Host/provenance.json']=(emulator/'provenance.json').read_bytes()
     rom_source=a.rom_source.resolve()
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=rom_source,text=True).strip()!=rp['upstream_rom_commit']:
@@ -100,9 +113,14 @@ def main():
     sources['SOURCE-FILES.json']=encoded({n:sha(d) for n,d in sorted(sources.items())})
     sources['SOURCE-IDENTITY.json']=encoded(identity)
     out.mkdir(parents=True,exist_ok=False)
-    source_record=archive(out/'BetterCPM-RomWBW-Engineering-Source.zip',sources,
+    if release_proof:
+        identity['status']='qualified RomWBW 1.3 emulator distribution'
+        identity['version']='1.3'
+        sources['SOURCE-IDENTITY.json']=encoded(identity)
+    source_name='BetterCPM-1.3-RomWBW-Source.zip' if release_proof else 'BetterCPM-RomWBW-Engineering-Source.zip'
+    source_record=archive(out/source_name,sources,
                           {n for n in sources if n.startswith('Host/') and ('/tools/' in n or n.endswith('.sh'))})
-    prefix='BetterCPM-RomWBW-Engineering-macOS-arm64/'
+    prefix='BetterCPM-1.3-RomWBW/' if release_proof else 'BetterCPM-RomWBW-Engineering-macOS-arm64/'
     files={'Media/System.img':raw,'Host/romwbw_emu':binary.read_bytes(),
            'Host/emu_avw.rom':(emulator/'emu_avw.rom').read_bytes(),
            'SYSTEM.SYS':(image/'SYSTEM.SYS').read_bytes(),'diskdefs':(image/'diskdefs').read_bytes(),
@@ -150,9 +168,18 @@ Evidence describes the exact image and host tested. Complete BetterCP/M and
 emulator sources, original licenses, build inputs, ROM source directions and
 the ROM reproduction recipe accompany the bundle under Source/.
 '''
+    if release_proof:
+        files['README.txt']=files['README.txt'].replace(b'BetterCP/M RomWBW engineering collection - macOS Apple Silicon',b'BetterCP/M 1.3 for RomWBW - tested macOS Apple Silicon host').replace(b'To exit, press Ctrl-E and type quit in the debugger.',b'To stop, close the terminal window.').replace(b'Host emulator exit: Ctrl-E',b'Host emulator exit: close window')
+        old=b'This is an engineering collection, not a published or fully qualified platform\nrelease.'
+        files['README.txt']=files['README.txt'].replace(old,b'This distribution is qualified for the included emulator configuration.')
+        files['README.txt']+=b'\nAll guest control keys are available. For an optional debugger key, launch\nRun-RomWBW.command --escape=^] and use Ctrl-] to enter the debugger.\nFor TED: RSX LOAD ANSISCRN, then RSX LOAD ANSI, then TED filename.\n'
+        files['Run-RomWBW.command']=files['Run-RomWBW.command'].replace(b'--boot=2 --no-config',b'--boot=2 --no-config --escape=none')
+        files['Source/'+source_name]=files.pop('Source/BetterCPM-RomWBW-Engineering-Source.zip')
+        files['Evidence/release-result.json']=encoded(release_proof)
+        files['release.json']=(image/'release.json').read_bytes()
     record=archive(out/(prefix.rstrip('/')+'.zip'),{prefix+n:d for n,d in files.items()},
                    {prefix+'Run-RomWBW.command',prefix+'Host/romwbw_emu'})
-    ledger={**identity,'status':'PASS; engineering package verification pending','archives':[record,source_record],
+    ledger={**identity,'status':'PASS; unpacked archive verification pending','archives':[record,source_record],
             'members':{n:{'bytes':len(d),'sha256':sha(d)} for n,d in sorted(files.items())}}
     (out/'PACKAGE.json').write_bytes(encoded(ledger))
     (out/'SHA256SUMS.txt').write_text(''.join(x['sha256']+'  '+x['name']+'\n' for x in (record,source_record)))

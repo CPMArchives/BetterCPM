@@ -3,7 +3,7 @@
         INCLUDE profile.inc
         ASEG
         ORG 0100H
-        LD SP,01F00H
+        LD SP,SG_SPEND
         CALL U_CHECK
         LD E,0FFH
         LD C,32
@@ -405,5 +405,7 @@ SG_MST:
         RET
         INCLUDE package.inc
         INCLUDE installer.inc
+SG_STK: DS 256
+SG_SPEND:
         INCLUDE utility.inc
         END

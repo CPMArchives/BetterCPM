@@ -14,6 +14,7 @@ def main():
     p.add_argument('--cpu-source',type=Path,required=True,help='cpmemu source directory')
     p.add_argument('--rom',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--raw-console',action='store_true',help='preserve independent guest CR/LF in the host CLI')
     a=p.parse_args(); pin=json.loads((ROOT/'metadata/romwbw-emulator.json').read_text())
     rom=a.rom.read_bytes()
     if len(rom)!=524288 or hashlib.sha256(rom).hexdigest()!=pin['rom']['sha256']:
@@ -33,6 +34,11 @@ def main():
             target=out/name/relative;target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(data)
             if relative.startswith('tools/'):target.chmod(0o755)
+    patched={}
+    if a.raw_console:
+        from romwbw_console_transport import apply
+        patched=apply(out)
+        shutil.copy2(ROOT/'tools/romwbw_console_transport.py',out/'romwbw-console-transport.py')
     (out/'emu_avw.rom').write_bytes(rom)
     commands=[['make','-C','cpmemu/src','libqkz80.a'],
               ['make','-C','romwbw_emu/src','-j4','QKZ80_CFLAGS=-I../../cpmemu/src',
@@ -40,7 +46,7 @@ def main():
     with (out/'build.log').open('w') as log:
         for command in commands:subprocess.run(command,cwd=out,stdout=log,stderr=subprocess.STDOUT,check=True)
     executable=out/'romwbw_emu/src/romwbw_emu'
-    (out/'provenance.json').write_text(json.dumps({'pins':pin,'build_commands':commands,
+    (out/'provenance.json').write_text(json.dumps({'pins':pin,'build_commands':commands,'patched_sources_sha256':patched,
         'simulator_sha256':hashlib.sha256(executable.read_bytes()).hexdigest(),
         'compiler':subprocess.check_output(['c++','--version'],text=True)},indent=2)+'\n')
     print(executable)
