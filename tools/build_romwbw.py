@@ -187,11 +187,14 @@ def compile_image(assembler):
     display_reports=release_modules('romwbw',assembler)
     files += [(name+'.RSX',(ROOT/'build/rsx'/(name+'.RSX')).read_bytes())
               for name in display_reports]
-    prefix = bytearray(image(payload,boot,files)[:131072])
-    prefix[2048:2560]=bytes(512)
-    prefix[128:384]=bytes(256)
-    prefix[32896:33152]=bytes(256)
-    install=f'SG_SYSCRC EQU 0{binascii.crc_hqx(prefix,0xffff):04X}H\n'
+    from romwbw_system_package import write as write_package
+    prefix = image(payload,boot,files)[:131072]
+    package, package_contract = write_package(prefix,L,contract['compatibility_id'],out)
+    files.append(('SYSTEM.SYS',package))
+    install=f"SG_SYSCRC EQU 0{package_contract['normalized_crc']:04X}H\nPK_BIND:\n"
+    binding=prefix[package_contract['a_binding_offset']:package_contract['a_binding_offset']+64]
+    for off in range(0,64,16):
+        install+='        DB '+','.join(str(n) for n in binding[off:off+16])+'\n'
     install_files=[(name,data) for name,data in files
                    if name not in ('AFILE.COM','ATPA.COM','AIOTEST.COM','AFAILIO.COM')]
     install_files.append(('SYSGEN.COM',None))
@@ -216,7 +219,7 @@ def compile_image(assembler):
         'files':{name:{'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
                       'cpm_sha256':hashlib.sha256(data.ljust((len(data)+127)//128*128,b'\x1a')).hexdigest()}
                  for name,data in files},
-        'display_profiles':display_reports,
+        'display_profiles':display_reports,'system_package':package_contract,
         'resident_parts':[{ 'address':a,'bytes':len(d),'limit':limit} for a,d,limit in parts],
         'boot_bytes':len(boot),'proxy_start':0xFE00},indent=2)+'\n')
     print(out/'system.img')

@@ -10,38 +10,20 @@
         CALL 5
         OR A
         JP NZ,SG_USAGE
-        LD A,(0080H)
-        LD E,A
-        LD D,0
-        LD HL,0081H
-        ADD HL,DE
-        LD (HL),0
-        LD HL,0081H
-SG_SPACE:
-        LD A,(HL)
-        CP ' '
-        JR NZ,SG_ARG
-        INC HL
-        JR SG_SPACE
-SG_ARG:
-        AND 0DFH
-        CP 'B'
-        JP NZ,SG_USAGE
-        INC HL
-        LD A,(HL)
-        CP ':'
-        JP NZ,SG_USAGE
-        INC HL
-SG_END:
-        LD A,(HL)
+        LD HL,(6)
+        LD DE,04300H
         OR A
-        JR Z,SG_START
-        CP ' '
-        JP NZ,SG_USAGE
-        INC HL
-        JR SG_END
+        SBC HL,DE
+        JP C,SG_FAIL
+        CALL PK_PARSE
+        LD A,(PK_MODE)
+        CP 2
+        JP Z,PK_EXPORT
 SG_START:
-        LD A,1
+        LD A,(SG_DLOG)
+        ADD A,'A'
+        LD (SG_DCHAR),A
+        LD A,(SG_DLOG)
         LD (U_REQ),A
         CALL U_GET
         JP NZ,SG_FAIL
@@ -77,54 +59,7 @@ SG_DIR:
         OR A
         SBC HL,DE
         JR NZ,SG_EMPTY
-        ; Verify build-bound reserved system bytes before writing destination.
-        LD HL,0
-        LD (U_LBA),HL
-        LD HL,0FFFFH
-        LD (SG_CRC),HL
-SG_KERN:
-        LD A,(U_BOOT)
-        LD C,A
-        LD B,013H
-        LD HL,03000H
-        CALL U_IO
-        JP NZ,SG_FAIL
-        LD HL,(U_LBA)
-        LD A,H
-        OR A
-        JR NZ,SG_KCRC
-        LD A,L
-        CP 4
-        JR Z,SG_KZERO
-        OR A
-        JR Z,SG_KST
-        CP 64
-        JR NZ,SG_KCRC
-SG_KST:
-        LD HL,03080H
-        LD DE,03081H
-        LD BC,255
-        LD (HL),0
-        LDIR
-        JR SG_KCRC
-SG_KZERO:
-        CALL SG_ZERO
-SG_KCRC:
-        LD HL,03000H
-        LD BC,512
-        LD DE,(SG_CRC)
-        CALL U_CRC
-        LD (SG_CRC),DE
-        LD HL,(U_LBA)
-        INC HL
-        LD (U_LBA),HL
-        LD A,H
-        CP 1
-        JR NZ,SG_KERN
-        LD HL,SG_SYSCRC
-        OR A
-        SBC HL,DE
-        JP NZ,SG_FAIL
+        CALL PK_CHECK                    ; admit entire source before target writes
         XOR A
         LD (SG_PHASE),A
         CALL SG_FILES                    ; authenticate source files / learn self CRC
@@ -146,23 +81,24 @@ SG_KCRC:
         LD A,2
         LD (SG_PHASE),A
         CALL SG_FILES                    ; independently reopen/read every installed file
+        CALL PK_BEGIN
         LD HL,0
         LD (U_LBA),HL
 SG_COPY:
+        CALL PK_SOURCE
         LD HL,(U_LBA)
         LD A,H
         OR A
-        JR NZ,SG_READS
+        JR NZ,SG_PUTS
         LD A,L
         CP 2
-        JR Z,SG_NEXT                     ; boot metadata is the final commit
-SG_READS:
-        LD A,(U_BOOT)
-        LD C,A
-        LD B,013H
+        JR NZ,SG_CONFIG
         LD HL,03000H
-        CALL U_IO
-        JP NZ,SG_FAIL
+        LD DE,04000H
+        LD BC,512
+        LDIR
+        JR SG_NEXT                     ; boot metadata is the final commit
+SG_CONFIG:
         LD HL,(U_LBA)
         LD A,H
         OR A
@@ -180,14 +116,13 @@ SG_NEXT:
         LD A,H
         CP 1
         JR NZ,SG_COPY
+        CALL PK_FIN
+        LD HL,04000H
+        LD DE,03000H
+        LD BC,512
+        LDIR
         LD HL,2
         LD (U_LBA),HL
-        LD A,(U_BOOT)
-        LD C,A
-        LD B,013H
-        LD HL,03000H
-        CALL U_IO
-        JP NZ,SG_FAIL
         CALL SG_WRITE
         LD DE,SG_OK
         CALL U_PUTS
@@ -267,6 +202,7 @@ SG_FILE:
         LDIR
         LD A,1
         LD (SG_SRC),A
+        LD A,(SG_DLOG)
         INC A
         LD (SG_DST),A
         LD DE,SG_SRC
@@ -382,6 +318,7 @@ SG_NONEM:
         CALL U_PUTS
         JP 0
 SG_FAIL:
+        CALL PK_CLEAN
         ; Target was initially empty. Delete only our explicit manifest names.
         LD A,(SG_DIRTY)
         OR A
@@ -400,7 +337,8 @@ SG_CLEAN:
         LD DE,SG_DST+1
         LD BC,11
         LDIR
-        LD A,2
+        LD A,(SG_DLOG)
+        INC A
         LD (SG_DST),A
         LD DE,SG_DST
         LD C,19
@@ -415,6 +353,11 @@ SG_CLEAN:
         JR NZ,SG_CLEAN
 SG_REPORT:
         LD DE,SG_ERROR
+        LD A,(PK_XMODE)
+        CP 2
+        JR NZ,SG_PRINT
+        LD DE,PK_ERR
+SG_PRINT:
         CALL U_PUTS
         JP 0
 SG_USAGE:
@@ -424,6 +367,7 @@ SG_USAGE:
 SG_PTR: DW 0
 SG_FCB: DW 0
 SG_LEFT: DB 0
+SG_DLOG: DB 1
 SG_UNIT: DB 0
 SG_PHASE: DB 0
 SG_DIRTY: DB 0
@@ -433,10 +377,32 @@ SG_SRC: DS 36
 SG_DST: DS 36
 SG_HEAD: DB 'BWCF',3,4,255,095H
 SG_TITLE: DB 'SYSGEN B: validating empty target and matched system...',13,10,'$'
-SG_NONMT: DB 'SYSGEN refused: destination B: is not empty.',13,10,'$'
+SG_NONMT: DB 'SYSGEN refused: destination '
+SG_DCHAR: DB 'B: is not empty.',13,10,'$'
 SG_ERROR: DB 'SYSGEN failed; destination is not an installed system.',13,10,'$'
 SG_OK: DB 'ROMWBW SYSGEN INSTALL PASS',13,10,'$'
-SG_HELP: DB 'SYSGEN B:  Run in user 0; install matched system on an empty hd512 B:.',13,10,'$'
+SG_HELP: DB 'SYSGEN B: | SYSGEN A: [file.SYS] | SYSGEN file.SYS B:',13,10
+        DB 'User 0; empty hd512 B:/C:/D: target. Export never overwrites.',13,10,'$'
+SG_MASK:
+        LD HL,(U_LBA)
+        LD A,H
+        OR A
+        RET NZ
+        LD A,L
+        CP 4
+        JP Z,SG_ZERO
+        OR A
+        JR Z,SG_MST
+        CP 64
+        RET NZ
+SG_MST:
+        LD HL,03080H
+        LD DE,03081H
+        LD BC,255
+        LD (HL),0
+        LDIR
+        RET
+        INCLUDE package.inc
         INCLUDE installer.inc
         INCLUDE utility.inc
         END

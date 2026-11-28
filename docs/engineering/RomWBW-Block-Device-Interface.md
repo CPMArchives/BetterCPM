@@ -85,15 +85,18 @@ and aliases of A or a previously restored drive remain unbound, while A boots.
 
 ## Installation
 
-The RomWBW engineering SYSGEN accepts B: only, after CONFIG binds a separate
-fixed hd512 device. It requires all 512 destination directory entries to be E5,
+The RomWBW engineering SYSGEN accepts an empty B:, C: or D:, after CONFIG
+binds a separate fixed hd512 device. `SYSGEN B:` or `SYSGEN A: B:` copies the
+boot system; `SYSGEN file.SYS B:` imports a matched package while taking its
+required filesystem dependencies from boot drive A:. Run in user zero. It requires all 512 destination directory entries to be E5,
 including user areas other than zero. It refuses a nonempty disk before writes.
 
 Preflight verifies the source's reserved area against a build-time CRC with
 the mutable LBA-4 configuration sector and both 256-byte saved BCST/PDS records
 (at bytes 128 and 32896) normalized. Shared CONFIG mirrors and verifies BCST/PDS
 writes in both locations. It opens and verifies
-all manifest source files before destination writes. The installer's own source
+all manifest source files before destination writes. Startup/PDS records must
+be valid and identical; the saved block record must be canonical and checksummed. The installer's own source
 file gets a runtime preflight CRC; other files have build-time expected CRCs.
 The installer invalidates destination boot metadata, copies files through BDOS,
 reopens every destination file to verify its complete CRC and record count,
@@ -103,6 +106,55 @@ records, and writes/verifies the RomWBW boot-info
 sector last. Reported I/O failures trigger attempted deletion of its explicit manifest
 files; interruption can still leave an incomplete target requiring a fresh or
 cleaned disk. This is installation onto an empty disk, not an in-place upgrade.
+
+## System packages
+
+`SYSGEN A: [file.SYS]` exports the boot system; the default filename is
+SYSTEM.SYS on the current drive. An explicit A:/B:/C:/D: prefix is accepted.
+Filenames use 8.3 ASCII letters, digits, underscore, dollar or hyphen; an omitted
+extension defaults to SYS. Existing files are refused without overwriting.
+The build also supplies a factory SYSTEM.SYS on the engineering image.
+
+The export preflights the source before creating its output, streams the full
+reserved surface, closes it, then independently reopens and verifies it before
+reporting success. A reported failure attempts to delete only the new file it
+created. A power interruption can still leave an incomplete export.
+
+RomWBW uses a distinct **BCSY 3/3** envelope: 128 header bytes followed by the
+131,072-byte reserved surface (physical LBAs 0..255). This includes the boot-info
+sector, bootstrap, saved block configuration, common checked carrier and both
+startup/PDS records. It is a system package, not a filesystem backup: importing
+still requires the matching dependency manifest on boot drive A: and an empty
+bound destination. Other platforms retain BCSY 2/2 unchanged.
+
+| Header offset | Bytes | Meaning |
+| --- | ---: | --- |
+| 0 | 4 | BCSY signature |
+| 4 | 2 | Format/subtype 3, 3 |
+| 6 | 2 | Payload length, 1,024 CP/M records |
+| 8 | 2 | Build system base |
+| 10 | 6 | Zero |
+| 16 | 64 | Build-owned A binding |
+| 80 | 16 | Build compatibility identity |
+| 96 | 2 | CRC-16/CCITT of the original payload |
+| 98 | 28 | Zero |
+| 126 | 2 | CRC-16/CCITT of header bytes 0..125 |
+
+Words are little endian. CRC starts at FFFFh, polynomial 1021h, without a final
+XOR. Admission also requires the build's expected normalized payload CRC, with
+only payload ranges 128..383, 2048..2559 and 32896..33151 zeroed. Those editable
+ranges undergo full semantic validation, including checksums, canonical reserved
+bytes, startup flags/text, PDS choices, console route and identical BCST mirrors.
+Header binding and identity must match this build. These checks detect corruption
+and mixed builds; they are not cryptographic authentication.
+
+Import streams and checks the entire package and exact EOF before destination
+writes, then reopens it after copying the dependency files. It checks the header
+again, streams/copies/verifies each sector, and checks the second pass's payload
+CRC and EOF before committing boot metadata last. Export/import use owned TPA
+buffers through 42FFh and refuse a lower live TPA boundary; they need no resident
+space or new bank-switching support. Installed B/C/D mappings start unbound,
+while startup/PDS and saved IOBYTE come from the package.
 
 The 56 KiB unloaded COM floor is preserved by recovering unused BIOS padding
 and moving cold HBIOS initialization to the bootstrap. Four 80-byte DPH/binding
