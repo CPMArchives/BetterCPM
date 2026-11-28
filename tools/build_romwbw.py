@@ -207,6 +207,8 @@ def compile_image(assembler, release=False):
     from romwbw_system_package import write as write_package
     files.append(('FORMAT.COM',component('format-com',read('src/platform/romwbw/format.mac'),
                  0x100,4096)))
+    if release:
+        files=[(n,d.rstrip(b'\x1a').replace(b'\r\n',b'\n').replace(b'\r',b'\n').replace(b'\n',b'\r\n')+b'\x1a' if n.endswith('.TXT') else d) for n,d in files]
     prefix = image(payload,boot,files)[:131072]
     package, package_contract = write_package(prefix,L,contract['compatibility_id'],out)
     files.append(('SYSTEM.SYS',package))
