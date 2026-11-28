@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bundle accepted RomWBW media, the tested macOS host and matching sources."""
-import argparse, hashlib, json, subprocess, zipfile
+import argparse, gzip, hashlib, io, json, subprocess, tarfile, zipfile
 from pathlib import Path
 from release_source import source_files, forbidden_digests, verify_members
 from romwbw_media import SIZE
@@ -75,9 +75,24 @@ def main():
     rom_source=a.rom_source.resolve()
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=rom_source,text=True).strip()!=rp['upstream_rom_commit']:
         p.error('RomWBW source revision differs')
-    sources['RomWBW-3.5.1-source.tar.gz']=subprocess.check_output(
-        ['git','archive','--format=tar.gz','--prefix=RomWBW-3.5.1/',rp['upstream_rom_commit']],cwd=rom_source)
-    verify_members({'RomWBW-3.5.1-source.tar.gz':sources['RomWBW-3.5.1-source.tar.gz']},forbidden_digests(ROOT))
+    upstream=subprocess.check_output(['git','archive','--format=tar',
+        '--prefix=RomWBW-3.5.1/',rp['upstream_rom_commit']],cwd=rom_source)
+    selected=io.BytesIO();omitted=[];forbidden=forbidden_digests(ROOT)
+    with tarfile.open(fileobj=io.BytesIO(upstream),mode='r:') as original:
+        with gzip.GzipFile(fileobj=selected,mode='wb',mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed,mode='w') as target:
+                for member in original:
+                    if member.isfile():
+                        data=original.extractfile(member).read()
+                        if hashlib.sha256(data).digest() in forbidden:
+                            omitted.append({'path':member.name,'sha256':sha(data)});continue
+                        target.addfile(member,io.BytesIO(data))
+                    else:target.addfile(member)
+    sources['RomWBW-3.5.1-source.tar.gz']=selected.getvalue()
+    sources['RomWBW-source-selection.json']=encoded({'upstream_commit':rp['upstream_rom_commit'],
+        'omitted_unrelated_prebuilt_utilities':omitted,
+        'note':'Repository redistribution exclusions; selected 512 KiB ROM source and build scripts are unchanged.'})
+    verify_members({'RomWBW-3.5.1-source.tar.gz':selected.getvalue()},forbidden)
     sources['ROM-SOURCE.txt']=('RomWBW 3.5.1 banks 1-15 corresponding source is included in RomWBW-3.5.1-source.tar.gz.\nEquivalent upstream download:\n'+rp['source_archive']+'\n'+rp['upstream_rom_source']+'\n\nBank 0 source and complete reproduction recipe are included under Host/romwbw_emu.\nSee Host/romwbw_emu/docs/ROM_ATTESTATION.md and its GPL license.\n').encode()
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     identity={'status':'accepted engineering collection; not a platform release','host':'macOS arm64',
