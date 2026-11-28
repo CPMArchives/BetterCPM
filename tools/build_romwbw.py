@@ -188,6 +188,8 @@ def compile_image(assembler):
     files += [(name+'.RSX',(ROOT/'build/rsx'/(name+'.RSX')).read_bytes())
               for name in display_reports]
     from romwbw_system_package import write as write_package
+    files.append(('FORMAT.COM',component('format-com',read('src/platform/romwbw/format.mac'),
+                 0x100,4096)))
     prefix = image(payload,boot,files)[:131072]
     package, package_contract = write_package(prefix,L,contract['compatibility_id'],out)
     files.append(('SYSTEM.SYS',package))

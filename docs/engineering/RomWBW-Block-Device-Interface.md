@@ -52,7 +52,7 @@ Set accepts the exact fixed DPB/mapping with a different unit, or FFh to
 unbind the selected drive. It rejects aliases of any other bound unit, invalid devices, non-512-byte
 sectors and other capacities, preserving the previous binding. Successful
 publication invalidates BDOS login/cache contexts with Function 37.
-No runtime filesystem resizing, formatting, MBR or nonzero slice support is
+No runtime filesystem resizing, physical formatting, MBR or nonzero slice support is
 implied. Additional formats and nonzero slices need explicit validated mapping
 and boot-address work rather than changing this record silently.
 
@@ -165,3 +165,38 @@ forget an unclosed FCB. This replaces the former two redundant ALVs, so adding
 C:/D: requires no larger resident reservation or banked allocation maps.
 Only sector staging uses
 HBIOS-allocated banked memory; the shared BDOS/CCP/RSX residency model is unchanged.
+
+## Fixed-block directory initialization
+
+RomWBW FORMAT.COM accepts exactly `FORMAT B:`, `FORMAT C:` or `FORMAT D:` in
+user zero. It refuses protected A:, unsupported syntax and unbound targets.
+The operator must type the displayed drive and colon (for example `B:`) before
+writes; a mismatched or longer answer cancels without changing the disk.
+
+FORMAT rechecks the binding after confirmation and resets BDOS disk contexts.
+It zeroes and reads back physical boot-info sector 2 first, then writes E5h to
+all 32 directory sectors (LBAs 256..287), reading back and comparing every byte.
+It resets BDOS contexts again before returning. This clears all CP/M user areas
+and leaves a nonbootable empty filesystem ready for SYSGEN. Other reserved
+sectors and all former file-data bytes are preserved; this is directory
+initialization, not physical formatting or secure data erasure. A reported I/O
+or readback error does not report success or attempt to restore erased entries.
+No resident memory or new HBIOS functions are required.
+
+## Engineering emulator collection
+
+`tools/package_romwbw_engineering.py` prepares a macOS ARM64 collection after
+matching format, system and 269-assertion automatic compatibility receipts pass.
+It checks media/host/ROM hashes, staged build inputs and emulator source blobs.
+The collection includes the tested emulator/ROM, system and three blank work
+disks, SYSTEM.SYS, a self-locating launcher and corresponding source/licensing
+material. The RomWBW 3.5.1 source is pinned at
+`27ec33e0078cc63c9d0ee187d40d3752bb874203`; the original bank-zero assembly and
+ROM reproduction recipe accompany it. Maintained and exact prepared BetterCP/M
+sources are retained separately in the source archive.
+
+The archive test verifies every member/hash and executable mode, launches from
+an unrelated working directory with spaces, formats and exports a package,
+restarts, and independently validates persistence and the exported file. This
+engineering collection does not claim remaining manual/external procedures,
+physical hardware or public platform-release qualification.

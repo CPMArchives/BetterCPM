@@ -23,6 +23,7 @@ SG_START:
         LD A,(SG_DLOG)
         ADD A,'A'
         LD (SG_DCHAR),A
+        LD (SG_TITLE+7),A
         LD A,(SG_DLOG)
         LD (U_REQ),A
         CALL U_GET
