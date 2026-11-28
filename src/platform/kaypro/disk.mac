@@ -1,0 +1,127 @@
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE bioslinks.inc
+        INCLUDE hardware.inc
+KP_BUF EQU LY_TAB+160
+        ASEG
+        ORG LY_DISK
+        JP KD_API
+        JP KD_MAP
+        JP KD_SEL
+        JP KD_READ
+        JP KD_WRITE
+        JP KD_BOOT
+; No geometry API is advertised during core bring-up. Setters unsupported.
+KD_API:
+        LD HL,0
+        LD A,B
+        OR A
+        RET Z
+        LD L,2
+        OR 1
+        RET
+KD_SEL:
+        LD A,C
+        CP 2
+        LD HL,0
+        RET NC
+        LD (BIO_DRIVE),A
+        LD HL,LY_TAB
+        OR A
+        RET Z
+        LD DE,80
+        ADD HL,DE
+        RET
+KD_MAP:
+        LD A,(BIO_DRIVE)
+        CP 2
+        JP NC,KP_IOBAD
+        LD HL,(BIO_TRACK)
+        LD A,H
+        OR A
+        JP NZ,KP_IOBAD
+        LD A,L
+        CP 40
+        JP NC,KP_IOBAD
+        LD (BIO_PCYL),A
+        LD HL,(BIO_SECTOR)
+        LD A,H
+        OR A
+        JP NZ,KP_IOBAD
+        LD A,L
+        CP KP_SPT
+        JP NC,KP_IOBAD
+        AND 3
+        LD (BIO_QUART),A
+        LD A,L
+        CP 40
+        JR C,KD_NOSUB
+        SUB 40
+KD_NOSUB:
+        SRL A
+        SRL A
+        LD (BIO_PSEC),A
+        XOR A
+        RET
+KD_ADDR:
+        LD A,(BIO_SECTOR)
+        CP 40
+        LD A,0
+        JR C,KD_SIDE
+        INC A
+KD_SIDE:
+        LD (KP_SIDE),A
+        LD A,(BIO_PCYL)
+        LD D,A
+        LD A,(BIO_PSEC)
+        LD E,A
+        LD A,(BIO_DRIVE)
+        RET
+KD_READ:
+        PUSH HL
+        LD HL,KP_BUF
+        CALL KD_ADDR
+        CALL KP_READ
+        POP DE
+        RET NZ
+        LD A,(BIO_QUART)
+        CALL KP_QADR
+        LD BC,128
+        LDIR
+        XOR A
+        RET
+KD_WRITE:
+        PUSH HL
+        LD HL,KP_BUF
+        CALL KD_ADDR
+        CALL KP_READ
+        POP HL
+        RET NZ
+        PUSH HL
+        LD A,(BIO_QUART)
+        CALL KP_QADR
+        EX DE,HL
+        POP HL
+        LD BC,128
+        LDIR
+        LD HL,KP_BUF
+        CALL KD_ADDR
+        JP KP_WRITE
+KD_BOOT:
+        LD A,B
+        OR A
+        JP Z,KP_IOBAD
+KD_BNEXT:
+        PUSH BC
+        PUSH DE
+        CALL KP_RECORD
+        POP DE
+        POP BC
+        RET NZ
+        INC DE
+        DJNZ KD_BNEXT
+        RET
+        INCLUDE rawread.inc
+        INCLUDE fdc.inc
+        INCLUDE checked-identity.inc
+        END

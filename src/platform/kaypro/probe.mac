@@ -1,0 +1,208 @@
+; Standalone hardware diagnostic, entered by the unmodified stock boot ROM.
+; Relocated from its ROM load address E400H to 8000H before reclaiming RAM.
+        ASEG
+        ORG 08000H
+        INCLUDE hardware.inc
+        DI
+        LD SP,07000H
+        IN A,(KP_SYSTEM)
+        AND 07FH
+        OUT (KP_SYSTEM),A
+        LD A,0EDH
+        LD (0066H),A
+        LD A,045H
+        LD (0067H),A                  ; harmless RETN for controller NMI
+        XOR A
+        LD (07F00H),A                ; progress/result mailbox
+        LD HL,0C000H
+KP_RAM:
+        LD (HL),055H
+        LD A,(HL)
+        CP 055H
+        JP NZ,KP_FAIL
+        LD (HL),0AAH
+        LD A,(HL)
+        CP 0AAH
+        JP NZ,KP_FAIL
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,KP_RAM
+        LD A,1
+        LD (07F00H),A
+; Prove RAM under the ROM/video overlay, then prove video mapping separately.
+        LD HL,00000H
+KP_LOW:
+        LD A,H
+        OR A
+        JR NZ,KP_LOWBYTE
+        LD A,L
+        CP 066H
+        JR Z,KP_SKIPLOW
+        CP 067H
+        JR Z,KP_SKIPLOW
+KP_LOWBYTE:
+        LD (HL),05AH
+        LD A,(HL)
+        CP 05AH
+        JP NZ,KP_FAIL
+KP_SKIPLOW:
+        INC HL
+        LD A,H
+        CP 040H
+        JR NZ,KP_LOW
+        IN A,(KP_SYSTEM)
+        OR 080H
+        OUT (KP_SYSTEM),A
+        LD HL,03000H
+        LD DE,KP_MESSAGE
+        LD B,KP_MSGLEN
+KP_VIDEO:
+        LD A,(DE)
+        LD (HL),A
+        INC DE
+        INC HL
+        DJNZ KP_VIDEO
+        IN A,(KP_SYSTEM)
+        AND 07FH
+        OUT (KP_SYSTEM),A
+        LD A,2
+        LD (07F00H),A
+KP_KEYWAIT:
+        IN A,(KP_KSTAT)
+        AND 1
+        JR Z,KP_KEYWAIT
+        IN A,(KP_KDATA)
+        CP 'a'
+        JP NZ,KP_FAIL
+        LD A,3
+        LD (07F00H),A
+        XOR A
+        LD (KP_TESTUNIT),A
+KP_UNITS:
+        XOR A
+        LD (KP_SIDE),A
+KP_SIDETEST:
+        LD A,(KP_TESTUNIT)
+        LD DE,00200H
+        LD HL,02000H
+        CALL KP_READ
+        JP NZ,KP_FAIL
+        LD A,(KP_TESTUNIT)
+        LD B,A
+        LD A,(KP_SIDE)
+        ADD A,B
+        ADD A,040H
+        CALL KP_CHECK
+        LD A,(KP_TESTUNIT)
+        LD DE,02709H                ; final cylinder/final physical sector
+        LD HL,02000H
+        CALL KP_READ
+        JP NZ,KP_FAIL
+        LD A,(KP_TESTUNIT)
+        LD B,A
+        LD A,(KP_SIDE)
+        ADD A,B
+        ADD A,080H
+        CALL KP_CHECK
+        LD A,(KP_TESTUNIT)
+        LD B,A
+        LD A,(KP_SIDE)
+        ADD A,B
+        ADD A,0C0H
+        LD HL,02000H
+        LD BC,512
+KP_FILL:
+        LD (HL),A
+        INC HL
+        DEC BC
+        PUSH AF
+        LD A,B
+        OR C
+        JR Z,KP_FILLED
+        POP AF
+        JR KP_FILL
+KP_FILLED:
+        POP AF
+        LD A,(KP_TESTUNIT)
+        LD DE,00301H
+        LD HL,02000H
+        CALL KP_WRITE
+        JP NZ,KP_FAIL
+        LD HL,02000H
+        LD (HL),0
+        LD DE,02001H
+        LD BC,511
+        LDIR
+        LD A,(KP_TESTUNIT)
+        LD DE,00301H
+        LD HL,02000H
+        CALL KP_READ
+        JP NZ,KP_FAIL
+        LD A,(KP_TESTUNIT)
+        LD B,A
+        LD A,(KP_SIDE)
+        ADD A,B
+        ADD A,0C0H
+        CALL KP_CHECK
+        LD A,(KP_SIDE)
+        INC A
+        LD (KP_SIDE),A
+        CP KP_SIDES
+        JP NZ,KP_SIDETEST
+        LD A,(KP_TESTUNIT)
+        INC A
+        LD (KP_TESTUNIT),A
+        CP 2
+        JP NZ,KP_UNITS
+        XOR A
+        LD (KP_SIDE),A
+        LD A,2
+        LD DE,00200H
+        CALL KP_READ
+        JP Z,KP_FAIL
+        XOR A
+        LD DE,02800H
+        CALL KP_READ
+        JP Z,KP_FAIL
+        XOR A
+        LD DE,0020AH
+        CALL KP_READ
+        JP Z,KP_FAIL
+        LD A,KP_SIDES
+        LD (KP_SIDE),A
+        XOR A
+        LD DE,00200H
+        CALL KP_READ
+        JP Z,KP_FAIL
+        LD A,0A5H
+        LD (07F00H),A
+KP_DONE:
+        HALT
+        JR KP_DONE
+KP_FAIL:
+        LD A,0FFH
+        LD (07F00H),A
+        JR KP_DONE
+KP_CHECK:
+        LD HL,02000H
+        LD BC,512
+KP_COMPARE:
+        CP (HL)
+        JP NZ,KP_FAIL
+        INC HL
+        DEC BC
+        PUSH AF
+        LD A,B
+        OR C
+        JR Z,KP_CKEND
+        POP AF
+        JR KP_COMPARE
+KP_CKEND:
+        POP AF
+        RET
+KP_TESTUNIT: DB 0
+KP_MESSAGE: DB 'BETTERCP/M KAYPRO HARDWARE PROBE - SEND a'
+KP_MSGLEN EQU $-KP_MESSAGE
+        INCLUDE fdc.inc
+        END

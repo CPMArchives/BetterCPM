@@ -516,6 +516,9 @@ RXM_BAD:
         OR      A
         RET
 RXM_LEGACY:
+        IF PL_KP EQ 1
+        JP RXM_MBAD                    ; no native display backend admitted yet
+        ELSE
         IF PL_WBW EQ 1
         ; Native callbacks contain absolute protected BIOS leaf addresses.
         ; R3CARR has already checked the ID for class 1. Public class 0 must
@@ -547,6 +550,7 @@ RXM_LEGACY:
         ENDIF                         ; Altair backend selection
         ENDIF                         ; Cromemco backend selection
         ENDIF                         ; RomWBW backend selection
+        ENDIF                         ; Kaypro backend exclusion
         LD      HL,(RXM_DATA)
         LD      DE,8
         ADD     HL,DE

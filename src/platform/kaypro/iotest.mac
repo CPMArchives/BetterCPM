@@ -1,0 +1,134 @@
+; Direct public BIOS checks. This fixture intentionally overwrites page-zero
+; FCB/tail bytes via DMA, proving that controller transfers do not patch 0066H.
+        ASEG
+        ORG 0100H
+        LD SP,01F00H
+        LD HL,(1)
+        LD DE,24
+        ADD HL,DE
+        LD (KT_SEL+1),HL
+        LD DE,3
+        ADD HL,DE
+        LD (KT_TRK+1),HL
+        ADD HL,DE
+        LD (KT_SEC+1),HL
+        ADD HL,DE
+        LD (KT_DMA+1),HL
+        ADD HL,DE
+        LD (KT_READ+1),HL
+        ADD HL,DE
+        LD (KT_WRITE+1),HL
+        LD C,1
+        CALL KT_SEL
+        LD A,H
+        OR L
+        JP Z,KT_FAIL
+        LD BC,39
+        CALL KT_TRK
+        LD BC,KP_SPT-1
+        CALL KT_SEC
+        LD BC,02000H
+        CALL KT_DMA
+        CALL KT_GUARD
+        CALL KT_READ
+; @initial-read-check@
+        JP NZ,KT_FAIL
+        LD B,128
+        LD HL,02000H
+KT_FILL:
+        LD A,B
+        XOR 05AH
+        LD (HL),A
+        INC HL
+        DJNZ KT_FILL
+        LD A,066H
+        LD (0066H),A
+        LD A,077H
+        LD (0067H),A
+        LD A,088H
+        LD (0068H),A
+        CALL KT_WRITE
+        JP NZ,KT_FAIL
+        LD A,(0066H)
+        CP 066H
+        JP NZ,KT_FAIL
+        LD A,(0067H)
+        CP 077H
+        JP NZ,KT_FAIL
+        LD A,(0068H)
+        CP 088H
+        JP NZ,KT_FAIL
+        LD BC,00060H
+        CALL KT_DMA
+        CALL KT_READ
+        JP NZ,KT_FAIL
+        LD B,128
+        LD HL,00060H
+KT_MATCH:
+        LD A,B
+        XOR 05AH
+        CP (HL)
+        JP NZ,KT_FAIL
+        INC HL
+        DJNZ KT_MATCH
+        LD BC,02000H
+        CALL KT_DMA
+        CALL KT_GUARD
+        LD BC,40
+        CALL KT_TRK
+        CALL KT_READ
+        JP Z,KT_FAIL
+        CALL KT_CHECK
+        LD BC,39
+        CALL KT_TRK
+        LD BC,KP_SPT
+        CALL KT_SEC
+        CALL KT_READ
+        JP Z,KT_FAIL
+        CALL KT_CHECK
+        LD BC,00100H
+        CALL KT_SEC
+        CALL KT_READ
+        JP Z,KT_FAIL
+        CALL KT_CHECK
+        LD C,2
+        CALL KT_SEL
+        LD A,H
+        OR L
+        JP NZ,KT_FAIL
+        LD DE,KT_OK
+KT_PRINT:
+        LD C,9
+        CALL 5
+        LD C,0
+        CALL KT_SEL
+        JP 0
+KT_FAIL:
+        LD DE,KT_BAD
+        JR KT_PRINT
+KT_GUARD:
+        LD HL,02000H
+        LD DE,02001H
+        LD BC,127
+        LD (HL),0A5H
+        LDIR
+        RET
+KT_CHECK:
+        LD HL,02000H
+        LD B,128
+KT_CLOOP:
+        LD A,(HL)
+        CP 0A5H
+        JP NZ,KT_FAIL
+        INC HL
+        DJNZ KT_CLOOP
+        RET
+KT_SEL: JP 0
+KT_TRK: JP 0
+KT_SEC: JP 0
+KT_DMA: JP 0
+KT_READ: JP 0
+KT_WRITE: JP 0
+KT_OK: DB 'KAYPRO BIOS IO PASS',13,10,'$'
+KT_BAD: DB 'KAYPRO BIOS IO FAIL',13,10,'$'
+        END

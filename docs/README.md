@@ -38,3 +38,5 @@ The Command and Utilities Reference is the sole command/utility manual. Obsolete
 - [Altair Z80 / Tarbell installation](platform/ALTAIR-INSTALLATION.md) and [platform release ledger](releases/ALTAIR-1.3-READINESS.md).
 
 - [Cromemco Z-1 installation](platform/CROMEMCO-INSTALLATION.md), [adapter](../src/platform/cromemco/README.md) and [release candidate ledger](releases/CROMEMCO-1.3-READINESS.md); publication remains separate from qualification.
+
+- [Kaypro II/IV port scope](engineering/Kaypro-II-IV-Port.md), [adapter bring-up](../src/platform/kaypro/README.md), and [initial hardware evidence](engineering/evidence/2026-11-28-kaypro/README.md). Common-core engineering port with separate SS/DS images; release qualification remains pending.

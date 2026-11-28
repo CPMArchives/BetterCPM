@@ -1,0 +1,24 @@
+
+KAYPRO IV 64k CP/M vers 2.2
+
+Name    Ext Bytes   Name    Ext Bytes   Name    Ext Bytes   Name    Ext Bytes
+ASM     COM    8K ! DDT     COM    6K ! MOVCPM  COM   10K ! SYSGEN  COM    2K
+BASICLIBREL   42K ! DPLAY   BAS    2K ! NSWP    COM   12K ! TELL    COM    2K
+BAUD    COM    2K ! DU-V78  COM    6K ! OVERLAYBCOM    8K ! TERM    COM    2K
+CLS     COM    2K ! DUMP    ASM    6K ! PIP     COM    8K ! USERLIB REL    2K
+CONFIG  COM   12K ! DUMP    COM    2K ! SBASIC  COM   26K ! XAMN    BAS   20K
+COPY    COM    8K ! ED      COM    8K ! SSCOPY  COM    8K ! XSUB    COM    2K
+CPM64   COM   12K ! FAC     BAS    2K ! STAT    COM    6K
+D       COM    4K ! LOAD    COM    2K ! SUBMIT  COM    2K
+30 File(s), occupying 234K of 390K total capacity
+33 directory entries and 156K bytes remain on A:
+A>DIR
+A: MOVCPM   COM : PIP      COM : SUBMIT   COM : XSUB     COM
+A: ED       COM : ASM      COM : DDT      COM : STAT     COM
+A: SYSGEN   COM : DUMP     ASM : COPY     COM : SSCOPY   COM
+A: TERM     COM : SBASIC   COM : OVERLAYB COM : BASICLIB REL
+A: DU-V78   COM : USERLIB  REL : FAC      BAS : XAMN     BAS
+A: DPLAY    BAS : CONFIG   COM : LOAD     COM : DUMP     COM
+A: BAUD     COM : CLS      COM : D        COM : NSWP     COM
+A: TELL     COM : CPM64    COM
+A>_
