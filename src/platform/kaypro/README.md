@@ -33,10 +33,10 @@ loads the shared resident from records 8–59. The remaining checked carriers
 retain the common 160-record surface. No original CP/M BIOS code is copied.
 
 `kaypro-ii` and `kaypro-iv` move the BIOS start down 256 bytes and file-loader/
-table starts down 96 bytes, preserving the TPA floor and common BDOS base.
-Two DPHs share an immutable DPB and a 32-byte active ALV; the shared BDOS
+table starts down 160 bytes, preserving the TPA floor and common BDOS base.
+Two DPHs have separate fixed 64-byte bindings and share a 32-byte active ALV; the shared BDOS
 rebuilds the ALV on context changes. Two independent 16-byte CSVs and a
-protected 512-byte staging buffer fit below resident state. Every component
+protected 512-byte staging buffer occupy a checked 736-byte table region below resident state. Every component
 retains its independent assembly/placement limit and private identity.
 
 The console is the early 80 × 24 mapped display, with CR/LF, backspace,
@@ -113,15 +113,64 @@ persist in the private session disks. `--prepare-only` creates the session and
 launcher without opening a GUI. No automatic banner is configured; use
 `:VER /BANNER` or `SUBMIT STARTUP` to display the sample banner explicitly.
 
+## Configuration and installation
+
+`CONFIG /SHOW` discovers the two physical and logical drives. Function 181
+publishes ABI 5 with cardinalities 2/2. Its checked overlay validates complete
+80-byte requests, supports physical/logical queries and identical setters,
+and refuses geometry changes, unbinding, formatting and extended operations.
+Existing four-drive builds retain their original default validation spans.
+The matching Kaypro CONFIG uses the shared startup, IOBYTE and PDS menus;
+physical/logical editors are omitted for this fixed-format milestone.
+
+```text
+CONFIG /SHOW
+CONFIG /STARTUP="HELLO"
+CONFIG /IOBYTE=85
+CONFIG
+SYSGEN B:
+```
+
+Startup/IOBYTE saves require the normal confirmation. PDS changes are pending
+until saved through CONFIG's S/A menu and applied at the next cold boot.
+The live owners/routes remain unchanged during editing and saving. Before
+configuration work, the utility checks the boot disk's private identity;
+saved resident/operand fingerprints and the shared BCST validator retain
+their existing roles. `/DEFAULT` retains the shared interactive pending-save
+behavior, restoring the sample `SUBMIT STARTUP` command.
+
+The native SYSGEN variant accepts only `SYSGEN B:` from user zero and requires
+an empty, already formatted matching disk in B:. It is not a formatter,
+in-place updater, disk-format converter, or package import/export utility.
+It checks all directory slots, including nonzero users, and the last logical
+record before the first write. The complete 160-record source surface is
+validated against its build CRC with only BCST and the cold IOBYTE operand
+normalized. The shared BCST validator separately validates saved commands/PDS
+and the cold route must retain the CRT console.
+
+A generated manifest preflights every source file. SYSGEN's own on-disk image
+is CRC-sealed to a fixed value, so it is verified rather than learned. Three
+file passes preflight A:, copy in 4 KiB batches to B:, then independently
+reopen/verify B:. The target boot parameter record is invalidated before
+modification; reserved records 1–159 are written/read back, and record zero
+is the final commit. Saved startup/PDS/IOBYTE settings are inherited. Source
+and destination files are compared independently by the host acceptance.
+Raw BIOS operations preserve the previously selected BIOS drive, DMA, track
+and sector so that file cleanup retains the correct BDOS context. Failure
+cleanup deletes only manifest names on the initially empty target; loss of
+power/physical hardware failure is not covered by the emulator acceptance.
+
 ## Scope and remaining work
 
-The engineering image includes the checked CCP/CPX, caches, STAT, PATH/NDR,
-batch support, RSX/ECHO and qualification probes. It is a bring-up collection,
-not the final System/Utilities disk sets. Geometry discovery/setters, CONFIG,
-SYSGEN, DUP/SYSBUILD, disk interchange/installation, broader utility and screen
-qualification, final sign-on/startup configuration and release packaging remain.
-Function 181 reports no descriptor and unsupported setters. No unimplemented
-geometry behavior is advertised.
+The engineering image includes the checked CCP/CPX, caches, CONFIG/PDSCONF,
+SYSGEN, STAT, PATH/NDR, batch support, RSX/ECHO and qualification probes. It is
+not yet the final System/Utilities disk organization. DUP/SYSBUILD, physical
+formatting, cross-format disk interchange, broader utility/screen qualification,
+final startup/sign-on defaults and release packaging remain separate work.
+No new geometry is advertised as writable.
+
+See [configuration/install evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-admin/README.md)
+for the retained two-model administration checks.
 
 See [initial hardware evidence](../../../docs/engineering/evidence/2026-11-28-kaypro/README.md)
 for the first HALT/NMI prototype, and [current core evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-core/README.md)

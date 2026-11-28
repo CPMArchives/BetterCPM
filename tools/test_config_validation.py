@@ -35,6 +35,20 @@ class ValidationRecords(unittest.TestCase):
         with self.assertRaises(ValueError):self.record(changed)
         self.assertEqual(bytes(self.data),original)
 
+    def test_two_drive_cardinality_masks_only_two_records(self):
+        data=bytearray(self.data)
+        data[5:7]=bytes((2,2))
+        record=validation_record(data,self.base,52,8,40,physical_count=2,logical_count=2)
+        mutable=[64,75,144,207,224,287]
+        fixed=[76,128,143,208,223,288,304]
+        for offset in mutable+fixed:
+            changed=bytearray(data);changed[offset]^=1
+            actual=validation_record(changed,self.base,52,8,40,physical_count=2,logical_count=2)
+            self.assertEqual(actual==record,offset in mutable,offset)
+        for count in (0,5):
+            with self.assertRaises(ValueError):
+                validation_record(data,self.base,52,8,40,physical_count=count,logical_count=2)
+
     def test_bounds_and_ambiguous_profiles(self):
         bad=bytearray(self.data);struct.pack_into('<H',bad,8,self.base+len(bad)-1)
         with self.assertRaises(ValueError):self.record(bad)

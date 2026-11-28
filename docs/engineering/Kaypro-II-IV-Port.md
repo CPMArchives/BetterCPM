@@ -32,13 +32,18 @@ checks assertion/clearing with the corrected class. The installed JAR is
 unchanged. Guest disk I/O is performed by the Z80/controller; the host harness
 provides no guest memory-write or disk-service shortcut.
 
-The port uses fixed media geometry during this milestone. Function 181
-returns no geometry descriptor and refuses setters; CONFIG, SYSGEN, DUP and
-SYSBUILD are not included. No display-provider module is admitted by the
-RSX manager until a Kaypro-specific backend has been qualified. Ordinary
-portable RSXs, including ECHO, use the shared manager. The sample STARTUP.SUB
-is supplied for explicit `SUBMIT STARTUP`; no startup command is saved by
-default in these engineering disks.
+The port retains fixed media geometry. Function 181 exposes two-drive ABI 5
+queries and identical setters through a checked control overlay; changes,
+unbinding and formatting are refused. The shared CONFIG startup/PDS/IOBYTE
+menus are integrated, and native `SYSGEN B:` installs an empty matching disk
+with source/file checks and boot metadata committed last. Ordinary portable
+RSXs retain the shared manager. Screen-provider modules are refused until a
+Kaypro backend is qualified. There is no clock provider.
+
+See [administration evidence](evidence/2026-11-28-kaypro-admin/README.md) for
+configuration persistence and installation checks. Earlier bring-up evidence
+retains its original narrower scope. Full utility, terminal, formatting and
+release qualification remain pending.
 
 See [implementation and reproduction](../../src/platform/kaypro/README.md)
 and [common-core evidence](evidence/2026-11-28-kaypro-core/README.md).

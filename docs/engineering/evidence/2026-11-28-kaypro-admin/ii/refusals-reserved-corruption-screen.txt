@@ -1,0 +1,5 @@
+A0> SYSGEN B:
+SYSGEN B: validating matched source and empty target...
+SYSGEN failed; destination is not an installed system.
+
+A0>

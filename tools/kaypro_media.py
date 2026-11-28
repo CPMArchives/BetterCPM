@@ -10,15 +10,19 @@ def parameters(sides):
             'blocks':(40-reserved)*sides*5120//block,'directory_entries':64}
 
 
-def binding(sides):
+def binding(sides, unit=0):
     p=parameters(sides)
     b=bytearray(64)
+    if unit not in (0,1): raise ValueError("Invalid Kaypro unit")
+    b[0]=unit
     struct.pack_into('<H',b,1,p['spt'])
     b[3:6]=bytes((3,7,0) if sides==1 else (4,15,1))
     struct.pack_into('<HH',b,6,p['blocks']-1,63)
     b[10]=0xc0 if sides==1 else 0x80
     struct.pack_into('<HH',b,12,16,p['off'])
-    # ABI-5 geometry descriptors/setters are not yet exposed for this platform.
+    b[16:20]=bytes((40,10,2,0x80 if sides==1 else 0xA8))
+    b[20:30]=bytes(range(10))
+    # Legacy ABI-5 flags: MFM 80h; DS cylinder-track 20h, continuous side-one IDs 08h.
     return bytes(b)
 
 

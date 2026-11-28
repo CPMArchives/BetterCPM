@@ -69,6 +69,7 @@ def compile_image(assembler):
     bioslinks = equ(bs, ('BIO_DRIVE','BIO_TRACK','BIO_SECTOR','BIO_DMA','BIO_QUART','BIO_PCYL','BIO_PSEC'))
     disk = component('disk', read('src/platform/kaypro/disk.mac'), L['DISK'], L['BIOS']-L['DISK'],
                      {'bioslinks.inc': bioslinks})
+    ds = symbols(out/'disk.lst')
     core = equ(bc, ('UB_DMA','UB_DRIVE','UB_USERNO','UB_COLUMN','UB_LISTE'))
     ext = component('extensions', read('src/system/extens.mac'), L['EXTENSIONS'], L['DISK']-L['EXTENSIONS'],
                     {'core.inc':core, 'versions.inc':read('src/bdos/versions.inc')})
@@ -81,7 +82,8 @@ def compile_image(assembler):
     config = ('        INCLUDE layout.inc\n'+equ(es,('EX_RETURN','BCX_MVAL'))+
               '        ASEG\n        ORG LY_CFG\n'+
               '        JP AC_UNSUP\n'*3+'        JP BF_CPXCTL\n'+
-              '        JP AC_UNSUP\n'*3+'AC_UNSUP: LD HL,2\n        RET\nCPTCOUNT EQU'+tail+'\n        END\n')
+              '        JP KC_API\n'+'        JP AC_UNSUP\n'*2+'AC_UNSUP: LD HL,2\n        RET\n'+
+              equ(ds,('KD_OP','KD_PHY'))+read('src/platform/kaypro/control.inc')+'\nCPTCOUNT EQU'+tail+'\n        END\n')
     ctl = component('config',config,L['CONFIG'],1000)
     control = bind_slot(ctl.ljust(1024,b'\0'),identity)
     stage1 = (loader/'stage1.carrier').read_bytes()
@@ -91,13 +93,13 @@ def compile_image(assembler):
         if bios[at] != 0x21 or len(data) != 1024:
             raise ValueError('checked loader fixup moved: '+label)
         struct.pack_into('<H',bios,at+1,binascii.crc_hqx(data,0xffff))
-    tables = bytearray(160+512)
+    tables = bytearray(224+512)
     # Two DPHs with a shared immutable DPB and shared active allocation vector.
     # The common BDOS rebuilds the ALV on a drive/user context change.
-    tables[16:80] = binding(sides)
     for drive in range(2):
         struct.pack_into('<8H',tables,drive*80,0,0,0,0,L['DIRBUF'],
-                         L['TABLES']+17,L['TABLES']+128+16*drive,L['TABLES']+96)
+                         L['TABLES']+80*drive+17,L['TABLES']+192+16*drive,L['TABLES']+160)
+        tables[80*drive+16:80*drive+80] = binding(sides,drive)
     if len(tables) > L['RSX_STATE']-L['TABLES']:
         raise ValueError('Kaypro staging buffer overlaps resident state')
     resident = bytearray(52*128)
@@ -138,7 +140,9 @@ def compile_image(assembler):
     (out/'bios.bin').write_bytes(bios)
     (out/'resident.bin').write_bytes(resident)
     (out/'system-tracks.bin').write_bytes(payload)
-    files = [('RCP.CPX',(ROOT/'build/cpx/RCP.CPX').read_bytes()),
+    from build_kaypro_config import build as build_config
+    config_files = build_config(assembler,40*sides)
+    files = config_files + [('RCP.CPX',(ROOT/'build/cpx/RCP.CPX').read_bytes()),
              ('R3PACK.RSX',(system/'R3PACK.RSX').read_bytes()),
              ('R3CACHE.RSX',(system/'R3CACHE.RSX').read_bytes()),
              ('STARTUP.SUB',b':VER /BANNER\r\n\x1a'),
@@ -168,6 +172,10 @@ def compile_image(assembler):
     files.append(('AERR.COM',component('aerr',error_source,0x100,4096)))
     files.append(('AECHO.COM',component('aecho',
         "        ASEG\n        ORG 0100H\n        LD C,199\n        CALL 5\n        JP 0\n        END\n",0x100,128)))
+    files.append(('HELLO.COM',component('hello',
+        "        ASEG\n        ORG 0100H\n        LD DE,MSG\n        LD C,9\n        CALL 5\n        JP 0\nMSG: DB 'KAYPRO STARTUP PASS',13,10,'$'\n        END\n",0x100,256)))
+    from build_kaypro_install import build as build_installer
+    files.append(build_installer(component,payload,files,bs,sides))
     (out/'diskdefs').write_text(diskdefs(sides))
     disks = out/'disks'
     disks.mkdir()

@@ -2,7 +2,7 @@
         INCLUDE profile.inc
         INCLUDE bioslinks.inc
         INCLUDE hardware.inc
-KP_BUF EQU LY_TAB+160
+KP_BUF EQU LY_TAB+224
         ASEG
         ORG LY_DISK
         JP KD_API
@@ -11,15 +11,33 @@ KP_BUF EQU LY_TAB+160
         JP KD_READ
         JP KD_WRITE
         JP KD_BOOT
-; No geometry API is advertised during core bring-up. Setters unsupported.
 KD_API:
-        LD HL,0
         LD A,B
         OR A
+        LD HL,KD_INFO
         RET Z
-        LD L,2
-        OR 1
+        LD (KD_OP),A
+        PUSH IX
+        PUSH DE
+        POP IX
+        CALL LY_BIOS+57
+        JR NZ,KD_APBAD
+        JP LY_CFG+12
+KD_APBAD:
+        LD HL,1
+        LD A,L
+        POP IX
+        OR A
         RET
+KD_INFO:
+        DB 'BDCF',5,2,2,64
+        DW KD_PHY,LY_TAB
+        DW 0,0
+KD_PHY:
+        REPT 2
+        DB 5,40,KP_SIDES,0,0,0
+        ENDM
+KD_OP: DB 0
 KD_SEL:
         LD A,C
         CP 2

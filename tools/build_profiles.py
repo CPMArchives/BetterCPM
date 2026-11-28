@@ -89,8 +89,8 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
     if profile.target == 'kaypro':
         # Two shared-geometry drives and a protected 512-byte sector buffer.
         selected['LY_BIOS'] -= 256
-        selected['LY_FILE'] -= 96
-        selected['LY_TAB'] -= 96
+        selected['LY_FILE'] -= 160
+        selected['LY_TAB'] -= 160
     if profile.target == 'romwbw':
         # Keep the 512-byte firmware proxy. A smaller HBIOS disk adapter
         # recovers that space below the BIOS, preserving the 56 KiB COM floor.
