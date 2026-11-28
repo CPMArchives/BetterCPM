@@ -31,7 +31,8 @@ def main():
     for name,record in ledger['members'].items():
         data=(root/name).read_bytes()
         assert len(data)==record['bytes'] and hashlib.sha256(data).hexdigest()==record['sha256'],name
-    with zipfile.ZipFile(root/'Source/BetterCPM-RomWBW-Engineering-Source.zip') as z:
+    source_zip=root/'Source'/ledger['archives'][1]['name']
+    with zipfile.ZipFile(source_zip) as z:
         manifest=json.loads(z.read('SOURCE-FILES.json'))
         for name,wanted in manifest.items():assert hashlib.sha256(z.read(name)).hexdigest()==wanted,name
         assert 'RomWBW-3.5.1-source.tar.gz' in z.namelist()

@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "checks": [
+    "syntax rejected: SYSGEN",
+    "syntax rejected: SYSGEN B: EXTRA",
+    "syntax rejected: SYSGEN A: B: EXTRA",
+    "syntax rejected: SYSGEN A: BAD?.SYS",
+    "syntax rejected: SYSGEN A: TOOLONG99.SYS",
+    "syntax rejected: SYSGEN A: .SYS",
+    "syntax rejected: SYSGEN A: X.",
+    "syntax rejected: SYSGEN SYSTEM.SYS A:",
+    "syntax rejected: SYSGEN E:",
+    "C and D clone syntax protects nonempty targets",
+    "disk-full export fails and deletes only its newly created package",
+    "omitted package extension defaults to SYS",
+    "preexisting full-disk data and source unchanged; transient still runs"
+  ],
+  "source_image_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "simulator_sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474"
+}

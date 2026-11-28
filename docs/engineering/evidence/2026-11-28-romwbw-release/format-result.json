@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": [
+    "six invalid/protected command forms refused without writes",
+    "unbound target refused without writes",
+    "three nonmatching confirmations cancel without writes",
+    "B: all user entries cleared, boot invalidated, every other byte preserved",
+    "C: all user entries cleared, boot invalidated, every other byte preserved",
+    "D: all user entries cleared, boot invalidated, every other byte preserved",
+    "BDOS can allocate a file immediately after formatting",
+    "formatting preserves 56 KiB unloaded TPA",
+    "SYSGEN installs onto the natively formatted target",
+    "formatted-and-installed disk cold-boots with FORMAT.COM installed",
+    "directory write failure propagates without success; target remains nonbootable and files intact"
+  ],
+  "source_image_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "simulator_sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474"
+}

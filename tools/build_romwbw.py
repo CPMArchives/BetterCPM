@@ -14,7 +14,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def compile_image(assembler):
+def compile_image(assembler, release=False):
     from romwbw_media import DISKDEFS, image, tables
     from build_ccp import assemble
     from build_checked_command_loader import build_stages
@@ -169,6 +169,14 @@ def compile_image(assembler):
         if builder in ('fdb','disk_utilities','rsx_utilities'):continue
         subprocess.run([sys.executable,'-B',str(ROOT/'tools'/f'build_{builder}.py'),
                         '--assembler',str(assembler)],cwd=ROOT,check=True)
+    if release:
+        for builder in ('ed','sq','usq','cr','uncr','lzh','unlzh','search'):
+            subprocess.run([sys.executable,'-B',str(ROOT/'tools'/f'build_{builder}.py'),
+                            '--assembler',str(assembler)],cwd=ROOT,check=True)
+        from build_ted import build as build_ted
+        build_ted(assembler,util,target='romwbw',identity_state='assigned')
+        subprocess.run([sys.executable,'-B',str(ROOT/'tools/build_screen_backends.py'),
+                        '--assembler',str(assembler)],cwd=ROOT,check=True)
     files += [(name,(ROOT/'build/help'/name).read_bytes()) for name in ('HELP.COM','HELP.LBR')]
     present={name for name,data in files}
     from component_registry import utility_identities
@@ -180,9 +188,18 @@ def compile_image(assembler):
     for path in sorted(util.iterdir()):
         if path.suffix.upper() in ('.OVL','.HLB','.HLP','.HIX') and path.name not in present:
             files.append((path.name,path.read_bytes()));present.add(path.name)
-    for filename in ('NDR.RSX','BATCHIO.RSX'):
+    for filename in (('NDR.RSX','BATCHIO.RSX','ANSISCRN.RSX') if release else ('NDR.RSX','BATCHIO.RSX')):
         path=ROOT/'build/rsx'/filename
         if path.is_file():files.append((filename,path.read_bytes()))
+    if release:
+        present={n for n,_ in files}
+        from build_utilities_disk import COMPONENTS
+        from noah_distribution import COMPONENTS as NOAH
+        for name,path in {**COMPONENTS,**NOAH}.items():
+            if name.startswith('SUPPDISK.') or name in present:continue
+            files.append((name,(ROOT/path).read_bytes()));present.add(name)
+        files=[(n,d) for n,d in files if n not in ('AFILE.COM','ATPA.COM','AIOTEST.COM','AFAILIO.COM')]
+        files=[(n,(ROOT/'src/distribution/romwbw/README.TXT').read_bytes() if n=='README.TXT' else d) for n,d in files]
     from build_release_tcap import release_modules
     display_reports=release_modules('romwbw',assembler)
     files += [(name+'.RSX',(ROOT/'build/rsx'/(name+'.RSX')).read_bytes())
@@ -190,6 +207,8 @@ def compile_image(assembler):
     from romwbw_system_package import write as write_package
     files.append(('FORMAT.COM',component('format-com',read('src/platform/romwbw/format.mac'),
                  0x100,4096)))
+    if release:
+        files=[(n,d.rstrip(b'\x1a').replace(b'\r\n',b'\n').replace(b'\r',b'\n').replace(b'\n',b'\r\n')+b'\x1a' if n.endswith('.TXT') else d) for n,d in files]
     prefix = image(payload,boot,files)[:131072]
     package, package_contract = write_package(prefix,L,contract['compatibility_id'],out)
     files.append(('SYSTEM.SYS',package))
@@ -213,6 +232,9 @@ def compile_image(assembler):
                  0x100,0x1C00,{'installer.inc':install})))
     raw = image(payload, boot, files)
     (out/'system.img').write_bytes(raw)
+    if release:
+        from romwbw_release import audit_image
+        audit_image(out,files)
     (out/'diskdefs').write_text(DISKDEFS)
     if selected_contract(assembler) != contract:
         raise ValueError('RomWBW inputs changed during compilation')
@@ -221,7 +243,7 @@ def compile_image(assembler):
         'files':{name:{'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
                       'cpm_sha256':hashlib.sha256(data.ljust((len(data)+127)//128*128,b'\x1a')).hexdigest()}
                  for name,data in files},
-        'display_profiles':display_reports,'system_package':package_contract,
+        'release_candidate':release,'display_profiles':display_reports,'system_package':package_contract,
         'resident_parts':[{ 'address':a,'bytes':len(d),'limit':limit} for a,d,limit in parts],
         'boot_bytes':len(boot),'proxy_start':0xFE00},indent=2)+'\n')
     print(out/'system.img')
@@ -231,10 +253,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work',type=Path)
     p.add_argument('--assembler',type=Path,default=Path.home()/'bin/z80asm')
+    p.add_argument('--release',action='store_true',help='assigned identities and complete portable release collection')
     p.add_argument('--compile',action='store_true',help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.compile:
-        compile_image(a.assembler.resolve())
+        compile_image(a.assembler.resolve(),a.release)
         return
     if not a.work:
         p.error('--work is required; use a fresh directory')
@@ -247,11 +270,11 @@ def main():
     root = prepare_profile(a.work.resolve(),'romwbw',identity,profile)
     environment = dict(os.environ)
     environment['BETTERCPM_IDENTITY_TARGET']='romwbw'
-    environment['BETTERCPM_IDENTITY_STATE']='development'
+    environment['BETTERCPM_IDENTITY_STATE']='assigned' if a.release else 'development'
     environment[CONTEXT_ENV] = str(root/'build/profile/context.json')
     with (root/'build.log').open('w') as log:
         subprocess.run([sys.executable,'-B',str(root/'tools/build_romwbw.py'),'--compile',
-                        '--assembler',str(a.assembler.resolve())],cwd=root,env=environment,
+                        '--assembler',str(a.assembler.resolve()),*(['--release'] if a.release else [])],cwd=root,env=environment,
                        stdout=log,stderr=subprocess.STDOUT,check=True)
     print(root/'build/romwbw')
 

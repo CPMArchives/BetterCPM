@@ -58,7 +58,8 @@
       "targets": [
         "z80pack",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ]
     },
     "utility:DDT": {
@@ -148,7 +149,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -192,7 +194,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -236,7 +239,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -280,7 +284,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -324,7 +329,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -368,7 +374,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2343,7 +2350,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -2527,7 +2535,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3117,7 +3126,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3179,7 +3189,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3241,7 +3252,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -3305,7 +3317,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5223,7 +5236,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5386,7 +5400,8 @@
         "z80pack",
         "trs80gp",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5673,7 +5688,8 @@
       "targets": [
         "z80pack",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5711,7 +5727,8 @@
       "targets": [
         "z80pack",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",
@@ -5749,7 +5766,8 @@
       "targets": [
         "z80pack",
         "altair",
-        "cromemco"
+        "cromemco",
+        "romwbw"
       ],
       "profile": "default",
       "build_mode": "cross",

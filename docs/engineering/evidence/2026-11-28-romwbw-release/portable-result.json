@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": [
+    "three shipped compressor/expander pairs return to CCP",
+    "ED reads, substitutes and saves; SEARCH finds the edited text",
+    "TED edits and saves through the shipped integrated ANSI personality",
+    "shipped ZSM4 macros/includes/indexed code, LINK relocation and executable output; invalid source diagnosed",
+    "independent host extraction matches every codec byte and both editor results"
+  ],
+  "system_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1"
+}

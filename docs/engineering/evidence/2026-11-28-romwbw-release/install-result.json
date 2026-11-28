@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "checks": [
+    "protected A alias rejected without changing B",
+    "B mapped to HBIOS unit 3",
+    "configuration saved and read-back verified",
+    "empty B installed and sector/file verified",
+    "saved B restored after cold boot",
+    "nonempty destination refused",
+    "independent host extraction matches every installed file",
+    "cold boot from installed destination",
+    "boot unit rediscovered as A",
+    "installed transient and RSX lifecycle pass with 56 KiB unloaded TPA",
+    "unavailable saved B does not prevent A boot",
+    "source-kernel corruption rejected before target writes",
+    "source-file corruption rejected before target writes",
+    "nonzero-user files also protect destination from installation",
+    "corrupt saved configuration rejected before OS entry",
+    "HBIOS read failure preserves DMA; failed write pre-read propagates error",
+    "explicit unbind persists across cold boot"
+  ],
+  "source_image_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "simulator_sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
+  "installed_image_sha256": "200a63b119281ccb80364b4293b04b440a3e8a42762a633d4bbc8e1f46af984f"
+}

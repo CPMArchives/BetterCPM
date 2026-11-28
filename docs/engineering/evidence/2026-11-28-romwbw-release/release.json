@@ -1,0 +1,126 @@
+{
+  "archives": [
+    {
+      "bytes": 106392424,
+      "name": "BetterCPM-1.3-RomWBW.zip",
+      "sha256": "ed4d001abd086ac0e30aea1e9732c30aea4f8eb909d38a81d4c28a7ab76124fb"
+    },
+    {
+      "bytes": 105595905,
+      "name": "BetterCPM-1.3-RomWBW-Source.zip",
+      "sha256": "0beb49f9d1d0033b110b1c7bf542a58f5859d7bde42dbf1d1f7b10223cdcb8f6"
+    }
+  ],
+  "host": "macOS arm64",
+  "members": {
+    "Evidence/compatibility-result.json": {
+      "bytes": 48403,
+      "sha256": "f6d0c580a29db21d429b2d5601c671c8059ccfa78a747f42c3fc0abc62816af9"
+    },
+    "Evidence/emulator-build.json": {
+      "bytes": 5786,
+      "sha256": "fd2d567c1b61d731a0366e1bebdb62285c191c7384f8b1b3201a222522edc347"
+    },
+    "Evidence/format-result.json": {
+      "bytes": 1066,
+      "sha256": "0a09e429b3fd3a1d2a27952581f3b012ba0dafc619c7de22df5f14209343a69b"
+    },
+    "Evidence/release-result.json": {
+      "bytes": 3210,
+      "sha256": "cf5947b5976f32e222e94d262bb42408d459491add7e8639a46688d6773bd670"
+    },
+    "Evidence/system-result.json": {
+      "bytes": 793,
+      "sha256": "8fc4246d3edee789b4ddb55f2b9069b8af33e8e90b36f023bbcc8db42c9c82de"
+    },
+    "Host/emu_avw.rom": {
+      "bytes": 524288,
+      "sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258"
+    },
+    "Host/romwbw_emu": {
+      "bytes": 459544,
+      "sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474"
+    },
+    "Media/B.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/C.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/D.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/System.img": {
+      "bytes": 8519680,
+      "sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1"
+    },
+    "README.txt": {
+      "bytes": 1716,
+      "sha256": "e1bcef99410ce2251eefd7382c2bdf39b2d4186c496b8968fd8efbb9b3549c83"
+    },
+    "Run-RomWBW.command": {
+      "bytes": 444,
+      "sha256": "7fab1be15f4ae6b3c9f651588013f49c470876e90cc99eea74eec454cfeba3da"
+    },
+    "SOURCE-IDENTITY.json": {
+      "bytes": 330,
+      "sha256": "092ad838c774b3ef1ee5f5138e3924902dc8ce16064f824dd0e8f9b74ab22bc0"
+    },
+    "SYSTEM.SYS": {
+      "bytes": 131200,
+      "sha256": "d4befaaf14b6dc8d8b0683eeabf27dbcfb4f4bb965f8676e984020c17bdc8014"
+    },
+    "Source/BetterCPM-1.3-RomWBW-Source.zip": {
+      "bytes": 105595905,
+      "sha256": "0beb49f9d1d0033b110b1c7bf542a58f5859d7bde42dbf1d1f7b10223cdcb8f6"
+    },
+    "Source/LINK-Permission.html": {
+      "bytes": 4073,
+      "sha256": "99ae9c84442a8e75984fcd68a7557d941b9a5a9b5be57947274d371a98f2da5e"
+    },
+    "Source/TOOLCHAIN-README.txt": {
+      "bytes": 433,
+      "sha256": "3a34861cdcaf9f77347bc548db7239e144a6bb629d084b08c6e614e27780320f"
+    },
+    "Source/Toolchain-Provenance.json": {
+      "bytes": 2666,
+      "sha256": "63d2da9bf6c33986bfcc506f8aa362a72a27dba5ac98589cda5f1aff52050734"
+    },
+    "Source/ZSM4-SOURCE.tar.gz": {
+      "bytes": 414569,
+      "sha256": "0912b595d0c1184ebe28481e421dff1a1d5807ac92f8bef739d03fc184f5fe3b"
+    },
+    "candidate.json": {
+      "bytes": 40565,
+      "sha256": "a2ca6779faa22e07ac7167bbc0085e72f9fce0f94424283ee2b20c2bccf8f43a"
+    },
+    "diskdefs": {
+      "bytes": 121,
+      "sha256": "e8ef50e44937a998c49a0d5ed612a61dc4674aa5be6e52f9beb25ef01bcc0ef0"
+    },
+    "release.json": {
+      "bytes": 17037,
+      "sha256": "3d22f7444d32dbd96fe604c99f9c4d0ecbd7d6c8f35bafd83917bc08105b2498"
+    }
+  },
+  "package_acceptance": {
+    "bundle_sha256": "ed4d001abd086ac0e30aea1e9732c30aea4f8eb909d38a81d4c28a7ab76124fb",
+    "checks": [
+      "both archive hashes and every unpacked member match ledger",
+      "source manifest and complete ROM/emulator source companions present",
+      "launcher and emulator ZIP executable permissions retained",
+      "unpacked launcher boots from an unrelated directory with spaces; FORMAT and export pass",
+      "saved mapping and exported file survive restart; host validates exported package"
+    ],
+    "source_image_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+    "status": "PASS"
+  },
+  "prepared_source_revision": "ff5624cb18aa17ff3ea07a3275bebd46e003faf5",
+  "source_commit": "ff5624cb18aa17ff3ea07a3275bebd46e003faf5",
+  "status": "PASS; qualified and unpacked RomWBW 1.3 distribution",
+  "system_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "version": "1.3"
+}

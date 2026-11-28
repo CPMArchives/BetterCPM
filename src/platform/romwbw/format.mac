@@ -3,7 +3,7 @@
         INCLUDE profile.inc
         ASEG
         ORG 0100H
-        LD SP,01F00H
+        LD SP,FM_SPEND
         CALL U_CHECK
         LD HL,(6)
         LD DE,03400H
@@ -173,5 +173,7 @@ FM_NO: DB 'FORMAT cancelled; disk unchanged.',13,10,'$'
 FM_ERR: DB 'FORMAT failed; no verified empty disk.',13,10,'$'
 FM_HELP: DB 'FORMAT B: | C: | D:  User 0; bound hd512 target. A: protected.',13,10,'$'
 FM_OK: DB 'ROMWBW FORMAT PASS',13,10,'$'
+FM_STK: DS 256
+FM_SPEND:
         INCLUDE utility.inc
         END

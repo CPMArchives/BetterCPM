@@ -7,6 +7,10 @@ class Terminal:
     def __init__(self, simulator, work, *, command=None, cwd=None):
         self.master, slave = pty.openpty()
         self.command = command or [str(simulator),'-z','-R','-M1','-f0','-r',str(simulator.parent/'roms'),'-c',str(work/'system.conf'),'-d',str(work/'disks')]
+        if any(x.startswith('--romwbw=') for x in self.command) and not any(x.startswith('--escape=') for x in self.command):
+            # Match the release launcher: keep every guest key, and avoid
+            # the host debugger's per-instruction stdin polling overhead.
+            self.command=[*self.command,'--escape=none']
         environment = dict(os.environ, XDG_CONFIG_HOME=str(work/'config'))
         self.process = subprocess.Popen(self.command,cwd=cwd or work,stdin=slave,stdout=slave,stderr=slave,env=environment)
         os.close(slave)
@@ -94,6 +98,13 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     shutil.copy2(source/'system.img',out/'system.img')
     shutil.copy2(source/'diskdefs',out/'diskdefs')
+    candidate = json.loads((source/'candidate.json').read_text())
+    if candidate.get('release_candidate'):
+        # Add private probes only to the disposable qualification copy.
+        for name in ('AFILE','ATPA','AIOTEST','AFAILIO'):
+            probe=source/(name.lower()+'.bin')
+            subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',str(out/'system.img'),
+                            str(probe),'0:'+name+'.COM'],cwd=out,check=True)
     simulator,rom=a.simulator.resolve(),a.rom.resolve()
     command=[str(simulator),'--romwbw='+str(rom),'--disk0='+str(out/'system.img'),
              '--boot=2','--no-config','--strict-io','--max-instructions=2000000000']
