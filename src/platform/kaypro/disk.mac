@@ -32,7 +32,7 @@ KD_APBAD:
 KD_INFO:
         DB 'BDCF',5,2,2,64
         DW KD_PHY,LY_TAB
-        DW 0,0
+        DW KP_BUF,0
 KD_PHY:
         REPT 2
         DB 5,40,KP_SIDES,0,0,0

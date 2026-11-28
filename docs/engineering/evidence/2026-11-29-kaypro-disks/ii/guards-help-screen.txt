@@ -1,0 +1,24 @@
+                                                                                
+A0> DUP /H                                                                      
+DUP 1.0 (011-dev)                                                               
+  - - -                                                                         
+ | Kaypro disk utilities                                                        
+ |                                                                              
+ |   Usage: DUP [operation]                                                     
+                                                                                
+   Options:                                                                     
+     /INIT B:       Empty the directory and disable boot on B:.                 
+     /COPY A: B:    Copy and verify the complete disk; commit boot last.        
+     /CHECK d:      Read-check A: or B: without writing.                        
+     /H /HELP       Display this help.                                          
+     /VER           Display utility identification.                             
+                                                                                
+INIT requires A0: and matching, already formatted B: media.                     
+INIT retains old file data. It is not a physical format or secure erase.        
+Physical /FORMAT is unavailable with this emulator disk backend.                
+No operation opens the interactive menu.                                        
+                                                                                
+A0>                                                                             
+                                                                                
+                                                                                
+                                                                                

@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "build_profile_tests": 11,
+  "config_validation_tests": 3,
+  "geometry_tests": 1,
+  "final_build_inputs_match_current_source": true,
+  "models": {
+    "ii": {
+      "init": "PASS",
+      "copy": "PASS",
+      "abort": "PASS",
+      "check": "PASS",
+      "protected-check": "PASS",
+      "refusals": "PASS",
+      "guards": "PASS",
+      "core": "PASS",
+      "admin": "PASS",
+      "versions": "PASS",
+      "recorded_input_files_checked": 510,
+      "native_inputs_sha256": {
+        "src/bios/bios.mac": "3edb74aeaedde0f59e9f2eeefccaa9aedc9c27102b5ba4e90e89171050bffe0f",
+        "src/platform/kaypro/biosplat.inc": "5ccfa4ba739d7ba97cc9c0ba4ca1b55079c11d4cac49690a8e17e88198234f3c",
+        "src/platform/kaypro/recordio.inc": "02d4ccb961e1638c9fe7b37da8296a8bd518c8c1c3cf9df0cb4a35b6562c66d0",
+        "src/platform/kaypro/disk.mac": "b4af3e5fc16c1930636e12fdc87f6912f28c120c789cb0c8b33f92d1ffaf2ea3",
+        "src/platform/kaypro/fdc.inc": "f4efca05453735985b166040fbb66e52c0a78cadc7c927952e6f47e205f48c81",
+        "src/platform/kaypro/dup.inc": "2b7918c197eeab1da3ffff742997887df52317167244ccbfa95addcf67d52aed",
+        "tools/build_kaypro.py": "8a11f84544f9df76325984e2ac4b184190a5eb183a2f236dc7a431ce6c6a8579",
+        "tools/build_kaypro_dup.py": "7416c8e4514f2672615e91977e12c48768622e4c14de1929d76ecd38fa87f572",
+        "metadata/component-inputs.json": "91160b5a029862e7f7587434a9c70864ab768765e3f5461f3e872453cb34221c"
+      }
+    },
+    "iv": {
+      "init": "PASS",
+      "copy": "PASS",
+      "abort": "PASS",
+      "check": "PASS",
+      "protected-check": "PASS",
+      "refusals": "PASS",
+      "guards": "PASS",
+      "core": "PASS",
+      "admin": "PASS",
+      "versions": "PASS",
+      "recorded_input_files_checked": 510,
+      "native_inputs_sha256": {
+        "src/bios/bios.mac": "3edb74aeaedde0f59e9f2eeefccaa9aedc9c27102b5ba4e90e89171050bffe0f",
+        "src/platform/kaypro/biosplat.inc": "5ccfa4ba739d7ba97cc9c0ba4ca1b55079c11d4cac49690a8e17e88198234f3c",
+        "src/platform/kaypro/recordio.inc": "02d4ccb961e1638c9fe7b37da8296a8bd518c8c1c3cf9df0cb4a35b6562c66d0",
+        "src/platform/kaypro/disk.mac": "b4af3e5fc16c1930636e12fdc87f6912f28c120c789cb0c8b33f92d1ffaf2ea3",
+        "src/platform/kaypro/fdc.inc": "f4efca05453735985b166040fbb66e52c0a78cadc7c927952e6f47e205f48c81",
+        "src/platform/kaypro/dup.inc": "2b7918c197eeab1da3ffff742997887df52317167244ccbfa95addcf67d52aed",
+        "tools/build_kaypro.py": "8a11f84544f9df76325984e2ac4b184190a5eb183a2f236dc7a431ce6c6a8579",
+        "tools/build_kaypro_dup.py": "7416c8e4514f2672615e91977e12c48768622e4c14de1929d76ecd38fa87f572",
+        "metadata/component-inputs.json": "91160b5a029862e7f7587434a9c70864ab768765e3f5461f3e872453cb34221c"
+      }
+    }
+  },
+  "qualifiers_sha256": {
+    "test_kaypro_disks.py": "d261ea58b4303c9e50511668d1f2a7dc1b646736a9a3c1bc8d2b5ba753cfa21c",
+    "test_kaypro_format_capability.py": "c3dae7cbecd19e4b2459570af58ce38a26eec1381202e7b38816098bb6384b7b",
+    "test_kaypro_system.py": "7e0325452539ab36b58bc4d8dc350f6fc0b4bc99b98ad15677479200ab6ef448",
+    "test_kaypro_admin.py": "e7f5122d18150d40bdfc5c4dadbc88514a930272795d44ca55d76da53860216b",
+    "test_kaypro_version_reuse.py": "759e97464033ae7006f748e93c66727848224ae1d3e29af825dab803a045dbe3"
+  }
+}

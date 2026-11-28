@@ -180,6 +180,8 @@ def compile_image(assembler):
                                      assembler,inline_cache=True)
         files.append((personality+'.RSX',carrier));display_reports[personality]=report
     (out/'display-reports.json').write_text(json.dumps(display_reports,indent=2)+'\n')
+    from build_kaypro_dup import build as build_dup
+    files.append(('DUP.COM',build_dup(assembler,util,target='kaypro',identity_state='development')))
     from build_kaypro_install import build as build_installer
     files.append(build_installer(component,payload,files,bs,sides))
     (out/'diskdefs').write_text(diskdefs(sides))

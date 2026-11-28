@@ -1,0 +1,10 @@
+diskdef bettercpm-kaypro
+ seclen 512
+ tracks 40
+ sectrk 10
+ blocksize 1024
+ maxdir 64
+ skew 0
+ boottrk 5
+ os 2.2
+end

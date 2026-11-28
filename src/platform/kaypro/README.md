@@ -64,6 +64,10 @@ bounded waits and leaves the FCB/NMI overlap at 0066H untouched. It preserves
 caller interrupt state. Reads stage before changing DMA; writes first read the
 physical sector, replace one quarter, then write it through. Drive head
 positions are cached independently, restoring on first use or a failed seek.
+Read completion checks not-ready, record-not-found, CRC and lost-data status;
+the write-protection/record-type bits do not make a successful read fail.
+Writes retain write-fault and write-protection checks. This permits reading
+write-protected media with the supplied controller.
 
 ## Emulator correction
 
@@ -171,7 +175,7 @@ power/physical hardware failure is not covered by the emulator acceptance.
 ## Scope and remaining work
 
 The engineering System Disk includes the checked CCP/CPX, caches,
-CONFIG/PDSCONF, SYSGEN, STAT, PATH/NDR, batch support, RSX/ECHO, native
+CONFIG/PDSCONF, SYSGEN, DUP, STAT, PATH/NDR, batch support, RSX/ECHO, native
 ADM3A/VT52/ANSI and qualification probes. The same build produces separate data
 utility disks from the canonical portable utility builders: three SS disks
 or two DS disks. Runtime companions stay with HELP and NOAH. Each disk is
@@ -190,10 +194,56 @@ acceptance covers HELP frames, binary PIP/COMPARE/MD5SUM, NOAH archive and
 PATH-overlay operations, ERA, SUBMIT, and TIME's missing-provider result;
 identification alone does not qualify all commands or options.
 
-DUP/SYSBUILD, physical formatting, cross-format interchange, broader
-utility/terminal qualification, final startup/sign-on defaults, corresponding
+Physical formatting, cross-format interchange, broader utility/terminal
+qualification, final startup/sign-on defaults, corresponding
 source/license companions and release packaging remain separate work.
 No new geometry is advertised as writable.
+
+`SYSBUILD` is not shipped: the common checked-build implementation refuses
+native packaging before its component walk. The checked host builder creates
+the initial system, and native `SYSGEN B:` creates another installed system.
+
+## Native disk utilities
+
+The System Disk includes the matching `DUP.COM`. Both profiles use the common
+disk walker with a fixed Kaypro adapter. The adapter checks the resident's
+exact private identity before accessing private BIOS context fields, and
+restores drive/DMA/track/sector around each complete BIOS record operation.
+The public BIOS descriptor exposes its existing 512-byte staging buffer for
+the walker's read cache; it advertises no physical formatter.
+
+```text
+DUP /INIT B:
+DUP /COPY A: B:
+DUP /CHECK B:
+DUP /H
+```
+
+`/INIT B:` requires current A0: and matching, already formatted media. It
+reads the last logical record and the entire directory before confirmation,
+invalidates and verifies the boot record first, then empties and independently
+read-verifies all sixteen directory records. It retains old file data and is
+neither a physical format nor a secure erase. An initialized disk can be used
+as the empty target for `SYSGEN B:`.
+
+`/COPY A: B:` copies and verifies the full native disk, including system and
+free sectors. The destination boot record remains zero until all surfaces
+have been verified, then the original boot record is written and independently
+read back. An interrupted copy leaves the destination unbootable. Drive A:
+is protected from destructive operations. `/CHECK A:` or `/CHECK B:` reads
+every surface without writing; it can run with ANSI loaded.
+
+Physical `/FORMAT` is refused. In this installed VirtualKaypro revision,
+`SectorFloppyImage.writeData` accepts but discards WRITE TRACK bytes. The
+unmodified archived source recompiles byte-for-byte to the installed class;
+`tools/test_kaypro_format_capability.py` reproduces that identification.
+No physical-format acceptance is claimed for this backend or real hardware.
+
+Run `tools/test_kaypro_disks.py --image-dir IMAGE --output FRESH_DIRECTORY`
+for initialization, whole-disk cloning/cold boot, interruption, read-only
+checking, declined confirmations, missing/write-protected media and binding/
+current-location refusal checks. All mutations use disposable copies.
+See [disk utility evidence](../../../docs/engineering/evidence/2026-11-29-kaypro-disks/README.md).
 
 See [configuration/install evidence](../../../docs/engineering/evidence/2026-11-28-kaypro-admin/README.md)
 for the retained two-model administration checks.

@@ -1,0 +1,24 @@
+                                                                                
+A0> USER 1                                                                      
+                                                                                
+A1> A0:DUP /INIT B:                                                             
+Initialize B: only from A0:.                                                    
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

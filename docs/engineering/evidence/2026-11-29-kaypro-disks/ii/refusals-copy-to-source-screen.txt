@@ -1,0 +1,24 @@
+                                                                                
+A0> DUP /COPY B: A:                                                             
+                                                                                
+Usage: DUP [/INIT B: | /COPY A: B: | /CHECK A: | /VER]                          
+                                                                                
+A0>                                                                             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

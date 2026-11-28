@@ -151,6 +151,15 @@ KP_XEND:
         CALL KP_IDLE
         JR NZ,KP_IOBAD
         IN A,(KP_FCMD)
+        LD B,A
+        LD A,(KP_COMMAND)
+        CP 080H
+        LD A,B
+        JR NZ,KP_WSTATUS
+        AND 09CH                     ; read: not ready, RNF, CRC, lost data
+        RET Z                        ; ignore record type / unused WP bit
+        JR KP_IOBAD
+KP_WSTATUS:
         AND 0FCH
         RET Z
 KP_IOBAD:

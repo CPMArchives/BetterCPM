@@ -44,8 +44,11 @@ native utility data disks are generated from the common portable builders.
 
 See [administration evidence](evidence/2026-11-28-kaypro-admin/README.md) for
 configuration persistence and installation checks. Earlier bring-up evidence
-retains its original narrower scope. Full utility, terminal, formatting and
-release qualification remain pending.
+retains its original narrower scope. DUP now supports logical initialization
+of preformatted B: media, verified A:-to-B: cloning with the boot record
+committed last, and read-only checks. Physical formatting is refused because
+the installed sector-image backend discards WRITE TRACK data. Broader utility,
+terminal, cross-format and release qualification remain pending.
 
 See [implementation and reproduction](../../src/platform/kaypro/README.md)
 and [common-core evidence](evidence/2026-11-28-kaypro-core/README.md).
@@ -55,3 +58,6 @@ for the next engineering milestone.
 
 See [ANSI comparison and integrated checks](evidence/2026-11-28-kaypro-ansi/README.md)
 for the native ANSI extension and current image cohort.
+
+See [native disk utility checks](evidence/2026-11-29-kaypro-disks/README.md)
+for the subsequent image cohort and physical-format capability limit.
