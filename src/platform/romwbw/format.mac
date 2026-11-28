@@ -1,0 +1,177 @@
+; Fixed hd512 directory initialization; boot A is always protected.
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        ASEG
+        ORG 0100H
+        LD SP,01F00H
+        CALL U_CHECK
+        LD HL,(6)
+        LD DE,03400H
+        OR A
+        SBC HL,DE
+        JP C,FM_FAIL
+        LD E,255
+        LD C,32
+        CALL 5
+        OR A
+        JP NZ,FM_USAGE
+        LD A,(80H)
+        LD E,A
+        LD D,0
+        LD HL,81H
+        ADD HL,DE
+        LD (HL),0
+        LD HL,81H
+        CALL FM_SPACE
+        LD A,(HL)
+        CP 'B'
+        JP C,FM_USAGE
+        CP 'E'
+        JP NC,FM_USAGE
+        LD (FM_CHAR),A
+        SUB 'A'
+        LD (FM_DRIVE),A
+        INC HL
+        LD A,(HL)
+        CP ':'
+        JP NZ,FM_USAGE
+        INC HL
+        CALL FM_SPACE
+        LD A,(HL)
+        OR A
+        JP NZ,FM_USAGE
+        CALL FM_BOUND
+        LD A,(U_REQ+1)
+        LD (FM_UNIT),A
+        LD DE,FM_PROMPT
+        CALL U_PUTS
+        LD A,(FM_CHAR)
+        CALL U_PUTC
+        LD DE,FM_ASK
+        CALL U_PUTS
+        LD DE,FM_INPUT
+        LD C,10
+        CALL 5
+        CALL U_CRLF
+        LD A,(FM_INPUT+1)
+        CP 2
+        JP NZ,FM_CANCEL
+        LD A,(FM_INPUT+2)
+        LD B,A
+        LD A,(FM_CHAR)
+        CP B
+        JP NZ,FM_CANCEL
+        LD A,(FM_INPUT+3)
+        CP ':'
+        JP NZ,FM_CANCEL
+        ; Revalidate after confirmation; reset BDOS contexts before raw writes.
+        CALL FM_BOUND
+        LD A,(FM_UNIT)
+        LD B,A
+        LD A,(U_REQ+1)
+        CP B
+        JP NZ,FM_FAIL
+        LD C,13
+        CALL 5
+        LD HL,03000H
+        LD DE,03001H
+        LD BC,511
+        LD (HL),0
+        LDIR
+        LD HL,2
+        LD (U_LBA),HL
+        CALL FM_WRITE                 ; nonbootable before directory destruction
+        LD HL,03000H
+        LD DE,03001H
+        LD BC,511
+        LD (HL),0E5H
+        LDIR
+        LD HL,256
+        LD (U_LBA),HL
+FM_NEXT:
+        CALL FM_WRITE
+        LD HL,(U_LBA)
+        INC HL
+        LD (U_LBA),HL
+        LD DE,288
+        OR A
+        SBC HL,DE
+        JR NZ,FM_NEXT
+        LD C,13
+        CALL 5
+        LD DE,FM_OK
+        CALL U_PUTS
+        JP 0
+FM_BOUND:
+        LD A,(FM_DRIVE)
+        LD (U_REQ),A
+        CALL U_GET
+        JP NZ,FM_FAIL
+        LD A,(U_REQ+1)
+        CP 255
+        JP Z,FM_FAIL
+        LD B,A
+        LD A,(U_BOOT)
+        CP B
+        JP Z,FM_FAIL
+        RET
+FM_WRITE:
+        LD A,(FM_UNIT)
+        LD C,A
+        LD B,014H
+        LD HL,03000H
+        CALL U_IO
+        JP NZ,FM_FAIL
+        LD A,(FM_UNIT)
+        LD C,A
+        LD B,013H
+        LD HL,03200H
+        CALL U_IO
+        JP NZ,FM_FAIL
+        LD HL,03000H
+        LD DE,03200H
+        LD BC,512
+FM_CMP:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,FM_FAIL
+        INC HL
+        INC DE
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,FM_CMP
+        RET
+FM_SPACE:
+        LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        JR FM_SPACE
+FM_CANCEL:
+        LD DE,FM_NO
+        CALL U_PUTS
+        JP 0
+FM_FAIL:
+        LD C,13
+        CALL 5
+        LD DE,FM_ERR
+        CALL U_PUTS
+        JP 0
+FM_USAGE:
+        LD DE,FM_HELP
+        CALL U_PUTS
+        JP 0
+FM_DRIVE: DB 0
+FM_UNIT: DB 0
+FM_CHAR: DB 0
+FM_INPUT: DB 16,0
+        DS 17
+FM_PROMPT: DB 'FORMAT erases every user area on drive ', '$'
+FM_ASK: DB ':',13,10,'Type that drive and colon to confirm: $'
+FM_NO: DB 'FORMAT cancelled; disk unchanged.',13,10,'$'
+FM_ERR: DB 'FORMAT failed; no verified empty disk.',13,10,'$'
+FM_HELP: DB 'FORMAT B: | C: | D:  User 0; bound hd512 target. A: protected.',13,10,'$'
+FM_OK: DB 'ROMWBW FORMAT PASS',13,10,'$'
+        INCLUDE utility.inc
+        END

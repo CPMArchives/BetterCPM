@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checks": [
+    "factory host package admitted",
+    "BCSY 2/2 default envelope byte parity",
+    "host rejects all twelve damaged/foreign packages",
+    "native export captures edited startup, saved IOBYTE and drive bindings exactly",
+    "existing package export refused without disk changes",
+    "native import restores exact reserved surface with B/C/D reset to unbound",
+    "imported disk cold-boots, runs saved startup/transient/RSX and retains 56 KiB TPA",
+    "native rejects header-crc before target writes",
+    "native rejects payload-crc before target writes",
+    "native rejects foreign-identity before target writes",
+    "native rejects binding before target writes",
+    "native rejects resealed-kernel before target writes",
+    "native rejects config-checksum before target writes",
+    "native rejects startup-checksum before target writes",
+    "native rejects startup-mirror before target writes",
+    "native rejects header-reserved before target writes",
+    "native rejects invalid-pds before target writes",
+    "native rejects truncated before target writes",
+    "native rejects extra-record before target writes"
+  ],
+  "source_image_sha256": "399b59d333afbf285a4f3426a2ce25040fb57f58f1afc61610caae14a6462653",
+  "simulator_sha256": "27ae94f295c2d6d0ef3b0ab56aaba0dbb5fa882100943e75eb3f83d2a061fc2e",
+  "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "package_sha256": "aad632ae82cb576188cee83110d4cf763438775ac97d967eaab1f83ccfb2ecd6"
+}

@@ -8,29 +8,34 @@ import argparse,binascii,hashlib,json,struct
 SIZE=160*128
 
 def crc(data):return binascii.crc_hqx(data,0xffff)
-def normalize(payload,masks):
+def normalize(payload,masks,*,size=SIZE):
     b=bytearray(payload)
-    if len(b)!=SIZE:raise ValueError('payload length')
+    if len(b)!=size:raise ValueError('payload length')
     for start,n in masks:
         if not 0<=start<=len(b)-n:raise ValueError('mask outside payload')
         b[start:start+n]=bytes(n)
     return bytes(b)
 
 def make(payload,contract):
-    if crc(normalize(payload,contract['masks']))!=contract['normalized_crc']:raise ValueError('mixed/corrupt system payload')
-    h=bytearray(128);h[:10]=b'BCSY\2\2'+struct.pack('<HH',160,contract['system_base'])
+    size=contract.get('payload_bytes',SIZE)
+    tag=bytes(contract.get('format_tag',(2,2)))
+    if len(tag)!=2 or size%128 or not 0<size//128<=65535:raise ValueError('package contract shape')
+    if crc(normalize(payload,contract['masks'],size=size))!=contract['normalized_crc']:raise ValueError('mixed/corrupt system payload')
+    h=bytearray(128);h[:10]=b'BCSY'+tag+struct.pack('<HH',size//128,contract['system_base'])
     pos=contract['a_binding_offset'];h[16:80]=payload[pos:pos+64]
     h[80:96]=bytes.fromhex(contract['compatibility_id']);struct.pack_into('<H',h,96,crc(payload))
     struct.pack_into('<H',h,126,crc(h[:126]));return bytes(h)+payload
 
 def validate(package,contract):
-    if len(package)!=SIZE+128:raise ValueError('package length')
+    size=contract.get('payload_bytes',SIZE)
+    tag=bytes(contract.get('format_tag',(2,2)))
+    if len(package)!=size+128:raise ValueError('package length')
     h,p=package[:128],package[128:]
-    if h[:10]!=b'BCSY\2\2'+struct.pack('<HH',160,contract['system_base']):raise ValueError('package format/profile')
+    if h[:10]!=b'BCSY'+tag+struct.pack('<HH',size//128,contract['system_base']):raise ValueError('package format/profile')
     if h[80:96]!=bytes.fromhex(contract['compatibility_id']):raise ValueError('package identity')
     if crc(h[:126])!=int.from_bytes(h[126:128],'little'):raise ValueError('header CRC')
     if crc(p)!=int.from_bytes(h[96:98],'little'):raise ValueError('payload CRC')
-    if crc(normalize(p,contract['masks']))!=contract['normalized_crc']:raise ValueError('mixed/corrupt system payload')
+    if crc(normalize(p,contract['masks'],size=size))!=contract['normalized_crc']:raise ValueError('mixed/corrupt system payload')
     if h[16:80]!=p[contract['a_binding_offset']:contract['a_binding_offset']+64]:raise ValueError('header binding mismatch')
     return True
 
