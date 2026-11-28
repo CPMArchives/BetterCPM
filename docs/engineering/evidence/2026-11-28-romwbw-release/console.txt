@@ -1,0 +1,1684 @@
+[DISK] Validated disk0: <workspace>/build/romwbw-release-final-05-accept/console/system.img (8519680 bytes)
+[DISK] Validated disk1: <workspace>/build/romwbw-release-final-05-accept/console/console.img (8519680 bytes)
+CPU mode: Z80
+RomWBW mode: 512KB ROM + 512KB RAM, bank switching enabled
+Auto-boot: configured NVRAM for '2' (this run only)
+Console escape: none - every key goes to the guest (sim> unreachable)
+Instruction limit: 8000000000 - the run stops there with exit status 124 (--max-instructions=0 for none)
+RomWBW v3.5.1 (from <workspace>/build/romwbw-release-emulator/emu_avw.rom)
+Starting execution at 0x0000 in ROM bank 0
+
+
+RetroBrew SBC [SBC_simh_std] Boot Loader
+NV Switches Found
+
+
+AutoBoot in 0 Seconds (<esc> aborts, <enter> now)...
+
+
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+A0>
+A0> _
+A0>
+A0> C_
+A0> C
+A0> CO_
+A0> CO
+A0> CON_
+A0> CON
+A0> CONF_
+A0> CONF
+A0> CONFI_
+A0> CONFI
+A0> CONFIG_
+A0> CONFIG
+A0> CONFIG _
+A0> CONFIG
+A0> CONFIG /_
+A0> CONFIG /
+A0> CONFIG /L_
+A0> CONFIG /L
+A0> CONFIG /LO_
+A0> CONFIG /LO
+A0> CONFIG /LOG_
+A0> CONFIG /LOG
+A0> CONFIG /LOGI_
+A0> CONFIG /LOGI
+A0> CONFIG /LOGIC_
+A0> CONFIG /LOGIC
+A0> CONFIG /LOGICA_
+A0> CONFIG /LOGICA
+A0> CONFIG /LOGICAL_
+A0> CONFIG /LOGICAL
+A0> CONFIG /LOGICAL=_
+A0> CONFIG /LOGICAL=
+A0> CONFIG /LOGICAL=B_
+A0> CONFIG /LOGICAL=B
+A0> CONFIG /LOGICAL=B _
+A0> CONFIG /LOGICAL=B
+A0> CONFIG /LOGICAL=B /_
+A0> CONFIG /LOGICAL=B /
+A0> CONFIG /LOGICAL=B /U_
+A0> CONFIG /LOGICAL=B /U
+A0> CONFIG /LOGICAL=B /UN_
+A0> CONFIG /LOGICAL=B /UN
+A0> CONFIG /LOGICAL=B /UNI_
+A0> CONFIG /LOGICAL=B /UNI
+A0> CONFIG /LOGICAL=B /UNIT_
+A0> CONFIG /LOGICAL=B /UNIT
+A0> CONFIG /LOGICAL=B /UNIT=_
+A0> CONFIG /LOGICAL=B /UNIT=
+A0> CONFIG /LOGICAL=B /UNIT=3_
+A0> CONFIG /LOGICAL=B /UNIT=3
+A0> CONFIG /LOGICAL=B /UNIT=3
+B: binding updated.
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 2
+B: HBIOS unit 3
+C: unbound
+D: unbound
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /008_
+A0> B:CONSTEST /008
+A0> B:CONSTEST /0083_
+A0> B:CONSTEST /0083
+A0> B:CONSTEST /0083
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0083: Function 6 ready-input result
+Press K now:
+OBSERVED: return A=4B
+EXPECTED: A=4B (K).
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0083  P  R  Operator confirmed ready Function 6 returned input byte
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /008_
+A0> B:CONSTEST /008
+A0> B:CONSTEST /0084_
+A0> B:CONSTEST /0084
+A0> B:CONSTEST /0084
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0084: Function 6 input is unadorned
+Press U; nothing should appear between these brackets: []
+OBSERVED: return A=55
+EXPECTED: empty brackets and A=55 (U).
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0084  P  R  Operator confirmed Function 6 input had no echo or editing
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /008_
+A0> B:CONSTEST /008
+A0> B:CONSTEST /0085_
+A0> B:CONSTEST /0085
+A0> B:CONSTEST /0085
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0085: Function 11 not-ready result
+Press any key to start with an empty input queue:
+
+OBSERVED: return A=00
+EXPECTED: A=00.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0085  P  R  Operator confirmed Function 11 not-ready result A=00
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0092_
+A0> B:CONSTEST /0092
+A0> B:CONSTEST /0092
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0092: Function 1 blocks for input
+Wait briefly, then press B: B
+OBSERVED: return A=42
+EXPECTED: call waited and returned A=42 (B).
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0092  P  R  Operator confirmed Function 1 blocked until input
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0093_
+A0> B:CONSTEST /0093
+A0> B:CONSTEST /0093
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0093: Function 1 result character
+Press R now: R
+OBSERVED: return A=52
+EXPECTED: A=52 (R).
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0093  P  R  Operator confirmed Function 1 returned input character
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0094_
+A0> B:CONSTEST /0094
+A0> B:CONSTEST /0094
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0094: Function 1 echoes graphic input
+Press G; it should appear between brackets: [G]
+OBSERVED: return A=47
+EXPECTED: [G] and A=47.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0094  P  R  Operator confirmed Function 1 echoed graphic input
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0095_
+A0> B:CONSTEST /0095
+A0> B:CONSTEST /0095
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0095: Function 1 echoes CR
+Press Enter; cursor should return to column zero:
+
+OBSERVED: return A=0D
+EXPECTED: CR was echoed and A=0D.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0095  P  R  Operator confirmed Function 1 echoed CR
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0096_
+A0> B:CONSTEST /0096
+A0> B:CONSTEST /0096
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0096: Function 1 echoes LF
+Press Ctrl-J; cursor should advance one line:
+
+OBSERVED: return A=0A
+EXPECTED: LF was echoed and A=0A.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0096  P  R  Operator confirmed Function 1 echoed LF
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0097_
+A0> B:CONSTEST /0097
+A0> B:CONSTEST /0097
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0097: Function 1 echoes backspace
+After ABC, press Backspace; X should overwrite C:
+ABCX
+EXPECTED: display ends as ABX.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0097  P  R  Operator confirmed Function 1 echoed backspace
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0098_
+A0> B:CONSTEST /0098
+A0> B:CONSTEST /0098
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0098: Function 1 expands TAB
+After A, press TAB; B should land at next tab stop:
+A       B
+EXPECTED: TAB was expanded to the next eight-column stop.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0098  P  R  Operator confirmed Function 1 expanded TAB
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /00_
+A0> B:CONSTEST /00
+A0> B:CONSTEST /009_
+A0> B:CONSTEST /009
+A0> B:CONSTEST /0099_
+A0> B:CONSTEST /0099
+A0> B:CONSTEST /0099
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0099: ordinary control is not echoed
+Press Ctrl-A; nothing should appear between brackets: []
+OBSERVED: return A=01
+EXPECTED: empty brackets and A=01.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0099  P  R  Operator confirmed ordinary control was not echoed
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0100_
+A0> B:CONSTEST /0100
+A0> B:CONSTEST /0100
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0100: Function 1 shares formatted column state
+After A, press TAB; B should use the shared next tab stop:
+A       B
+EXPECTED: Function 1 TAB used the column established by Function 9.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0100  P  R  Operator confirmed Function 1 shared formatted state
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0101_
+A0> B:CONSTEST /0101
+A0> B:CONSTEST /0101
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0101: Function 1 scrolling control
+Press Ctrl-S, then Ctrl-Q, then X.
+The input call must pause until resumed and finally return X: X
+OBSERVED: final return A=58
+EXPECTED: pause/resume occurred and A=58 (X).
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0101  P  R  Operator confirmed Function 1 honored scrolling control
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0104_
+A0> B:CONSTEST /0104
+A0> B:CONSTEST /0104
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0104: DRI retained Function 11 input
+Press K once. Function 11 must detect it; Function 1 must consume it: K
+OBSERVED: Function 1 returned A=4B
+EXPECTED: K echoed once and A=4B.
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0104  P  X  DRI-CONSOLE: retained input consumed
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0106_
+A0> B:CONSTEST /0106
+A0> B:CONSTEST /0106
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0106: Function 10 selector/buffer
+Type AB then Enter. Expect count 02 and data [AB]: AB
+
+OBSERVED: count=02; data=[AB]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0106  P  R  Operator confirmed Function 10 used DE buffer
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0107_
+A0> B:CONSTEST /0107
+A0> B:CONSTEST /0107
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0107: Function 10 maximum byte
+Maximum is 1. Type Z only; call must return without Enter: Z
+
+OBSERVED: count=01; data=[Z]
+
+Maximum is now 255. Type Q then Enter.
+Expect count 01 and data [Q]: Q
+
+OBSERVED: count=01; data=[Q]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0107  P  R  Operator confirmed maximum-byte capacity termination
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0108_
+A0> B:CONSTEST /0108
+A0> B:CONSTEST /0108
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0108: Function 10 returned count
+Type ABC then Enter. Expect count 03: ABC
+
+OBSERVED: count=03; data=[ABC]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0108  P  R  Operator confirmed returned count byte
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /010_
+A0> B:CONSTEST /010
+A0> B:CONSTEST /0109_
+A0> B:CONSTEST /0109
+A0> B:CONSTEST /0109
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0109: Function 10 data location
+Type XYZ then Enter. Expect data [XYZ] at buffer+2: XYZ
+
+OBSERVED: count=03; data=[XYZ]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0109  P  R  Operator confirmed returned data at buffer+2
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0111_
+A0> B:CONSTEST /0111
+A0> B:CONSTEST /0111
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0111: CR termination
+Type AB then Enter. Expect count 02/data [AB], no CR stored: AB
+
+OBSERVED: count=02; data=[AB]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0111  P  R  CR ended input; terminator excluded
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0112_
+A0> B:CONSTEST /0112
+A0> B:CONSTEST /0112
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0112: LF termination
+Type AB then Ctrl-J. Expect count 02/data [AB], no LF stored: AB
+
+OBSERVED: count=02; data=[AB]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0112  P  R  Operator confirmed LF terminated and was excluded
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0113_
+A0> B:CONSTEST /0113
+A0> B:CONSTEST /0113
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0113: capacity termination
+Maximum is 1. Type Z only; no additional character is required: Z
+
+OBSERVED: count=01; data=[Z]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0113  P  R  Buffer capacity ended input
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0114_
+A0> B:CONSTEST /0114
+A0> B:CONSTEST /0114
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0114: ordinary input storage/echo
+Type M then Enter. Expect M echoed, count 01, data [M]: M
+
+OBSERVED: count=01; data=[M]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0114  P  R  Operator confirmed ordinary input stored and echoed
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0115_
+A0> B:CONSTEST /0115
+A0> B:CONSTEST /0115
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0115: backspace editing
+Type AB, Backspace, C, Enter. Expect count 02/data [AC]: AB C
+
+OBSERVED: count=02; data=[AC]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0115  P  R  Operator confirmed backspace removed prior character
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0116_
+A0> B:CONSTEST /0116
+A0> B:CONSTEST /0116
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0116: DEL editing
+This requires byte 7Fh, not Backspace (08h).
+Can this keyboard send ASCII DEL (7Fh)? (Y/U; U=untested) Y
+Type AB, DEL, C, Enter. Expect count 02/data [AC]: AB C
+
+OBSERVED: count=02; data=[AC]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0116  P  R  DEL removed preceding character
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0117_
+A0> B:CONSTEST /0117
+A0> B:CONSTEST /0117
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0117: initial Ctrl-C warm restart
+At the empty input line press Ctrl-C.
+PASS means CP/M returns directly to the CCP; no PASS row follows.
+Press any key to start the test:
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0118_
+A0> B:CONSTEST /0118
+A0> B:CONSTEST /0118
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0118: Ctrl-E line continuation
+Type AB, Ctrl-E, CD, Enter. Expect new line and data [ABCD]: AB
+CD
+
+OBSERVED: count=04; data=[ABCD]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0118  P  R  Operator confirmed Ctrl-E continued logical line
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /011_
+A0> B:CONSTEST /011
+A0> B:CONSTEST /0119_
+A0> B:CONSTEST /0119
+A0> B:CONSTEST /0119
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0119: Ctrl-R redisplay
+Type AB, Ctrl-R, CD, Enter. Expect redisplay and data [ABCD]: AB#
+ABCD
+
+OBSERVED: count=04; data=[ABCD]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0119  P  R  Operator confirmed Ctrl-R redisplayed retained line
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /012_
+A0> B:CONSTEST /012
+A0> B:CONSTEST /0120_
+A0> B:CONSTEST /0120
+A0> B:CONSTEST /0120
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0120: Ctrl-U line deletion
+Type AB, Ctrl-U, CD, Enter. Expect new line and data [CD]: AB#
+CD
+
+OBSERVED: count=02; data=[CD]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0120  P  R  Operator confirmed Ctrl-U discarded current line
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /012_
+A0> B:CONSTEST /012
+A0> B:CONSTEST /0121_
+A0> B:CONSTEST /0121
+A0> B:CONSTEST /0121
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0121: Ctrl-X line deletion
+Type AB, Ctrl-X, CD, Enter. Expect erased line and data [CD]: AB  CD
+
+OBSERVED: count=02; data=[CD]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0121  P  R  Operator confirmed Ctrl-X discarded current line
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>
+A0> B_
+A0> B
+A0> B:_
+A0> B:
+A0> B:C_
+A0> B:C
+A0> B:CO_
+A0> B:CO
+A0> B:CON_
+A0> B:CON
+A0> B:CONS_
+A0> B:CONS
+A0> B:CONST_
+A0> B:CONST
+A0> B:CONSTE_
+A0> B:CONSTE
+A0> B:CONSTES_
+A0> B:CONSTES
+A0> B:CONSTEST_
+A0> B:CONSTEST
+A0> B:CONSTEST _
+A0> B:CONSTEST
+A0> B:CONSTEST /_
+A0> B:CONSTEST /
+A0> B:CONSTEST /0_
+A0> B:CONSTEST /0
+A0> B:CONSTEST /01_
+A0> B:CONSTEST /01
+A0> B:CONSTEST /012_
+A0> B:CONSTEST /012
+A0> B:CONSTEST /0122_
+A0> B:CONSTEST /0122
+A0> B:CONSTEST /0122
+
+STATUS: P=Pass F=Fail -=Not-run O=Observed
+CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile
+
+ITEM  S  C  OBSERVED
+----  -  -  ----------------------------------------------------------
+
+Probe 0122: starting-column-relative editing
+Type AB, Backspace, C, Enter. Editing must respect this prompt column.
+Expect count 02/data [AC]: AB C
+
+OBSERVED: count=02; data=[AC]
+Do OBSERVED and EXPECTED match? (Y/N; no Enter) Y
+0122  P  R  Operator confirmed editing used starting column
+
+Summary: 1 pass, 0 fail, 0 error, 0 observations
+Details: CONSTEST /NNNN:REPORT   Help: CONSTEST /HELP
+
+A0>
+A0> _
+A0>

@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "system_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "simulator_sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
+  "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "gates": {
+    "system": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "system/result.json",
+      "reused_receipt_sha256": "92495525b80cafadd998d5d006431f53d8305113ada7db90de2c7a3362434238"
+    },
+    "config": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "config/result.json",
+      "reused_receipt_sha256": "8712079e2d0447884cf41d9294234af83fe08e04bda510f03ec849f8489decbc"
+    },
+    "format": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "format/result.json",
+      "reused_receipt_sha256": "dfa31af716d1cf6fc4b5a5b6ea2a6be985bfeb451408b1fa4577d07ae7ada3c1"
+    },
+    "package-io": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "package-io/result.json",
+      "reused_receipt_sha256": "3d3ce76b92b417eec6df80503830da53205b5a9657c0301ffdf321b7d5c56bd7"
+    },
+    "mappings": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "mappings/result.json",
+      "reused_receipt_sha256": "b4f3da26cec73a27cb9cceef3c613c7699462eb53ecd208d64090840759f2924"
+    },
+    "utilities": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "utilities/result.json",
+      "reused_receipt_sha256": "8a5751aa86472bad8787fd58f6dbbce73d99507d60bb1431a3515df762d41a9a"
+    },
+    "install": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "install/result.json"
+    },
+    "packages": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "packages/result.json",
+      "reused_receipt_sha256": "643dde79993e290f043ddcbf64b99c2d42b58a16dc77a2fd726f9a2963c6def5"
+    },
+    "portable": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "portable/result.json",
+      "reused_receipt_sha256": "faf757d8623473adad8bc6bd213cd8739b1cff7c577aee711b3c5bd9e27cfe86"
+    },
+    "console": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "console/result.json",
+      "reused_receipt_sha256": "64c859739208fa1f356f19f1343ebcc420f424a547a54d7d5181d8f055bc45b1"
+    },
+    "utility-bounds": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "utility-bounds/result.json",
+      "reused_receipt_sha256": "5ba2cabef59386eacc92bc580a618d9debf8748ba74b2100c9b7f633d0677cc7"
+    },
+    "display": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "display/result.json",
+      "reused_receipt_sha256": "8c4765a9bd0b03490b8f679c0fd144741ed5604906de3216154f767e46d9462a"
+    },
+    "compatibility": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "compatibility/result.json",
+      "reused_receipt_sha256": "c0b47abce2ea19b67cb10c5795757891e0ba892f64730a23fdf46b1aadc7212a"
+    }
+  },
+  "reuse": {
+    "original_candidate": "romwbw-release-final-05",
+    "reason": "Only private fault-probe staging in install runner changed. Native image and host are byte-identical; every other source input is unchanged.",
+    "changed_input": "tools/test_romwbw_install.py"
+  }
+}

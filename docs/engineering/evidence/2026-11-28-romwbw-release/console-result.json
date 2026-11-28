@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "system_sha256": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+  "cards": [
+    {
+      "card": "0083",
+      "status": "PASS",
+      "keys_hex": [
+        "4b"
+      ]
+    },
+    {
+      "card": "0084",
+      "status": "PASS",
+      "keys_hex": [
+        "55"
+      ]
+    },
+    {
+      "card": "0085",
+      "status": "PASS",
+      "keys_hex": [
+        "4b"
+      ]
+    },
+    {
+      "card": "0092",
+      "status": "PASS",
+      "keys_hex": [
+        "42"
+      ]
+    },
+    {
+      "card": "0093",
+      "status": "PASS",
+      "keys_hex": [
+        "52"
+      ]
+    },
+    {
+      "card": "0094",
+      "status": "PASS",
+      "keys_hex": [
+        "47"
+      ]
+    },
+    {
+      "card": "0095",
+      "status": "PASS",
+      "keys_hex": [
+        "0d"
+      ]
+    },
+    {
+      "card": "0096",
+      "status": "PASS",
+      "keys_hex": [
+        "0a"
+      ]
+    },
+    {
+      "card": "0097",
+      "status": "PASS",
+      "keys_hex": [
+        "08"
+      ]
+    },
+    {
+      "card": "0098",
+      "status": "PASS",
+      "keys_hex": [
+        "09"
+      ]
+    },
+    {
+      "card": "0099",
+      "status": "PASS",
+      "keys_hex": [
+        "01"
+      ]
+    },
+    {
+      "card": "0100",
+      "status": "PASS",
+      "keys_hex": [
+        "09"
+      ]
+    },
+    {
+      "card": "0101",
+      "status": "PASS",
+      "keys_hex": [
+        "131158"
+      ]
+    },
+    {
+      "card": "0104",
+      "status": "PASS",
+      "keys_hex": [
+        "4b"
+      ]
+    },
+    {
+      "card": "0106",
+      "status": "PASS",
+      "keys_hex": [
+        "41420d"
+      ]
+    },
+    {
+      "card": "0107",
+      "status": "PASS",
+      "keys_hex": [
+        "5a",
+        "510d"
+      ]
+    },
+    {
+      "card": "0108",
+      "status": "PASS",
+      "keys_hex": [
+        "4142430d"
+      ]
+    },
+    {
+      "card": "0109",
+      "status": "PASS",
+      "keys_hex": [
+        "58595a0d"
+      ]
+    },
+    {
+      "card": "0111",
+      "status": "PASS",
+      "keys_hex": [
+        "41420d"
+      ]
+    },
+    {
+      "card": "0112",
+      "status": "PASS",
+      "keys_hex": [
+        "41420a"
+      ]
+    },
+    {
+      "card": "0113",
+      "status": "PASS",
+      "keys_hex": [
+        "5a"
+      ]
+    },
+    {
+      "card": "0114",
+      "status": "PASS",
+      "keys_hex": [
+        "4d0d"
+      ]
+    },
+    {
+      "card": "0115",
+      "status": "PASS",
+      "keys_hex": [
+        "414208430d"
+      ]
+    },
+    {
+      "card": "0116",
+      "status": "PASS",
+      "keys_hex": [
+        "59",
+        "41427f430d"
+      ]
+    },
+    {
+      "card": "0117",
+      "status": "PASS",
+      "keys_hex": [
+        "4b03"
+      ]
+    },
+    {
+      "card": "0118",
+      "status": "PASS",
+      "keys_hex": [
+        "41420543440d"
+      ]
+    },
+    {
+      "card": "0119",
+      "status": "PASS",
+      "keys_hex": [
+        "41421243440d"
+      ]
+    },
+    {
+      "card": "0120",
+      "status": "PASS",
+      "keys_hex": [
+        "41421543440d"
+      ]
+    },
+    {
+      "card": "0121",
+      "status": "PASS",
+      "keys_hex": [
+        "41421843440d"
+      ]
+    },
+    {
+      "card": "0122",
+      "status": "PASS",
+      "keys_hex": [
+        "414208430d"
+      ]
+    }
+  ],
+  "scope": "Exact interactive input recipes and independent rendered echo comparisons; no external-device claims."
+}
