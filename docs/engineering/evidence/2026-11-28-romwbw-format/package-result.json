@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": [
+    "both archive hashes and every unpacked member match ledger",
+    "source manifest and complete ROM/emulator source companions present",
+    "launcher and emulator ZIP executable permissions retained",
+    "unpacked launcher boots from an unrelated directory with spaces; FORMAT and export pass",
+    "saved mapping and exported file survive restart; host validates exported package"
+  ],
+  "bundle_sha256": "a383353c559d8f82a6ee42ae4838d0a708474ff92a00ca3b93cccafe381c5f3c",
+  "source_image_sha256": "b10e5f9547f6aba7ff8364894414510ca6e173085f62799e467540a20957ff5b"
+}

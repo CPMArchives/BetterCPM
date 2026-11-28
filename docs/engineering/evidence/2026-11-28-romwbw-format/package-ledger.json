@@ -1,0 +1,117 @@
+{
+  "archives": [
+    {
+      "bytes": 106258470,
+      "name": "BetterCPM-RomWBW-Engineering-macOS-arm64.zip",
+      "sha256": "a383353c559d8f82a6ee42ae4838d0a708474ff92a00ca3b93cccafe381c5f3c"
+    },
+    {
+      "bytes": 105543955,
+      "name": "BetterCPM-RomWBW-Engineering-Source.zip",
+      "sha256": "88c28c9bacb2221144cf14563008d1632ae40792c19753cd8b697369f10ac706"
+    }
+  ],
+  "host": "macOS arm64",
+  "members": {
+    "Evidence/compatibility-result.json": {
+      "bytes": 48403,
+      "sha256": "fbfde4249b1a8285854307ce57d581075d272db207bf1aa496c4b0c941465327"
+    },
+    "Evidence/emulator-build.json": {
+      "bytes": 5648,
+      "sha256": "d58c6b375dfcc3c4bc3914b1594b3e460f308f16a9cdc5d764a4bb1ced412706"
+    },
+    "Evidence/format-result.json": {
+      "bytes": 1066,
+      "sha256": "f0bf5d76028f6506d3a9051058c9a63f9e682ce8067b8253c1b0a56b7a92015b"
+    },
+    "Evidence/system-result.json": {
+      "bytes": 793,
+      "sha256": "05f92c97188cbbdb0e6df7dd20920ccfbf1e0ef8d5d789ea4f779e9611fb83e2"
+    },
+    "Host/emu_avw.rom": {
+      "bytes": 524288,
+      "sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258"
+    },
+    "Host/romwbw_emu": {
+      "bytes": 459544,
+      "sha256": "27ae94f295c2d6d0ef3b0ab56aaba0dbb5fa882100943e75eb3f83d2a061fc2e"
+    },
+    "Media/B.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/C.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/D.img": {
+      "bytes": 8519680,
+      "sha256": "0d99f3911109e81014f781cc228f307e451d8ca30ecb1e72a163c082ff0224f7"
+    },
+    "Media/System.img": {
+      "bytes": 8519680,
+      "sha256": "b10e5f9547f6aba7ff8364894414510ca6e173085f62799e467540a20957ff5b"
+    },
+    "README.txt": {
+      "bytes": 1540,
+      "sha256": "8c6ae4ea52395348d927089ab619c5870806fc76b272dbcb1afe7ebafd9a24e3"
+    },
+    "Run-RomWBW.command": {
+      "bytes": 430,
+      "sha256": "10003b9a648736d9620de1dd863e490a83598a24ae62f9041b04cdfe5f26d3ea"
+    },
+    "SOURCE-IDENTITY.json": {
+      "bytes": 323,
+      "sha256": "6d2667e86d07966dc306c63b2416fa205ace194bb855b8aaded70704a95c4b33"
+    },
+    "SYSTEM.SYS": {
+      "bytes": 131200,
+      "sha256": "61c574744433bc7d71abf70e8d1b28f3d47680b784ea41e1ba4730728bd55314"
+    },
+    "Source/BetterCPM-RomWBW-Engineering-Source.zip": {
+      "bytes": 105543955,
+      "sha256": "88c28c9bacb2221144cf14563008d1632ae40792c19753cd8b697369f10ac706"
+    },
+    "Source/LINK-Permission.html": {
+      "bytes": 4073,
+      "sha256": "99ae9c84442a8e75984fcd68a7557d941b9a5a9b5be57947274d371a98f2da5e"
+    },
+    "Source/TOOLCHAIN-README.txt": {
+      "bytes": 433,
+      "sha256": "3a34861cdcaf9f77347bc548db7239e144a6bb629d084b08c6e614e27780320f"
+    },
+    "Source/Toolchain-Provenance.json": {
+      "bytes": 2666,
+      "sha256": "63d2da9bf6c33986bfcc506f8aa362a72a27dba5ac98589cda5f1aff52050734"
+    },
+    "Source/ZSM4-SOURCE.tar.gz": {
+      "bytes": 414569,
+      "sha256": "0912b595d0c1184ebe28481e421dff1a1d5807ac92f8bef739d03fc184f5fe3b"
+    },
+    "candidate.json": {
+      "bytes": 36607,
+      "sha256": "56e1400993c42b2d8dddd4646f9fc086f52446d46eadb290733a6001c410e216"
+    },
+    "diskdefs": {
+      "bytes": 121,
+      "sha256": "e8ef50e44937a998c49a0d5ed612a61dc4674aa5be6e52f9beb25ef01bcc0ef0"
+    }
+  },
+  "package_acceptance": {
+    "bundle_sha256": "a383353c559d8f82a6ee42ae4838d0a708474ff92a00ca3b93cccafe381c5f3c",
+    "checks": [
+      "both archive hashes and every unpacked member match ledger",
+      "source manifest and complete ROM/emulator source companions present",
+      "launcher and emulator ZIP executable permissions retained",
+      "unpacked launcher boots from an unrelated directory with spaces; FORMAT and export pass",
+      "saved mapping and exported file survive restart; host validates exported package"
+    ],
+    "source_image_sha256": "b10e5f9547f6aba7ff8364894414510ca6e173085f62799e467540a20957ff5b",
+    "status": "PASS"
+  },
+  "prepared_source_revision": "9be78ee0f5b01cac040a908ee9cd92f436ece4c9",
+  "source_commit": "d856d9cab51f1d2b613400729bd2d3369654e991",
+  "status": "PASS; engineering collection archive and unpacked launcher verified",
+  "system_sha256": "b10e5f9547f6aba7ff8364894414510ca6e173085f62799e467540a20957ff5b"
+}

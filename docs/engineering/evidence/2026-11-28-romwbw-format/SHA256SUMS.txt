@@ -1,0 +1,2 @@
+a383353c559d8f82a6ee42ae4838d0a708474ff92a00ca3b93cccafe381c5f3c  BetterCPM-RomWBW-Engineering-macOS-arm64.zip
+88c28c9bacb2221144cf14563008d1632ae40792c19753cd8b697369f10ac706  BetterCPM-RomWBW-Engineering-Source.zip
