@@ -13,7 +13,8 @@ def sha(data):return hashlib.sha256(data).hexdigest()
 
 def build_collection(root,out,payload,assembler):
     from build_utilities import BUILDERS
-    env=dict(os.environ,BETTERCPM_IDENTITY_TARGET='imsai',BETTERCPM_IDENTITY_STATE='development')
+    state=os.environ.get('BETTERCPM_IDENTITY_STATE','development')
+    env=dict(os.environ,BETTERCPM_IDENTITY_TARGET='imsai',BETTERCPM_IDENTITY_STATE=state)
     existing={'disk_utilities','path','ndr','batch','rsx_utilities'}
     for name in [n for n in BUILDERS if n not in existing]+['ed','sq','usq','uncr','cr','lzh','unlzh','search','fdf_rsx','p2dos_rsx','adm3a','vt52','ansi']:
         command=[sys.executable,'-B',str(root/'tools'/f'build_{name}.py')]
@@ -21,7 +22,7 @@ def build_collection(root,out,payload,assembler):
         if name in ('ddt','dasm','dsym','dlink','sq','usq','uncr','cr','lzh','unlzh','stat','time','path'):command+=['--target','imsai']
         subprocess.run(command,cwd=root,env=env,check=True)
     from build_ted import build as ted
-    ted(assembler,root/'build/utilities',target='imsai',identity_state='development')
+    ted(assembler,root/'build/utilities',target='imsai',identity_state=state)
     from build_release_tcap import release_modules
     release_modules('imsai',assembler)
     from fdf_v1 import compile_file
@@ -29,7 +30,7 @@ def build_collection(root,out,payload,assembler):
     # The shared z80pack shutdown port is the same. Keep the standard parser,
     # confirmation and help while selecting an accurate emulator label.
     from build_z80pack_bye import build as bye
-    bye(assembler,out,identity_state='development',emulator='IMSAI')
+    bye(assembler,out,identity_state=state,emulator='IMSAI')
     from build_distribution import selected_files
     manifest=json.loads((root/'metadata/distribution.json').read_text())
     selected,omitted=selected_files(manifest,'imsai',root)
@@ -77,8 +78,9 @@ def build_collection(root,out,payload,assembler):
             extraction.unlink()
         reports.append({'volume':label,'image':name,'sha256':sha(raw),'included':included})
     shutil.copy2(out/'system.conf',release/'system.conf')
-    report={'status':'CANDIDATE; runtime qualification pending','target':'imsai','version':'1.3',
+    report={'status':'release identities; exact-media acceptance required' if state=='assigned' else 'CANDIDATE; runtime qualification pending','target':'imsai','version':'1.3',
+            'identity_state':state,
             'manifest_sha256':sha((root/'metadata/distribution.json').read_bytes()),
-            'volumes':reports,'omitted':omitted,'development_fixtures':False,'identity_state':'development'}
+            'volumes':reports,'omitted':omitted,'development_fixtures':False}
     (release/'collection.json').write_text(json.dumps(report,indent=2)+'\n')
-    print('Prepared',len(reports),'IMSAI engineering volumes',flush=True)
+    print('Prepared',len(reports),'IMSAI volumes',flush=True)

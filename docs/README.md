@@ -38,3 +38,5 @@ The Command and Utilities Reference is the sole command/utility manual. Obsolete
 - [Altair Z80 / Tarbell installation](platform/ALTAIR-INSTALLATION.md) and [platform release ledger](releases/ALTAIR-1.3-READINESS.md).
 
 - [Cromemco Z-1 installation](platform/CROMEMCO-INSTALLATION.md), [adapter](../src/platform/cromemco/README.md) and [release candidate ledger](releases/CROMEMCO-1.3-READINESS.md); publication remains separate from qualification.
+
+- [IMSAI Z80 / FIF installation](platform/IMSAI-INSTALLATION.md) and [additive 1.3 release preparation](releases/IMSAI-1.3-READINESS.md): qualified 56 KiB target with runtime formats; publication remains separate.

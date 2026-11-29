@@ -1,6 +1,6 @@
 # Platform roadmap
 
-Status reviewed: 21 November 2026. [BetterCP/M 1.3 is published](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3);
+Status reviewed: 29 November 2026. [BetterCP/M 1.3 is published](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3);
 [maintained platforms](platform/SUPPORT-1.3.md) and the
 [publication record](releases/evidence/1.3-publication/publication.json) define
 the released emulator scope. Future priorities below remain provisional.
@@ -40,16 +40,18 @@ supply that status.
 | TRS-80 Model II | P0 | Published, maintained 1.3 baseline: 64 KiB, trs80gp, BCM2SS single-sided eight-inch IMDs, focused install/cold-boot acceptance and 57,344-byte unloaded COM floor. | Not validated | Maintain the released configuration and its exact-media evidence; other models/media remain separate candidates. |
 | TRS-80 Model 4D | P1 | Preliminary emulator boot success reported; no separate Model 4D qualification established. | Not validated | Reproduce with identified emulator, ROM, drive configuration and image, then run applicable platform checks. |
 | TRS-80 Model 4P | P1 | ROM/boot failure reported in emulation; cause unresolved. | Not validated | Record and reproduce the boot failure before choosing a bootstrap/adapter change. |
-| Kaypro | P1 | Future targeted platform; no port work has started. No BetterCP/M boot or qualification claimed. | Not validated | Select the exact Kaypro model and emulator configuration when port work is taken up. |
+| Kaypro II / IV (1983) | P0 | Published additive 1.3 packages, verified in the public release inventory on 29 November 2026. Separate SS/DS raw-sector hardware media; VirtualKaypro is optional test tooling. | Not validated | Maintain the [published Kaypro packages](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) and their separate source/qualification record; do not claim physical testing. |
 | MyZ80 1.24 under DOSBox-X | P2 | Planned emulator-native target; no BetterCP/M boot or qualification claimed. | N/A | Pin MyZ80 1.24, DOSBox-X and guest configuration; examine boot, disk and console interfaces and establish reproducible tests. |
-| z80pack IMSAI, Z80 configuration | P2 | Planned. Upstream source supports Z80 CPU selection, subject to build configuration; no BetterCP/M boot or qualification claimed. | Not validated | Pin a Z80-capable build and explicit CPU selection, ROM, memory, console and FIF disk setup; verify the configuration before porting. |
+| z80pack IMSAI, Z80 configuration | P0 | IMSAI-6 qualified: all 430 required cards, exact DRI abort path/state, 57,344-byte COM, native reader, runtime formats and installation. IMSAI-7 prepares additive 1.3 packages with exact-media release qualification. | Not validated | Review the [IMSAI packages/readiness](releases/IMSAI-1.3-READINESS.md); publication remains separate. Maintain the [pinned configuration](platform/IMSAI-INSTALLATION.md). |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
-| RomWBW / HBIOS | P3 | Exploratory. An emulator candidate has been found; suitability and BetterCP/M operation are untested. | Not validated | Evaluate the candidate below and select a bounded HBIOS target before implementation. |
+| Cromemco Z-1 | P0 | Published additive 1.3 serial z80pack platform: 64 KiB, FDC UART and four 8-inch SSSD drives. | Not validated | Maintain the [published source/image-bound record](releases/CROMEMCO-1.3-READINESS.md). |
+| RomWBW / HBIOS | P0 | Published additive 1.3 emulator platform; verified in the public release inventory. Fixed hd512 configuration and separate qualified emulator/ROM. | Not validated | Maintain its [published package and exact evidence](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3); other boards/ROMs remain separate targets. |
 | TRS-80 Model 12 | P3 | Exploratory. The Model II system image failed to boot on an emulated Model 12 with a reported ROM-level error. Exact message and cause are not established. | Not validated | Retain the observation; defer boot-protocol investigation until an actual Model 12 port is undertaken. |
 | TRS-80 Model 16 | P3 | Exploratory; no BetterCP/M boot or qualification evidence established. | Not validated | Select the Z80-side CP/M environment and emulator configuration when this port is taken up. |
 
-Kaypro, MyZ80, z80pack IMSAI, RomWBW, Model 12 and Model 16 are
-future targets with no BetterCP/M port work started. The Model 12 image trial
+MyZ80, Model 12 and Model 16 remain future targets with no BetterCP/M port
+work started. Kaypro, Cromemco and RomWBW have additive published 1.3 packages;
+IMSAI is qualified with release packages prepared, pending publication. The Model 12 image trial
 was a compatibility experiment, not the start of a port. Model 4D and Model 4P
 have preliminary boot observations only; no dedicated port effort or
 qualification is established. Model II is now an integrated, maintained release
@@ -82,8 +84,8 @@ The [September third-platform assessment](engineering/POST-1.0-THIRD-PLATFORM-AS
 is source-level feasibility work, not a port validation record. It favored
 Cromemco as a conventional third platform and discussed Altair/Tarbell and
 IMSAI/FIF tradeoffs. That assessment remains useful background; this provisional
-inventory does not silently promote Cromemco into an active port or adopt the
-assessment's proposed release numbers for RomWBW.
+inventory now records the independently published Cromemco/RomWBW additions;
+it does not adopt the assessment's earlier proposed OS version numbers.
 
 For Z80 capability, upstream z80pack
 [IMSAI I/O source](https://github.com/udo-munk/z80pack/blob/bb92b240c4c8ff0fda7d80dc23ab5ad0b0077f33/imsaisim/srcsim/simio.c)
@@ -130,3 +132,8 @@ code and independently implemented equivalent or overlapping capabilities.
 It will produce prioritized, source-referenced recommendations with behavioral,
 memory/TPA and compatibility tradeoffs. It does not change the platform
 priorities above, add pre-1.0 scope, or authorize refactoring or port changes.
+
+The public 1.3 asset inventory was read during IMSAI-7 and retained at
+[existing-publication.json](releases/evidence/imsai-7/existing-publication.json).
+It confirms Kaypro II/IV, Cromemco and RomWBW publication; no IMSAI asset was
+uploaded or existing asset replaced by this preparation.

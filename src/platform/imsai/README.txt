@@ -1,3 +1,12 @@
+IMSAI-7 additive 1.3 release preparation
+
+Use the operator guide docs/platform/IMSAI-INSTALLATION.md and readiness record
+for current release packaging. Build assigned identities with:
+ python3 -B tools/build_imsai.py --release --collection --work /fresh/build
+The release packager requires all 14 exact-media platform gates and 430 required
+cards before creating media/source ZIPs. Version remains 1.3; no publication is
+performed by preparation. The hardware/core implementation below is retained.
+
 BetterCP/M IMSAI Z80 — IMSAI-5 bootable engineering media
 
 Source baseline: Cromemco 1.3 checkout bbb3bef46b12b8baa94def4e78ba8fad333dd079.

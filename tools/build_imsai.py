@@ -122,7 +122,7 @@ def compile_image(assembler,release=False):
             raise ValueError(f'package slot overflow at {record}')
         payload[record*128:record*128+len(data)] = data
     put(0,boot,128)
-    startup = ''
+    startup = ':VER /BANNER' if release else ''
     put(1,startup_record(startup,system_base=L['SYSTEM']),256)
     put(4,stage2,512)
     put(8,resident,52*128)
@@ -146,10 +146,10 @@ def compile_image(assembler,release=False):
              ('R3CACHE.RSX',(system/'R3CACHE.RSX').read_bytes()),
              ('SYSTEM.SYS',package),
              ('STARTUP.SUB',b':VER /BANNER\r\n\x1a'),
-             ('README.TXT',b'BetterCP/M IMSAI engineering image.\r\n'
-              b'Engineering candidate; run VER /BANNER to identify the platform.\r\n'
+             ('README.TXT',b'BetterCP/M 1.3 IMSAI platform.\r\n'
+              b'Run VER /BANNER to identify the platform.\r\n'
               b'Use :VER /BANNER to display it again.\r\n'
-              b'This is the initial floppy-based test collection.\r\n\x1a')]
+              b'Use the matching IMSAI source and installation guide.\r\n\x1a')]
     util = ROOT/'build/utilities'
     util.mkdir(exist_ok=True)
     from build_stat import build as build_stat
@@ -183,11 +183,9 @@ def compile_image(assembler,release=False):
     if os.environ.get('BETTERCPM_IMSAI_COLLECTION')=='1':
         from imsai_collection import build_collection
         build_collection(ROOT,out,payload,assembler)
-    if release:
-        raise ValueError('IMSAI release packaging is not qualified by this engineering builder')
     if selected_contract(assembler) != contract:
         raise ValueError('IMSAI inputs changed during compilation')
-    (out/'candidate.json').write_text(json.dumps({'target':'imsai','status':'engineering image; guest checks pending',
+    (out/'candidate.json').write_text(json.dumps({'target':'imsai','status':'release identity; acceptance required' if release else 'engineering image; guest checks pending',
         'contract':contract,'layout':L,'profile':CONTEXT[0],
         'files':{name:{'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
                       'cpm_sha256':hashlib.sha256(data.ljust((len(data)+127)//128*128,b'\x1a')).hexdigest()}
@@ -201,13 +199,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work',type=Path)
     p.add_argument('--assembler',type=Path,default=Path.home()/'bin/z80asm')
-    p.add_argument('--release',action='store_true',help='reserved for a qualified public release')
+    p.add_argument('--release',action='store_true',help='build assigned 1.3 release identities; acceptance and publication remain separate')
     p.add_argument('--collection',action='store_true',help='build the complete engineering utility collection')
     p.add_argument('--compile',action='store_true',help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.compile:
         compile_image(a.assembler.resolve(),a.release)
         return
+    if a.release and not a.collection:p.error('--release requires --collection')
     if not a.work:
         p.error('--work is required; use a fresh directory')
     from build_distribution import prepare_profile, source_identity

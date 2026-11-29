@@ -1,5 +1,3 @@
-> IMSAI-5 engineering checkout: the IMSAI Z80 BIOS, boot stages, runtime disk formats, native installation, persisted CONFIG and reproduction instructions are in [src/platform/imsai/README.txt](src/platform/imsai/README.txt). This checkout is based on the released Cromemco 1.3 source below; IMSAI is not a published release.
-
 # BetterCP/M
 
 **BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).
@@ -65,6 +63,16 @@ BetterCP/M 1.2 added optional [named directories](docs/user/NDR.md), with a [512
 
 Subsystems are versioned independently. See [`specifications/SUBSYSTEM-VERSIONING.md`](specifications/SUBSYSTEM-VERSIONING.md) and the authoritative assignments in [`metadata/subsystem-versions.tsv`](metadata/subsystem-versions.tsv).
 Utility `/VER` output and independent build counters are defined in [`specifications/UTILITY-VERSIONING.md`](specifications/UTILITY-VERSIONING.md), with assignments in [`metadata/utility-versions.tsv`](metadata/utility-versions.tsv).
+
+## IMSAI additive release preparation
+
+The IMSAI Z80 / FIF platform has completed IMSAI-6 qualification: all 430 required
+compatibility cards pass, with a 56 KiB maximum COM and runtime logical formats.
+Matching **1.3** media/source packages are prepared separately from publication;
+existing downloads stay unchanged. See the [IMSAI installation guide](docs/platform/IMSAI-INSTALLATION.md)
+and [release readiness](docs/releases/IMSAI-1.3-READINESS.md). The package includes
+the pinned offline serial-only emulator, ROMs, writable-session launcher and
+source/notice companions. No physical hardware qualification is claimed.
 
 ## Future platforms
 
