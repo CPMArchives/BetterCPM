@@ -1,0 +1,89 @@
+BetterCP/M IMSAI Z80 — IMSAI-4 engineering adapter
+
+Source baseline: Cromemco 1.3 checkout bbb3bef46b12b8baa94def4e78ba8fad333dd079.
+CCP and BDOS sources are unchanged. Shared changes add an IMSAI build flag,
+platform identity and guarded raw-console failure routing; no OS version bump.
+This is an engineering integration, not a published or physical-hardware release.
+
+Build from this repository root:
+  python3 tools/imsai/prepare.py --source /path/to/z80pack --output /tmp/imsai-simulator
+  python3 tools/build_imsai.py --work /tmp/imsai-system
+The emulator source must be at 91fd28eb04e675c2127df88ed3f40675e15282e2.
+The OS build uses the recorded assembler at ~/bin/z80asm and creates a fresh,
+source-identity-checked imsai-fullram profile. Python 3.10+ is recommended.
+The tested host's supplied Python 3.9 also builds the selected path.
+No network fetch is performed. The serial simulator requires a C99 compiler,
+make, Git and tar. Tests also require POSIX PTYs and cpmtools with raw support.
+
+Candidate location:
+  /tmp/imsai-system/profiles/imsai-fullram/imsai/build/imsai
+Use a fresh --output for each test. Supply this location as --image-dir,
+and /tmp/imsai-simulator/imsaisim/imsaisim as --simulator:
+  python3 tools/test_imsai_system.py --image-dir IMAGE --simulator SIM --output /tmp/imsai-system-test
+  python3 tools/test_imsai_runtime.py --image-dir IMAGE --simulator SIM --output /tmp/imsai-runtime-test
+  python3 tools/test_imsai_adapter.py --image-dir IMAGE --simulator SIM --output /tmp/imsai-adapter-test
+  python3 tools/test_imsai_format.py --image-dir IMAGE --simulator SIM --output /tmp/imsai-format-test
+Run adapter tests as a non-root user so mode 0444 enforces write protection.
+All tests operate on private media copies. The supplied disk images are writable.
+
+Hardware: Z80, bank-zero 64 KiB RAM, MPU-A ROM and FIF 77x26x128 single-sided FM,
+A-D. SIO-2 first board channel A: data 02h, status 03h; RX bit 1, TX bit 0.
+No cpmsim DMA/geometry ports or host file hooks are used by the adapter.
+The tests use the emulator's virtual shutdown port only to end test sessions.
+
+Boot record 0 is 128 bytes at 0000h, entered by the real MPU-A ROM. It explicitly
+releases the MPU overlays with OUT F3h,C0h and loads package records 4-7 at
+1000h. Stage two loads the common resident at E1D0h from records 8-59 and
+enters BIOS F591h. The common checked reloader, control, RSX and CCP carriers
+retain their normal package slots. No alternate CCP or BDOS is introduced.
+The ordinary 160-record SYSTEM.SYS checked package is generated as engineering
+input; full installer/release qualification remains a later milestone.
+
+Memory: exclusive default TPA limit E101h, allowing a maximum 57,344-byte COM.
+Four 80-byte DPH/binding records, a shared 32-byte ALV and a dedicated 128-byte
+read stage occupy table space. Four 32-byte CSVs use otherwise unused resident
+disk padding, retaining the TPA floor while supporting 128 directory entries.
+Failures in sector reads do not publish staged bytes to caller DMA.
+
+fif.inc validates drives 0-3, tracks 0-76, physical IDs 1-26 and the complete
+128-byte DMA span before any controller OUT. FF80h is valid; FF81h and above
+are rejected. IM_RESULT retains the raw FIF result; FFh denotes local rejection.
+The raw bootstrap reader validates its complete record and DMA span before
+starting, then bounds each transfer's completion polling. The standard BIOS
+logical sector number is zero-based; disk.mac maps it through binding IDs.
+
+Runtime ABI-5 disk configuration remains available. Physical geometry is fixed;
+identical physical setters succeed and unsupported changes return 2. B-D may
+change logical formats, physical assignment and disconnect/reconnect. A accepts
+only an identical binding. Complete candidates are validated before commit;
+commits invalidate derived contexts using the shared BDOS reset service.
+
+Supported logical envelope: SPT 26, one FM side, 128-byte sectors, 77 cylinders,
+IDs a permutation of 1-26; 1-16 KiB allocation blocks; valid block/extent masks;
+DSM <=249; up to 128 directory entries with canonical leading allocation bits;
+CKS 0 or the directory-record count (at most 32); OFF 0-76 and allocation within
+the remaining media capacity. Sector transforms, mixed sizes, MFM, banking,
+and reserved-surface adapters are explicitly unsupported. Unused binding bytes
+must be zero. This is a bounded runtime format implementation, not fixed bindings.
+
+IMSF77.FDF contains the default eight-reserved-track system format, IBM 3740
+six-sector skew, 2 KiB-block/128-entry data, and reverse-ID data profiles.
+The runtime fixture uses three formats simultaneously, permutes physical drives,
+writes and verifies 140-record files, and warm-boots without losing bindings.
+Independent cpmtools extraction and filesystem checks verify the byte layout.
+
+ABI-5 formatting parses an FM WD-style stream in the checked control overlay.
+It validates all 26 CHRN headers, IDs, size/CRC tokens, data bounds and gaps
+before any write. The second pass writes each supplied 128-byte payload via
+FIF, following the selected physical assignment. Physical A is protected even
+through a logical alias. The unsafe FIF track-format command is not used.
+The common DUP retains its original source; its builder selects the eight-inch
+track budget for IMSAI. No cached-format or last-physical-buffer pointer is
+advertised. I/O failure can leave an already-started format partially written.
+
+Engineering fixtures AAPI, AFILE, ATPA, IRUN, ITRAN and IFORM are test programs,
+not proposed distribution utilities. Cross-platform renderer modules are not
+admitted as IMSAI backends; IMSAI's distinct backend bit is 32. Integrated
+renderer packages, full IOBYTE qualification, persisted format settings,
+full SYSGEN installation, broad compatibility and release packaging remain
+separate qualification work. No physical IMSAI behavior is claimed.

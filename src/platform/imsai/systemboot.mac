@@ -1,0 +1,34 @@
+; Shared resident image: package records 8..59. No private CCP or BDOS.
+        INCLUDE layout.inc
+        INCLUDE hardware.inc
+        ASEG
+        ORG 01000H
+        LD HL,LY_SYS
+        LD DE,00009H
+        LD B,52
+IS_NEXT:
+        PUSH BC
+        PUSH DE
+        XOR A
+        CALL IM_READ
+        POP DE
+        POP BC
+        JR NZ,IS_BAD
+        INC E
+        LD A,E
+        CP 27
+        JR C,IS_TRACK
+        LD E,1
+        INC D
+IS_TRACK:
+        DJNZ IS_NEXT
+        XOR A
+        LD (0048H),A
+        JP LY_BIOS
+IS_BAD:
+        LD A,'!'
+        OUT (IM_SDATA),A
+        HALT
+        JR IS_BAD
+        INCLUDE fif.inc
+        END

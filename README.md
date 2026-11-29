@@ -1,3 +1,5 @@
+> IMSAI-4 engineering checkout: the IMSAI Z80 BIOS, boot stages, runtime disk formats, and reproduction instructions are in [src/platform/imsai/README.txt](src/platform/imsai/README.txt). This checkout is based on the released Cromemco 1.3 source below; IMSAI is not a published release.
+
 # BetterCP/M
 
 **BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).

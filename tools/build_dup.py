@@ -17,7 +17,7 @@ def expanded_source():
  from system_layout import CONTEXT
  # Eight-inch Altair/Cromemco SD runs 250 kbit/s at 360 RPM. Keep the established
  # budgets byte-identical on other targets.
- eight_inch=bool(CONTEXT and CONTEXT[0]['target'] in ('altair','cromemco'))
+ eight_inch=bool(CONTEXT and CONTEXT[0]['target'] in ('altair','cromemco','imsai'))
  text=('DUP_FMCAP EQU '+str(5208 if eight_inch else 3125)+'\n'+
        'DUP_MFMCAP EQU '+str(10416 if eight_inch else 6250)+'\n'+text)
  if CONTEXT and CONTEXT[0]['target']=='trs80m2':

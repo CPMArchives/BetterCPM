@@ -39,6 +39,7 @@ class BuildProfile:
 
 
 PROFILES = {
+    'imsai-fullram': BuildProfile('imsai-fullram', 'imsai', 0xC00, 0x10000, 0),
     'cromemco-fullram': BuildProfile('cromemco-fullram', 'cromemco', 0xC00, 0x10000, 0),
     'altair-fullram': BuildProfile('altair-fullram', 'altair', 0xC00, 0x10000, 0),
     'model2-fullram': BuildProfile('model2-fullram', 'trs80m2', 0xC00, 0x10000, 0),
@@ -108,6 +109,8 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
     layout = EQUATE.sub(lambda m: f'{m[1]}{m[2]}0{selected[m[1]]:04X}H', original)
     if profile.target == 'trs80m2':
         layout = layout.replace('PL_M2           EQU     0', 'PL_M2           EQU     1')
+    if profile.target == 'imsai':
+        layout = layout.replace('PL_IMSAI        EQU     0', 'PL_IMSAI        EQU     1')
     if profile.target == 'cromemco':
         layout = layout.replace('PL_CROM         EQU     0', 'PL_CROM         EQU     1')
     if profile.target == 'altair':

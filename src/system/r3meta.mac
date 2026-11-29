@@ -516,6 +516,9 @@ RXM_BAD:
         OR      A
         RET
 RXM_LEGACY:
+        IF PL_IMSAI EQ 1
+        LD B,32                        ; IMSAI SIO-2 backend only
+        ELSE
         IF PL_CROM EQ 1
         LD B,16                        ; Cromemco console backend
         ELSE
@@ -534,6 +537,7 @@ RXM_LEGACY:
         ENDIF
         ENDIF                         ; Altair backend selection
         ENDIF                         ; Cromemco backend selection
+        ENDIF                         ; IMSAI backend selection
         LD      HL,(RXM_DATA)
         LD      DE,8
         ADD     HL,DE
