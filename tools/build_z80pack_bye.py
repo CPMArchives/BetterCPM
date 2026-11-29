@@ -36,7 +36,7 @@ def help_text(development=None):
 
 
 def build(assembler=Path.home() / 'bin/z80asm', output=None, *, baseline=None, identity_state='auto', emulator='cpmsim'):
-    if emulator not in ('cpmsim','Altair','Cromemco'):
+    if emulator not in ('cpmsim','Altair','Cromemco','IMSAI'):
         raise ValueError('unsupported emulator label')
     output = Path(output or ROOT / 'build/z80pack-tools')
     output.mkdir(parents=True, exist_ok=True)

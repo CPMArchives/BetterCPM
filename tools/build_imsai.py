@@ -180,6 +180,9 @@ def compile_image(assembler,release=False):
         (disks/f'drive{drive}.dsk').write_bytes(raw)
     (disks/'disk.map').write_text(''.join(f'drive{d}.dsk\n' for d in 'abcd'))
     (out/'system.conf').write_text('sio1a_baud_rate 0\nsio1a_upper_case 0\nsio1a_strip_parity 0\nsio1a_drop_nulls 0\n[MEMORY 1]\nram 0,256\nrom 0xd8,8,mpu-a-rom.hex\nboot 0xd800\n')
+    if os.environ.get('BETTERCPM_IMSAI_COLLECTION')=='1':
+        from imsai_collection import build_collection
+        build_collection(ROOT,out,payload,assembler)
     if release:
         raise ValueError('IMSAI release packaging is not qualified by this engineering builder')
     if selected_contract(assembler) != contract:
@@ -198,7 +201,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work',type=Path)
     p.add_argument('--assembler',type=Path,default=Path.home()/'bin/z80asm')
-    p.add_argument('--release',action='store_true',help='build the complete release media collection')
+    p.add_argument('--release',action='store_true',help='reserved for a qualified public release')
+    p.add_argument('--collection',action='store_true',help='build the complete engineering utility collection')
     p.add_argument('--compile',action='store_true',help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.compile:
@@ -214,6 +218,7 @@ def main():
         p.error('use the source identity assembler at ~/bin/z80asm')
     root = prepare_profile(a.work.resolve(),'imsai',identity,profile)
     environment = dict(os.environ)
+    if a.collection: environment['BETTERCPM_IMSAI_COLLECTION']='1'
     environment['BETTERCPM_IDENTITY_TARGET']='imsai'
     environment['BETTERCPM_IDENTITY_STATE']='assigned' if a.release else 'development'
     environment[CONTEXT_ENV] = str(root/'build/profile/context.json')
