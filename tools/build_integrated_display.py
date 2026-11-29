@@ -80,7 +80,7 @@ def build(workspace,out,platform,personality='ADM3A',assembler=None,inline_cache
         # its known address on each input call and retain the allocation page.
         text=text.replace(raw,f"D_RAW:\n        JP 0{bios['BIOS']+69:04X}H")
         text=text.replace('        CALL CMTX\n        RET', '        JP CMTX\n')
-    if platform in ('cromemco','romwbw','kaypro'):
+    if platform in ('cromemco','romwbw','kaypro','imsai'):
         if personality=='ANSI':
             # Equivalent short branches keep the frozen 1,792-byte complete
             # display-path budget and existing relocation-header limit.
