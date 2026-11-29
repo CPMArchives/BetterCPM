@@ -1,4 +1,4 @@
-BetterCP/M IMSAI Z80 — IMSAI-4 engineering adapter
+BetterCP/M IMSAI Z80 — IMSAI-5 bootable engineering media
 
 Source baseline: Cromemco 1.3 checkout bbb3bef46b12b8baa94def4e78ba8fad333dd079.
 CCP and BDOS sources are unchanged. Shared changes add an IMSAI build flag,
@@ -37,7 +37,7 @@ releases the MPU overlays with OUT F3h,C0h and loads package records 4-7 at
 enters BIOS F591h. The common checked reloader, control, RSX and CCP carriers
 retain their normal package slots. No alternate CCP or BDOS is introduced.
 The ordinary 160-record SYSTEM.SYS checked package is generated as engineering
-input; full installer/release qualification remains a later milestone.
+input; native installation and persisted CONFIG are qualified in IMSAI-5; full release qualification remains later work.
 
 Memory: exclusive default TPA limit E101h, allowing a maximum 57,344-byte COM.
 Four 80-byte DPH/binding records, a shared 32-byte ALV and a dedicated 128-byte
@@ -84,6 +84,38 @@ advertised. I/O failure can leave an already-started format partially written.
 Engineering fixtures AAPI, AFILE, ATPA, IRUN, ITRAN and IFORM are test programs,
 not proposed distribution utilities. Cross-platform renderer modules are not
 admitted as IMSAI backends; IMSAI's distinct backend bit is 32. Integrated
-renderer packages, full IOBYTE qualification, persisted format settings,
-full SYSGEN installation, broad compatibility and release packaging remain
-separate qualification work. No physical IMSAI behavior is claimed.
+renderer packages, full IOBYTE qualification, broad compatibility and release
+packaging remain separate qualification work. Native SYSGEN package/disk
+installation and export, saved CONFIG startup/IOBYTE/logical bindings and
+MCL/VAR choices are exercised by tools/qualify_imsai_install.py. No physical IMSAI behavior is claimed.
+
+IMSAI-5 native media qualification
+After building, run:
+  python3 tools/qualify_imsai_install.py --image-dir IMAGE --simulator SIM --output /tmp/imsai-install-test
+It installs onto populated private media using native SYSGEN, promotes the
+installed disk to physical A and cold-boots it, saves CONFIG defaults, and
+independently cold-boots a configured native clone. Whole filesystem and
+reserved spare areas must survive installation unchanged. Startup/IOBYTE and
+logical format edits are checked against exact byte allowlists. Native
+SYSGEN exports the configured SAVED.SYS; its host validation must match the
+saved system tracks. Cancelled, bad-package, read-only, protected-drive and
+insufficient-reserved-area cases must not change the destination or system A.
+
+The result's media/ directory contains installed, configured and configured-clone
+sets, each with disk.map and the ROM configuration. Configured sets preserve
+logical B -> physical C (IBM skew) and logical C -> physical B (2 KiB blocks,
+128 directory entries); logical D remains the default system format. Their
+default command-state choices keep the 56 KiB COM limit. Enabling MCL plus
+the largest variable table incurs the shared core's explicit 640-byte charge;
+a separate cold boot after disabling them must restore 57,344 bytes.
+
+This is bootable engineering system media, including diagnostics, not the
+complete System/Utilities distribution. Use tools/build_imsai_media.py to
+build, run native installation qualification and publish a local evidence
+directory. No external hosting or release publication occurs.
+
+Launch a media set with:
+  python3 tools/launch_imsai.py --media /tmp/imsai-install-test/media/installed --simulator SIM
+Native installation expects matching RCP.CPX, R3PACK.RSX and R3CACHE.RSX on
+the populated destination. Missing support files must be rejected before
+writing any system record. This milestone qualifies that refusal as well.

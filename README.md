@@ -1,4 +1,4 @@
-> IMSAI-4 engineering checkout: the IMSAI Z80 BIOS, boot stages, runtime disk formats, and reproduction instructions are in [src/platform/imsai/README.txt](src/platform/imsai/README.txt). This checkout is based on the released Cromemco 1.3 source below; IMSAI is not a published release.
+> IMSAI-5 engineering checkout: the IMSAI Z80 BIOS, boot stages, runtime disk formats, native installation, persisted CONFIG and reproduction instructions are in [src/platform/imsai/README.txt](src/platform/imsai/README.txt). This checkout is based on the released Cromemco 1.3 source below; IMSAI is not a published release.
 
 # BetterCP/M
 

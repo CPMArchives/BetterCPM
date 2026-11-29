@@ -181,7 +181,7 @@ def compile_image(assembler,release=False):
     (disks/'disk.map').write_text(''.join(f'drive{d}.dsk\n' for d in 'abcd'))
     (out/'system.conf').write_text('sio1a_baud_rate 0\nsio1a_upper_case 0\nsio1a_strip_parity 0\nsio1a_drop_nulls 0\n[MEMORY 1]\nram 0,256\nrom 0xd8,8,mpu-a-rom.hex\nboot 0xd800\n')
     if release:
-        raise ValueError('IMSAI release packaging is not qualified in IMSAI-4')
+        raise ValueError('IMSAI release packaging is not qualified by this engineering builder')
     if selected_contract(assembler) != contract:
         raise ValueError('IMSAI inputs changed during compilation')
     (out/'candidate.json').write_text(json.dumps({'target':'imsai','status':'engineering image; guest checks pending',

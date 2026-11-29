@@ -68,11 +68,23 @@ class Terminal:
         return self.expect(r'(?:\r|\n|\x1b\[[0-9]+;1H)'+escape+drive+escape+'0'+escape+'>'+escape+' '+escape+cursor)
 
     def send(self, command, marker=None, drive='A'):
-        self.cursor = len(self.data)
-        os.write(self.master, command.encode('ascii')+b'\r')
+        self.type_command(command)
         if marker:
             self.expect(re.escape(marker))
         self.prompt(drive)
+
+    def type_command(self, command):
+        """Wait for editor echo so long native CONFIG tails are not overrun."""
+        self.cursor = len(self.data)
+        prefix = ''
+        for byte in command.encode('ascii'):
+            os.write(self.master, bytes([byte]))
+            if 32 <= byte < 127:
+                prefix += chr(byte)
+                self.expect(re.escape(prefix))
+            else:
+                prefix = ''
+        os.write(self.master, b'\r')
 
     def close(self):
         if self.process.poll() is None:
