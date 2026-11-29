@@ -78,6 +78,18 @@ MP01:
         LD      C,9
         CALL    BDOS
 CCP_BOOTCMD:
+        CALL    CCP_RESTART
+        IF PL_IMSAI EQ 1
+        LD A,(0054H)
+        OR A
+        JR Z,LG_REBOUND
+        LD HL,(0050H)
+        LD (0006H),HL
+        LD HL,(0052H)
+        LD (0001H),HL
+LG_REBOUND:
+        ENDIF
+        CALL CCP_SNAPSHOT              ; startup transients also have a caller context
         CALL    CCP_STARTUP
         JR      C,CCP_DISPATCH
 
@@ -86,6 +98,7 @@ CCP_BOOTCMD:
 ; -------------------------------------------------------------------------------
 
 CCP_LOOP:                               ; prompt for and dispatch next command
+        CALL CCP_SNAPSHOT
         LD      A,5
         CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
         LD      DE,CCP_PROMPT
@@ -536,7 +549,7 @@ CCP_EDGET:                              ; read and decode editor keystroke
         CP      13
         JP      Z,CCP_EDFIN
         CP      3                       ; ^C: CP/M warm boot
-        JR      Z,CCP_EDWBOOT
+        JP      Z,CCP_EDWBOOT
         CP      19                      ; ^S / physical Left: character left
         JP      Z,CCP_EDLEFT
         CP      28
@@ -573,6 +586,8 @@ CCP_EDGET:                              ; read and decode editor keystroke
         JP      Z,CCP_EDBS
         CP      127                     ; Shift-Left / DEL
         JP      Z,CCP_EDBS
+        CP      9                       ; retain TAB so command syntax rejects it
+        JP      Z,CCP_EDGRAPH
         CP      32
         JR      C,CCP_EDGET
         CP      127
@@ -1685,8 +1700,7 @@ CCP_MTZERO:                             ; clear default FCB area
         LD      (0080H),A
         LD      C,A
         LD      B,0
-        LD      DE,CCP_RAW-CCP_DATA     ; original case at the same offset
-        ADD     HL,DE
+        ; CP/M transient tails use the folded command copy.
         LD      DE,0081H
         OR      A
         JR      Z,CCP_MTCR
@@ -2390,7 +2404,7 @@ CSVTRL:                                 ; scan SAVE command tail
         JR      Z,CSVPAR
         LD      A,(HL)
         CP      ' '
-        JR      NZ,CSVPOP
+        JP      NZ,CSVPOP
         INC     HL
         DJNZ    CSVTRL
 
@@ -2411,6 +2425,12 @@ CSVNOQ:                                 ; reject wildcard SAVE filename
         JR      Z,CSVSYN
         INC     HL
         DJNZ    CSVNOQ
+        LD HL,CCP_FCB+12
+        LD B,24
+        XOR A
+CSVRESET: LD (HL),A
+        INC HL
+        DJNZ CSVRESET
         LD      DE,CCP_FCB
         LD      C,19
         CALL    BDOS
@@ -2840,6 +2860,57 @@ CPX_RETURN:                             ; return from CPX handler
   ; a SPACE-only command reached the loader and printed a question mark.
   ; Sharing this walk also avoids another pointer in the relocation table.
 
+; Saved command state survives a complete TPA overwrite. Cold entry ignores
+; uninitialized reserved bytes; every prompt/startup refreshes the snapshot.
+CCP_SNAPSHOT:
+        LD C,25
+        CALL BDOS
+        LD (004DH),A
+        LD E,0FFH
+        LD C,32
+        CALL BDOS
+        LD (004EH),A
+        CALL CCP_RPACK
+        LD A,1
+        LD (004FH),A
+        RET
+CCP_RESTART:
+        LD A,(STARTFLAG)
+        BIT 0,A
+        JR NZ,CCR_WARM
+        XOR A
+        LD (004FH),A
+        JR CCP_RPACK
+CCR_WARM:
+        LD A,(004FH)
+        OR A
+        JR Z,CCP_RPACK
+        XOR A
+        LD (004FH),A
+        LD A,(004DH)
+        LD E,A
+        LD C,14
+        CALL BDOS
+        LD A,(004EH)
+        LD E,A
+        LD C,32
+        CALL BDOS
+CCP_RPACK:
+        LD E,0FFH
+        LD C,32
+        CALL BDOS
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        PUSH AF
+        LD C,25
+        CALL BDOS
+        POP BC
+        OR B
+        LD (0004H),A
+        RET
+
 CCP_UPPER:                              ; retain spelling, fold dispatch copy
         LD      C,0
         LD      HL,CCP_DATA
@@ -3090,13 +3161,7 @@ CCP_LEOF:                               ; finish transient filename parse
         CALL    BDOS                    ; retain actual lookup user, including A0 fallback
         PUSH    AF
         CALL    CCP_LURST               ; lifecycle observes the caller's DU state
-  ; V003: publish the caller's default drive at transient entry. DRI's CCP
-  ; restores the drive-only byte here, after temporary lookup selection; its
-  ; packed user/drive prompt state is not the COM-entry contract. BDOS remains
-  ; authoritative for BetterCP/M's full 0..31 user and warm-start state.
-        LD      C,25
-        CALL    BDOS
-        LD      (0004H),A
+        ; Page 4 retains the command processor's packed user/drive state.
         LD      E,0FFH
         LD      C,32
         CALL    BDOS
@@ -3112,6 +3177,18 @@ CCP_LEOF:                               ; finish transient filename parse
         POP     AF
         LD      HL,CCP_LUACT
         LD      (HL),1                  ; cleared on EOF; WBOOT restores on I/O abort
+        LD A,(CCP_QLEN)
+        OR A
+        JR Z,CL_ENTRYDRIVE
+        LD A,(CCP_LDRV)
+        CP 0FFH
+        JR Z,CL_ENTRYDRIVE
+        DEC A
+        LD E,A
+        LD C,14
+        CALL BDOS
+CL_ENTRYDRIVE:
+        LD A,(CCP_LUSAV)
         JP      LY_COMSTART
 
 CCP_LFAIL:                              ; report transient load failure

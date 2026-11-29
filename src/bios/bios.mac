@@ -152,7 +152,11 @@ IO_READY:
         RET
 BIOCONIN:
         CALL IO_CON
-        JR NZ,BIOREADR
+        JR Z,IO_INPUT
+        DEC A                           ; only BAT: delegates to the selected reader
+        JR Z,BIOREADR
+        LD A,01AH
+        RET
 IO_INPUT:
         LD A,2
         CALL MC_CALL
@@ -174,6 +178,11 @@ BIOLIST:
         RET Z
         JR MH_OUT
 BIOREADR:
+        IF PL_IMSAI EQ 1
+        LD A,(0003H)
+        AND 0CH                         ; RDR:TTY uses the raw serial receiver
+        JP Z,PL_CONIN                   ; other reader assignments are absent/EOF
+        ENDIF
         LD A,01AH
 BIOPUNCH:                               ; output sink shares the reader's RET only
         RET
@@ -354,7 +363,10 @@ BIO_PSEC:                               ; physical sector
         INCLUDE biosplat.inc
 
 IO_CAPS:
-        LD HL,02002H                    ; CRT console and CRT list only
+        LD HL,02002H                    ; CRT console and CRT list
+        IF PL_IMSAI EQ 1
+        LD L,012H                       ; also advertise RDR:TTY
+        ENDIF
         RET
 
 

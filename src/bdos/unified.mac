@@ -737,10 +737,7 @@ UB_TESTBIT:
         RET
 UA_MASK:
         LD      A,C
-        CP      8
-        JR      C,UB_BTLOW
-        INC     HL
-        SUB     8
+        ; Public logical drives are A-D; all callers validate C < 4.
 UB_BTLOW:
         PUSH    BC
         CALL    UB_LOMASK

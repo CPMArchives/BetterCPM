@@ -33,6 +33,7 @@ def main():
        ('format-integrity','test_imsai_format.py',['--image-dir',str(src)]),
        ('native-install','qualify_imsai_install.py',['--image-dir',str(src)]),
        ('display-transport','test_imsai_display_transport.py',['--build-root',str(root)]),
+       ('stage-unpack','test_imsai_stage_unpack.py',['--image-dir',str(src)]),
        ('shared-core','qualify_imsai_shared_core.py',['--imsai-root',str(root)])]
  if a.only:
   assert set(a.only)<=set(j[0] for j in jobs),'unknown gate'
@@ -42,13 +43,13 @@ def main():
           'simulator_sha256':sha(a.simulator.resolve()),'runner_sha256':sha(Path(__file__)),
           'gates':{},'limits':['Emulator qualification only; no physical IMSAI hardware run.',
           'Independent automatic groups and all twelve suite inventories; external/operator cards are not counted as passes.',
-          'READER is immediate EOF and PUNCH is a sink; no physical reader/punch/printer claim.',
+          'RDR:TTY uses the SIO serial receiver; absent reader routes return EOF. PUNCH remains a sink; no physical paper reader/punch/printer claim.',
           'Fixed FIF 77x26x128 media; runtime formats remain bounded by the adapter contract.']}
  def save():(out/'result.json').write_text(json.dumps(receipt,indent=2)+'\n')
  save()
  for name,tool,args in jobs:
   command=[sys.executable,'-B',str(ROOT/'tools'/tool),*args,'--output',str(out/name)]
-  if name not in ('display-transport','shared-core'):command+=['--simulator',str(a.simulator.resolve())]
+  if name not in ('display-transport','shared-core','stage-unpack'):command+=['--simulator',str(a.simulator.resolve())]
   print('Running',name,flush=True)
   with (out/(name+'.log')).open('w') as log:run=subprocess.run(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
   row={'exit_code':run.returncode,'command':command,'tool_sha256':sha(ROOT/'tools'/tool),'log_sha256':sha(out/(name+'.log'))}

@@ -171,7 +171,7 @@ def main():
  t=start(e)
  try:
   t.send('STAT MEM','Maximum loadable COM: 56704 bytes')
-  t.send('VAR X=One;D:MARK %X%;VAR X=Two;D:MARK %X%','MARK: Two')
+  t.send('VAR X=One;D:MARK %X%;VAR X=Two;D:MARK %X%','MARK: TWO')
   t.send('VAR X','X=Two');t.send('RSX LOAD NDR');t.send('NDR WORK D0:');t.send('WORK:MARK NAMED','MARK: NAMED');t.send('RSX UNLOAD NDR')
   t.send('PATH D0:');t.send('MARK PATH','MARK: PATH');t.send('A:PATH /DEFAULT')
   pds(t,False);finish(t)

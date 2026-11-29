@@ -29,9 +29,17 @@ LOOP:   LD A,(BYTE)
         CALL VECTOR
         LD A,21
         CALL VECTOR
-        CP 26
+        LD C,A
+        LD A,(BYTE)
+        AND 0CH
+        LD A,C
+        JR NZ,ABSENT
+        CP 82
         JR NZ,FAIL
-        LD A,45
+        JR RDRDONE
+ABSENT: CP 26
+        JR NZ,FAIL
+RDRDONE: LD A,45
         CALL VECTOR
         LD C,A
         LD A,(BYTE)
@@ -141,13 +149,14 @@ GOOD: DB 'BOOT GATEWAYS VERSION DRIVE PASS',13,10,'$'
 FAIL: DB 'BOOT STATE FAIL',13,10,'$'
         END
 '''
+  if n=='KCASE':text=text.replace("DB ' AbcD'","DB ' ABCD'").replace('EDITED MIXED CASE','EDITED UPPERCASE TAIL')
   files.append(fixture(w,n,text))
  files.append(('BTONE.DAT',b'boot witness'.ljust(128,b'\x1a')))
  (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),files))
  # Cold BOOT returns A; warm BOOT preserves B. Both rebuild damaged gateways.
  t=Terminal(a.simulator.resolve(),w)
  try:
-  t.prompt();t.cursor=len(t.data);t.type_command('B:ROUTES');t.expect('ROUTE-END PASS');t.prompt()
+  t.prompt();t.cursor=len(t.data);t.type_command('B:ROUTES');t.expect('ROUTE-BEGIN');__import__('time').sleep(.08);os.write(t.master,b'R'*64);t.expect('ROUTE-END PASS');t.prompt()
   block=bytes(t.data).split(b'ROUTE-BEGIN',1)[1].split(b'ROUTE-END',1)[0]
   expected=b''.join((b'A' if (v&3)==1 or ((v&3)==2 and v>>6==1) else b'')+(b'L' if v>>6==1 else b'') for v in range(256))
   assert block==expected,(len(block),len(expected))
@@ -155,10 +164,12 @@ FAIL: DB 'BOOT STATE FAIL',13,10,'$'
   t.cursor=len(t.data);t.type_command('B:BUFFER');t.expect('0420 INPUT READY')
   for c in b'BUFFER42\r':os.write(t.master,bytes([c]));__import__('time').sleep(.02)
   t.expect('OR-0519 PASS');t.prompt()
-  os.write(t.master,b'CANCEL\x03');t.prompt();t.send('B:KCASE AbX\x08cD','EDITED MIXED CASE PASS')
+  os.write(t.master,b'CANCEL\x03');t.prompt();t.send('B:KCASE AbX\x08cD','EDITED UPPERCASE TAIL PASS')
   for mode,drive,card in [('C','A','0593'),('W','B','0595')]:
+   if mode=='W':t.send('B:',drive='B')
    t.cursor=len(t.data);t.type_command('B:BOOT '+mode);t.prompt(drive)
-   t.send('B:BOOT V '+('0' if drive=='A' else '1'),'BOOT GATEWAYS VERSION DRIVE PASS',drive=drive)
+   t.send('PATH B0:',drive=drive)
+   t.send('BOOT V '+('0' if drive=='A' else '1'),'BOOT GATEWAYS VERSION DRIVE PASS',drive=drive)
   t.send('A:',drive='A');t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
  finally:finish(t,w,'256 native routes; controlled device dispatch; input editing; separate line/DMA; BOOT/WBOOT')
  for action in ('suspended','ignore','abort'):

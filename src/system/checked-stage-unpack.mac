@@ -1,0 +1,123 @@
+; Authenticated command-stage carrier expands in temporary RAM at 3000h.
+; Every compressed input and output copy is bounded; the inner entry is 0500h.
+; Executed below the destination image. On success its temporary allocation
+; becomes ordinary GET/POKE space; the complete inner CCP remains protected.
+; Input has a fixed bound; every output and backward copy is checked.
+        ASEG
+        ORG PK_RUNTIME
+        LD HL,PK_REAL
+        LD BC,PK_DECODED
+PGROUP:
+        CALL PBYTE
+        LD (PFLAGS),A
+        LD A,8
+        LD (PBITS),A
+PTOKEN:
+        LD A,(PFLAGS)
+        SRL A
+        LD (PFLAGS),A
+        JR NC,PMATCH
+        CALL PBYTE
+        LD (HL),A
+        INC HL
+        DEC BC
+        JR PNEXT
+PMATCH:
+        CALL PBYTE
+        LD E,A
+        AND 128
+        JR Z,PSHORT
+        LD A,E
+        AND 127
+        LD E,A
+        CALL PBYTE
+        LD (PSECOND),A
+        AND 15
+        RRCA
+        LD D,A
+        AND 128
+        OR E
+        LD E,A
+        LD A,D
+        AND 7
+        LD D,A
+        LD A,(PSECOND)
+        AND 0F0H
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        ADD A,3
+        JR PMATCHLEN
+PSHORT:
+        LD D,0
+        LD A,2
+PMATCHLEN:
+        LD (PLENGTH),A
+        INC DE
+        PUSH HL
+        OR A
+        SBC HL,DE
+        JP C,PFAIL
+        LD DE,PK_REAL
+        OR A
+        SBC HL,DE
+        JP C,PFAIL
+        ADD HL,DE
+        POP DE
+PCOPY:
+        LD A,B
+        OR C
+        JP Z,PFAIL
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        DEC BC
+        LD A,(PLENGTH)
+        DEC A
+        LD (PLENGTH),A
+        JR NZ,PCOPY
+        EX DE,HL
+PNEXT:
+        LD A,B
+        OR C
+        JR Z,PFINISH
+        LD A,(PBITS)
+        DEC A
+        LD (PBITS),A
+        JR NZ,PTOKEN
+        JP PGROUP
+PFINISH:
+        LD HL,(PSOURCE)
+        LD DE,PEND
+        OR A
+        SBC HL,DE
+        JP NZ,PFAIL
+        JP 0500H
+PBYTE:
+        PUSH HL
+        PUSH DE
+        LD HL,(PSOURCE)
+        LD DE,PEND
+        OR A
+        SBC HL,DE
+        JP NC,PFAIL
+        LD HL,(PSOURCE)
+        LD A,(HL)
+        INC HL
+        LD (PSOURCE),HL
+        POP DE
+        POP HL
+        RET
+PFAIL: HALT
+        JR PFAIL
+PSOURCE: DW PDATA
+PFLAGS: DB 0
+PBITS: DB 0
+PLENGTH: DB 0
+PSECOND: DB 0
+PDATA:
+; @packed-stage-data@
+PEND:
+        END

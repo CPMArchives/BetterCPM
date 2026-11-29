@@ -46,6 +46,9 @@ IM_UNIT:
         LD (IM_DD+3),A
         LD A,E
         LD (IM_DD+4),A
+        LD A,11                       ; first request plus ten retries
+        LD (IM_ATTEMPTS),A
+IM_RETRY:
         XOR A
         LD (IM_DD+1),A
         LD (IM_DD+2),A
@@ -71,7 +74,12 @@ IM_WAIT:
 IM_DONE:
         LD (IM_RESULT),A
         CP 1
-        JR NZ,IM_IOBAD
+        JR Z,IM_SUCCESS
+        LD HL,IM_ATTEMPTS
+        DEC (HL)
+        JR NZ,IM_RETRY
+        JP IM_IOBAD
+IM_SUCCESS:
         LD HL,(IM_DD+5)
         LD BC,128
         ADD HL,BC
@@ -81,6 +89,7 @@ IM_IOBAD:
         LD A,1
         OR A
         RET
+IM_ATTEMPTS: DB 0
 IM_COMMAND: DB 0
 IM_RESULT: DB 0
 IM_DD: DB 0,0,0,0,0,0,0

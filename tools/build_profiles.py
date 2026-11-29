@@ -36,10 +36,14 @@ class BuildProfile:
     package_epoch: int = 2
     rsx_scratch_bytes: int = 4096
     command_loader: str = 'header-stream-v1'
+    gateway_bias: int = 0
 
 
 PROFILES = {
-    'imsai-fullram': BuildProfile('imsai-fullram', 'imsai', 0xC00, 0x10000, 0),
+    # Engineering comparison: common cpmsim sources at IMSAI's gateway map.
+    'cpmsim-imsai-compare': BuildProfile('cpmsim-imsai-compare', 'z80pack',
+                                      0xC00, 0x10000, 0, gateway_bias=5),
+    'imsai-fullram': BuildProfile('imsai-fullram', 'imsai', 0xC00, 0x10000, 0, gateway_bias=5),
     'cromemco-fullram': BuildProfile('cromemco-fullram', 'cromemco', 0xC00, 0x10000, 0),
     'altair-fullram': BuildProfile('altair-fullram', 'altair', 0xC00, 0x10000, 0),
     'model2-fullram': BuildProfile('model2-fullram', 'trs80m2', 0xC00, 0x10000, 0),
@@ -84,6 +88,12 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         raise ValueError('canonical RAM ceiling changed; reassess supported profiles')
     selected = {name: value + (profile.delta if name in RELOCATED else 0)
                 for name, value in base.items()}
+    if profile.gateway_bias:
+        # A DRI-compatible xx06 gateway retains exactly 448 whole COM records.
+        # Seven bytes reclaimed in the common four-drive bit-vector helper
+        # permit this five-byte shift without moving disk/BIOS/table regions.
+        for name in ('LY_TPA', 'LY_HIST', 'LY_RSX', 'LY_SYS', 'LY_BDOS'):
+            selected[name] += profile.gateway_bias
     if profile.target == 'trs80m2':
         # The FD1791/DMA reader needs more room than the simulated controller.
         # Move the BIOS start 88 bytes and its end 64; reserve a 64-byte ALV
@@ -131,7 +141,7 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         'schema': 1, 'profile': profile.name, 'target': profile.target,
         'memory_mode': 'ram', 'checked': profile.checked,
         'status': 'release' if profile.name == 'cpmsim-fullram' else 'engineering fixture',
-        'delta': profile.delta, 'ram_end': profile.ram_end,
+        'delta': profile.delta, 'gateway_bias': profile.gateway_bias, 'ram_end': profile.ram_end,
         'top_reserved': profile.top_reserved,
         'format_epochs': {'private': profile.private_epoch,
                           'carrier': profile.carrier_epoch, 'package': profile.package_epoch},

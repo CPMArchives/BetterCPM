@@ -1,8 +1,9 @@
 BetterCP/M IMSAI Z80 — IMSAI-5 bootable engineering media
 
 Source baseline: Cromemco 1.3 checkout bbb3bef46b12b8baa94def4e78ba8fad333dd079.
-CCP and BDOS sources are unchanged. Shared changes add an IMSAI build flag,
-platform identity and guarded raw-console failure routing; no OS version bump.
+IMSAI-6 compatibility fixes update the shared CCP/BDOS sources. The platform
+uses the common core and adds serial reader routing and bounded FIF retries;
+no OS version bump is implied by this engineering qualification.
 This is an engineering integration, not a published or physical-hardware release.
 
 Build from this repository root:
@@ -33,17 +34,18 @@ The tests use the emulator's virtual shutdown port only to end test sessions.
 
 Boot record 0 is 128 bytes at 0000h, entered by the real MPU-A ROM. It explicitly
 releases the MPU overlays with OUT F3h,C0h and loads package records 4-7 at
-1000h. Stage two loads the common resident at E1D0h from records 8-59 and
+1000h. Stage two loads the common resident at E1D5h from records 8-59 and
 enters BIOS F591h. The common checked reloader, control, RSX and CCP carriers
 retain their normal package slots. No alternate CCP or BDOS is introduced.
 The ordinary 160-record SYSTEM.SYS checked package is generated as engineering
 input; native installation and persisted CONFIG are qualified in IMSAI-5; full release qualification remains later work.
 
-Memory: exclusive default TPA limit E101h, allowing a maximum 57,344-byte COM.
+Memory: exclusive default TPA limit E106h, allowing a maximum 57,344-byte COM.
 Four 80-byte DPH/binding records, a shared 32-byte ALV and a dedicated 128-byte
 read stage occupy table space. Four 32-byte CSVs use otherwise unused resident
 disk padding, retaining the TPA floor while supporting 128 directory entries.
-Failures in sector reads do not publish staged bytes to caller DMA.
+Failures in sector reads do not publish staged bytes to caller DMA. The xx06h
+gateway retains the same 448 whole records (57,344 bytes) for a default COM.
 
 fif.inc validates drives 0-3, tracks 0-76, physical IDs 1-26 and the complete
 128-byte DMA span before any controller OUT. FF80h is valid; FF81h and above
@@ -119,3 +121,30 @@ Launch a media set with:
 Native installation expects matching RCP.CPX, R3PACK.RSX and R3CACHE.RSX on
 the populated destination. Missing support files must be rejected before
 writing any system record. This milestone qualifies that refusal as well.
+
+IMSAI-6 compatibility follow-up:
+RDR:TTY (IOBYTE reader selector 0) blocks on the native SIO receiver and returns
+one raw byte. PTR/UR1/UR2 are absent and return immediate Ctrl-Z. BAT console
+input delegates to RDR; unsupported console inputs retain EOF. PUNCH is a sink.
+This is a serial provider, not a physical paper-tape peripheral claim.
+
+Completed FIF errors get an initial request plus at most ten retries, preserving
+the raw final result. Local validation rejects without issuing I/O. A pending
+request still has a bounded completion timeout. Failed reads retain caller DMA.
+
+Shared CCP fixes uppercase transient tails, retain TAB for syntax rejection,
+select an explicitly qualified execution drive, restore the saved command DU
+on RET/Function 0/JP 0, publish the DRI packed page-4 restart state, and clear
+SAVE's private FCB cursor before creating a new output file.
+
+The reloader retains an installed foreign BDOS/WBOOT hook at or above 4000h
+below the normal gateway. Its pages are charged to the active TPA, and the
+charge is removed after its saved WBOOT is restored. Original DRI XSUB is the
+qualified provider; arbitrary third-party resident hooks are not broadly
+qualified. Native RSX management remains separate. A bounded, authenticated
+packed stage-two carrier frees reconstruction space without resident growth;
+temporary decode RAM at 3000h is reclaimed before transient loading.
+
+The current evidence and reproduction instructions are in
+../../../../docs/engineering/evidence/imsai-6-fixed/REPORT.txt (workspace evidence)
+and docs/engineering/IMSAI-6-Compatibility-Fixes.txt in the source checkout.

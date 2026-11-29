@@ -99,9 +99,14 @@ def routes(build):
                 wire.clear();cpu.c=value;cpu.run(base+offset)
                 assert wire==([value] if emits else []),(byte,offset,wire)
         keys[:]=[0xe1]
-        for offset,expected in ((6,255 if console==1 else 0),(6,255 if console==1 else 0),(21,26),(45,255 if listing==1 else 0)):
+        for offset,expected in ((6,255 if console==1 else 0),(6,255 if console==1 else 0),(45,255 if listing==1 else 0)):
             cpu.run(base+offset);assert cpu.a==expected and keys==[0xe1]
-        cpu.run(base+9);assert cpu.a==(0x61 if console==1 else 26)
+        cpu.run(base+21)
+        reader_tty=(byte&12)==0
+        assert cpu.a==(0xe1 if reader_tty else 26) and keys==([] if reader_tty else [0xe1])
+        keys[:]=[0xe1]
+        cpu.run(base+9)
+        assert cpu.a==(0x61 if console==1 else 0xe1 if console==2 and reader_tty else 26)
         keys.clear();cpu.run(base+6);assert cpu.a==0
     return {'status':'PASS','iobyte_values':256,'scope':'unaltered emitted BIOS with simulated SIO-2 status/data ports'}
 
@@ -147,7 +152,7 @@ def main():
             t.expect('OR-0143 SWAP LOGGED B NOW')
             (w/'disks/driveb.dsk').write_bytes(replacement)
             os.write(t.master,b'Y')
-            t.expect('OR-0143 RESET AND CREATE PASS' if reset else 'Disk R/O');t.prompt('B')
+            t.expect('OR-0143 RESET AND CREATE PASS' if reset else 'Disk R/O');t.prompt('A')
             assert b'OR-0143 FIXTURE OR PROTECTION FAIL' not in t.data
         finally:t.close()
         if not reset:assert (w/'disks/driveb.dsk').read_bytes()==replacement

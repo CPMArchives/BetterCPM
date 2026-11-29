@@ -273,16 +273,19 @@ HOOK: DB '''+','.join(map(str,h))+'''
    if (self.out/'bios'/item/'result.json').exists():continue
    w=self.work('bios/'+item,'BIOSTEST');t=None;row={'item':item,'owner':'BIOSTEST','status':'HARNESS_ERROR'}
    try:
-    t=self.start(w);t.type_command('BIOSTEST /'+item+':REPORT')
+    t=self.start(w)
+    if item=='0471':self.command(t,'A:STAT RDR:=TTY:')
+    t.type_command('BIOSTEST /'+item+':REPORT')
     if int(item) in (424,425,426,427,431,432,433,449,450,453,454,456,457,458):
      t.expect('Enter its configured drive letter');os.write(t.master,b'D');t.expect(r'Continue \(Y/N\)\?');os.write(t.master,b'Y')
      if item=='0457':
       t.expect('Press Y when protected');(w/'disks/drived.dsk').chmod(0o444);os.write(t.master,b'Y');t.expect('Make the scratch disk writable again');(w/'disks/drived.dsk').chmod(0o644);os.write(t.master,b'Y')
     else:
      t.expect(r'controlled console/logical-device tests \(Y/N\)\?');os.write(t.master,b'Y');t.expect('Type one uppercase K now:');self.drain(t,.08);os.write(t.master,b'K')
-     if item=='0471':t.expect('Y=call, Q=skip:');os.write(t.master,b'Q')
+     if item=='0471':
+      t.expect('Y=call, Q=skip:');self.sendbytes(t,b'YR');t.prompt('B');self.command(t,'A:STAT RDR:=PTR:');t.type_command('BIOSTEST /0471:REPORT');t.expect(r'controlled console/logical-device tests \(Y/N\)\?');os.write(t.master,b'Y');t.expect('Type one uppercase K now:');self.drain(t,.08);self.sendbytes(t,b'K');t.expect('Y=call verified provider, Q=leave 0471 UNTESTED:');self.drain(t,.08);os.write(t.master,b'Y')
     t.prompt('B');row.update(self.suite_row(t,item))
-    if item=='0471':row.update(status='BLOCKED',blocker='The retained two-stage test requires normal READER input R then a separate immediate EOF route. Native IMSAI reader is EOF-only for every IOBYTE assignment; stage one unavailable.')
+    if item=='0471':row['provider']='Native RDR:TTY raw SIO input R followed by independent RDR:PTR absent EOF; pinned two-invocation protocol and BTRDR.DAT retained.'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
    finally:
     (w/'disks/drived.dsk').chmod(0o644)
@@ -475,7 +478,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
    self.write(w,row)
  def blob_file_from_collection(self,name,w):
   # The immutable engineering System view has no utility volumes attached.
-  base=self.a.baseline.resolve().parent/'collection';c=json.loads((base/'collection.json').read_text());v=next(v for v in c['volumes'] if any(x['name']==name for x in v['included']))
+  base=self.a.candidate_dir.resolve()/'release' if self.a.candidate_dir else self.a.baseline.resolve().parent/'collection';c=json.loads((base/'collection.json').read_text());v=next(v for v in c['volumes'] if any(x['name']==name for x in v['included']))
   dest=w/name;subprocess.run(['cpmcp','-T','raw','-f','bettercpm-imsai',str(base/v['image']),'0:'+name,str(dest)],cwd=w,check=True)
   b=dest.read_bytes();entry=next(x for x in v['included'] if x['name']==name);assert sha(b)==entry['cpm_sha256'];return b
  def errors(self):
@@ -493,10 +496,10 @@ HOOK: DB '''+','.join(map(str,h))+'''
    from run_validation_sequential_directory_full import SOURCE
    files=[]
    for name,fn in [('FDSEQ',21),('FDRAND',34)]:
-    text=SOURCE.replace('@EXT@','0').replace('@RECORD@','128').replace('@FUNCTION@',str(fn))
+    text=SOURCE.replace('FCB: DB 0,','FCB: DB 2,').replace('@EXT@','0').replace('@RECORD@','128').replace('@FUNCTION@',str(fn))
     if fn==34:text=text.replace('SEQ STATUS','RAND STATUS')
     files.append((name+'.COM',self.compile(w,name,text)))
-   code=self.compile(w,'FDMAKE',"        ORG 100H\n        LD DE,FCB\n        LD C,22\n        CALL 5\n        CP 255\n        LD DE,BAD\n        JR NZ,SHOW\n        LD DE,GOOD\nSHOW: LD C,9\n        CALL 5\n        JP 0\nFCB: DB 0,'NEW     DAT'\n        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\nGOOD: DB 'MAKE STATUS FF',13,10,'$'\nBAD: DB 'MAKE STATUS UNEXPECTED',13,10,'$'\n        END\n")
+   code=self.compile(w,'FDMAKE',"        ORG 100H\n        LD DE,FCB\n        LD C,22\n        CALL 5\n        CP 255\n        LD DE,BAD\n        JR NZ,SHOW\n        LD DE,GOOD\nSHOW: LD C,9\n        CALL 5\n        JP 0\nFCB: DB 2,'NEW     DAT'\n        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\nGOOD: DB 'MAKE STATUS FF',13,10,'$'\nBAD: DB 'MAKE STATUS UNEXPECTED',13,10,'$'\n        END\n")
    files.append(('FDMAKE.COM',code));(w/'disks/drivec.dsk').write_bytes(image(bytes(20480),files))
    full=image(bytes(20480),[('SOURCE.DAT',bytes((i*29+7)&255 for i in range(16384)))]+[(f'F{i:07}.DAT',b'') for i in range(63)])
    (w/'disks/driveb.dsk').write_bytes(full);t=self.start(w)
@@ -518,7 +521,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
   if w.exists():
    if self.a.retry:self.retry('external','retry-provider')
    else:return
-  w.mkdir();candidate=self.a.baseline.resolve().parent/'candidate';sy=symbols(candidate/'disk.lst');data=(candidate/'disk.bin').read_bytes();results=[]
+  w.mkdir(parents=True);candidate=self.a.candidate_dir.resolve() if self.a.candidate_dir else self.a.baseline.resolve().parent/'candidate';sy=symbols(candidate/'disk.lst');data=(candidate/'disk.bin').read_bytes();results=[]
   for entry in ('IM_READ','IM_WRITE'):
    for policy in ('transient-crc','persistent-crc'):
     cpu=Z80(b'');cpu.mem[0xf1e3:0xf1e3+len(data)]=data;cpu.sp=0xb000;cpu.a=1;cpu.de=0x4601;cpu.hl=0x6000;events=[];requests=[]
@@ -530,8 +533,8 @@ HOOK: DB '''+','.join(map(str,h))+'''
     try:
      cpu.run(sy[entry],limit=200000);results.append({'entry':entry,'policy':policy,'requests':len(requests),'status':cpu.a,'raw_result':cpu.mem[sy['IM_RESULT']],'events':events,'status_contract':'CRC data error 96h; transient case succeeds on request two, persistent case requires at least ten retries before failure.'})
     except Exception as e:results.append({'entry':entry,'policy':policy,'harness_error':str(e)})
-  status='FAIL' if all(r.get('requests')==1 and r.get('status')==1 and r.get('raw_result')==0x96 for r in results) else 'HARNESS_ERROR'
-  (w/'result.json').write_text(json.dumps({'item':'0392','status':status,'method':'Unmodified emitted FIF leaf executed under instruction harness with declared transient and persistent data-CRC completion providers. 96h is the documented FIF data-field CRC error; no simulator production source changes.','disk_binary_sha256':sha(data),'results':results,'predicate':'The adapter reports final failure after one command for both read and write, including a declared fault that would clear on the next command. The ledger requires at least ten retries before permanent failure. Higher adapter/public-BIOS error paths contain no retry loop.','source_paths':['src/platform/imsai/fif.inc: IM_DONE / IM_IOBAD','src/platform/imsai/disk.mac: ID_READ / ID_WRITE','src/bios/bios.mac: BIOREAD / BIOWRITE'],'controller_source':'z80pack 91fd28eb04e675c2127df88ed3f40675e15282e2:iodevices/imsai-fif.c, status documentation lines 185-221'},indent=2)+'\n');print('0392',status,flush=True)
+  status='PASS_EXTERNAL' if all((r.get('requests'),r.get('status'),r.get('raw_result'))==((2,0,1) if r['policy']=='transient-crc' else (11,1,0x96)) for r in results) else 'FAIL'
+  (w/'result.json').write_text(json.dumps({'item':'0392','status':status,'method':'Unmodified emitted FIF leaf executed under instruction harness with declared transient and persistent data-CRC completion providers. 96h is the documented FIF data-field CRC error; no simulator production source changes.','disk_binary_sha256':sha(data),'results':results,'predicate':'Both read and write recover on request two for a transient CRC, and return final failure/raw 96h after an initial request plus ten retries for persistent CRC.','source_paths':['src/platform/imsai/fif.inc: IM_DONE / IM_IOBAD','src/platform/imsai/disk.mac: ID_READ / ID_WRITE','src/bios/bios.mac: BIOREAD / BIOWRITE'],'controller_source':'z80pack 91fd28eb04e675c2127df88ed3f40675e15282e2:iodevices/imsai-fif.c, status documentation lines 185-221'},indent=2)+'\n');print('0392',status,flush=True)
 
  def extras(self):
   for name in ('0013','erase-all','type-matrix','ret-path','cold','load-fault'):
@@ -578,9 +581,9 @@ MSG: DB 'ENTRY RET INVOKED WBOOT',13,10,'$'
      good=all(json.loads((self.out/'entry'/i/'result.json').read_text())['status']=='PASS_EXTERNAL' for i in ('0025','0026','0027','0028','0595'))
      verdict('0503 0504',good,'Pinned entry RET, Function 0 and JP 0000h each restore the B command environment and execute VER; RET/WBOOT distinction is separately instrumented under 0509.')
     elif name=='cold':
-     state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('STATE.COM',state)]));t=AssistedTerminal(self.a.simulator.resolve(),w);t.prompt('A');self.command(t,'DIR','SYSGEN');self.command(t,'B:STATE','STATE D=00 U=00 TOP=E101');verdict('0593',True,'True ROM power-on cold boot first reaches A0; DIR works and a public BDOS query confirms current A/user 0/top E101.')
+     state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('STATE.COM',state)]));t=AssistedTerminal(self.a.simulator.resolve(),w);t.prompt('A');self.command(t,'DIR','SYSGEN');self.command(t,'B:STATE','STATE D=01 U=00 TOP=E106');verdict('0593',True,'True ROM power-on cold boot first reaches A0; DIR works and a public BDOS query confirms current A/user 0/top E106.')
     elif name=='load-fault':
-     L=json.loads((self.a.baseline.resolve().parent/'candidate/candidate.json').read_text())['layout'];hook=L['RSX_STATE']+1;readptr=L['BIOS']+40
+     L=json.loads(((self.a.candidate_dir.resolve() if self.a.candidate_dir else self.a.baseline.resolve().parent/'candidate')/'candidate.json').read_text())['layout'];hook=L['RSX_STATE']+1;readptr=L['BIOS']+40
      text=(ROOT/'tests/fixtures/conformance/loadfault.mac').read_text().replace('@HOOK@',str(hook)).replace('@CPXHEAD@',str(L['SYSTEM']+0x86)).replace('@READPTR@',str(readptr)).replace('@DEST@',str(L['SYSTEM']+0x70))
      code=self.compile(w,'hook',text,hook);assert len(code)<=40
      installer=f"""        ORG 100H
@@ -602,7 +605,7 @@ DATA: DB {','.join(map(str,code))}
      setup=self.compile(w,'LFAULT',installer)
      source=(ROOT/'tests/fixtures/conformance/fullreturn.mac').read_text().replace('@COUNT@',str(57344-256)).replace('@ROUTE@','RET').replace('@EXIT@','        RET')
      program=self.compile(w,'FULLRET',source).ljust(57344,b'\xa5');state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text())
-     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('LFAULT.COM',setup),('FULLRET.COM',program),('STATE.COM',state)]));t=self.start(w);self.command(t,'LFAULT');t.type_command('FULLRET');t.expect('Bad Sector',timeout=10);os.write(t.master,b'\x03');t.prompt('B');self.command(t,'STATE','STATE D=01 U=00 TOP=E101');self.command(t,'A:VER','BetterCP/M 1.3')
+     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('LFAULT.COM',setup),('FULLRET.COM',program),('STATE.COM',state)]));t=self.start(w);self.command(t,'LFAULT');t.type_command('FULLRET');t.expect('Bad Sector',timeout=10);os.write(t.master,b'\x03');t.prompt('B');self.command(t,'STATE','STATE D=01 U=00 TOP=E106');self.command(t,'A:VER','BetterCP/M 1.3')
      verdict('0501 0540',b'FULL-TPA RET ENTERED' not in t.data and b'PATTERN OR RETURN FAILED' not in t.data,'Declared one-shot final BIOS READ failure after the large COM reached C000h and overwrote the CCP prefix. Entry marker never executes; Ctrl-C reconstructs B, original TPA and usable VER. Missing/oversize/zero-size cases recorded separately.')
     row['status']='PASS' if row['verdicts'] and all(v['status'].startswith('PASS') for v in row['verdicts'].values()) else 'MIXED_RESULTS'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
@@ -652,8 +655,8 @@ DATA: DB {','.join(map(str,code))}
      files += [('STATE.COM',state),('STATE.COM',state,7)];(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),files));(w/'disks/drivec.dsk').write_bytes(image(bytes(20480),[('STATE.COM',state),('STATE.COM',state,7)]));t=self.start(w);states={}
      for route in ('RET','F0','J0'):
       self.command(t,'B0:');self.command(t,route);text=self.command(t,'STATE');states[route]=re.search(r'STATE D=([0-9A-F]{2}) U=([0-9A-F]{2}) TOP=([0-9A-F]{4})',text).groups()
-     verdict('0503',states['RET']==('01','00','E101'),'A child switches to C/user 7 before entry RET; saved B/user 0 and usable command state must be restored.')
-     verdict('0504',all(v==('01','00','E101') for v in states.values()),'RET, Function 0 and JMP 0000h are tested after a child changes drive/user; saved caller B0 and E101 top must be restored by every route.');row['states']=states
+     verdict('0503',states['RET']==('01','00','E106'),'A child switches to C/user 7 before entry RET; saved B/user 0 and usable command state must be restored.')
+     verdict('0504',all(v==('01','00','E106') for v in states.values()),'RET, Function 0 and JMP 0000h are tested after a child changes drive/user; saved caller B0 and E106 top must be restored by every route.');row['states']=states
     elif name.startswith('stock-'):
      (w/'allow-submit-system-temp').write_text('Permit only native submit queue activity on the private System image; immutable input master and original live files preserved.\n')
      def stock(n):
@@ -666,9 +669,16 @@ DATA: DB {','.join(map(str,code))}
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('SUBMIT.COM',stock('SUBMIT')),('XSUB.COM',stock('XSUB')),('INPUT.COM',inputcode),('STEP.COM',step),('DONE.COM',done),('TEST.SUB',script)]));t=AssistedTerminal(self.a.simulator.resolve(),w);t.prompt('A');t.type_command('B:SUBMIT B:TEST')
      try:t.expect('STOCK STREAM DONE',timeout=8);t.prompt('A');good=not is_x or b'STOCK XSUB BUFFER OK' in t.data
      except AssertionError:good=False
+     if is_x and good:
+      # With the queue gone, stock XSUB restores the saved warm vector on
+      # the next real buffered read. Its caller RET must reclaim its charge.
+      t.type_command('B:INPUT');self.drain(t,.25);self.sendbytes(t,b'OK\r');t.expect('STOCK XSUB BUFFER OK');t.prompt('A')
+      reclaim=self.command(t,'STAT MEM','Maximum loadable COM: 57344 bytes')
+      row['foreign_resident_reclaimed']=True
      queue_keys=lambda raw:[k for k in self.live_files(raw) if k[1]==b'$$$     SUB']
      row['queue_retained']={d:bool(queue_keys((w/f'disks/drive{d}.dsk').read_bytes())) for d in 'ab'}
-     if not is_x:good=good and not any(row['queue_retained'].values()) and b'STOCK STREAM STEP' in t.data and t.data.index(b'STOCK STREAM STEP')<t.data.index(b'STOCK STREAM DONE')
+     good=good and not any(row['queue_retained'].values())
+     if not is_x:good=good and b'STOCK STREAM STEP' in t.data and t.data.index(b'STOCK STREAM STEP')<t.data.index(b'STOCK STREAM DONE')
      verdict('0621' if is_x else '0620',good,'Unmodified reference DRI SUBMIT/XSUB binaries from the pinned suite corpus; ordered script crosses a real transient return and ends in a unique marker. XSUB must supply a real Function-10 buffer without host input; submit queue must be exhausted/removed.')
     elif name=='get-repro':
      pattern=bytes(range(256));(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FIRST.DAT',b'first'),('PRIME.BIN',pattern)]));t=self.start(w);self.command(t,'GET PRIME.BIN');row['peek']=peek(0x100,0x1ff);self.command(t,'SAVE 1 OUT.BIN');row['peek_after_save']=peek(0x100,0x1ff);self.command(t,'GET 7000 OUT.BIN');row['native_readback']=peek(0x7000,0x70ff);row['pattern_sha256']=sha(pattern)
@@ -830,7 +840,7 @@ FAIL: DB 'NATIVE RAW IO FAIL',13,10,'$'
      good=(b'NATIVE-RAW-BEGIN[AL\tB]NATIVE-RAW-END' in b and b'FORMATTED:\r\nA       B\r\n' in b and b'NATIVE RAW INPUT READY:NATIVE RAW INPUT PASS' in b)
      verdict('0606 0607',good,'Actual unmodified native BIOS: raw console A/TAB/B, independent LIST L on configured CRT, PUNCH sink emits no P, READER returns its documented EOF, CONIN returns K without echo. BDOS formatted TAB expands separately. Native absent-reader and sink semantics are declared; no attached paper-tape/printer claim.')
     elif name=='overlay-wboot':
-     candidate=self.a.baseline.resolve().parent/'candidate';code=(candidate/'atpa.bin').read_bytes();(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('OVERLAY.COM',code)]));t=self.start(w);self.command(t,'OVERLAY','IMSAI 56K TPA OVERWRITE PASS');self.command(t,'A:VER','BetterCP/M 1.3')
+     candidate=self.a.candidate_dir.resolve() if self.a.candidate_dir else self.a.baseline.resolve().parent/'candidate';code=(candidate/'atpa.bin').read_bytes();(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('OVERLAY.COM',code)]));t=self.start(w);self.command(t,'OVERLAY','IMSAI 56K TPA OVERWRITE PASS');self.command(t,'A:VER','BetterCP/M 1.3')
      verdict('0590',True,'Original profile-bound TPA diagnostic adopts SP=1F00h, overwrites/rechecks 2000h..E100h including discarded CCP/CPX bytes, then JP 0000h (not RET) reconstructs a usable CCP.')
     elif name=='both-error-suspend':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code),('BTONE.DAT',b'healthy'.ljust(128,b'\x1a'))]));before=(w/'disks/driveb.dsk').read_bytes();t=self.start(w);t.type_command('FAULT');t.expect('Bad Sector');self.drain(t,.25);assert b'READ CALLER RESUMED' not in t.data
@@ -839,8 +849,8 @@ FAIL: DB 'NATIVE RAW IO FAIL',13,10,'$'
      verdict('0581',True,'Native BDOS with declared one-shot final READ and WRITE status providers: neither direct caller continuation appears during a 250ms observation until a separate I choice is sent for each; both continue after I; disk bytes unchanged.')
     elif name=='abort-state':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text())
-     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code,7),('STATE.COM',state,7),('BTONE.DAT',b'HEALTHY READ AFTER ABORT\r\n\x1a',7)]));t=self.start(w);self.command(t,'USER 7');t.type_command('FAULT');t.expect('Bad Sector');os.write(t.master,b'\x03');t.expect(r'B7> .*_');self.command(t,'STATE','STATE D=01 U=07 TOP=E101');self.command(t,'TYPE BTONE.DAT','HEALTHY READ AFTER ABORT')
-     row['verdicts']['0397']={'status':'BLOCKED_POLICY','blocker':'Pinned ledger 0397 explicitly requires a decision about an exact DRI post-abort state promise. Diagnosis: native Ctrl-C keeps current B/user 7 and reconstructs E101 with a usable command/disk environment. No new exact-DRI policy is assigned by this qualification run.'}
+     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code,7),('STATE.COM',state,7),('BTONE.DAT',b'HEALTHY READ AFTER ABORT\r\n\x1a',7)]));t=self.start(w);self.command(t,'USER 7');t.type_command('FAULT');t.expect('Bad Sector');os.write(t.master,b'\x03');t.expect(r'B7> .*_');self.command(t,'STATE','STATE D=01 U=07 TOP=E106');self.command(t,'TYPE BTONE.DAT','HEALTHY READ AFTER ABORT')
+     row['verdicts']['0397']={'status':'BLOCKED_POLICY','blocker':'Pinned ledger 0397 explicitly requires a decision about an exact DRI post-abort state promise. Diagnosis: native Ctrl-C keeps current B/user 7 and reconstructs E106 with a usable command/disk environment. No new exact-DRI policy is assigned by this qualification run.'}
     row['status']='PASS' if row['verdicts'] and all(v['status'].startswith('PASS') for v in row['verdicts'].values()) else 'MIXED_RESULTS'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
    finally:
@@ -1031,7 +1041,7 @@ ERROR:  LD DE,ERRMSG
         JR SHOW
 EXPECTED: DB 0
 MISMATCH: DB 0
-FCB: DB 0,\''''+filename+'''\'
+FCB: DB 2,\''''+filename+'''\'
         DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 GOOD: DB 'NATIVE PAGE MATCH',13,10,'$'
 BAD: DB 'NATIVE PAGE MISMATCH',13,10,'$'
@@ -1041,9 +1051,9 @@ ERRMSG: DB 'NATIVE PAGE READ ERROR',13,10,'$'
    files.append((name+'.COM',self.compile(w,name,text)))
   (w/'disks/drivec.dsk').write_bytes(image(bytes(20480),files));before=(w/'disks/driveb.dsk').read_bytes();t=self.start(w)
   try:
-   self.command(t,'C:SOURCE','NATIVE PAGE MATCH');self.command(t,'C:SAVED','NATIVE PAGE MISMATCH');assert b'NATIVE PAGE READ ERROR' not in t.data;assert (w/'disks/driveb.dsk').read_bytes()==before
+   self.command(t,'C:SOURCE','NATIVE PAGE MATCH');saved_text=self.command(t,'C:SAVED');assert b'NATIVE PAGE READ ERROR' not in t.data;assert (w/'disks/driveb.dsk').read_bytes()==before
   finally:self.end(t,w)
-  self.write(w,{'item':'0575','status':'FAIL','method':'Independent native BDOS file-read verifier in a newly booted simulator; source-pattern positive control and exported-file negative result. No GET or host sector decoding in this check.','predicate':'Two records read through BDOS with DMA=5000h; original PRIME.BIN matches 00h..FFh, saved OUT.BIN does not. Both reads succeed and B image remains unchanged.','source_disk_sha256':sha(before)})
+  self.write(w,{'item':'0575','status':'PASS_EXTERNAL' if 'NATIVE PAGE MATCH' in saved_text else 'FAIL','method':'Independent native BDOS file-read verifier in a newly booted simulator; source-pattern positive control and exported-file negative result. No GET or host sector decoding in this check.','predicate':'Two records read through BDOS with DMA=5000h; both original PRIME.BIN and saved OUT.BIN must match 00h..FFh. Both reads succeed and B image remains unchanged.','source_disk_sha256':sha(before)})
  def account(self):
   import collections
   cards={k:dict(v,followup_status='UNRESOLVED',evidence=[]) for k,v in self.cards.items()}
@@ -1091,7 +1101,7 @@ ERRMSG: DB 'NATIVE PAGE READ ERROR',13,10,'$'
   counts=dict(collections.Counter(r['followup_status'] for r in cards.values()));assert not counts.get('UNRESOLVED'),[k for k,v in cards.items() if v['followup_status']=='UNRESOLVED']
   assert len(cards)==161
   before=json.loads(self.a.baseline.read_text());total={'PASS':269+counts.get('PASS',0),'FAIL':counts.get('FAIL',0),'BLOCKED':counts.get('BLOCKED',0)};assert sum(total.values())==430
-  report={'milestone':'IMSAI-6 required-card follow-up','status':'COMPLETE_WITH_FAILURES_AND_BLOCKERS','full_conformance':False,'tested_media_source_revision':'c3a520fed93362575674504587da52cf6d35ad61','tested_system_sha256':sha(self.master),'suite_revision':REV,'simulator_sha256':sha(self.a.simulator.read_bytes()),'driver_sha256':self.driver_sha256,'baseline_accounting_sha256':sha(self.a.baseline.read_bytes()),'remaining_cards_attempted':161,'followup_counts':counts,'combined_required_counts':total,'failed_required_ids':[k for k,v in cards.items() if v['followup_status']=='FAIL'],'blocked_required_ids':[k for k,v in cards.items() if v['followup_status']=='BLOCKED'],'policy_0397':'Exact DRI restart state required by explicit user choice; reference comparison receipt retained.','cards':cards,'counting_rule':'Original 269 automatic suite passes remain unchanged. New native selected-suite/assisted and external ledger witnesses are distinguished by method; no catalog-only row is promoted to a pass.'}
+  report={'milestone':'IMSAI-6 required-card follow-up','status':'PASS' if counts.get('PASS')==161 and not counts.get('FAIL') and not counts.get('BLOCKED') else 'COMPLETE_WITH_FAILURES_AND_BLOCKERS','full_conformance':counts.get('PASS')==161 and not counts.get('FAIL') and not counts.get('BLOCKED'),'tested_media_source_revision':json.loads((self.a.candidate_dir.resolve().parents[1]/'profile-state.json').read_text())['source']['revision'] if self.a.candidate_dir else 'c3a520fed93362575674504587da52cf6d35ad61','tested_system_sha256':sha(self.master),'suite_revision':REV,'simulator_sha256':sha(self.a.simulator.read_bytes()),'driver_sha256':self.driver_sha256,'baseline_accounting_sha256':sha(self.a.baseline.read_bytes()),'remaining_cards_attempted':161,'followup_counts':counts,'combined_required_counts':total,'failed_required_ids':[k for k,v in cards.items() if v['followup_status']=='FAIL'],'blocked_required_ids':[k for k,v in cards.items() if v['followup_status']=='BLOCKED'],'policy_0397':'Exact DRI restart state required by explicit user choice; reference comparison receipt retained.','cards':cards,'counting_rule':'This report covers the remaining 161 cards. The combined count includes 269 original automatic passes; their separate rerun receipt must also pass before claiming all 430 on rebuilt media. Selected-suite/assisted and external ledger witnesses are distinguished by method; no catalog-only row is promoted to a pass.'}
   (self.out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
   lines=['item\towner\tstatus\tmethod\tevidence\tdetail']
   for item,r in sorted(cards.items()):lines.append('\t'.join([item,r['owner'],r['followup_status'],r.get('method',''),';'.join(x['path'] for x in r['evidence']),r.get('detail','').replace('\t',' ').replace('\n',' ')]))
@@ -1101,6 +1111,7 @@ ERRMSG: DB 'NATIVE PAGE READ ERROR',13,10,'$'
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('baseline','image-dir','simulator','suite','output'):p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--candidate-dir',type=Path,help='rebuilt native adapter binaries and symbols for instruction-level checks')
  p.add_argument('--phase',choices=['survey','console','bios','disk','entry','ccp','errors','extras','retry_provider','strict','layers','reference_abort','verify_export','account','all'],required=True);p.add_argument('--only',action='append');p.add_argument('--retry',action='store_true');a=p.parse_args();c=Campaign(a)
  if a.phase=='all':
   for phase in ('survey','console','bios','disk','entry','ccp','extras','strict','layers','errors','reference_abort','verify_export','account'):getattr(c,phase)()

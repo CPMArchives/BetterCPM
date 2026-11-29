@@ -48,7 +48,9 @@ def build(assembler=None):
     (out/'mcl-fixups.inc').write_text('        DB '+str(len(offsets))+'\n'+
         ''.join('        DW '+str(offset)+'\n' for offset in offsets))
     # Model II is the tightest checked stage pair; raw media has 2045 bytes.
-    if not 0 < len(binary) <= 1598:
+    from system_layout import CONTEXT
+    bound = 1792 if CONTEXT and CONTEXT[0]['target']=='imsai' else 1598
+    if not 0 < len(binary) <= bound:
         raise ValueError(f'PDS worker exceeds its transient slot: {len(binary)}')
     return binary
 
