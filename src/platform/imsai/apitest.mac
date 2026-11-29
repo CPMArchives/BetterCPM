@@ -1,0 +1,233 @@
+; Runtime format validation, atomic rejection, alias assignment and disconnect.
+        INCLUDE layout.inc
+        ASEG
+        ORG 0100H
+        LD SP,01F00H
+        LD B,0
+        LD C,181
+        CALL 5
+        LD A,(HL)
+        CP 'B'
+        JP NZ,APFAIL
+        LD B,3
+        LD A,1
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD HL,APREQ+1
+        LD DE,APSAVED
+        LD BC,64
+        LDIR
+        LD HL,APNEW
+        CALL APREQUEST
+        LD B,4
+        LD A,2
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        CALL APVERIFY
+        ; Physical reassignment uses the same validated logical format.
+        LD A,2
+        LD (APREQ+1),A
+        LD B,4
+        LD A,3
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD B,3
+        LD A,4
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD A,(APREQ+1)
+        CP 2
+        JP NZ,APFAIL
+        LD HL,APNEW
+        CALL APREQUEST
+        LD B,4
+        LD A,5
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        ; Validate failure leaves every live binding byte unchanged.
+        LD A,0
+        LD (APREQ+21),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,27
+        LD (APREQ+21),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,(APREQ+22)
+        LD (APREQ+21),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,249              ; too many 1 KiB blocks after two tracks
+        LD (APREQ+7),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,2                ; blocks smaller than supported 1 KiB
+        LD (APREQ+4),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,17              ; CSV cannot exceed 16
+        LD (APREQ+13),A
+        CALL APINVALID
+        LD HL,APNEW
+        CALL APREQUEST
+        LD A,1               ; 256-byte physical sectors unsupported
+        LD (APREQ+19),A
+        LD B,4
+        LD A,6
+        LD (APSTEP),A
+        CALL APCALL
+        LD A,H
+        OR A
+        JP NZ,APFAIL
+        LD A,L
+        CP 2
+        JP NZ,APFAIL
+        CALL APVERIFY
+        ; Disconnect B, reject selection, then restore the original binding.
+        LD A,0FFH
+        LD (APREQ+1),A
+        LD B,4
+        LD A,7
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD C,1
+        CALL LY_BIOS+27
+        LD A,H
+        OR L
+        JP NZ,APFAIL
+        LD HL,APSAVED
+        CALL APREQUEST
+        LD B,4
+        LD A,8
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD B,3
+        LD A,9
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD HL,APSAVED
+        CALL APCOMPARE
+        ; A's boot binding accepts only an identical request.
+        XOR A
+        LD (APREQ),A
+        LD B,3
+        LD A,10
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD B,4
+        LD A,11
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD A,2
+        LD (APREQ+15),A
+        LD B,4
+        LD A,12
+        LD (APSTEP),A
+        CALL APCALL
+        LD A,H
+        OR A
+        JP NZ,APFAIL
+        LD A,L
+        CP 2
+        JP NZ,APFAIL
+        LD B,1
+        LD C,181
+        LD DE,0FFF0H
+        CALL 5
+        LD A,H
+        OR A
+        JP NZ,APFAIL
+        LD A,L
+        CP 1
+        JP NZ,APFAIL
+        LD DE,APOK
+        JR APPRINT
+APINVALID:
+        LD B,4
+        LD A,13
+        LD (APSTEP),A
+        CALL APCALL
+        LD A,H
+        OR A
+        JP NZ,APFAIL
+        LD A,L
+        CP 1
+        JP NZ,APFAIL
+        JP APVERIFY
+APVERIFY:
+        LD B,3
+        LD A,14
+        LD (APSTEP),A
+        CALL APCALL
+        CALL APZERO
+        LD HL,APNEW
+APCOMPARE:
+        LD DE,APREQ+1
+        LD B,64
+APCHECK:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,APFAIL
+        INC DE
+        INC HL
+        DJNZ APCHECK
+        RET
+APREQUEST:
+        LD DE,APREQ+1
+        LD BC,64
+        LDIR
+        RET
+APZERO:
+        LD A,H
+        OR L
+        RET Z
+APFAIL:
+        LD A,(APSTEP)
+        ADD A,'A'
+        LD E,A
+        LD C,2
+        CALL 5
+        LD A,(APRET)
+        ADD A,'0'
+        LD E,A
+        LD C,2
+        CALL 5
+        LD DE,APBAD
+APPRINT:
+        LD C,9
+        CALL 5
+        JP 0
+APCALL:
+        LD DE,APREQ
+        LD C,181
+        CALL 5
+        LD (APRET),HL
+        RET
+APRET: DW 0
+APSTEP: DB 0
+APREQ: DB 1
+        DS 79
+APSAVED: DS 64
+APNEW: DB 1,26,0,3,7,0,242,0,63,0,0C0H,0,16,0,2,0,77,26,0,0
+        DB 1,7,13,19,25,5,11,17,23,3,9,15,21,2,8,14,20,26,6,12,18,24,4,10,16,22
+        REPT 18
+        DB 0
+        ENDM
+APOK: DB 'IMSAI RUNTIME FORMAT API PASS',13,10,'$'
+APBAD: DB 'IMSAI RUNTIME FORMAT API FAIL',13,10,'$'
+        END

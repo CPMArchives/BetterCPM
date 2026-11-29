@@ -1,0 +1,902 @@
+{
+  "status": "PASS",
+  "existing_assets": [
+    {
+      "before": {
+        "id": 802899339,
+        "name": "ALTAIR-RELEASE.json",
+        "size": 735532,
+        "digest": "sha256:40b62c0810f07e3e7b98b8412be40596f70543ae934068d5dca4dab189a0c4b5",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/ALTAIR-RELEASE.json",
+        "created_at": "2026-11-28T02:29:11Z",
+        "updated_at": "2026-11-28T02:29:12Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 802899339,
+        "name": "ALTAIR-RELEASE.json",
+        "size": 735532,
+        "digest": "sha256:40b62c0810f07e3e7b98b8412be40596f70543ae934068d5dca4dab189a0c4b5",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/ALTAIR-RELEASE.json",
+        "created_at": "2026-11-28T02:29:11Z",
+        "updated_at": "2026-11-28T02:29:12Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 802899009,
+        "name": "BetterCPM-1.3-Altair-Source.zip",
+        "size": 133895070,
+        "digest": "sha256:d0809274fd71377b20c6c6078c68197b55295b704cf6987936c2b89a47d6ef75",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip",
+        "created_at": "2026-11-28T02:29:05Z",
+        "updated_at": "2026-11-28T02:29:10Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 802899009,
+        "name": "BetterCPM-1.3-Altair-Source.zip",
+        "size": 133895070,
+        "digest": "sha256:d0809274fd71377b20c6c6078c68197b55295b704cf6987936c2b89a47d6ef75",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip",
+        "created_at": "2026-11-28T02:29:05Z",
+        "updated_at": "2026-11-28T02:29:10Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 802898945,
+        "name": "BetterCPM-1.3-Altair.zip",
+        "size": 1121944,
+        "digest": "sha256:7500f3972e707eed5daa4c26c2ec77d1a3e2ebc6c76fcf8ea62f5e706b9e9801",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip",
+        "created_at": "2026-11-28T02:29:04Z",
+        "updated_at": "2026-11-28T02:29:04Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 802898945,
+        "name": "BetterCPM-1.3-Altair.zip",
+        "size": 1121944,
+        "digest": "sha256:7500f3972e707eed5daa4c26c2ec77d1a3e2ebc6c76fcf8ea62f5e706b9e9801",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip",
+        "created_at": "2026-11-28T02:29:04Z",
+        "updated_at": "2026-11-28T02:29:04Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 803633980,
+        "name": "BetterCPM-1.3-Cromemco-Source.zip",
+        "size": 10184452,
+        "digest": "sha256:4b99b541d8725da52288338e02043ce73b83794c5c845c000c2fbc02b68707ad",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco-Source.zip",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:32Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 803633980,
+        "name": "BetterCPM-1.3-Cromemco-Source.zip",
+        "size": 10184452,
+        "digest": "sha256:4b99b541d8725da52288338e02043ce73b83794c5c845c000c2fbc02b68707ad",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco-Source.zip",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:32Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 803633975,
+        "name": "BetterCPM-1.3-Cromemco.zip",
+        "size": 1261436,
+        "digest": "sha256:3ec9424fba2628285552720963835c3fb805f27f5a1fa0bf58c678cae2c79958",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco.zip",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:29Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 803633975,
+        "name": "BetterCPM-1.3-Cromemco.zip",
+        "size": 1261436,
+        "digest": "sha256:3ec9424fba2628285552720963835c3fb805f27f5a1fa0bf58c678cae2c79958",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco.zip",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:29Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952690,
+        "name": "BetterCPM-1.3-Documentation.zip",
+        "size": 737133,
+        "digest": "sha256:eee97c7ff587f4baa68f029e217455386932d55daac05637100fe66745996171",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Documentation.zip",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952690,
+        "name": "BetterCPM-1.3-Documentation.zip",
+        "size": 737133,
+        "digest": "sha256:eee97c7ff587f4baa68f029e217455386932d55daac05637100fe66745996171",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Documentation.zip",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806767887,
+        "name": "BetterCPM-1.3-Kaypro-II.zip",
+        "size": 251192,
+        "digest": "sha256:3fdfe64858ebeb4974aa249daeca4a11ea3909afc711de6babb4ab89feaf8fd2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-II.zip",
+        "created_at": "2026-11-29T02:18:10Z",
+        "updated_at": "2026-11-29T02:18:12Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "after": {
+        "id": 806767887,
+        "name": "BetterCPM-1.3-Kaypro-II.zip",
+        "size": 251192,
+        "digest": "sha256:3fdfe64858ebeb4974aa249daeca4a11ea3909afc711de6babb4ab89feaf8fd2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-II.zip",
+        "created_at": "2026-11-29T02:18:10Z",
+        "updated_at": "2026-11-29T02:18:12Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806767947,
+        "name": "BetterCPM-1.3-Kaypro-IV.zip",
+        "size": 251980,
+        "digest": "sha256:3ebb7ca8ec57ec65a3aeb7f8225f9ed43e5f7bd87982ee472e692f0dd03ee2e6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-IV.zip",
+        "created_at": "2026-11-29T02:18:12Z",
+        "updated_at": "2026-11-29T02:18:12Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "after": {
+        "id": 806767947,
+        "name": "BetterCPM-1.3-Kaypro-IV.zip",
+        "size": 251980,
+        "digest": "sha256:3ebb7ca8ec57ec65a3aeb7f8225f9ed43e5f7bd87982ee472e692f0dd03ee2e6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-IV.zip",
+        "created_at": "2026-11-29T02:18:12Z",
+        "updated_at": "2026-11-29T02:18:12Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806767976,
+        "name": "BetterCPM-1.3-Kaypro-Source.zip",
+        "size": 10225760,
+        "digest": "sha256:8ca65c99c8bb6ec7f6572a8a8f19648050fc02c4fc16b85ccef710d984390153",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-Source.zip",
+        "created_at": "2026-11-29T02:18:12Z",
+        "updated_at": "2026-11-29T02:18:15Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "after": {
+        "id": 806767976,
+        "name": "BetterCPM-1.3-Kaypro-Source.zip",
+        "size": 10225760,
+        "digest": "sha256:8ca65c99c8bb6ec7f6572a8a8f19648050fc02c4fc16b85ccef710d984390153",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-Source.zip",
+        "created_at": "2026-11-29T02:18:12Z",
+        "updated_at": "2026-11-29T02:18:15Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806768061,
+        "name": "BetterCPM-1.3-Kaypro-VirtualKaypro-Test-Media.zip",
+        "size": 436033,
+        "digest": "sha256:61359b34a68a6aa644d3d8e8b4f37dad911a6b3d67fd09a48fd0ec2b92fd47e2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-VirtualKaypro-Test-Media.zip",
+        "created_at": "2026-11-29T02:18:15Z",
+        "updated_at": "2026-11-29T02:18:15Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "after": {
+        "id": 806768061,
+        "name": "BetterCPM-1.3-Kaypro-VirtualKaypro-Test-Media.zip",
+        "size": 436033,
+        "digest": "sha256:61359b34a68a6aa644d3d8e8b4f37dad911a6b3d67fd09a48fd0ec2b92fd47e2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-VirtualKaypro-Test-Media.zip",
+        "created_at": "2026-11-29T02:18:15Z",
+        "updated_at": "2026-11-29T02:18:15Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952675,
+        "name": "BetterCPM-1.3-READINESS.json",
+        "size": 4960,
+        "digest": "sha256:fe2bca5a5112b7014e67571f961faa7f3779c8b3210dfacf71e863ec2d09f489",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-READINESS.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 775952675,
+        "name": "BetterCPM-1.3-READINESS.json",
+        "size": 4960,
+        "digest": "sha256:fe2bca5a5112b7014e67571f961faa7f3779c8b3210dfacf71e863ec2d09f489",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-READINESS.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952693,
+        "name": "BetterCPM-1.3-RELEASE-NOTES.md",
+        "size": 3917,
+        "digest": "sha256:367f6f21a2f2754011125917753863cd5bcde14f9e552e6191b4454aed78e88a",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE-NOTES.md",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/octet-stream",
+        "label": ""
+      },
+      "after": {
+        "id": 775952693,
+        "name": "BetterCPM-1.3-RELEASE-NOTES.md",
+        "size": 3917,
+        "digest": "sha256:367f6f21a2f2754011125917753863cd5bcde14f9e552e6191b4454aed78e88a",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE-NOTES.md",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/octet-stream",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952696,
+        "name": "BetterCPM-1.3-RELEASE.json",
+        "size": 4758,
+        "digest": "sha256:744d94846f9776e8a29c5591bdb7b844399053ceb40ab6110a07661842b4e2e6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 775952696,
+        "name": "BetterCPM-1.3-RELEASE.json",
+        "size": 4758,
+        "digest": "sha256:744d94846f9776e8a29c5591bdb7b844399053ceb40ab6110a07661842b4e2e6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952694,
+        "name": "BetterCPM-1.3-REVIEWED-INDEX.json",
+        "size": 1822,
+        "digest": "sha256:02246a635583813381767485eea6af2ab2ce07875665c43d0753842d83e19cf8",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-REVIEWED-INDEX.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 775952694,
+        "name": "BetterCPM-1.3-REVIEWED-INDEX.json",
+        "size": 1822,
+        "digest": "sha256:02246a635583813381767485eea6af2ab2ce07875665c43d0753842d83e19cf8",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-REVIEWED-INDEX.json",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952712,
+        "name": "BetterCPM-1.3-REVIEWED-SHA256SUMS.txt",
+        "size": 961,
+        "digest": "sha256:fec93f17d4b59edb1b46fd3566e84b0eebb6e06c19dabd11f1a4e63f11f3291f",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-REVIEWED-SHA256SUMS.txt",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "after": {
+        "id": 775952712,
+        "name": "BetterCPM-1.3-REVIEWED-SHA256SUMS.txt",
+        "size": 961,
+        "digest": "sha256:fec93f17d4b59edb1b46fd3566e84b0eebb6e06c19dabd11f1a4e63f11f3291f",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-REVIEWED-SHA256SUMS.txt",
+        "created_at": "2026-11-21T15:11:48Z",
+        "updated_at": "2026-11-21T15:11:48Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 804626503,
+        "name": "BetterCPM-1.3-RomWBW-Source.zip",
+        "size": 105595905,
+        "digest": "sha256:0beb49f9d1d0033b110b1c7bf542a58f5859d7bde42dbf1d1f7b10223cdcb8f6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW-Source.zip",
+        "created_at": "2026-11-28T13:14:32Z",
+        "updated_at": "2026-11-28T13:16:19Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 804626503,
+        "name": "BetterCPM-1.3-RomWBW-Source.zip",
+        "size": 105595905,
+        "digest": "sha256:0beb49f9d1d0033b110b1c7bf542a58f5859d7bde42dbf1d1f7b10223cdcb8f6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW-Source.zip",
+        "created_at": "2026-11-28T13:14:32Z",
+        "updated_at": "2026-11-28T13:16:19Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 804626504,
+        "name": "BetterCPM-1.3-RomWBW.zip",
+        "size": 106392424,
+        "digest": "sha256:ed4d001abd086ac0e30aea1e9732c30aea4f8eb909d38a81d4c28a7ab76124fb",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW.zip",
+        "created_at": "2026-11-28T13:14:32Z",
+        "updated_at": "2026-11-28T13:16:19Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 804626504,
+        "name": "BetterCPM-1.3-RomWBW.zip",
+        "size": 106392424,
+        "digest": "sha256:ed4d001abd086ac0e30aea1e9732c30aea4f8eb909d38a81d4c28a7ab76124fb",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW.zip",
+        "created_at": "2026-11-28T13:14:32Z",
+        "updated_at": "2026-11-28T13:16:19Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952723,
+        "name": "BetterCPM-1.3-SHA256SUMS.txt",
+        "size": 1374,
+        "digest": "sha256:9c77a793af07c4aae942ef0ab48dc44bcd45007bdda3b517c03d44dc036f21fc",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SHA256SUMS.txt",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "after": {
+        "id": 775952723,
+        "name": "BetterCPM-1.3-SHA256SUMS.txt",
+        "size": 1374,
+        "digest": "sha256:9c77a793af07c4aae942ef0ab48dc44bcd45007bdda3b517c03d44dc036f21fc",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SHA256SUMS.txt",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952724,
+        "name": "BetterCPM-1.3-SOURCE-FREEZE.json",
+        "size": 2251,
+        "digest": "sha256:51c554bb404eeb42365c00de65263ae31bb024accba2aa88f3d67effea3521d4",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SOURCE-FREEZE.json",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 775952724,
+        "name": "BetterCPM-1.3-SOURCE-FREEZE.json",
+        "size": 2251,
+        "digest": "sha256:51c554bb404eeb42365c00de65263ae31bb024accba2aa88f3d67effea3521d4",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SOURCE-FREEZE.json",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:49Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952725,
+        "name": "BetterCPM-1.3-Source.zip",
+        "size": 396393451,
+        "digest": "sha256:8d23e176c1b4115008e7416cbf99f73290755fdd717cf3e1bb79ca6cc02a09c1",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Source.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:12:35Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952725,
+        "name": "BetterCPM-1.3-Source.zip",
+        "size": 396393451,
+        "digest": "sha256:8d23e176c1b4115008e7416cbf99f73290755fdd717cf3e1bb79ca6cc02a09c1",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Source.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:12:35Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952738,
+        "name": "BetterCPM-1.3-System-cpmsim.zip",
+        "size": 558098,
+        "digest": "sha256:f498e1335e7659a4c4bba0f3d3284d7d69cc431268dafbdd6510a7dec6effdd2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-cpmsim.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952738,
+        "name": "BetterCPM-1.3-System-cpmsim.zip",
+        "size": 558098,
+        "digest": "sha256:f498e1335e7659a4c4bba0f3d3284d7d69cc431268dafbdd6510a7dec6effdd2",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-cpmsim.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952731,
+        "name": "BetterCPM-1.3-System-Model2.zip",
+        "size": 238733,
+        "digest": "sha256:edd21101f0bc296e613d70debcf631b874f915dc6fd65b23f6db801629bc89c9",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model2.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952731,
+        "name": "BetterCPM-1.3-System-Model2.zip",
+        "size": 238733,
+        "digest": "sha256:edd21101f0bc296e613d70debcf631b874f915dc6fd65b23f6db801629bc89c9",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model2.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952737,
+        "name": "BetterCPM-1.3-System-Model4.zip",
+        "size": 279441,
+        "digest": "sha256:0734cee492078d4cd25eac01c2547ec9e6c2c1cb375d4aa8547b8d4fcb9539df",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model4.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952737,
+        "name": "BetterCPM-1.3-System-Model4.zip",
+        "size": 279441,
+        "digest": "sha256:0734cee492078d4cd25eac01c2547ec9e6c2c1cb375d4aa8547b8d4fcb9539df",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model4.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952767,
+        "name": "BetterCPM-Utilities-1.3-cpmsim.zip",
+        "size": 354094,
+        "digest": "sha256:e531f0cf4a5a57cdcc80053ddcdc6844baf7867ae6b20ca7767ac198702b043f",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-cpmsim.zip",
+        "created_at": "2026-11-21T15:11:50Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952767,
+        "name": "BetterCPM-Utilities-1.3-cpmsim.zip",
+        "size": 354094,
+        "digest": "sha256:e531f0cf4a5a57cdcc80053ddcdc6844baf7867ae6b20ca7767ac198702b043f",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-cpmsim.zip",
+        "created_at": "2026-11-21T15:11:50Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952742,
+        "name": "BetterCPM-Utilities-1.3-Model2.zip",
+        "size": 335216,
+        "digest": "sha256:75d0bc8192273b66f51a1997df9aa38bec4d01a5d69bc29da0bc16b4c2646c8c",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model2.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952742,
+        "name": "BetterCPM-Utilities-1.3-Model2.zip",
+        "size": 335216,
+        "digest": "sha256:75d0bc8192273b66f51a1997df9aa38bec4d01a5d69bc29da0bc16b4c2646c8c",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model2.zip",
+        "created_at": "2026-11-21T15:11:49Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 775952765,
+        "name": "BetterCPM-Utilities-1.3-Model4.zip",
+        "size": 370608,
+        "digest": "sha256:958e85a242716a413aa3d9236016ee50875c2a9a3c0215e1face3fc62f70dd8a",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model4.zip",
+        "created_at": "2026-11-21T15:11:50Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "after": {
+        "id": 775952765,
+        "name": "BetterCPM-Utilities-1.3-Model4.zip",
+        "size": 370608,
+        "digest": "sha256:958e85a242716a413aa3d9236016ee50875c2a9a3c0215e1face3fc62f70dd8a",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model4.zip",
+        "created_at": "2026-11-21T15:11:50Z",
+        "updated_at": "2026-11-21T15:11:50Z",
+        "state": "uploaded",
+        "content_type": "application/zip",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 803633984,
+        "name": "CROMEMCO-RELEASE.json",
+        "size": 620220,
+        "digest": "sha256:d31c8a55b740f4314f90ec80ced8c8c9d13f7d1088cd550f85d7ccc6961f0343",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/CROMEMCO-RELEASE.json",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:29Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 803633984,
+        "name": "CROMEMCO-RELEASE.json",
+        "size": 620220,
+        "digest": "sha256:d31c8a55b740f4314f90ec80ced8c8c9d13f7d1088cd550f85d7ccc6961f0343",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/CROMEMCO-RELEASE.json",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:29Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806778497,
+        "name": "KAYPRO-RELEASE.json",
+        "size": 721059,
+        "digest": "sha256:cda8a91470d71ec3f9ff98dc5d75acd4cde75fc4a32b5809d02714a9512c68ce",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/KAYPRO-RELEASE.json",
+        "created_at": "2026-11-29T02:22:41Z",
+        "updated_at": "2026-11-29T02:22:53Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": null
+      },
+      "after": {
+        "id": 806778497,
+        "name": "KAYPRO-RELEASE.json",
+        "size": 721059,
+        "digest": "sha256:cda8a91470d71ec3f9ff98dc5d75acd4cde75fc4a32b5809d02714a9512c68ce",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/KAYPRO-RELEASE.json",
+        "created_at": "2026-11-29T02:22:41Z",
+        "updated_at": "2026-11-29T02:22:53Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 804626484,
+        "name": "ROMWBW-RELEASE.json",
+        "size": 4642,
+        "digest": "sha256:18512e5b1bdc0dfeb592bb1d8eae261b40f43debf7aa22ef730cc7d56c96e6be",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/ROMWBW-RELEASE.json",
+        "created_at": "2026-11-28T13:14:31Z",
+        "updated_at": "2026-11-28T13:14:31Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "after": {
+        "id": 804626484,
+        "name": "ROMWBW-RELEASE.json",
+        "size": 4642,
+        "digest": "sha256:18512e5b1bdc0dfeb592bb1d8eae261b40f43debf7aa22ef730cc7d56c96e6be",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/ROMWBW-RELEASE.json",
+        "created_at": "2026-11-28T13:14:31Z",
+        "updated_at": "2026-11-28T13:14:31Z",
+        "state": "uploaded",
+        "content_type": "application/json",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 802899409,
+        "name": "SHA256SUMS-Altair-1.3.txt",
+        "size": 275,
+        "digest": "sha256:d0a6a13a657385d9e44486e80af2b02195e196e6382997c5690446d133e08166",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Altair-1.3.txt",
+        "created_at": "2026-11-28T02:29:13Z",
+        "updated_at": "2026-11-28T02:29:13Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "after": {
+        "id": 802899409,
+        "name": "SHA256SUMS-Altair-1.3.txt",
+        "size": 275,
+        "digest": "sha256:d0a6a13a657385d9e44486e80af2b02195e196e6382997c5690446d133e08166",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Altair-1.3.txt",
+        "created_at": "2026-11-28T02:29:13Z",
+        "updated_at": "2026-11-28T02:29:13Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 803633974,
+        "name": "SHA256SUMS-Cromemco-1.3.txt",
+        "size": 281,
+        "digest": "sha256:58521f3c535210fae88303c4627f30233e83412a001e9ebd497a56da988d6ca6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Cromemco-1.3.txt",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:28Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "after": {
+        "id": 803633974,
+        "name": "SHA256SUMS-Cromemco-1.3.txt",
+        "size": 281,
+        "digest": "sha256:58521f3c535210fae88303c4627f30233e83412a001e9ebd497a56da988d6ca6",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Cromemco-1.3.txt",
+        "created_at": "2026-11-28T07:14:28Z",
+        "updated_at": "2026-11-28T07:14:28Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 806778841,
+        "name": "SHA256SUMS-Kaypro-1.3.txt",
+        "size": 488,
+        "digest": "sha256:b70692e09a1f3559d5732f918afb89dcd443fe3cdf8cb8059afad786c817e674",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Kaypro-1.3.txt",
+        "created_at": "2026-11-29T02:22:53Z",
+        "updated_at": "2026-11-29T02:22:54Z",
+        "state": "uploaded",
+        "content_type": "text/plain",
+        "label": null
+      },
+      "after": {
+        "id": 806778841,
+        "name": "SHA256SUMS-Kaypro-1.3.txt",
+        "size": 488,
+        "digest": "sha256:b70692e09a1f3559d5732f918afb89dcd443fe3cdf8cb8059afad786c817e674",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Kaypro-1.3.txt",
+        "created_at": "2026-11-29T02:22:53Z",
+        "updated_at": "2026-11-29T02:22:54Z",
+        "state": "uploaded",
+        "content_type": "text/plain",
+        "label": null
+      },
+      "identical": true
+    },
+    {
+      "before": {
+        "id": 804626485,
+        "name": "SHA256SUMS-RomWBW-1.3.txt",
+        "size": 275,
+        "digest": "sha256:6a4e33ced70b693abcd05983d10be307a0a5fb76140d404b2a8a2ff89499c144",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-RomWBW-1.3.txt",
+        "created_at": "2026-11-28T13:14:31Z",
+        "updated_at": "2026-11-28T13:14:31Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "after": {
+        "id": 804626485,
+        "name": "SHA256SUMS-RomWBW-1.3.txt",
+        "size": 275,
+        "digest": "sha256:6a4e33ced70b693abcd05983d10be307a0a5fb76140d404b2a8a2ff89499c144",
+        "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-RomWBW-1.3.txt",
+        "created_at": "2026-11-28T13:14:31Z",
+        "updated_at": "2026-11-28T13:14:31Z",
+        "state": "uploaded",
+        "content_type": "text/plain; charset=utf-8",
+        "label": ""
+      },
+      "identical": true
+    }
+  ],
+  "release_id_before": 453775037,
+  "release_id_after": 453775037,
+  "tag_name_before": "v1.3",
+  "tag_name_after": "v1.3",
+  "target_before": "51e1092d01b2a23e6244faaa877a8c5c8d6eb388",
+  "target_after": "51e1092d01b2a23e6244faaa877a8c5c8d6eb388"
+}

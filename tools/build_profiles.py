@@ -36,9 +36,14 @@ class BuildProfile:
     package_epoch: int = 2
     rsx_scratch_bytes: int = 4096
     command_loader: str = 'header-stream-v1'
+    gateway_bias: int = 0
 
 
 PROFILES = {
+    # Engineering comparison: common cpmsim sources at IMSAI's gateway map.
+    'cpmsim-imsai-compare': BuildProfile('cpmsim-imsai-compare', 'z80pack',
+                                      0xC00, 0x10000, 0, gateway_bias=5),
+    'imsai-fullram': BuildProfile('imsai-fullram', 'imsai', 0xC00, 0x10000, 0, gateway_bias=5),
     'kaypro-ii': BuildProfile('kaypro-ii', 'kaypro', 0xC00, 0x10000, 0),
     'kaypro-iv': BuildProfile('kaypro-iv', 'kaypro', 0xC00, 0x10000, 0),
     'romwbw-hbios': BuildProfile('romwbw-hbios', 'romwbw', 0xA00, 0xFE00, 0x200),
@@ -86,6 +91,12 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         raise ValueError('canonical RAM ceiling changed; reassess supported profiles')
     selected = {name: value + (profile.delta if name in RELOCATED else 0)
                 for name, value in base.items()}
+    if profile.gateway_bias:
+        # A DRI-compatible xx06 gateway retains exactly 448 whole COM records.
+        # Seven bytes reclaimed in the common four-drive bit-vector helper
+        # permit this five-byte shift without moving disk/BIOS/table regions.
+        for name in ('LY_TPA', 'LY_HIST', 'LY_RSX', 'LY_SYS', 'LY_BDOS'):
+            selected[name] += profile.gateway_bias
     if profile.target == 'kaypro':
         # Two shared-geometry drives and a protected 512-byte sector buffer.
         selected['LY_BIOS'] -= 256
@@ -124,6 +135,8 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
     layout = EQUATE.sub(lambda m: f'{m[1]}{m[2]}0{selected[m[1]]:04X}H', original)
     if profile.target == 'trs80m2':
         layout = layout.replace('PL_M2           EQU     0', 'PL_M2           EQU     1')
+    if profile.target == 'imsai':
+        layout = layout.replace('PL_IMSAI        EQU     0', 'PL_IMSAI        EQU     1')
     if profile.target == 'cromemco':
         layout = layout.replace('PL_CROM         EQU     0', 'PL_CROM         EQU     1')
     if profile.target == 'altair':
@@ -148,7 +161,7 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         'schema': 1, 'profile': profile.name, 'target': profile.target,
         'memory_mode': 'ram', 'checked': profile.checked,
         'status': 'release' if profile.name == 'cpmsim-fullram' else 'engineering fixture',
-        'delta': profile.delta, 'ram_end': profile.ram_end,
+        'delta': profile.delta, 'gateway_bias': profile.gateway_bias, 'ram_end': profile.ram_end,
         'top_reserved': profile.top_reserved,
         'format_epochs': {'private': profile.private_epoch,
                           'carrier': profile.carrier_epoch, 'package': profile.package_epoch},

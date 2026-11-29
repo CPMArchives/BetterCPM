@@ -64,6 +64,19 @@ BetterCP/M 1.2 added optional [named directories](docs/user/NDR.md), with a [512
 Subsystems are versioned independently. See [`specifications/SUBSYSTEM-VERSIONING.md`](specifications/SUBSYSTEM-VERSIONING.md) and the authoritative assignments in [`metadata/subsystem-versions.tsv`](metadata/subsystem-versions.tsv).
 Utility `/VER` output and independent build counters are defined in [`specifications/UTILITY-VERSIONING.md`](specifications/UTILITY-VERSIONING.md), with assignments in [`metadata/utility-versions.tsv`](metadata/utility-versions.tsv).
 
+## IMSAI additive 1.3 release
+
+The IMSAI Z80 / FIF platform has completed IMSAI-6 qualification: all 430 required
+compatibility cards pass, with a 56 KiB maximum COM and runtime logical formats.
+Matching **1.3** [media](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip)
+and [source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip)
+packages are published as additive assets; existing downloads and tags are unchanged.
+The [publication record](docs/releases/evidence/imsai-8-publication/README.md)
+records verified public downloads and preserved release identities. See the [IMSAI installation guide](docs/platform/IMSAI-INSTALLATION.md)
+and [release readiness](docs/releases/IMSAI-1.3-READINESS.md). The package includes
+the pinned offline serial-only emulator, ROMs, writable-session launcher and
+source/notice companions. No physical hardware qualification is claimed.
+
 ## Future platforms
 
 The [Platform Roadmap](docs/PLATFORM_ROADMAP.md) records existing baselines,
@@ -81,6 +94,7 @@ Choose matching System and Utilities packages. The Altair download combines Syst
 | TRS-80 Model 4 | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model4.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model4.zip) |
 | TRS-80 Model II | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model2.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model2.zip) |
 | Altair Z80 / Tarbell | [System + Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip) | [Matching Altair source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip) |
+| IMSAI Z80 / FIF | [System + Utilities + launcher](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip) | [Matching IMSAI source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip) |
 
 [Source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Source.zip) · [Four-manual Documentation](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Documentation.zip) · [Checksums](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SHA256SUMS.txt) · [Release index](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE.json)
 

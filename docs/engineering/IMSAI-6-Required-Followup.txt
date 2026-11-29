@@ -1,0 +1,71 @@
+IMSAI-6 remaining required-card follow-up
+
+The frozen IMSAI-6 System media at source c3a520fed93362575674504587da52cf6d35ad61
+is tested without rebuilding or changing the OS, BIOS or simulator.
+System SHA-256: 1b79ab1d68afaedede33220612e0f3d4705f6dda31a0118fcaf59e2c42f351b5
+The original platform qualification left 161 of 430 REQUIRED ledger cards
+unexecuted. This driver attempts all 161 and retains one resolved outcome per
+card. A fresh full run is:
+
+ python3 -B tools/qualify_imsai_required.py --baseline /path/to/imsai-6/compatibility-accounting.json --image-dir /path/to/imsai-6/qualification/collection-view --simulator /path/to/pinned/imsaisim/imsaisim --suite /path/to/romwbw-compat-suite --output /fresh/required-campaign --phase all
+
+Requirements are the original IMSAI-6 evidence, pinned simulator and sibling
+roms directory, the simulator build receipt and library/cpm22.dsk in its
+source export, z80asm at ~/bin/z80asm, cpmtools on PATH, Python 3 and suite Git
+history at a9a878fcd2e36698c7e856654a85847a004fdd20. No network is required.
+The reference CP/M image and utility binaries are verified/read from pinned
+sources. Every test uses disposable media copies.
+
+The final result is COMPLETE_WITH_FAILURES_AND_BLOCKERS, not a conformance
+pass. --phase all and --phase account exit 1 when conformance is not achieved.
+Other phases can be selected for investigation; --retry preserves old attempts
+under history. Completed cases are resumed rather than repeated. Individual
+phase success means the procedure ran, not that every card passed.
+
+Expected follow-up accounting: 151 PASS, 9 FAIL, 1 BLOCKED. Combined with the
+original 269 automatic REQUIRED passes: 420 PASS, 9 FAIL, 1 BLOCKED, total 430.
+No observation, out-of-scope or operator catalog row is promoted into a pass.
+Native suite-selected/host-assisted results and external ledger witnesses
+are distinguished in result.json and required-results.tsv.
+
+Failed REQUIRED IDs:
+0020  Lowercase command-tail text is preserved rather than uppercased.
+0392  FIF read/write issue one command, without the required retry policy.
+0397  User requires exact DRI abort state; packed page-zero byte 0004h differs
+      (DRI 71h versus BetterCP/M 01h in B/user 7), despite equal BDOS drive/user.
+0480  TAB is accepted as command-leading whitespace instead of a generic error.
+0495  Explicit-drive lookup executes with the caller's drive still current.
+0503  Child drive/user changes are retained after entry RET.
+0504  RET, Function 0 and JMP 0000h retain changed child drive/user, rather than
+      restoring saved command context.
+0575  A GET/PEEK-observed 256-byte page is not faithfully exported by SAVE 1
+      in the retained fixture. A separate POKE-primed empty-media case passes.
+0621  The unmodified reference XSUB reports Already Present and does not supply
+      the submitted input record. Owned XSUB/BATCHIO functionality is separate.
+
+0471 is BLOCKED: the actual IMSAI BIOS reader is immediate EOF; no native
+normal-input reader provider exists. EOF is tested, and controlled reader
+providers separately qualify BDOS routing and pending-console separation.
+No physical reader/printer qualification is claimed.
+
+The exact DRI comparison uses the pinned IMSAI CP/M 2.2 reference System.
+Its PROFILE.SUB startup is disabled on the disposable copy, and its public
+console vectors are bound to serial SIO-2 test leaves at reserved interrupt
+bytes 0010h..0025h. This permits IOBYTE=95h on both systems without requiring
+the reference VIO CRT. Reference CCP, BDOS, disk code and system tracks are
+unchanged. The comparison records drive, user, IOBYTE, packed page4, gateway
+opcodes and version; platform-dependent absolute BIOS/BDOS addresses differ.
+
+The full pinned ledger is authoritative when a shorter selected-card recipe
+is contradictory or incomplete. In particular 0572's selected prompt asks for
+confirmation on a partial wildcard, while the ledger requires no confirmation
+for exact/partial erases and ALL (Y/N)? only for a complete erase. Both paths
+are executed and reconciled against the ledger. Stricter drive/user, load-fault,
+page-zero preparation, standard-utility and SAVE data controls supersede
+weaker smoke observations, which remain in the evidence.
+
+The driver includes controlled public-vector providers, instruction-level
+FIF retry probes, exact serial-byte/time predicates, real chmod write protection,
+logged-media swaps, original DRI utilities, directory/allocation-full fixtures,
+full-TPA overwrite/recovery and independent host/native file verification.
+No compatibility defect is repaired by this qualification-only change.

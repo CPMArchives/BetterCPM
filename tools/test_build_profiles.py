@@ -31,6 +31,8 @@ class BuildProfiles(unittest.TestCase):
     def test_qualified_boundaries_and_fixed_transient_addresses(self):
         before = SOURCE.read_bytes()
         for name, bdos, bios, top, tpa, reserved in [
+                ('imsai-fullram', 0xE2CD, 0xF591, 0x10000, 57344, 0),
+                ('cpmsim-imsai-compare', 0xE2CD, 0xF591, 0x10000, 57344, 0),
                 ('kaypro-ii', 0xE2C8, 0xF491, 0x10000, 57344, 0),
                 ('kaypro-iv', 0xE2C8, 0xF491, 0x10000, 57344, 0),
                 ('romwbw-hbios', 0xE2C8, 0xF3B1, 0xFE00, 57344, 512),

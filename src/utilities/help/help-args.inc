@@ -362,6 +362,9 @@ path_check:
         JR path_default
 path_unknown:
         POP HL
+        INC HL                          ; another profile can share this WBOOT
+        INC HL                          ; try its descriptor before falling back
+        JR path_layout
 path_default:
         LD HL,default_path
 path_read:

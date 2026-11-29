@@ -1,0 +1,72 @@
+IMSAI-6 compatibility repairs and qualification
+
+The source repairs all nine previously failed required cards and adds the
+native normal-input READER provider needed by 0471. This is an engineering
+qualification; no publication or OS version bump is performed.
+
+0020: Copy transient command tails from the folded command buffer.
+0392: Retry completed FIF errors ten times after the initial command. Preserve
+      raw final status, local field/DMA validation and staged-read isolation.
+0397: Enter the public page-zero WBOOT jump on physical-error Ctrl-C,
+      preserving interception, then restore saved DU and packed page-zero byte 4. Acceptance is
+      the user's exact DRI restart-state policy, tested against the pinned
+      original CP/M 2.2 system with the same declared serial console provider.
+0480: Preserve TAB in command input so it reaches the invalid-command parser.
+0495: Select the explicitly qualified execution drive, then restore caller DU.
+0503/0504: Save command context outside the TPA; restore it on RET, Function 0
+      and JP 0. Cold entry discards stale state, and startup commands snapshot
+      their caller before dispatch. RET still bypasses an intercepted page 0.
+0575: Reset private SAVE FCB extent/cursor/allocation scratch. GET left CR=2;
+      the old SAVE wrote records 2 and 3, leaving records 0 and 1 unwritten.
+0621: Use an xx06 compatibility gateway and retain foreign resident-hook pages
+      across reconstruction. Run unmodified original SUBMIT/XSUB, consume the
+      submitted Function-10 record, exhaust the queue, then exercise the stock
+      release path and independently verify 57,344-byte capacity is reclaimed.
+0471: RDR:TTY uses the actual SIO receiver with parity cleared; absent PTR/UR1/UR2 return Ctrl-Z.
+      The pinned two-invocation BIOSTEST and retained BTRDR.DAT are used.
+
+The default gateway moves E101h -> E106h, which leaves the same maximum 448
+whole 128-byte COM records: exactly 57,344 bytes. HISTORY and SYS/BDOS starts
+move five bytes together. Their capacities remain unchanged. Seven bytes are
+reclaimed in the shared A-D bit-vector helper, where every caller validates
+the four-drive index. Disk/BIOS/tables/format bindings retain their addresses.
+Existing profile size/overlap checks remain enforced.
+
+To hold the foreign-hook reconstruction logic, IMSAI's authenticated stage-two
+carrier is packed using the existing bounded command codec. Its decoder and
+compressed payload run in temporary 3000h scratch, reconstruct the inner stage
+at 0500h, and release that memory before the CCP/COM load. The carrier keeps
+its full CRC/identity checks. The output ends below 0E00h, preserving a 512-byte
+reconstruction-stack reserve. The PDS worker stays below 1E00h. Fault probes
+verify exact decode, stack guards, invalid backreferences and truncated input.
+
+HELP and NOAH now try every matching profile descriptor when profiles share
+one WBOOT address. Their descriptor signatures/capabilities remain mandatory.
+A cpmsim-imsai-compare engineering link profile permits an independent build
+of the common sources at the same addresses. BDOS/RCP/file-loader binaries
+must match exactly. CCP's declared IMSAI foreign-hook rebinding is recorded;
+historical executable equivalence is no longer claimed after shared fixes.
+
+Reproduction, from this source checkout, using fresh output directories:
+
+ python3 -B tools/build_imsai.py --collection --work /fresh/build
+
+The built root is /fresh/build/profiles/imsai-fullram/imsai. Then:
+
+ python3 -B tools/qualify_imsai_platform.py --build-root BUILT_ROOT --simulator SIM --suite SUITE --output /fresh/platform
+
+ python3 -B tools/qualify_imsai_required.py --baseline ORIGINAL_IMSAI6/compatibility-accounting.json --image-dir /fresh/platform/collection-view --candidate-dir BUILT_ROOT/build/imsai --simulator SIM --suite SUITE --output /fresh/required --phase all
+
+All 269 prior automatic required cards must independently pass again in the
+platform compatibility gate. They cannot be inherited from the old media.
+The second command covers the remaining 161 with explicit suite/assisted or
+external witnesses. Failed/blocked/unresolved cards make qualification fail.
+The final per-card accounting, platform receipts, source/media/tool hashes,
+ROM/reference receipts, fresh driver logs and replay instructions are saved
+under the workspace's docs/engineering/evidence/imsai-6-fixed directory.
+Original IMSAI-6 and failed follow-up evidence is retained unchanged.
+
+Pins remain z80pack 91fd28eb04e675c2127df88ed3f40675e15282e2 and independent suite
+a9a878fcd2e36698c7e856654a85847a004fdd20. The simulator is unchanged. Exact source
+revision, assembler binary hash and host requirements appear in the receipts;
+the assembler's source revision remains unknown. No physical hardware claim.

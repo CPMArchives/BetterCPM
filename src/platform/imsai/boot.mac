@@ -1,0 +1,51 @@
+; MPU-A loads sector 1 at 0000h and enters it after releasing its overlays.
+; Explicitly release again, then load package records 4..7 at 1000h.
+        ASEG
+        ORG 0
+        JP IM_BOOT
+IM_BDD: DB 021H,0,0,0,5,0,010H
+IM_BOOT:
+        DI
+        LD SP,00800H
+        LD A,0C0H
+        OUT (0F3H),A
+        NOP
+        NOP
+        NOP
+        LD A,010H
+        OUT (0FDH),A
+        LD A,IM_BDD
+        OUT (0FDH),A
+        XOR A
+        OUT (0FDH),A
+        LD D,4
+IM_BNEXT:
+        XOR A
+        LD (IM_BDD+1),A
+        OUT (0FDH),A
+        LD BC,0
+IM_BWAIT:
+        LD A,(IM_BDD+1)
+        OR A
+        JR NZ,IM_BDONE
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,IM_BWAIT
+IM_BFAIL:
+        HALT
+        JR IM_BFAIL
+IM_BDONE:
+        CP 1
+        JR NZ,IM_BFAIL
+        LD HL,(IM_BDD+5)
+        LD BC,128
+        ADD HL,BC
+        LD (IM_BDD+5),HL
+        LD HL,IM_BDD+4
+        INC (HL)
+        DEC D
+        JR NZ,IM_BNEXT
+        JP 01000H
+        DS 128-$
+        END

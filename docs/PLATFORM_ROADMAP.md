@@ -40,18 +40,19 @@ supply that status.
 | TRS-80 Model II | P0 | Published, maintained 1.3 baseline: 64 KiB, trs80gp, BCM2SS single-sided eight-inch IMDs, focused install/cold-boot acceptance and 57,344-byte unloaded COM floor. | Not validated | Maintain the released configuration and its exact-media evidence; other models/media remain separate candidates. |
 | TRS-80 Model 4D | P1 | Preliminary emulator boot success reported; no separate Model 4D qualification established. | Not validated | Reproduce with identified emulator, ROM, drive configuration and image, then run applicable platform checks. |
 | TRS-80 Model 4P | P1 | ROM/boot failure reported in emulation; cause unresolved. | Not validated | Record and reproduce the boot failure before choosing a bootstrap/adapter change. |
-| Kaypro II / IV | P1 | Release-identity candidates for the 1983 hardware models, with separate SS and DS raw-sector media. Both pass startup, common-core/57,344-byte TPA, CONFIG/SYSGEN installation, shipped utility workflows, native display, 22-case ANSI qualification, and the 17-case DUP/media acceptance in VirtualKaypro with a private write-DRQ correction. Raw-sector package readback, archive integrity and hashes pass. No physical hardware validation. | Not validated | Complete release review and add the Kaypro packages as an additive 1.3 platform release. VirtualKaypro remains an optional test tool with a documented stock write-DRQ defect, not a product dependency. See the [release ledger](releases/KAYPRO-1.3-READINESS.md), [port scope](engineering/Kaypro-II-IV-Port.md), and [release evidence](engineering/evidence/2026-11-29-kaypro-release/README.md). |
+| Kaypro II / IV (1983) | P0 | Published additive 1.3 packages, verified in the public release inventory on 29 November 2026. Separate SS/DS raw-sector hardware media; VirtualKaypro is optional test tooling. | Not validated | Maintain the [published Kaypro packages](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) and their separate source/qualification record; do not claim physical testing. |
 | MyZ80 1.24 under DOSBox-X | P2 | Planned emulator-native target; no BetterCP/M boot or qualification claimed. | N/A | Pin MyZ80 1.24, DOSBox-X and guest configuration; examine boot, disk and console interfaces and establish reproducible tests. |
-| z80pack IMSAI, Z80 configuration | P2 | Planned. Upstream source supports Z80 CPU selection, subject to build configuration; no BetterCP/M boot or qualification claimed. | Not validated | Pin a Z80-capable build and explicit CPU selection, ROM, memory, console and FIF disk setup; verify the configuration before porting. |
+| z80pack IMSAI, Z80 configuration | P0 | IMSAI-6 qualified: all 430 required cards, exact DRI abort path/state, 57,344-byte COM, native reader, runtime formats and installation. IMSAI-7 qualifies exact release media; IMSAI-8 publishes the additive 1.3 assets with verified downloads. | Not validated | Maintain the [published IMSAI packages](releases/evidence/imsai-8-publication/README.md) and [qualification](releases/IMSAI-1.3-READINESS.md). Maintain the [pinned configuration](platform/IMSAI-INSTALLATION.md). |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
+| Cromemco Z-1 | P0 | Published additive 1.3 serial z80pack platform: 64 KiB, FDC UART and four 8-inch SSSD drives. | Not validated | Maintain the [published source/image-bound record](releases/CROMEMCO-1.3-READINESS.md). |
 | RomWBW / HBIOS | P0 | Published add-on to 1.3 for the pinned macOS ARM64 romwbw_emu 1.51 / RomWBW 3.5.1 configuration. Thirteen release gates pass, including 269 compatibility assertions, 72 shipped files, four-drive HBIOS mapping, installation, terminal/editor workflows and an unpacked download test. 57,344-byte unloaded COM capacity. | Not validated | Maintain the exact released configuration and evidence. Other firmware, hardware and nonzero slices remain outside scope; banked RSX execution is deferred. See the [installation guide](platform/ROMWBW-INSTALLATION.md) and [release evidence](engineering/evidence/2026-11-28-romwbw-release/README.md). |
 | TRS-80 Model 12 | P3 | Exploratory. The Model II system image failed to boot on an emulated Model 12 with a reported ROM-level error. Exact message and cause are not established. | Not validated | Retain the observation; defer boot-protocol investigation until an actual Model 12 port is undertaken. |
 | TRS-80 Model 16 | P3 | Exploratory; no BetterCP/M boot or qualification evidence established. | Not validated | Select the Z80-side CP/M environment and emulator configuration when this port is taken up. |
 
-MyZ80, z80pack IMSAI, Model 12 and Model 16 are
-future targets with no BetterCP/M port work started. Kaypro has a bounded
-engineering port in progress; it is not a published or hardware-qualified
-platform. The Model 12 image trial
+MyZ80, Model 12 and Model 16 remain future targets with no BetterCP/M port
+work started. Kaypro, Cromemco and RomWBW have additive published 1.3 packages;
+IMSAI is qualified and published as an additive 1.3 platform; IMSAI-8 verifies
+the downloads and preservation of existing assets and tags. The Model 12 image trial
 was a compatibility experiment, not the start of a port. Model 4D and Model 4P
 have preliminary boot observations only; no dedicated port effort or
 qualification is established. Model II is now an integrated, maintained release
@@ -84,8 +85,8 @@ The [September third-platform assessment](engineering/POST-1.0-THIRD-PLATFORM-AS
 is source-level feasibility work, not a port validation record. It favored
 Cromemco as a conventional third platform and discussed Altair/Tarbell and
 IMSAI/FIF tradeoffs. That assessment remains useful background; this provisional
-inventory does not silently promote Cromemco into an active port or adopt the
-assessment's proposed release numbers for RomWBW.
+inventory now records the independently published Cromemco/RomWBW additions;
+it does not adopt the assessment's earlier proposed OS version numbers.
 
 For Z80 capability, upstream z80pack
 [IMSAI I/O source](https://github.com/udo-munk/z80pack/blob/bb92b240c4c8ff0fda7d80dc23ab5ad0b0077f33/imsaisim/srcsim/simio.c)
@@ -103,9 +104,9 @@ and [release qualification](engineering/evidence/2026-11-28-romwbw-release/READM
 HBIOS is implemented in C++; no physical hardware or real-driver qualification
 is claimed.
 
-Kaypro II/IV is an additive hardware release candidate. The private
+Kaypro II/IV is a published additive hardware release. The private
 VirtualKaypro write-DRQ correction is a test-harness detail; stock VirtualKaypro
-remains an optional emulator limitation, not a product blocker. The final
+remains an optional emulator limitation, not a product blocker. The published
 hardware packages use raw Kaypro sector images. No physical hardware
 qualification is claimed. See the [release ledger](releases/KAYPRO-1.3-READINESS.md),
 [port scope](engineering/Kaypro-II-IV-Port.md), and
@@ -140,3 +141,12 @@ code and independently implemented equivalent or overlapping capabilities.
 It will produce prioritized, source-referenced recommendations with behavioral,
 memory/TPA and compatibility tradeoffs. It does not change the platform
 priorities above, add pre-1.0 scope, or authorize refactoring or port changes.
+
+The public 1.3 asset inventory was read during IMSAI-7 and retained at
+[existing-publication.json](releases/evidence/imsai-7/existing-publication.json).
+It confirms Kaypro II/IV, Cromemco and RomWBW publication; no IMSAI asset was
+uploaded or existing asset replaced by this preparation.
+
+IMSAI-8 subsequently published the four qualified IMSAI assets. The
+[publication record](releases/evidence/imsai-8-publication/README.md) confirms
+37 total assets, with all 33 earlier assets and all seven tags preserved.

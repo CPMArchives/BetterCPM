@@ -16,6 +16,9 @@ PW_CSECTS:
         INCLUDE command-record.inc
 
 PW_ENTER:
+        IF PL_IMSAI EQ 1
+        CALL LG_CAPTURE
+        ENDIF
         LD A,(LY_SYS+095H)
         BIT 1,A
         JP NZ,PW_WARM
@@ -150,6 +153,9 @@ PW_UNLATCH:
         LD HL,LY_SYS+095H
         RES 2,(HL)
 PW_DONE:
+        IF PL_IMSAI EQ 1
+        CALL LG_BOUND
+        ENDIF
         XOR A
         RET
 PW_HBAD:
@@ -426,4 +432,56 @@ PW_RAW: DW 0
 MC_SOURCE:
 ; @mcl-runtime@
 
+
+; Foreign CP/M resident hooks live below the ordinary gateway. Reconstruct the
+; CCP below that reservation until the hook restores the original warm vector.
+; 0050h..0057h are private reserved page-zero bytes, below the default FCB.
+        IF PL_IMSAI EQ 1
+LG_CAPTURE:
+        LD A,(LY_SYS+095H)
+        BIT 1,A
+        JR Z,LG_CLEAR
+        LD A,(0054H)
+        OR A
+        JR Z,LG_NEW
+        LD HL,(0001H)
+        LD DE,(0052H)
+        OR A
+        SBC HL,DE
+        RET Z
+        LD HL,(0056H)
+        LD (LY_SYS+090H),HL
+LG_CLEAR:
+        XOR A
+        LD (0054H),A
+        RET
+LG_NEW:
+        LD HL,(0006H)
+        LD A,H
+        CP 040H
+        RET C                          ; protect reconstruction scratch below 4000h
+        LD DE,(LY_SYS+090H)
+        OR A
+        SBC HL,DE
+        RET NC                         ; ordinary gateway or an invalid high hook
+        ADD HL,DE
+        LD A,(HL)
+        CP 0C3H
+        RET NZ
+        LD (0056H),DE
+        LD (0050H),HL
+        LD HL,(0001H)
+        LD (0052H),HL
+        LD A,1
+        LD (0054H),A
+        RET
+LG_BOUND:
+        LD A,(0054H)
+        OR A
+        RET Z
+        LD HL,(0050H)
+        LD L,0                         ; retain the complete foreign resident page
+        LD (LY_SYS+090H),HL
+        RET
+        ENDIF
         END

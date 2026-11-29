@@ -20,6 +20,7 @@ def compatibility_inputs(inputs):
                      'tools/build_model2', 'tools/model2_media',
                      'tools/build_altair', 'tools/altair_media',
                      'tools/build_cromemco', 'tools/cromemco_media',
+                     'tools/build_imsai', 'tools/imsai_media',
                      'tools/build_romwbw', 'tools/romwbw_media',
                      'tools/build_kaypro', 'tools/kaypro_media',
                      'tools/system_layout', 'tools/build_profiles', 'tools/rsx_container',

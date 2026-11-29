@@ -77,6 +77,7 @@ LY_FCB          EQU     LY_FILE+109     ; shared filename FCB address
 PL_M2           EQU     0
 PL_ALTAIR       EQU     0
 PL_CROM         EQU     0
+PL_IMSAI        EQU     0
 PL_WBW          EQU     0
 PL_KP           EQU     0
 

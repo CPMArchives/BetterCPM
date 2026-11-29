@@ -35,6 +35,26 @@ def build_stages(output: Path, identity: bytes, assembler: Path) -> dict:
         for i in range(864, len(worker), 16)))
     (output/'stage2.mac').write_text(source, encoding='ascii')
     stage2 = assemble(assembler, source, output/'stage2.bin', output/'stage2.lst', 0x500)
+    inner_size = len(stage2)
+    from system_layout import CONTEXT
+    packed_stage = bool(CONTEXT and CONTEXT[0]['target']=='imsai')
+    if packed_stage:
+        from command_packing import pack, unpack
+        packed = pack(stage2)
+        if unpack(packed, len(stage2)) != stage2:
+            raise ValueError('stage 2 packing roundtrip failed')
+        decoder = (ROOT/'src/system/checked-stage-unpack.mac').read_text()
+        decoder = ('PK_RUNTIME EQU 03000H\nPK_REAL EQU 00500H\nPK_DECODED EQU '+str(len(stage2))+'\n'+decoder)
+        decoder = decoder.replace('; @packed-stage-data@', '\n'.join(
+            '        DB '+','.join(map(str,packed[i:i+16])) for i in range(0,len(packed),16)))
+        runtime = assemble(assembler, decoder, output/'stage2-runtime.bin', output/'stage2-runtime.lst', 0x3000)
+        if 0x3000+len(runtime)>0x4000 or 0x500+len(stage2)>0xe00:
+            raise ValueError('packed command stage overlaps reconstruction stack/scratch')
+        wrapper = ('        ASEG\n        ORG 0500H\n        LD HL,CDATA\n'
+                   '        LD DE,03000H\n        LD BC,'+str(len(runtime))+'\n'
+                   '        LDIR\n        JP 03000H\nCDATA:\n'+
+                   '\n'.join('        DB '+','.join(map(str,runtime[i:i+16])) for i in range(0,len(runtime),16))+'\n        END\n')
+        stage2 = assemble(assembler, wrapper, output/'stage2-packed.bin', output/'stage2-packed.lst', 0x500)
     if not stage2 or len(stage2) > 2024:
         raise ValueError(f'stage 2 payload exceeds 2024 bytes: {len(stage2)}')
     carrier2 = stage2.ljust(2024, b'\0') + identity + bytes(8)
@@ -54,10 +74,10 @@ def build_stages(output: Path, identity: bytes, assembler: Path) -> dict:
     (output/'stage1.carrier').write_bytes(carrier1)
     result = {
         'compatibility_id': identity.hex(), 'stage1_bytes': len(stage1),
-        'stage2_bytes': len(stage2), 'stage1_origin': 0x100, 'stage2_origin': 0x500,
+        'stage2_bytes': len(stage2), 'stage2_inner_bytes': inner_size, 'stage2_packed': packed_stage, 'stage1_origin': 0x100, 'stage2_origin': 0x500,
         'stage1_carrier_bytes': len(carrier1), 'stage2_carrier_bytes': len(carrier2),
         'stage2_crc16': checksum, 'stage2_raw_records': [84, 99],
-        'stack_reserved_low': 0xD00, 'stack_top': 0x1000,
+        'stack_reserved_low': 0xE00 if packed_stage else 0xD00, 'stack_top': 0x1000,
         'header_origin': 0x1000, 'header_capacity': 1536,
         'record_buffer': 0x1600, 'record_buffer_bytes': 128, 'temporary_limit': 0x1E00,
         'artifacts': {name:hashlib.sha256((output/name).read_bytes()).hexdigest()

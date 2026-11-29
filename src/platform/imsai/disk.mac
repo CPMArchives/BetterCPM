@@ -1,0 +1,303 @@
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE bioslinks.inc
+        INCLUDE hardware.inc
+        ASEG
+        ORG LY_DISK
+        JP ID_API
+        JP ID_MAP
+        JP ID_SEL
+        JP ID_READ
+        JP ID_WRITE
+        JP ID_BOOT
+ID_SEL:
+        LD A,C
+        CP 4
+        JR NC,ID_NODSK
+        PUSH AF
+        CALL ID_DPH
+        PUSH HL
+        LD DE,16
+        ADD HL,DE
+        LD A,(HL)
+        CP 4
+        POP HL
+        JR NC,ID_DISCONNECTED
+        POP AF
+        LD (BIO_DRIVE),A
+        RET
+ID_DISCONNECTED:
+        POP AF
+        LD HL,0
+        RET
+ID_NODSK:
+        LD HL,0
+        RET
+ID_DPH:
+        LD HL,LY_TAB
+        LD DE,80
+        OR A
+        RET Z
+ID_DLOOP:
+        ADD HL,DE
+        DEC A
+        JR NZ,ID_DLOOP
+        RET
+ID_MAP:
+        PUSH IX
+        LD A,(BIO_DRIVE)
+        CP 4
+        JR NC,ID_MAPBAD
+        CALL ID_DPH
+        LD DE,16
+        ADD HL,DE
+        PUSH HL
+        POP IX
+        LD A,(IX+0)
+        CP 4
+        JR NC,ID_MAPBAD
+        LD (ID_DRIVE),A
+        LD HL,(BIO_TRACK)
+        LD A,H
+        OR A
+        JR NZ,ID_MAPBAD
+        LD A,L
+        CP 77
+        JR NC,ID_MAPBAD
+        LD (BIO_PCYL),A
+        LD HL,(BIO_SECTOR)
+        LD A,H
+        OR A
+        JR NZ,ID_MAPBAD
+        LD A,L
+        CP 26
+        JR NC,ID_MAPBAD
+        LD E,A
+        LD D,0
+        PUSH IX
+        POP HL
+        ADD HL,DE
+        LD DE,20
+        ADD HL,DE
+        LD A,(HL)
+        DEC A
+        CP 26
+        JR NC,ID_MAPBAD
+        INC A
+        LD (BIO_PSEC),A
+        XOR A
+        LD (BIO_QUART),A
+        POP IX
+        RET
+ID_MAPBAD:
+        POP IX
+        JP IM_IOBAD
+ID_READ:
+        PUSH HL
+        LD BC,127
+        ADD HL,BC
+        POP HL
+        JP C,IM_IOBAD
+        PUSH HL
+        LD HL,LY_TAB+352              ; dedicated 128-byte read staging area
+        CALL ID_ADDR
+        CALL IM_READ
+        POP DE
+        RET NZ                        ; failed read must not change caller DMA
+        LD HL,LY_TAB+352
+        LD BC,128
+        LDIR
+        XOR A
+        RET
+ID_WRITE:
+        CALL ID_ADDR
+        JP IM_WRITE
+ID_ADDR:
+        LD A,(BIO_PCYL)
+        LD D,A
+        LD A,(BIO_PSEC)
+        LD E,A
+        LD A,(ID_DRIVE)
+        RET
+; B consecutive absolute 128-byte records from A into HL. DE is a full
+; record index. The reserved system area is 208 records, not CP/M data.
+ID_BOOT:
+        LD A,B
+        OR A
+        JP Z,IM_IOBAD
+        LD A,D
+        OR A
+        JP NZ,IM_IOBAD
+        LD A,E
+        ADD A,B
+        JP C,IM_IOBAD
+        CP 209
+        JP NC,IM_IOBAD
+        PUSH DE
+        PUSH HL
+        LD D,B
+        LD E,0
+        SRL D
+        RR E
+        DEC DE                         ; complete B*128-byte span, inclusive end
+        ADD HL,DE
+        POP HL
+        POP DE
+        JP C,IM_IOBAD
+ID_BNEXT:
+        PUSH BC
+        PUSH DE
+        LD A,D
+        OR A
+        JR NZ,ID_BBAD
+        LD A,E
+        CP 208
+        JR NC,ID_BBAD
+        LD D,0
+ID_BDIV:
+        CP 26
+        JR C,ID_BID
+        SUB 26
+        INC D
+        JR ID_BDIV
+ID_BID:
+        INC A
+        LD E,A
+        XOR A
+        CALL IM_READ
+        JR ID_BRET
+ID_BBAD:
+        LD A,1
+        OR A
+ID_BRET:
+        POP DE
+        POP BC
+        RET NZ
+        INC DE
+        DJNZ ID_BNEXT
+        RET
+; Runtime logical formats are committed atomically by the checked overlay.
+; Physical geometry stays fixed to FIF single-sided 77x26x128 media.
+ID_API:
+        LD A,B
+        OR A
+        LD HL,ID_INFO
+        RET Z
+        PUSH IX
+        PUSH DE
+        POP IX
+        LD A,D
+        OR A
+        JP Z,ID_RBAD
+        LD HL,79
+        ADD HL,DE
+        JP C,ID_RBAD
+        LD DE,LY_TPA
+        OR A
+        SBC HL,DE
+        JP NC,ID_RBAD
+        LD A,(IX+0)
+        CP 4
+        JP NC,ID_RBAD
+        LD A,B
+        CP 1
+        JP Z,ID_PHYS
+        CP 3
+        JP Z,ID_LOG
+        CP 2
+        JP Z,ID_SET
+        CP 4
+        JP Z,ID_SETLOG
+        CP 5
+        JP Z,ID_FMT
+ID_UNSUP:
+        LD HL,2
+        JR ID_DONE
+; The physical profile is fixed; identical physical requests succeed.
+ID_SET:
+        CALL ID_PP
+ID_SC:
+        PUSH IX
+        POP DE
+        INC DE
+ID_CMPL:
+        LD A,(DE)
+        CP (HL)
+        JR NZ,ID_UNSUP
+        INC DE
+        INC HL
+        DJNZ ID_CMPL
+        LD HL,0
+        JP ID_DONE
+ID_SETLOG:
+        CALL LY_BIOS+57
+        OR A
+        JP NZ,ID_CTLERR
+        JP LY_CFG+3
+ID_CTLERR:
+        LD HL,1
+        JP ID_DONE
+ID_PHYS:
+        CALL ID_PP
+        LD C,B
+        LD B,0
+        JR ID_COPY
+ID_PP:
+        LD A,(IX+0)
+        LD E,A
+        ADD A,A
+        ADD A,E
+        ADD A,A
+        LD E,A
+        LD D,0
+        LD HL,ID_PHYT
+        ADD HL,DE
+        LD B,6
+        RET
+ID_LOG:
+        CALL ID_LP
+        LD C,B
+        LD B,0
+        JR ID_COPY
+ID_LP:
+        LD A,(IX+0)
+        CALL ID_DPH
+        LD DE,16
+        ADD HL,DE
+        LD B,64
+        RET
+ID_COPY:
+        PUSH IX
+        POP DE
+        INC DE
+        LDIR
+        LD HL,0
+        JR ID_DONE
+ID_RBAD:
+        LD HL,1
+ID_DONE:
+        LD A,L
+        POP IX
+        OR A
+        RET
+ID_FMT:
+        CALL LY_BIOS+57
+        OR A
+        JP NZ,ID_CTLERR
+        JP LY_CFG+6
+ID_DRIVE: DB 0
+ID_INFO:
+        DB 'BDCF',5,4,4,64
+        DW ID_PHYT,LY_TAB
+        DW 0,0
+ID_PHYT:
+        REPT 4
+        DB 8,77,1,0,0,0
+        ENDM
+        INCLUDE fif.inc
+ID_CSV:
+        REPT 128
+        DB 0
+        ENDM
+        INCLUDE checked-identity.inc
+        END

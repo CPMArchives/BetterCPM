@@ -1,0 +1,157 @@
+; ABI-5 formatter: whole-stream rejection, physical alias protection and data.
+        ASEG
+        ORG 0100H
+        LD SP,02F00H
+        LD B,3
+        CALL FM_API
+        CALL FM_ZERO
+        LD HL,FM_REQ+1
+        LD DE,FM_SAVE
+        LD BC,64
+        LDIR
+        LD A,2                         ; logical B -> physical C
+        LD (FM_REQ+1),A
+        LD B,4
+        CALL FM_API
+        CALL FM_ZERO
+        LD HL,04000H
+        LD E,26
+FM_BUILD:
+        LD (HL),0FEH
+        INC HL
+        LD (HL),70
+        INC HL
+        LD (HL),0
+        INC HL
+        LD (HL),E
+        INC HL
+        LD (HL),0
+        INC HL
+        LD (HL),0F7H
+        INC HL
+        LD (HL),0FBH
+        INC HL
+        LD A,E
+        ADD A,080H
+        LD B,128
+FM_FILL:
+        LD (HL),A
+        INC HL
+        DJNZ FM_FILL
+        LD (HL),0F7H
+        INC HL
+        DEC E
+        LD A,E
+        OR A
+        JR NZ,FM_BUILD
+        CALL FM_SETUP
+        ; Last record invalid: even the first 25 must remain unwritten.
+        XOR A
+        LD (04D4BH),A
+        LD B,5
+        CALL FM_API
+        CALL FM_ONE
+        LD A,1
+        LD (04D4BH),A
+        ; Physical A cannot be formatted through logical B.
+        LD B,3
+        CALL FM_API
+        CALL FM_ZERO
+        XOR A
+        LD (FM_REQ+1),A
+        LD B,4
+        CALL FM_API
+        CALL FM_ZERO
+        CALL FM_SETUP
+        LD B,5
+        CALL FM_API
+        CALL FM_TWO
+        LD B,3
+        CALL FM_API
+        CALL FM_ZERO
+        LD A,2
+        LD (FM_REQ+1),A
+        LD B,4
+        CALL FM_API
+        CALL FM_ZERO
+        CALL FM_SETUP
+        LD A,1
+        LD (FM_REQ+2),A
+        LD B,5
+        CALL FM_API
+        CALL FM_TWO
+        CALL FM_SETUP
+        LD HL,0FFF0H
+        LD (FM_REQ+5),HL
+        LD B,5
+        CALL FM_API
+        CALL FM_ONE
+        LD DE,FM_BADOK
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP '!'
+        JP NZ,FM_FAIL
+        CALL FM_SETUP
+        LD B,5
+        CALL FM_API
+        CALL FM_ZERO
+        LD HL,FM_SAVE
+        LD DE,FM_REQ+1
+        LD BC,64
+        LDIR
+        LD B,4
+        CALL FM_API
+        CALL FM_ZERO
+        LD DE,FM_OK
+        JR FM_PRINT
+FM_SETUP:
+        LD A,1
+        LD (FM_REQ),A
+        LD A,70
+        LD (FM_REQ+1),A
+        XOR A
+        LD (FM_REQ+2),A
+        LD HL,3536
+        LD (FM_REQ+3),HL
+        LD HL,04000H
+        LD (FM_REQ+5),HL
+        RET
+FM_API:
+        LD C,181
+        LD DE,FM_REQ
+        JP 5
+FM_ONE:
+        LD A,H
+        OR A
+        JP NZ,FM_FAIL
+        LD A,L
+        CP 1
+        RET Z
+        JP FM_FAIL
+FM_TWO:
+        LD A,H
+        OR A
+        JP NZ,FM_FAIL
+        LD A,L
+        CP 2
+        RET Z
+        JP FM_FAIL
+FM_ZERO:
+        LD A,H
+        OR L
+        RET Z
+FM_FAIL:
+        LD DE,FM_BAD
+FM_PRINT:
+        LD C,9
+        CALL 5
+        JP 0
+FM_REQ: DB 1
+        DS 79
+FM_SAVE: DS 64
+FM_BADOK: DB 'BAD FORMAT ATOMIC PASS',13,10,'$'
+FM_OK: DB 'IMSAI FORMAT STREAM PASS',13,10,'$'
+FM_BAD: DB 'IMSAI FORMAT STREAM FAIL',13,10,'$'
+        END

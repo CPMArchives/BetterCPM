@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "source_commit": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "qualified_summary_sha256": "26c8c7975374cd393333bdff25ab221185e2f3573ed5c1c8642085d8b12daa2c",
+  "assets": {
+    "SHA256SUMS-IMSAI-1.3.txt": {
+      "bytes": 272,
+      "sha256": "72d871c447d546c1184acb8e8fd6723371fc56d970a3ecdd70c7bbe8fa489c69"
+    },
+    "BetterCPM-1.3-IMSAI-Source.zip": {
+      "bytes": 10843881,
+      "sha256": "67b4a3efbcc9220f0d39a69ca2a6094dad25952185d6142b7a7dd539e999ba8d"
+    },
+    "BetterCPM-1.3-IMSAI.zip": {
+      "bytes": 2204999,
+      "sha256": "f693cb31370d7e1d626173e3bedf06e037ae7f77d586689bb22b3dbc02afd8b7"
+    },
+    "IMSAI-RELEASE.json": {
+      "bytes": 1195194,
+      "sha256": "aca3da6182be066797dbd97627b76f7e5c474af74e3f6640b892fbd146a6564a"
+    }
+  },
+  "existing_asset_count": 33,
+  "collision": false,
+  "release_id": 453775037,
+  "tag": "v1.3",
+  "os_version": "1.3"
+}

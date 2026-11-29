@@ -1,0 +1,269 @@
+; Exercise the assembled resident FIF and staged-read adapter, not a copy.
+        INCLUDE layout.inc
+        INCLUDE bioslinks.inc
+        INCLUDE disklinks.inc
+        ASEG
+        ORG 0100H
+        LD SP,01F00H
+        LD A,(0082H)
+        CP 'M'
+        JR Z,IT_MISSING
+        CP 'R'
+        JR Z,IT_RO
+        XOR A
+        JR IT_MODESET
+IT_MISSING:
+        LD A,1
+        JR IT_MODESET
+IT_RO:
+        LD A,2
+IT_MODESET:
+        LD (IT_MODE),A
+        OR A
+        JR Z,IT_BEGIN
+        LD DE,IT_READY
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP '!'
+        JP NZ,IT_FAIL
+IT_BEGIN:
+        XOR A
+        LD (IT_DRIVE),A
+IT_LOOP:
+        CALL IT_SENTINEL
+        LD A,(IT_DRIVE)
+        LD (ID_DRIVE),A
+        LD A,76
+        LD (BIO_PCYL),A
+        LD A,25
+        LD (BIO_PSEC),A
+        LD HL,02000H
+        CALL ID_READ
+        LD B,A
+        LD A,(IT_MODE)
+        CP 1
+        JR Z,IT_EXPECTMISS
+        LD A,B
+        OR A
+        JP NZ,IT_FAIL
+        LD A,(IT_DRIVE)
+        ADD A,040H
+        CALL IT_CHECK
+        JR IT_RDOK
+IT_EXPECTMISS:
+        LD A,B
+        OR A
+        JP Z,IT_FAIL
+        LD A,(IM_RESULT)
+        CP 0A1H
+        JP NZ,IT_FAIL
+        LD A,05AH
+        CALL IT_CHECK
+IT_RDOK:
+        LD A,(IT_MODE)
+        OR A
+        JP NZ,IT_FAULTWRITE
+        ; The final two media records are outside the default allocation area.
+        LD A,(IT_DRIVE)
+        ADD A,0C0H
+        CALL IT_FILL
+        LD A,(IT_DRIVE)
+        LD DE,04C1AH
+        LD HL,02000H
+        CALL IM_WRITE
+        OR A
+        JP NZ,IT_FAIL
+        CALL IT_SENTINEL
+        LD A,(IT_DRIVE)
+        LD DE,04C1AH
+        LD HL,02000H
+        CALL IM_READ
+        OR A
+        JP NZ,IT_FAIL
+        LD A,(IT_DRIVE)
+        ADD A,0C0H
+        CALL IT_CHECK
+        ; Invalid sector IDs are rejected before FIF can alias a prior track.
+        LD E,0
+        CALL IT_BADSECTOR
+        LD E,27
+        CALL IT_BADSECTOR
+        LD E,25
+        LD D,77
+        CALL IT_BADPAIR
+        ; DMA windows crossing FFFFh must not wrap into page zero.
+        LD HL,0FFF0H
+        LD B,16
+IT_GUARD:
+        LD (HL),05AH
+        INC HL
+        DJNZ IT_GUARD
+        LD HL,0FFF0H
+        CALL IT_BADDMA
+        LD HL,0FF81H
+        CALL IT_BADDMA
+        LD HL,0FFFFH
+        CALL IT_BADDMA
+        LD HL,0FFF0H
+        LD B,16
+IT_GCHECK:
+        LD A,(HL)
+        CP 05AH
+        JP NZ,IT_FAIL
+        INC HL
+        DJNZ IT_GCHECK
+        LD A,(0)
+        CP 0C3H
+        JP NZ,IT_FAIL
+        ; Exercise the public staged-read path's independent DMA check.
+        LD HL,0FFF0H
+        CALL ID_READ
+        OR A
+        JP Z,IT_FAIL
+        LD A,(0)
+        CP 0C3H
+        JP NZ,IT_FAIL
+        ; FF80h is valid: the last transferred byte is FFFFh.
+        LD HL,0FF80H
+        LD DE,04C19H
+        LD A,(IT_DRIVE)
+        CALL IM_READ
+        OR A
+        JP NZ,IT_FAIL
+        LD A,(IT_DRIVE)
+        ADD A,040H
+        LD HL,0FF80H
+        CALL IT_CKAT
+        JR IT_NEXT
+IT_FAULTWRITE:
+        CALL IT_SENTINEL
+        LD A,(IT_DRIVE)
+        LD DE,04C1AH
+        LD HL,02000H
+        CALL IM_WRITE
+        OR A
+        JP Z,IT_FAIL
+        LD A,(IT_MODE)
+        CP 2
+        LD A,(IM_RESULT)
+        JR Z,IT_ROSTATUS
+        CP 0A1H
+        JR IT_STATUS
+IT_ROSTATUS:
+        CP 0A2H
+IT_STATUS:
+        JP NZ,IT_FAIL
+        LD A,05AH
+        CALL IT_CHECK
+IT_NEXT:
+        LD A,(IT_DRIVE)
+        INC A
+        LD (IT_DRIVE),A
+        CP 4
+        JP C,IT_LOOP
+        LD A,(IT_MODE)
+        OR A
+        JR NZ,IT_PASS
+        ; Reject a wrapping multi-record boot request before the first read.
+        LD HL,0FF80H
+        LD DE,0
+        LD B,2
+        CALL ID_BOOT
+        OR A
+        JP Z,IT_FAIL
+        LD A,043H
+        LD HL,0FF80H
+        CALL IT_CKAT
+        CALL IT_SENTINEL
+        LD HL,02000H
+        LD DE,207
+        LD B,2
+        CALL ID_BOOT
+        OR A
+        JP Z,IT_FAIL
+        LD A,05AH
+        CALL IT_CHECK
+        LD A,4
+        LD DE,04C19H
+        LD HL,02000H
+        CALL IM_READ
+        CALL IT_NONZERO
+        LD A,4
+        CALL IM_WRITE
+        CALL IT_NONZERO
+IT_PASS:
+        LD DE,IT_OK
+        LD C,9
+        CALL 5
+        LD A,(IT_MODE)
+        OR A
+        JP Z,0
+        JR IT_EXIT
+IT_FAIL:
+        LD DE,IT_BAD
+        LD C,9
+        CALL 5
+        LD A,(IT_MODE)
+        OR A
+        JP Z,0
+IT_EXIT:
+        LD A,0AAH
+        OUT (0A0H),A
+        LD A,080H
+        OUT (0A0H),A
+        HALT
+IT_BADSECTOR:
+        LD D,76
+IT_BADPAIR:
+        LD HL,02000H
+        LD A,(IT_DRIVE)
+        CALL IM_READ
+        CALL IT_NONZERO
+        LD HL,02000H
+        LD A,(IT_DRIVE)
+        CALL IM_WRITE
+IT_NONZERO:
+        OR A
+        JP Z,IT_FAIL
+        LD A,(IM_RESULT)
+        CP 0FFH
+        JP NZ,IT_FAIL
+        RET
+IT_BADDMA:
+        PUSH HL
+        LD DE,04C19H
+        LD A,(IT_DRIVE)
+        CALL IM_READ
+        CALL IT_NONZERO
+        POP HL
+        LD A,(IT_DRIVE)
+        CALL IM_WRITE
+        JP IT_NONZERO
+IT_SENTINEL:
+        LD A,05AH
+IT_FILL:
+        LD HL,02000H
+        LD B,128
+IT_FLOOP:
+        LD (HL),A
+        INC HL
+        DJNZ IT_FLOOP
+        RET
+IT_CHECK:
+        LD HL,02000H
+IT_CKAT:
+        LD B,128
+IT_CLOOP:
+        CP (HL)
+        JP NZ,IT_FAIL
+        INC HL
+        DJNZ IT_CLOOP
+        RET
+IT_MODE: DB 0
+IT_DRIVE: DB 0
+IT_READY: DB 'READY ADAPTER FAULTS',13,10,'$'
+IT_OK: DB 'IMSAI RESIDENT TRANSFER PASS',13,10,'$'
+IT_BAD: DB 'IMSAI RESIDENT TRANSFER FAIL',13,10,'$'
+        END

@@ -39,4 +39,5 @@ The Command and Utilities Reference is the sole command/utility manual. Obsolete
 
 - [Cromemco Z-1 installation](platform/CROMEMCO-INSTALLATION.md), [adapter](../src/platform/cromemco/README.md) and [release candidate ledger](releases/CROMEMCO-1.3-READINESS.md); publication remains separate from qualification.
 
+- [IMSAI Z80 / FIF installation](platform/IMSAI-INSTALLATION.md) and [published additive 1.3 release](releases/IMSAI-1.3-READINESS.md): qualified 56 KiB target with runtime formats; [publication evidence](releases/evidence/imsai-8-publication/README.md).
 - [Kaypro II/IV port scope](engineering/Kaypro-II-IV-Port.md), [adapter bring-up](../src/platform/kaypro/README.md), and [initial hardware evidence](engineering/evidence/2026-11-28-kaypro/README.md). Common-core engineering port with separate SS/DS images; release qualification remains pending.
