@@ -1,8 +1,13 @@
 {
   "version": "1.3",
   "target": "imsai",
-  "status": "prepared additive platform release; publication separate",
-  "assets": ["BetterCPM-1.3-IMSAI.zip", "BetterCPM-1.3-IMSAI-Source.zip", "IMSAI-RELEASE.json", "SHA256SUMS-IMSAI-1.3.txt"],
+  "status": "published additive platform release; verified downloads",
+  "assets": [
+    "BetterCPM-1.3-IMSAI.zip",
+    "BetterCPM-1.3-IMSAI-Source.zip",
+    "IMSAI-RELEASE.json",
+    "SHA256SUMS-IMSAI-1.3.txt"
+  ],
   "maximum_default_com_bytes": 57344,
   "runtime_disk_format_abi": 5,
   "emulator_revision": "91fd28eb04e675c2127df88ed3f40675e15282e2",
@@ -11,5 +16,8 @@
   "platform_gates": 14,
   "abort_policy": "Exact DRI normalized restart state and public WBOOT interception on physical-error Ctrl-C",
   "existing_release_assets": "unchanged",
-  "installation_guide": "docs/platform/IMSAI-INSTALLATION.md"
+  "installation_guide": "docs/platform/IMSAI-INSTALLATION.md",
+  "source_commit": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "publication_record": "docs/releases/evidence/imsai-8-publication/publication.json",
+  "release_url": "https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3"
 }

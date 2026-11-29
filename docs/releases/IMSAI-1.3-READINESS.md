@@ -1,6 +1,9 @@
 # IMSAI additive 1.3 platform release
 
-Status: **release packages prepared for review; not published by IMSAI-7**.
+Status: **published by IMSAI-8 as additive assets to the existing 1.3 release**.
+The [publication record](evidence/imsai-8-publication/README.md) binds the
+public downloads to the qualified IMSAI-7 bytes and verifies preservation of
+33 existing assets, all seven tags and release metadata.
 Completed evidence: [release report](evidence/imsai-7/REPORT.md) and
 [machine-readable summary](evidence/imsai-7/SUMMARY.json). Frozen package source
 is `52a9699e8c7a11e05cd1a9381d424c48e96548d7`: 14 platform gates and all
@@ -10,7 +13,9 @@ session persistence and deterministic packaging also pass.
 
 OS and package version remain **1.3**. Existing published assets, tag and frozen
 identities are unchanged. IMSAI has its own media/source ZIPs, artifact ledger
-and checksums. Publication is a separate action.
+and checksums. Publication did not change the release body, target or tags.
+Embedded preparation labels retain the historical build-time state; the
+publication receipt records the completed upload without changing those bytes.
 
 The target is Z80-only serial z80pack IMSAI, 64 KiB bank-zero RAM, MPU-A ROM,
 SIO-2 and four 77×26×128-byte single-density FIF drives. Default maximum COM

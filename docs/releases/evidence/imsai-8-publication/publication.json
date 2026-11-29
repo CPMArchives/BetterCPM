@@ -1,0 +1,116 @@
+{
+  "status": "published and public downloads verified",
+  "milestone": "IMSAI-8",
+  "release_url": "https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3",
+  "release_id": 453775037,
+  "tag": "v1.3",
+  "os_version": "1.3",
+  "source_commit": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "qualification": "IMSAI-7: 14 platform gates, 430 required cards, exact DRI restart, Git-free source rebuild and offline emulator rebuild PASS",
+  "maximum_default_com_bytes": 57344,
+  "runtime_disk_format_abi": 5,
+  "existing_assets_preserved": 33,
+  "existing_tags_preserved": 7,
+  "release_metadata_preserved": [
+    "id",
+    "tag_name",
+    "target_commitish",
+    "name",
+    "body",
+    "draft",
+    "prerelease",
+    "published_at",
+    "created_at",
+    "immutable"
+  ],
+  "assets": [
+    {
+      "id": 808740815,
+      "name": "SHA256SUMS-IMSAI-1.3.txt",
+      "size": 272,
+      "digest": "sha256:72d871c447d546c1184acb8e8fd6723371fc56d970a3ecdd70c7bbe8fa489c69",
+      "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-IMSAI-1.3.txt",
+      "created_at": "2026-11-29T14:53:19Z",
+      "updated_at": "2026-11-29T14:53:19Z",
+      "state": "uploaded"
+    },
+    {
+      "id": 808740808,
+      "name": "BetterCPM-1.3-IMSAI-Source.zip",
+      "size": 10843881,
+      "digest": "sha256:67b4a3efbcc9220f0d39a69ca2a6094dad25952185d6142b7a7dd539e999ba8d",
+      "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip",
+      "created_at": "2026-11-29T14:53:18Z",
+      "updated_at": "2026-11-29T14:53:20Z",
+      "state": "uploaded"
+    },
+    {
+      "id": 808740818,
+      "name": "BetterCPM-1.3-IMSAI.zip",
+      "size": 2204999,
+      "digest": "sha256:f693cb31370d7e1d626173e3bedf06e037ae7f77d586689bb22b3dbc02afd8b7",
+      "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip",
+      "created_at": "2026-11-29T14:53:19Z",
+      "updated_at": "2026-11-29T14:53:20Z",
+      "state": "uploaded"
+    },
+    {
+      "id": 808740816,
+      "name": "IMSAI-RELEASE.json",
+      "size": 1195194,
+      "digest": "sha256:aca3da6182be066797dbd97627b76f7e5c474af74e3f6640b892fbd146a6564a",
+      "browser_download_url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/IMSAI-RELEASE.json",
+      "created_at": "2026-11-29T14:53:19Z",
+      "updated_at": "2026-11-29T14:53:20Z",
+      "state": "uploaded"
+    }
+  ],
+  "download_verification": {
+    "status": "PASS",
+    "assets": [
+      {
+        "name": "BetterCPM-1.3-IMSAI-Source.zip",
+        "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip",
+        "http_result": "200 10843881",
+        "sha256": "67b4a3efbcc9220f0d39a69ca2a6094dad25952185d6142b7a7dd539e999ba8d",
+        "bytes": 10843881,
+        "matches_qualified_package": true,
+        "anonymous_public_download": true
+      },
+      {
+        "name": "BetterCPM-1.3-IMSAI.zip",
+        "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip",
+        "http_result": "200 2204999",
+        "sha256": "f693cb31370d7e1d626173e3bedf06e037ae7f77d586689bb22b3dbc02afd8b7",
+        "bytes": 2204999,
+        "matches_qualified_package": true,
+        "anonymous_public_download": true
+      },
+      {
+        "name": "IMSAI-RELEASE.json",
+        "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/IMSAI-RELEASE.json",
+        "http_result": "200 1195194",
+        "sha256": "aca3da6182be066797dbd97627b76f7e5c474af74e3f6640b892fbd146a6564a",
+        "bytes": 1195194,
+        "matches_qualified_package": true,
+        "anonymous_public_download": true
+      },
+      {
+        "name": "SHA256SUMS-IMSAI-1.3.txt",
+        "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-IMSAI-1.3.txt",
+        "http_result": "200 272",
+        "sha256": "72d871c447d546c1184acb8e8fd6723371fc56d970a3ecdd70c7bbe8fa489c69",
+        "bytes": 272,
+        "matches_qualified_package": true,
+        "anonymous_public_download": true
+      }
+    ]
+  },
+  "zip_members_verified": 3735,
+  "local_evidence_root": "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-8",
+  "frozen_artifact_policy": "Published bytes are identical to qualified IMSAI-7 packages. Embedded prepared/not-published language is the historical build-time state; this receipt records publication without repacking.",
+  "uploaded_only": true,
+  "tag_created_or_changed": false,
+  "release_body_changed": false,
+  "verification_completed_utc": "2026-11-29T14:54:26.841737+00:00"
+}

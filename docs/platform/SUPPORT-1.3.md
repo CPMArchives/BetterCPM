@@ -25,10 +25,10 @@ Installation: [cpmsim](CPMSIM-INSTALLATION.md),
 [Model 4](MODEL4-INSTALLATION.md), [Model II](MODEL2-INSTALLATION.md),
 [Altair](ALTAIR-INSTALLATION.md).
 
-## IMSAI prepared addition
+## IMSAI published addition
 
 IMSAI Z80 / FIF is qualified for the pinned serial-only emulator and has additive
-1.3 packages prepared for review. It is not marked published here. The default
+1.3 packages published with [verified downloads](../releases/evidence/imsai-8-publication/README.md). The default
 COM limit is 57,344 bytes; runtime ABI-5 logical formats, native SYSGEN and saved
 CONFIG remain supported. All 430 required compatibility cards have IMSAI-6
 receipts; IMSAI-7 binds release-identity qualification to the packaged images.

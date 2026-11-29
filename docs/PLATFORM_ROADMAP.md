@@ -42,7 +42,7 @@ supply that status.
 | TRS-80 Model 4P | P1 | ROM/boot failure reported in emulation; cause unresolved. | Not validated | Record and reproduce the boot failure before choosing a bootstrap/adapter change. |
 | Kaypro II / IV (1983) | P0 | Published additive 1.3 packages, verified in the public release inventory on 29 November 2026. Separate SS/DS raw-sector hardware media; VirtualKaypro is optional test tooling. | Not validated | Maintain the [published Kaypro packages](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) and their separate source/qualification record; do not claim physical testing. |
 | MyZ80 1.24 under DOSBox-X | P2 | Planned emulator-native target; no BetterCP/M boot or qualification claimed. | N/A | Pin MyZ80 1.24, DOSBox-X and guest configuration; examine boot, disk and console interfaces and establish reproducible tests. |
-| z80pack IMSAI, Z80 configuration | P0 | IMSAI-6 qualified: all 430 required cards, exact DRI abort path/state, 57,344-byte COM, native reader, runtime formats and installation. IMSAI-7 prepares additive 1.3 packages with exact-media release qualification. | Not validated | Review the [IMSAI packages/readiness](releases/IMSAI-1.3-READINESS.md); publication remains separate. Maintain the [pinned configuration](platform/IMSAI-INSTALLATION.md). |
+| z80pack IMSAI, Z80 configuration | P0 | IMSAI-6 qualified: all 430 required cards, exact DRI abort path/state, 57,344-byte COM, native reader, runtime formats and installation. IMSAI-7 qualifies exact release media; IMSAI-8 publishes the additive 1.3 assets with verified downloads. | Not validated | Maintain the [published IMSAI packages](releases/evidence/imsai-8-publication/README.md) and [qualification](releases/IMSAI-1.3-READINESS.md). Maintain the [pinned configuration](platform/IMSAI-INSTALLATION.md). |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
 | Cromemco Z-1 | P0 | Published additive 1.3 serial z80pack platform: 64 KiB, FDC UART and four 8-inch SSSD drives. | Not validated | Maintain the [published source/image-bound record](releases/CROMEMCO-1.3-READINESS.md). |
 | RomWBW / HBIOS | P0 | Published additive 1.3 emulator platform; verified in the public release inventory. Fixed hd512 configuration and separate qualified emulator/ROM. | Not validated | Maintain its [published package and exact evidence](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3); other boards/ROMs remain separate targets. |
@@ -51,7 +51,8 @@ supply that status.
 
 MyZ80, Model 12 and Model 16 remain future targets with no BetterCP/M port
 work started. Kaypro, Cromemco and RomWBW have additive published 1.3 packages;
-IMSAI is qualified with release packages prepared, pending publication. The Model 12 image trial
+IMSAI is qualified and published as an additive 1.3 platform; IMSAI-8 verifies
+the downloads and preservation of existing assets and tags. The Model 12 image trial
 was a compatibility experiment, not the start of a port. Model 4D and Model 4P
 have preliminary boot observations only; no dedicated port effort or
 qualification is established. Model II is now an integrated, maintained release
@@ -137,3 +138,7 @@ The public 1.3 asset inventory was read during IMSAI-7 and retained at
 [existing-publication.json](releases/evidence/imsai-7/existing-publication.json).
 It confirms Kaypro II/IV, Cromemco and RomWBW publication; no IMSAI asset was
 uploaded or existing asset replaced by this preparation.
+
+IMSAI-8 subsequently published the four qualified IMSAI assets. The
+[publication record](releases/evidence/imsai-8-publication/README.md) confirms
+37 total assets, with all 33 earlier assets and all seven tags preserved.

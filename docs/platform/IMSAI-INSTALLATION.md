@@ -1,7 +1,8 @@
 # BetterCP/M 1.3 — IMSAI Z80 / FIF
 
-IMSAI is an additive platform package for **OS 1.3**, prepared for review;
-publication is separate. Existing 1.3 downloads and version assignments stay
+IMSAI is a published additive platform package for **OS 1.3**.
+[Publication and verified downloads](../releases/evidence/imsai-8-publication/README.md)
+bind it to the qualified IMSAI-7 bytes. Existing 1.3 downloads and version assignments stay
 unchanged. The target is the pinned serial-only z80pack `imsaisim`, **Z80**,
 64 KiB nonbanked RAM, MPU-A ROM, SIO-2 and four 8-inch single-density FIF drives.
 The default maximum loadable COM is **57,344 bytes (56 KiB)**.
