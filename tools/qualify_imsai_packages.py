@@ -38,7 +38,7 @@ def main():
  records.append('all four session disks preserved; explicit utility remount backs up modified disk')
  boot=out/'boot-session';t=Launcher(root,boot)
  try:
-  t.expect(r'BetterCP/M 1\.3[^\r\n]*IMSAI');t.prompt('A');t.send('STAT MEM','Maximum loadable COM: 57344 bytes');t.send('PATH C0: D0:');t.type_command('HELP PIP');t.expect('Choice \\(.*Q\\):');os.write(t.master,b'Q');t.prompt('A');t.type_command('BYE /Y');t.process.wait(timeout=10);assert t.process.returncode==0
+  t.expect(r'BetterCP/M 1\.3[^\r\n]*IMSAI');t.prompt('A');t.send('STAT MEM','Maximum loadable COM: 57344 bytes');t.send('PATH C0: D0:');t.type_command('HELP PIP');t.expect('Choice \\(.*Q\\):');os.write(t.master,b'Q');t.prompt('A');t.type_command('BYE /Y');t.expect('System halted');t.process.wait(timeout=10);assert t.process.returncode==0
  finally:t.close()
  assert before=={p.name:sha(p) for p in media.glob('*.dsk')};records.append('native launcher; real ROM; automatic IMSAI banner; 57344-byte capacity; HELP; clean BYE; templates unchanged')
  # Build the bundled offline simulator through the exact unpacked host kit.
