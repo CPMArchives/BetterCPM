@@ -1,0 +1,405 @@
+; Fixed-profile native installer: explicit B:, user zero, empty matching media.
+; Admit the complete source surface and all files before the first target write.
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        ASEG
+        ORG 0100H
+IMAGE EQU 04000H
+        LD SP,SG_SPEND
+        CALL U_CHECK
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        OR A
+        JP NZ,SG_USAGE
+        LD HL,(6)
+        LD DE,0A000H
+        OR A
+        SBC HL,DE
+        JP C,SG_FAIL
+        LD A,(80H)
+        LD B,A
+        LD HL,81H
+SG_SKIP:
+        LD A,B
+        OR A
+        JP Z,SG_USAGE
+        LD A,(HL)
+        CP ' '
+        JR NZ,SG_ARG
+        INC HL
+        DJNZ SG_SKIP
+        JP SG_USAGE
+SG_ARG:
+        AND 05FH
+        CP 'B'
+        JP NZ,SG_USAGE
+        INC HL
+        DEC B
+        LD A,(HL)
+        CP ':'
+        JP NZ,SG_USAGE
+        INC HL
+        DEC B
+SG_TAIL:
+        LD A,B
+        OR A
+        JR Z,SG_BEGIN
+        LD A,(HL)
+        CP ' '
+        JP NZ,SG_USAGE
+        INC HL
+        DJNZ SG_TAIL
+SG_BEGIN:
+        LD DE,SG_TITLE
+        CALL U_PUTS
+        LD HL,(1)
+        DEC HL
+        DEC HL
+        DEC HL
+        LD (SG_BIOS),HL
+        XOR A
+        LD (SG_UNIT),A
+        LD HL,IMAGE
+        LD DE,0
+        LD B,160
+SG_SOURCE:
+        CALL KI_READ
+        JP NZ,SG_FAIL
+        INC DE
+        PUSH DE
+        LD DE,128
+        ADD HL,DE
+        POP DE
+        DJNZ SG_SOURCE
+        CALL SG_ADMIT
+        JP NZ,SG_FAIL
+; Empty means all 64 directory slots, including nonzero user areas, are E5.
+        LD A,1
+        LD (SG_UNIT),A
+        LD DE,SG_DIRBASE
+        LD B,16
+SG_EMPTY:
+        LD HL,03000H
+        CALL KI_READ
+        JP NZ,SG_FAIL
+        PUSH BC
+        LD HL,03000H
+        LD B,4
+SG_DIRE:
+        LD A,(HL)
+        CP 0E5H
+        JP NZ,SG_NONEM
+        PUSH DE
+        LD DE,32
+        ADD HL,DE
+        POP DE
+        DJNZ SG_DIRE
+        POP BC
+        INC DE
+        DJNZ SG_EMPTY
+; Read the final logical record as a capacity/side readiness check.
+        LD DE,40*KP_SPT-1
+        LD HL,03000H
+        CALL KI_READ
+        JP NZ,SG_FAIL
+        XOR A
+        LD (SG_PHASE),A
+        CALL SG_FILES
+        LD DE,SG_CMSG
+        CALL U_PUTS
+        LD A,1
+        LD (SG_DIRTY),A
+        LD (SG_UNIT),A
+        LD HL,03000H
+        LD DE,03001H
+        LD BC,127
+        LD (HL),0
+        LDIR
+        LD DE,0
+        CALL KI_WV                 ; invalidate boot before file creation
+        LD A,1
+        LD (SG_PHASE),A
+        CALL SG_FILES
+        LD DE,SG_VMSG
+        CALL U_PUTS
+        LD A,2
+        LD (SG_PHASE),A
+        CALL SG_FILES
+        LD DE,SG_SMSG
+        CALL U_PUTS
+        LD A,1
+        LD (SG_UNIT),A
+        LD HL,IMAGE+128
+        LD DE,1
+        LD B,159
+SG_SURF:
+        CALL KI_WV
+        INC DE
+        PUSH DE
+        LD DE,128
+        ADD HL,DE
+        POP DE
+        DJNZ SG_SURF
+        LD HL,IMAGE
+        LD DE,0
+        CALL KI_WV                 ; boot parameter record is the final commit
+        LD DE,SG_OK
+        CALL U_PUTS
+        JP 0
+SG_ADMIT:
+        LD IX,IMAGE+128
+        CALL PC_VALIDATE
+        RET NZ
+        LD A,(IMAGE+SG_IOOFF)
+        AND 3
+        CP 1
+        RET NZ
+        LD HL,IMAGE+128
+        LD DE,03000H
+        LD BC,256
+        LDIR
+        LD HL,IMAGE+128
+        LD DE,IMAGE+129
+        LD BC,255
+        LD (HL),0
+        LDIR
+        LD A,(IMAGE+SG_IOOFF)
+        LD (SG_IOSAVE),A
+        XOR A
+        LD (IMAGE+SG_IOOFF),A
+        LD HL,IMAGE
+        LD DE,0FFFFH
+        LD BC,20480
+        CALL U_CRC
+        LD HL,SG_SURFCRC
+        OR A
+        SBC HL,DE
+        PUSH AF
+        LD A,(SG_IOSAVE)
+        LD (IMAGE+SG_IOOFF),A
+        LD HL,03000H
+        LD DE,IMAGE+128
+        LD BC,256
+        LDIR
+        POP AF
+        RET
+; KI_READ preserves caller BC/DE/HL; KI_WV writes and independently reads back.
+KI_READ:
+        XOR A
+        JR SG_IO
+KI_WRITE:
+        LD A,1
+SG_IO:
+        LD (SG_WR),A
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD (SG_REC),DE
+        LD A,(SG_BDRV)
+        LD (SG_PREV),A
+        LD BC,(SG_BDMA)
+        LD (SG_PDMA),BC
+        LD BC,(SG_BTRK)
+        LD (SG_PTRK),BC
+        LD BC,(SG_BSEC)
+        LD (SG_PSEC),BC
+        LD B,H
+        LD C,L
+        LD A,36
+        CALL SG_CALL
+        LD A,(SG_UNIT)
+        LD C,A
+        LD E,0
+        LD A,27
+        CALL SG_CALL
+        LD A,H
+        OR L
+        JR Z,SG_IOBAD
+        LD HL,(SG_REC)
+        LD DE,KP_SPT
+        LD BC,0
+SG_DIV:
+        OR A
+        SBC HL,DE
+        JR C,SG_DIVD
+        INC BC
+        JR SG_DIV
+SG_DIVD:
+        ADD HL,DE
+        PUSH HL
+        LD A,30
+        CALL SG_CALL
+        POP BC
+        LD A,33
+        CALL SG_CALL
+        LD A,(SG_WR)
+        OR A
+        LD A,39
+        JR Z,SG_OPER
+        LD A,42
+SG_OPER:
+        LD C,0
+        CALL SG_CALL
+        JR SG_IODONE
+SG_IOBAD:
+        LD A,1
+SG_IODONE:
+        PUSH AF
+        LD A,(SG_PREV)
+        LD C,A
+        LD A,27
+        CALL SG_CALL
+        LD BC,(SG_PDMA)
+        LD A,36
+        CALL SG_CALL
+        LD BC,(SG_PTRK)
+        LD A,30
+        CALL SG_CALL
+        LD BC,(SG_PSEC)
+        LD A,33
+        CALL SG_CALL                    ; preserve BDOS's active BIOS context
+        POP AF
+        OR A
+        POP HL
+        POP DE
+        POP BC
+        RET
+SG_CALL:
+        PUSH HL
+        PUSH DE
+        LD E,A
+        LD D,0
+        LD HL,(SG_BIOS)
+        ADD HL,DE
+        LD (SG_JUMP+1),HL
+        POP DE
+        POP HL
+SG_JUMP:
+        JP 0
+KI_WV:
+        CALL KI_WRITE
+        JP NZ,SG_FAIL
+        PUSH HL
+        LD HL,03200H
+        CALL KI_READ
+        POP HL
+        JP NZ,SG_FAIL
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD DE,03200H
+        LD B,128
+SG_VBYTE:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,SG_FAIL
+        INC HL
+        INC DE
+        DJNZ SG_VBYTE
+        POP HL
+        POP DE
+        POP BC
+        RET
+; @shared-file-copy@
+SG_NONEM:
+        LD DE,SG_NONMT
+        CALL U_PUTS
+        JP 0
+SG_FAIL:
+        LD A,(SG_DIRTY)
+        OR A
+        JR Z,SG_REPORT
+        LD HL,SG_LIST
+        LD (SG_PTR),HL
+        LD A,SG_COUNT
+        LD (SG_LEFT),A
+SG_CLEAN:
+        LD HL,SG_DST
+        LD DE,SG_DST+1
+        LD BC,35
+        LD (HL),0
+        LDIR
+        LD HL,(SG_PTR)
+        LD DE,SG_DST+1
+        LD BC,11
+        LDIR
+        LD A,2
+        LD (SG_DST),A
+        LD DE,SG_DST
+        LD C,19
+        CALL 5
+        LD HL,(SG_PTR)
+        LD DE,16
+        ADD HL,DE
+        LD (SG_PTR),HL
+        LD A,(SG_LEFT)
+        DEC A
+        LD (SG_LEFT),A
+        JR NZ,SG_CLEAN
+SG_REPORT:
+        LD DE,SG_ERROR
+        CALL U_PUTS
+        JP 0
+SG_USAGE:
+        LD DE,SG_HELP
+        CALL U_PUTS
+        JP 0
+SG_PTR: DW 0
+SG_FCB: DW 0
+SG_LEFT: DB 0
+SG_DLOG: DB 1
+SG_UNIT: DB 0
+SG_PHASE: DB 0
+SG_DIRTY: DB 0
+SG_CRC: DW 0FFFFH
+SG_NREC: DW 0
+SG_BUF: DW 03000H
+SG_WPTR: DW 0
+SG_BATCH: DB 0
+SG_BLEFT: DB 0
+SG_SRC: DS 36
+SG_DST: DS 36
+SG_BIOS: DW 0
+SG_REC: DW 0
+SG_WR: DB 0
+SG_IOSAVE: DB 0
+SG_PREV: DB 0
+SG_PDMA: DW 0
+SG_PTRK: DW 0
+SG_PSEC: DW 0
+SG_CMSG: DB 'Copying verified system files...',13,10,'$'
+SG_VMSG: DB 'Reopening and verifying installed files...',13,10,'$'
+SG_SMSG: DB 'Writing verified system area; boot record commits last...',13,10,'$'
+SG_TITLE: DB 'SYSGEN B: validating matched source and empty target...',13,10,'$'
+SG_NONMT: DB 'SYSGEN refused: B: is not empty.',13,10,'$'
+SG_ERROR: DB 'SYSGEN failed; destination is not an installed system.',13,10,'$'
+SG_OK: DB 'KAYPRO SYSGEN INSTALL PASS',13,10,'$'
+SG_HELP: DB 'SYSGEN B: - user zero; empty matching Kaypro disk required.',13,10,'$'
+        INCLUDE command-record.inc
+PW_SUM256:
+        PUSH BC
+        LD DE,0
+        LD B,128
+SG_SUM:
+        LD C,(HL)
+        INC HL
+        LD A,(HL)
+        INC HL
+        PUSH HL
+        LD L,C
+        LD H,A
+        ADD HL,DE
+        EX DE,HL
+        POP HL
+        DJNZ SG_SUM
+        LD A,D
+        OR E
+        POP BC
+        RET
+; @utility-helpers@
+; @installer-manifest@
+SG_STK: DS 256
+SG_SPEND:
+SG_SEAL: DW 0
+        END

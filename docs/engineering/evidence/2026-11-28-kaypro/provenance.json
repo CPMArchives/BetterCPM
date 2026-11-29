@@ -1,0 +1,7 @@
+{
+  "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+  "harness_sha256": "e0e741a2fbb2dc59b87f90daa39ac4ccb16af0eb44b143a6d2deaa51274a7bf0",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)\n",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "source_base": "f3117ed8467031bed4fc850f5c24bfd67c6c9963"
+}

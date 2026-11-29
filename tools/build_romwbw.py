@@ -44,7 +44,7 @@ def compile_image(assembler, release=False):
                 return expand(includes[leaf])
             if leaf == 'checked-load.inc':
                 return read('src/platform/z80pack/checked-load.inc').replace(
-                    'IF PL_M2+PL_ALTAIR+PL_CROM EQ 1', 'IF 1')
+                    'IF PL_M2+PL_ALTAIR+PL_CROM+PL_KP EQ 1', 'IF 1')
             if (platform/leaf).is_file():
                 return expand((platform/leaf).read_text(encoding='ascii'))
             return match[0]

@@ -1,0 +1,336 @@
+                                                                                
+A0>                                                                             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+--- screen ---
+                                                                                
+A0> DIR                                                                         
+                                                                                
+A0: CONFIG   COM : PDSCONF  OVL : RCP      CPX : R3PACK   RSX                   
+A0: R3CACHE  RSX : STARTUP  SUB : README   TXT : STAT     COM                   
+A0: RSX      COM : ECHO     RSX : PATH     COM : NDR      COM                   
+A0: SUBMIT   COM : XSUB     COM : VER      COM : NDR      RSX                   
+A0: BATCHIO  RSX : AFILE    COM : ATPA     COM : AIO      COM                   
+A0: AERR     COM : AECHO    COM : HELLO    COM : ADM3A    RSX                   
+A0: VT52     RSX : ANSI     RSX : DUP      COM : SYSGEN   COM                   
+                                                                                
+A0>                                                                             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+--- screen ---
+                                                                                
+A0> STAT MEM                                                                    
+                                                                                
+BetterCP/M Memory Map                                                           
+High-Low    Bytes Owner                                                         
+FFFF-FC00 01024 Shared physical/module buffers                                  
+FBFF-FB80 00128 Directory transfer buffer                                       
+FB7F-FB57 00041 Active RSX reconstruction table                                 
+FB56-F877 00736 Drive tables and disk workspace                                 
+F876-F7E6 00145 Protected file services                                         
+F7E5-F491 00853 BIOS                                                            
+F490-F1E3 00686 Disk and extension support                                      
+F1E2-F03F 00420 Protected loader/extension services                             
+F03E-E2C8 03447 BDOS and private state                                          
+E2C7-E1D0 00248 System gateway, ECB and CPX profile                             
+E1CF-E104 00204 PDS (persistent command data)                                   
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0>                                                                             
+
+--- screen ---
+BetterCP/M Memory Map                                                           
+High-Low    Bytes Owner                                                         
+FFFF-FC00 01024 Shared physical/module buffers                                  
+FBFF-FB80 00128 Directory transfer buffer                                       
+FB7F-FB57 00041 Active RSX reconstruction table                                 
+FB56-F877 00736 Drive tables and disk workspace                                 
+F876-F7E6 00145 Protected file services                                         
+F7E5-F491 00853 BIOS                                                            
+F490-F1E3 00686 Disk and extension support                                      
+F1E2-F03F 00420 Protected loader/extension services                             
+F03E-E2C8 03447 BDOS and private state                                          
+E2C7-E1D0 00248 System gateway, ECB and CPX profile                             
+E1CF-E104 00204 PDS (persistent command data)                                   
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0>                                                                             
+
+--- screen ---
+FBFF-FB80 00128 Directory transfer buffer                                       
+FB7F-FB57 00041 Active RSX reconstruction table                                 
+FB56-F877 00736 Drive tables and disk workspace                                 
+F876-F7E6 00145 Protected file services                                         
+F7E5-F491 00853 BIOS                                                            
+F490-F1E3 00686 Disk and extension support                                      
+F1E2-F03F 00420 Protected loader/extension services                             
+F03E-E2C8 03447 BDOS and private state                                          
+E2C7-E1D0 00248 System gateway, ECB and CPX profile                             
+E1CF-E104 00204 PDS (persistent command data)                                   
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0>                                                                             
+
+--- screen ---
+F876-F7E6 00145 Protected file services                                         
+F7E5-F491 00853 BIOS                                                            
+F490-F1E3 00686 Disk and extension support                                      
+F1E2-F03F 00420 Protected loader/extension services                             
+F03E-E2C8 03447 BDOS and private state                                          
+E2C7-E1D0 00248 System gateway, ECB and CPX profile                             
+E1CF-E104 00204 PDS (persistent command data)                                   
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0>                                                                             
+
+--- screen ---
+F490-F1E3 00686 Disk and extension support                                      
+F1E2-F03F 00420 Protected loader/extension services                             
+F03E-E2C8 03447 BDOS and private state                                          
+E2C7-E1D0 00248 System gateway, ECB and CPX profile                             
+E1CF-E104 00204 PDS (persistent command data)                                   
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0>                                                                             
+
+--- screen ---
+E103-E101 00003 Dynamic CP/M gateway                                            
+E100-C001 08448 Loaded CPX allocation                                           
+C000-9E01 08704 CCP image                                                       
+9E00-0100 40193 Transient area below CCP                                        
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0>                                                                             
+
+--- screen ---
+00FF-0000 00256 CP/M page zero                                                  
+PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0                    
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0> AECHO                                                                       
+                                                                                
+Hello from ECHO.RSX                                                             
+                                                                                
+A0>                                                                             
+
+--- screen ---
+Maximum loadable COM: 57344 bytes                                               
+A0> AFILE                                                                       
+KAYPRO BDOS FILE IO PASS                                                        
+                                                                                
+A0> AIO                                                                         
+KAYPRO BIOS IO PASS                                                             
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0> AECHO                                                                       
+                                                                                
+Hello from ECHO.RSX                                                             
+                                                                                
+A0> RSX UNLOAD ECHO                                                             
+                                                                                
+A0>                                                                             
+
+--- screen ---
+                                                                                
+A0> ATPA                                                                        
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0> AECHO                                                                       
+                                                                                
+Hello from ECHO.RSX                                                             
+                                                                                
+A0> RSX UNLOAD ECHO                                                             
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+No RSXs loaded                                                                  
+                                                                                
+TPA available: 56K                                                              
+                                                                                
+A0>                                                                             
+
+--- screen ---
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+A0> RSX LOAD ECHO                                                               
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0> AECHO                                                                       
+                                                                                
+Hello from ECHO.RSX                                                             
+                                                                                
+A0> RSX UNLOAD ECHO                                                             
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+No RSXs loaded                                                                  
+                                                                                
+TPA available: 56K                                                              
+                                                                                
+A0> B:                                                                          
+                                                                                
+B0>                                                                             
+
+--- screen ---
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+ECHO : BDOS 199                                                                 
+TPA available: 54K                                                              
+                                                                                
+A0> AECHO                                                                       
+                                                                                
+Hello from ECHO.RSX                                                             
+                                                                                
+A0> RSX UNLOAD ECHO                                                             
+                                                                                
+A0> RSX LIST                                                                    
+                                                                                
+No RSXs loaded                                                                  
+                                                                                
+TPA available: 56K                                                              
+                                                                                
+A0> B:                                                                          
+                                                                                
+B0> A:ATPA                                                                      
+KAYPRO 56K TPA OVERWRITE PASS                                                   
+                                                                                
+B0>                                                                             

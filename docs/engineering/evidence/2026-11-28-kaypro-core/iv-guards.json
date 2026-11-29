@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "model": "IV",
+  "provenance": {
+    "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+    "harness_sha256": "aee16307c3fb5ca7a54350badc39e7340cba54e1396bf8897ca3d49125603dda",
+    "write_drq_status_fix": true,
+    "drq_status_regression": {
+      "original": {
+        "signal_raised": true,
+        "raised_status": 0,
+        "consumed_status": 0
+      },
+      "corrected": {
+        "signal_raised": true,
+        "raised_status": 2,
+        "consumed_status": 0
+      }
+    },
+    "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+    "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17",
+    "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)\n"
+  },
+  "cases": [
+    {
+      "case": "stage1-crc",
+      "status": "PASS",
+      "entered_ccp": false,
+      "image_unchanged": true
+    },
+    {
+      "case": "stage2-crc",
+      "status": "PASS",
+      "entered_ccp": false,
+      "image_unchanged": true
+    },
+    {
+      "case": "stage1-identity",
+      "status": "PASS",
+      "entered_ccp": false,
+      "image_unchanged": true
+    }
+  ]
+}

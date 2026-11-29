@@ -1,0 +1,24 @@
+Copy a disk                                                                     
+                                                                                
+Physical source: 0   Physical destination: 1                                    
+Copy ALL sectors from A to B? Destination contents will be erased. [Y/N]        
+Cylinder 39, side 0                                                             
+Copy complete; destin                                                           
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

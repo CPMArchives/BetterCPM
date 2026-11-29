@@ -1,0 +1,147 @@
+{
+  "scope": "engineering utility media; qualification results separate",
+  "disks": [
+    {
+      "disk": "utilities-01.logdisk",
+      "bootable": false,
+      "sha256": "e3faf1ca64b2b7654484eb2dfccea7300c36a8242125ab286b27f0fb60ad073f",
+      "files": {
+        "HELP.COM": {
+          "bytes": 16794,
+          "cpm_sha256": "2eddc8aa0b69cd89ceccf44470016cee76e4b20d9456a303a49c3684f6021fd4"
+        },
+        "HELP.LBR": {
+          "bytes": 46208,
+          "cpm_sha256": "e45408ef94617c87d259fe82717b4cf376ea1d7378350b652df29ca488b9364d"
+        },
+        "NOAH.COM": {
+          "bytes": 18874,
+          "cpm_sha256": "08f2f7ee89d7ae925b60caad8ac5dcf8fd502e254beb03d203eb8be47c8476eb"
+        },
+        "NOAH.OVL": {
+          "bytes": 36736,
+          "cpm_sha256": "61032bf154bb899b66defd42e5a35c25173760aaf24535389d7f13aac311c4a5"
+        },
+        "CLS.COM": {
+          "bytes": 7248,
+          "cpm_sha256": "41a98310aecfe4e62f4d749eed3e88a4d6bc651e2dc3ecfc9735680c24e4e801"
+        },
+        "COMPARE.COM": {
+          "bytes": 6707,
+          "cpm_sha256": "490fb532ddf7d6a834d2334bcc5e4bc2a33212d1c4ec36b9bc14faa1335e3674"
+        },
+        "COPY.COM": {
+          "bytes": 14787,
+          "cpm_sha256": "bb19c1951ccccb0216ee81d3d2c0b1bec106a1cede78c22538ac5c5a9004b517"
+        },
+        "CPX.COM": {
+          "bytes": 1523,
+          "cpm_sha256": "a3ad7ccb60d6a80d1015c604ee1639df39d5cf37b2e629d20aa099247bb6ddcc"
+        },
+        "CRCKSUM.COM": {
+          "bytes": 22510,
+          "cpm_sha256": "5324b54ff0834117594e1bcad51ffd69c6f5befdcfcd86a88ea45999f0516262"
+        },
+        "DASM.COM": {
+          "bytes": 21504,
+          "cpm_sha256": "add895f0f75f2e07b593e21389eb7bb29105d90ea3af5158721e357c437275df"
+        },
+        "DDT.COM": {
+          "bytes": 7040,
+          "cpm_sha256": "ed81e6c02ad66d56ea4f841ea81c1da9221a0c4e484016327f68c9dc58fa24a6"
+        },
+        "DIR.COM": {
+          "bytes": 11933,
+          "cpm_sha256": "2f7f6a9b8159a1ae10161b9f1b744f75e32d016055d2fe9522166dbd2b7d9e11"
+        },
+        "DLINK.COM": {
+          "bytes": 6597,
+          "cpm_sha256": "d55f360f268267bd9a02c5be54cd40af9cbd7c70b8ed7da587e2f884df753f39"
+        },
+        "DSYM.COM": {
+          "bytes": 10800,
+          "cpm_sha256": "4cb8fcab697f8e9a4f582ebbdaa9644678922ead545f83ce9aa32250d3767c2b"
+        },
+        "DUMP.COM": {
+          "bytes": 15199,
+          "cpm_sha256": "df1dffa85ebe3d6613115e3eab2bbd51f8b6dfc8f130dc38d27b5c0c0e053b3c"
+        },
+        "ERA.COM": {
+          "bytes": 8543,
+          "cpm_sha256": "44faa1083640f4ccd6155dbb9a1a9c281a44b95be04f7129d496dbbbfa924bee"
+        },
+        "MD5SUM.COM": {
+          "bytes": 18414,
+          "cpm_sha256": "80179e2d48bac0a2384ec977857f07dbe32829c424c5784c89119b7d1422ba60"
+        },
+        "MOVE.COM": {
+          "bytes": 7248,
+          "cpm_sha256": "aa975ea50e2983527102666663b2b895d773379f6a0ca914ef5bf2a2313f949d"
+        },
+        "NDR.COM": {
+          "bytes": 7249,
+          "cpm_sha256": "a8c8096f7dce6f37c0b7a264cf6d8cc871d06be14118a677ab26fbd4d321cb24"
+        },
+        "PATCH.COM": {
+          "bytes": 9943,
+          "cpm_sha256": "4943f9849da46ddc74ec8b6d97949ef63de8c742dfb88fab51c4161225c14642"
+        },
+        "PATH.COM": {
+          "bytes": 2654,
+          "cpm_sha256": "abd247e08cb08ea08ded2b77221e65028dda76f8c9871052491462bb95e176dc"
+        },
+        "PIP.COM": {
+          "bytes": 17500,
+          "cpm_sha256": "f25181dbcd39be479bd969a3aebb2acf6676f89dbdaa50341db01c074fa32318"
+        },
+        "REN.COM": {
+          "bytes": 6544,
+          "cpm_sha256": "e4d3ec45273d382968408bba471ba6aaafd0de1f202cc21ecb59d38a26d83ee5"
+        },
+        "RSX.COM": {
+          "bytes": 2287,
+          "cpm_sha256": "349428e214b5859275223c329b22d6da14861dedafb31bdba6ec853051be3f20"
+        },
+        "STAT.COM": {
+          "bytes": 8753,
+          "cpm_sha256": "5be56bba827eb1dbf10c690d95c13ad138f1e3c657a9f60844ae14c8f5263c10"
+        },
+        "SUBMIT.COM": {
+          "bytes": 3937,
+          "cpm_sha256": "2aedbf34dc8fcf550504102b393e27a1cffc826a061a525a8a7ff5b1f81516d2"
+        },
+        "TIME.COM": {
+          "bytes": 1908,
+          "cpm_sha256": "1384de3a7edd1a7d62e79ee709d861aca7505ea18cf23cba51e395f6759f8bb3"
+        },
+        "TYPE.COM": {
+          "bytes": 5001,
+          "cpm_sha256": "cc0a187d1fcd30f72a95c5215b0c4e71695ba4b074044f5c01761f9bcecfe8eb"
+        }
+      }
+    },
+    {
+      "disk": "utilities-02.logdisk",
+      "bootable": false,
+      "sha256": "8ac50667c2938bf3908f5de4e796dc8f28aa590374bb3f45e1f6711f5a34d200",
+      "files": {
+        "USER.COM": {
+          "bytes": 7248,
+          "cpm_sha256": "784c010a334610efc53327a222568927f3c5937809c646f4a137eb2f34379432"
+        },
+        "VER.COM": {
+          "bytes": 7248,
+          "cpm_sha256": "f19f9c59974428803ec157b3b0e47e896ffc8a92d8fd0f6e09d84edd370df719"
+        },
+        "WARM.COM": {
+          "bytes": 545,
+          "cpm_sha256": "0d3bbaa7359c1aa16e98aa721ff0246d5d79b118e3caa57e379f52d015d2da99"
+        },
+        "XSUB.COM": {
+          "bytes": 1001,
+          "cpm_sha256": "ac4d09b00b7a87de452767183f1d6a754abbeb1df67ecd906dbb9220c8f307be"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "model": "II",
+      "status": "PASS",
+      "rom_sha256": "5231e5dd0f6fb64a8ec50951269c248e00875906e391d044918e212d14b08f55",
+      "original_disk_sha256": "981e324e6a3630af2b15823d5de58ae360c68e113e8a810a54d1efd4d7776ce2",
+      "original_unchanged": true,
+      "stock_boot_and_dir": true,
+      "probe_boot_via_stock_rom": true,
+      "upper_16k_and_low_overlay_ram": true,
+      "video_and_keyboard": true,
+      "invalid_unit_cylinder_sector_side": true,
+      "disk_checks": [
+        {
+          "unit": 0,
+          "sides": 1,
+          "before_sha256": "49a832ac821a16fb0ce61695f8c31827e0007ac754bbde12f51b50adbac1d179",
+          "after_sha256": "839831098168f813820d92e810980bc4c61b8cbaf775c29b57317e5f76bc6302",
+          "exact_expected_mutation": true
+        },
+        {
+          "unit": 1,
+          "sides": 1,
+          "before_sha256": "9fe7db269958f19f0643b317e285c13bc1c3b1c12dfc619e34d7e7d30c6bca83",
+          "after_sha256": "a1cb17693f8b2635e7a1fd3da9c4187f4f65412d54a710de73c8956d2cd69575",
+          "exact_expected_mutation": true
+        }
+      ]
+    },
+    {
+      "model": "IV",
+      "status": "PASS",
+      "rom_sha256": "0f72f1cecb5a66f7d623156a69c0ea4036e47eb4df8e8fa165c0e95bd45067a0",
+      "original_disk_sha256": "f58a0a2372d8cbe4f8ca88a632cdb3d2eb1e2f557fde65801a942ee6c3d8e4be",
+      "original_unchanged": true,
+      "stock_boot_and_dir": true,
+      "probe_boot_via_stock_rom": true,
+      "upper_16k_and_low_overlay_ram": true,
+      "video_and_keyboard": true,
+      "invalid_unit_cylinder_sector_side": true,
+      "disk_checks": [
+        {
+          "unit": 0,
+          "sides": 2,
+          "before_sha256": "76b7d18b4ae1a921782f0df612238bc510265d4e0f05da1b7368b271d60bda3f",
+          "after_sha256": "1098a94fb4bc989b5f10198b9b3d8d70b3a5508a424baa84576751ab6abedc60",
+          "exact_expected_mutation": true
+        },
+        {
+          "unit": 1,
+          "sides": 2,
+          "before_sha256": "26773befc771a7861a1c68e784854f18c25017f814ac4977acf268617ef8c04b",
+          "after_sha256": "043912de952b48cac90a011d24f9495f617933bb02e5ca5c5b9928a0630859c2",
+          "exact_expected_mutation": true
+        }
+      ]
+    }
+  ]
+}

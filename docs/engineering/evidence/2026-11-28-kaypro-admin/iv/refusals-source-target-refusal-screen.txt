@@ -1,0 +1,4 @@
+A0> SYSGEN A:
+SYSGEN B: - user zero; empty matching Kaypro disk required.
+
+A0>

@@ -1,0 +1,32 @@
+[
+  {
+    "phase": 1,
+    "sha256": "f1e130205b4bf0588fc3c749b91c732b057b8b782bc053f2b8947a459a19afd6",
+    "matches_expected": true
+  },
+  {
+    "phase": 2,
+    "sha256": "c11ec57776d970a425acf34437da11d995ec5c9672e79db62016111172df8d9e",
+    "matches_expected": true
+  },
+  {
+    "phase": 3,
+    "sha256": "14771f48e4dd75e712ccf50f334641003ddd5a7e6118b18d162e02bbe16b659e",
+    "matches_expected": true
+  },
+  {
+    "phase": 4,
+    "sha256": "ef4e87d75ea7e5dbcac79fe7c2639112d3b2713704f6018898e4c751a49fdd6c",
+    "matches_expected": true
+  },
+  {
+    "phase": 5,
+    "sha256": "4acec6b5c1d52e81a7ecebcf91083d19ed8bce93c3a614edc344abb0e25a8474",
+    "matches_expected": true
+  },
+  {
+    "phase": 6,
+    "sha256": "4acec6b5c1d52e81a7ecebcf91083d19ed8bce93c3a614edc344abb0e25a8474",
+    "matches_expected": true
+  }
+]

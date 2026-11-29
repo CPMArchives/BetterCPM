@@ -1,0 +1,18 @@
+--- a/kaypro84/WD1793.java
++++ b/kaypro84/WD1793.java
+@@ -593,6 +593,7 @@
+ 
+ 	protected void raiseDrq() {
+ 		drqRaised_m = true;
++		statusReg_m |= stat_DataRequest_c;
+ 		ctrl.raisedDrq();
+ 	}
+ 
+@@ -603,6 +604,7 @@
+ 
+ 	protected void lowerDrq() {
+ 		drqRaised_m = false;
++		statusReg_m &= ~stat_DataRequest_c;
+ 		ctrl.loweredDrq();
+ 	}
+ 

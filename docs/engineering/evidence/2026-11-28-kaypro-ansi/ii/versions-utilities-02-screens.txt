@@ -1,0 +1,8 @@
+
+A0> B:STAT /VER
+STAT 1.0 (010-dev)
+  - - -
+ | BetterCP/M Utilities
+ | File, Disk and System Information
+
+A0>

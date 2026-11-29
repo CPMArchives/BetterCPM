@@ -1,0 +1,9 @@
+[ok, INT=false NMI=false mode=IM0 IFF1=false IFF2=false
+PC=8167 SP=7000 R=62 I=00
+IX=ffff IY=ffff
+HL=2200 DE=0200 BC=0080
+A=a5 F=sz.h.pnC
+HL'=ffff DE'=ffff BC'=ffff
+A'=04 F'=sZ.h.pNc
+, hlt
+]

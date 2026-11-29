@@ -1,6 +1,6 @@
 # Platform roadmap
 
-Status reviewed: 21 November 2026. [BetterCP/M 1.3 is published](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3);
+Status reviewed: 29 November 2026. [BetterCP/M 1.3 is published](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3);
 [maintained platforms](platform/SUPPORT-1.3.md) and the
 [publication record](releases/evidence/1.3-publication/publication.json) define
 the released emulator scope. Future priorities below remain provisional.
@@ -40,16 +40,18 @@ supply that status.
 | TRS-80 Model II | P0 | Published, maintained 1.3 baseline: 64 KiB, trs80gp, BCM2SS single-sided eight-inch IMDs, focused install/cold-boot acceptance and 57,344-byte unloaded COM floor. | Not validated | Maintain the released configuration and its exact-media evidence; other models/media remain separate candidates. |
 | TRS-80 Model 4D | P1 | Preliminary emulator boot success reported; no separate Model 4D qualification established. | Not validated | Reproduce with identified emulator, ROM, drive configuration and image, then run applicable platform checks. |
 | TRS-80 Model 4P | P1 | ROM/boot failure reported in emulation; cause unresolved. | Not validated | Record and reproduce the boot failure before choosing a bootstrap/adapter change. |
-| Kaypro | P1 | Future targeted platform; no port work has started. No BetterCP/M boot or qualification claimed. | Not validated | Select the exact Kaypro model and emulator configuration when port work is taken up. |
+| Kaypro II / IV | P1 | Release-identity candidates for the 1983 hardware models, with separate SS and DS raw-sector media. Both pass startup, common-core/57,344-byte TPA, CONFIG/SYSGEN installation, shipped utility workflows, native display, 22-case ANSI qualification, and the 17-case DUP/media acceptance in VirtualKaypro with a private write-DRQ correction. Raw-sector package readback, archive integrity and hashes pass. No physical hardware validation. | Not validated | Complete release review and add the Kaypro packages as an additive 1.3 platform release. VirtualKaypro remains an optional test tool with a documented stock write-DRQ defect, not a product dependency. See the [release ledger](releases/KAYPRO-1.3-READINESS.md), [port scope](engineering/Kaypro-II-IV-Port.md), and [release evidence](engineering/evidence/2026-11-29-kaypro-release/README.md). |
 | MyZ80 1.24 under DOSBox-X | P2 | Planned emulator-native target; no BetterCP/M boot or qualification claimed. | N/A | Pin MyZ80 1.24, DOSBox-X and guest configuration; examine boot, disk and console interfaces and establish reproducible tests. |
 | z80pack IMSAI, Z80 configuration | P2 | Planned. Upstream source supports Z80 CPU selection, subject to build configuration; no BetterCP/M boot or qualification claimed. | Not validated | Pin a Z80-capable build and explicit CPU selection, ROM, memory, console and FIF disk setup; verify the configuration before porting. |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
-| RomWBW / HBIOS | P1 | Initial engineering port boots on pinned romwbw_emu 1.51 / RomWBW 3.5.1; focused filesystem, bank-boundary DMA, 56 KiB TPA and RSX lifecycle checks pass. Two fixed hd512 bindings, saved block configuration and empty-disk SYSGEN installation pass focused tests; C++ HBIOS scope only. | Not validated | Complete CONFIG feature parity, utility/compatibility qualification and release packaging. See the [port target sheet](../src/platform/romwbw/README.md). |
+| RomWBW / HBIOS | P0 | Published add-on to 1.3 for the pinned macOS ARM64 romwbw_emu 1.51 / RomWBW 3.5.1 configuration. Thirteen release gates pass, including 269 compatibility assertions, 72 shipped files, four-drive HBIOS mapping, installation, terminal/editor workflows and an unpacked download test. 57,344-byte unloaded COM capacity. | Not validated | Maintain the exact released configuration and evidence. Other firmware, hardware and nonzero slices remain outside scope; banked RSX execution is deferred. See the [installation guide](platform/ROMWBW-INSTALLATION.md) and [release evidence](engineering/evidence/2026-11-28-romwbw-release/README.md). |
 | TRS-80 Model 12 | P3 | Exploratory. The Model II system image failed to boot on an emulated Model 12 with a reported ROM-level error. Exact message and cause are not established. | Not validated | Retain the observation; defer boot-protocol investigation until an actual Model 12 port is undertaken. |
 | TRS-80 Model 16 | P3 | Exploratory; no BetterCP/M boot or qualification evidence established. | Not validated | Select the Z80-side CP/M environment and emulator configuration when this port is taken up. |
 
-Kaypro, MyZ80, z80pack IMSAI, Model 12 and Model 16 are
-future targets with no BetterCP/M port work started. The Model 12 image trial
+MyZ80, z80pack IMSAI, Model 12 and Model 16 are
+future targets with no BetterCP/M port work started. Kaypro has a bounded
+engineering port in progress; it is not a published or hardware-qualified
+platform. The Model 12 image trial
 was a compatibility experiment, not the start of a port. Model 4D and Model 4P
 have preliminary boot observations only; no dedicated port effort or
 qualification is established. Model II is now an integrated, maintained release
@@ -93,13 +95,21 @@ This verifies a source capability, not a tested launch configuration. Record the
 selected build options and CPU mode explicitly; historical machine names and
 stock CP/M disk boot success are insufficient evidence for running BetterCP/M.
 
-RomWBW now has a bounded engineering target using
-[avwohl/romwbw_emu](https://github.com/avwohl/romwbw_emu). Its native executable
-and Z80 core build from verified upstream snapshots. ROM loader execution,
-shared-core operation, disk persistence and RSX lifecycle have focused retained
-[evidence](engineering/evidence/2026-11-28-romwbw/README.md). HBIOS is implemented
-in C++; this is not real-driver or physical-hardware validation. The initial
-two-drive geometry now has focused block configuration and empty-disk installation evidence; full utility integration remains incomplete.
+RomWBW is published as an additive BetterCP/M 1.3 emulator platform using
+[avwohl/romwbw_emu](https://github.com/avwohl/romwbw_emu). The bundled native
+host and Z80 core derive from verified upstream snapshots. Release scope and
+limits are recorded in the [installation guide](platform/ROMWBW-INSTALLATION.md)
+and [release qualification](engineering/evidence/2026-11-28-romwbw-release/README.md).
+HBIOS is implemented in C++; no physical hardware or real-driver qualification
+is claimed.
+
+Kaypro II/IV is an additive hardware release candidate. The private
+VirtualKaypro write-DRQ correction is a test-harness detail; stock VirtualKaypro
+remains an optional emulator limitation, not a product blocker. The final
+hardware packages use raw Kaypro sector images. No physical hardware
+qualification is claimed. See the [release ledger](releases/KAYPRO-1.3-READINESS.md),
+[port scope](engineering/Kaypro-II-IV-Port.md), and
+[platform adapter notes](../src/platform/kaypro/README.md).
 
 ## Shared core and advancement criteria
 

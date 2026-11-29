@@ -1,0 +1,24 @@
+                                                                                
+A0> B:                                                                          
+                                                                                
+B0> A0:DUP /INIT B:                                                             
+Initialize B: only from A0:.                                                    
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

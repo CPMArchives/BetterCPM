@@ -1,0 +1,31 @@
+        INCLUDE layout.inc
+        INCLUDE hardware.inc
+KP_BUF EQU 03000H
+        ASEG
+        ORG 01000H
+        DI
+        LD SP,07000H
+        IN A,(KP_SYSTEM)
+        AND 07FH
+        OUT (KP_SYSTEM),A
+        LD HL,LY_SYS
+        LD DE,8
+        LD B,52
+KS_NEXT:
+        PUSH BC
+        PUSH DE
+        CALL KP_RECORD
+        POP DE
+        POP BC
+        JR NZ,KS_BAD
+        INC DE
+        DJNZ KS_NEXT
+        XOR A
+        LD (0048H),A
+        JP LY_BIOS
+KS_BAD:
+        HALT
+        JR KS_BAD
+        INCLUDE rawread.inc
+        INCLUDE fdc.inc
+        END

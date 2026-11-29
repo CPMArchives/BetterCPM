@@ -39,6 +39,8 @@ class BuildProfile:
 
 
 PROFILES = {
+    'kaypro-ii': BuildProfile('kaypro-ii', 'kaypro', 0xC00, 0x10000, 0),
+    'kaypro-iv': BuildProfile('kaypro-iv', 'kaypro', 0xC00, 0x10000, 0),
     'romwbw-hbios': BuildProfile('romwbw-hbios', 'romwbw', 0xA00, 0xFE00, 0x200),
     'cromemco-fullram': BuildProfile('cromemco-fullram', 'cromemco', 0xC00, 0x10000, 0),
     'altair-fullram': BuildProfile('altair-fullram', 'altair', 0xC00, 0x10000, 0),
@@ -84,6 +86,11 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         raise ValueError('canonical RAM ceiling changed; reassess supported profiles')
     selected = {name: value + (profile.delta if name in RELOCATED else 0)
                 for name, value in base.items()}
+    if profile.target == 'kaypro':
+        # Two shared-geometry drives and a protected 512-byte sector buffer.
+        selected['LY_BIOS'] -= 256
+        selected['LY_FILE'] -= 160
+        selected['LY_TAB'] -= 160
     if profile.target == 'romwbw':
         # Keep the 512-byte firmware proxy. A smaller HBIOS disk adapter
         # recovers that space below the BIOS, preserving the 56 KiB COM floor.
@@ -123,6 +130,8 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         layout = layout.replace('PL_ALTAIR       EQU     0', 'PL_ALTAIR       EQU     1')
     if profile.target == 'romwbw':
         layout = layout.replace('PL_WBW          EQU     0', 'PL_WBW          EQU     1')
+    if profile.target == 'kaypro':
+        layout = layout.replace('PL_KP           EQU     0', 'PL_KP           EQU     1')
     layout = f'; Generated build profile: {profile.name}\n' + layout
     flags = (f'; Generated build profile: {profile.name}\n'
              f'BP_CHECKED EQU {int(profile.checked)}\n'
