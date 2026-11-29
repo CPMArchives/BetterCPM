@@ -926,6 +926,19 @@ NL: DB 13,10,'$'
     with (w/'diskdefs').open('a') as d:d.write('\ndiskdef ibm-3740\n seclen 128\n tracks 77\n sectrk 26\n blocksize 1024\n maxdir 64\n skew 6\n boottrk 2\n os 2.2\nend\n')
    for d in 'abcd':(w/f'disks/drive{d}.dsk').write_bytes((reference.read_bytes() if ref else self.master) if d=='a' else bytes([0xe5])*256256)
    fault=(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text().replace('        ORG 0100H','        ORG 0100H\n        LD E,095H\n        LD C,8\n        CALL 5')
+   # DRI's physical-error Ctrl-C jumps to public page zero, rather than
+   # bypassing a caller's WBOOT operand interception with a direct BIOS jump.
+   trap='''        LD HL,ABORTTRAP
+        LD DE,0030H
+        LD BC,7
+        LDIR
+        LD HL,(1)
+        LD (0035H),HL
+        LD HL,0030H
+        LD (1),HL
+'''
+   fault=fault.replace('        CALL RESTORE\n        JR FAILRET','        CALL RESTORE\n'+trap+'        JR FAILRET',1)
+   fault=fault.replace('        END',"ABORTTRAP: DB 03EH,01DH,0D3H,2,0C3H,0,0\n        END")
    if ref:
     serial_source='''        ORG 10H
 RSTAT: IN A,(3)
@@ -975,10 +988,10 @@ ROUT:  LD A,C
     if ref:
      t.expect(r'(?:\r|\n)A>');self.drain(t,.35);t.cursor=len(t.data);self.sendbytes(t,b'B:\r');t.expect(r'(?:\r|\n)B>');self.sendbytes(t,b'USER 7\r');t.expect(r'(?:\r|\n)B>');self.sendbytes(t,b'FAULT\r')
     else:t.prompt();t.send('B:',drive='B');self.command(t,'USER 7');t.type_command('FAULT')
-    t.expect('Bad Sector',timeout=12);self.drain(t,.05);os.write(t.master,b'\x03')
+    t.expect('Bad Sector',timeout=12);self.drain(t,.05);abort_cursor=len(t.data);os.write(t.master,b'\x03')
     t.expect(r'(?:\r|\n)[AB](?:[0-9]+)?>')
     self.drain(t,.05);self.sendbytes(t,b'STATE\r');t.expect(r'ABORT PUBLIC STATE [0-9A-F]{14}',timeout=12)
-    value=re.findall(rb'ABORT PUBLIC STATE ([0-9A-F]{14})',t.data)[-1].decode();values=[int(value[i:i+2],16) for i in range(0,14,2)];fields=dict(zip(['drive','user','iobyte','page4','gateway0_opcode','gateway5_opcode','version'],values));observations[target]=fields
+    value=re.findall(rb'ABORT PUBLIC STATE ([0-9A-F]{14})',t.data)[-1].decode();values=[int(value[i:i+2],16) for i in range(0,14,2)];fields=dict(zip(['drive','user','iobyte','page4','gateway0_opcode','gateway5_opcode','version'],values));fields['abort_entered_public_wboot']=b'\x1d' in t.data[abort_cursor:];observations[target]=fields
     row.update(status='OBSERVED',public_state=fields)
    except Exception as e:row.update(error=str(e))
    finally:
@@ -988,7 +1001,7 @@ ROUT:  LD A,C
    (w/'result.json').write_text(json.dumps(row,indent=2)+'\n');results[target]=row
   comparable=all(r['status']=='OBSERVED' for r in results.values())
   differences={k:{'reference':observations['reference'][k],'imsai':observations['imsai'][k]} for k in observations.get('reference',{}) if comparable and observations['reference'][k]!=observations['imsai'][k]}
-  result={'item':'0397','status':('PASS_EXTERNAL' if not differences else 'FAIL') if comparable else 'HARNESS_ERROR','acceptance_policy':'User explicitly requires exact DRI restart state. Compare public drive/user, IOBYTE, packed page4, gateway opcodes and version; platform-specific absolute BDOS/BIOS addresses excluded.','suite_revision':REV,'simulator_revision':'91fd28eb04e675c2127df88ed3f40675e15282e2','cases':results,'differences':differences}
+  result={'item':'0397','status':('PASS_EXTERNAL' if not differences else 'FAIL') if comparable else 'HARNESS_ERROR','acceptance_policy':'User explicitly requires exact DRI restart state. Compare public WBOOT interception, drive/user, IOBYTE, packed page4, gateway opcodes and version; platform-specific absolute BDOS/BIOS addresses excluded.','suite_revision':REV,'simulator_revision':'91fd28eb04e675c2127df88ed3f40675e15282e2','cases':results,'differences':differences}
   (out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print('0397 exact DRI',result['status'],differences,flush=True)
  def verify_export(self):
   

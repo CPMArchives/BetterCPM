@@ -134,7 +134,8 @@ request still has a bounded completion timeout. Failed reads retain caller DMA.
 
 Shared CCP fixes uppercase transient tails, retain TAB for syntax rejection,
 select an explicitly qualified execution drive, restore the saved command DU
-on RET/Function 0/JP 0, publish the DRI packed page-4 restart state, and clear
+on RET/Function 0/JP 0, honor public WBOOT interception on error abort,
+publish the DRI packed page-4 restart state, and clear
 SAVE's private FCB cursor before creating a new output file.
 
 The reloader retains an installed foreign BDOS/WBOOT hook at or above 4000h

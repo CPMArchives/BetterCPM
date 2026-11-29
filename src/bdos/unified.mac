@@ -2600,7 +2600,7 @@ UA_NLOOP:
 UB_MABORT:
         LD HL,LY_SYS+095H
         SET 2,(HL)
-        JP BIO_WBOOT
+        JP 0000H                       ; DRI abort honors public WBOOT interception
 
 UB_OLDSP:       DW      0               ; caller stack pointer
 UB_OLDIX:       DW      0               ; saved caller IX

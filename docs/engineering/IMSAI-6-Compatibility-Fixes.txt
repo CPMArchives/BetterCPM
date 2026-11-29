@@ -7,7 +7,8 @@ qualification; no publication or OS version bump is performed.
 0020: Copy transient command tails from the folded command buffer.
 0392: Retry completed FIF errors ten times after the initial command. Preserve
       raw final status, local field/DMA validation and staged-read isolation.
-0397: Restore the saved command DU and packed page-zero byte 4. Acceptance is
+0397: Enter the public page-zero WBOOT jump on physical-error Ctrl-C,
+      preserving interception, then restore saved DU and packed page-zero byte 4. Acceptance is
       the user's exact DRI restart-state policy, tested against the pinned
       original CP/M 2.2 system with the same declared serial console provider.
 0480: Preserve TAB in command input so it reaches the invalid-command parser.
