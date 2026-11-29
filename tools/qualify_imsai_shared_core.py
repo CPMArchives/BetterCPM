@@ -20,7 +20,7 @@ def main():
     profile=PROFILES['cpmsim-fullram'];identity=source_identity(profile)
     root=prepare_profile(out/'comparison','z80pack',identity,profile)
     env=context_environment(root/'build/profile/context.json',root/'src/system/layout.inc')
-    env['BETTERCPM_IDENTITY_STATE']='assigned'
+    env['BETTERCPM_IDENTITY_STATE']='development'
     with (out/'build.log').open('w') as log:
         for name in ('bdos','ccp','rcp_cpx','fileloader'):
             subprocess.run([sys.executable,'-B',str(root/'tools'/f'build_{name}.py')],cwd=root,env=env,
