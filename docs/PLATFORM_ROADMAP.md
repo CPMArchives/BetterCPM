@@ -95,13 +95,13 @@ This verifies a source capability, not a tested launch configuration. Record the
 selected build options and CPU mode explicitly; historical machine names and
 stock CP/M disk boot success are insufficient evidence for running BetterCP/M.
 
-A RomWBW emulator candidate is
+The earlier RomWBW emulator candidate was
 [avwohl/romwbw_emu](https://github.com/avwohl/romwbw_emu).
 Its documentation describes banked ROM/RAM emulation and a C++ implementation
-of HBIOS. Evaluate which firmware paths it actually exercises, select and pin
-the emulator and ROM/disk versions, and retain reproducible boot/test records
-before treating it as a BetterCP/M validation environment. This candidate
-does not establish a port, real-hardware compatibility or full firmware coverage.
+of HBIOS. The published additive package now supplies a separate pinned,
+qualified emulator/ROM configuration, as recorded in the release inventory.
+That qualification does not establish compatibility with other boards or ROMs,
+physical hardware, or complete firmware coverage.
 
 ## Shared core and advancement criteria
 

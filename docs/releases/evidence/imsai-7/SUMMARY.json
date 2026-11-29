@@ -1,0 +1,69 @@
+{
+  "milestone": "IMSAI-7",
+  "status": "PASS; prepared, not published",
+  "source_commit": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "os_version": "1.3",
+  "maximum_default_com_bytes": 57344,
+  "runtime_format_abi": 5,
+  "emulator_revision": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "emulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "platform_gates_passed": 14,
+  "automatic_required_passed": 269,
+  "remaining_required_passed": 161,
+  "combined_required_counts": {
+    "PASS": 430,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "exact_dri_restart": {
+    "status": "PASS",
+    "differences": {},
+    "public_wboot_intercepted": true
+  },
+  "package_reproducibility": "PASS: all four outputs byte-identical from two independent invocations with the same frozen inputs",
+  "unpacked_package_checks": "PASS: real ROM, release banner, capacity, HELP, BYE, persistence/backups, templates unchanged",
+  "source_rebuild": "PASS: Git-free Source ZIP rebuilds all four complete media images byte-for-byte",
+  "offline_emulator_rebuild": "PASS: exact accepted native executable",
+  "tampered_media_rejection": "PASS: rejected before output creation",
+  "filesystem_checks": "PASS: all four complete release volumes, read-only",
+  "published_assets_unchanged": 33,
+  "publication_performed": false,
+  "assets": {
+    "SHA256SUMS-IMSAI-1.3.txt": {
+      "bytes": 272,
+      "sha256": "72d871c447d546c1184acb8e8fd6723371fc56d970a3ecdd70c7bbe8fa489c69"
+    },
+    "BetterCPM-1.3-IMSAI-Source.zip": {
+      "bytes": 10843881,
+      "sha256": "67b4a3efbcc9220f0d39a69ca2a6094dad25952185d6142b7a7dd539e999ba8d"
+    },
+    "BetterCPM-1.3-IMSAI.zip": {
+      "bytes": 2204999,
+      "sha256": "f693cb31370d7e1d626173e3bedf06e037ae7f77d586689bb22b3dbc02afd8b7"
+    },
+    "IMSAI-RELEASE.json": {
+      "bytes": 1195194,
+      "sha256": "aca3da6182be066797dbd97627b76f7e5c474af74e3f6640b892fbd146a6564a"
+    }
+  },
+  "evidence_root": "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-7",
+  "receipts": [
+    "platform/result.json",
+    "required/result.json",
+    "required/required-results.tsv",
+    "required/reference-abort/result.json",
+    "unpacked/result.json",
+    "package-reproducibility.json",
+    "tamper-rejection.json",
+    "release-filesystem-audit.json",
+    "publication-preservation.json",
+    "additive-scope.json"
+  ],
+  "limits": [
+    "Pinned macOS arm64 emulator configuration qualified; physical hardware and other host builds not qualified.",
+    "Recorded assembler binary supplied and hashed; exact binary source revision unknown; compatible pinned source supplied.",
+    "Optional/non-required suite rows are not claimed as passed."
+  ],
+  "qualification_rerun": "Shared-core fixture initially compared development vs assigned identities. Corrected assigned comparison passed; original failure retained under platform/history. No OS implementation change."
+}

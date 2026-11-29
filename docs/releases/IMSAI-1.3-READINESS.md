@@ -1,6 +1,13 @@
 # IMSAI additive 1.3 platform release
 
 Status: **release packages prepared for review; not published by IMSAI-7**.
+Completed evidence: [release report](evidence/imsai-7/REPORT.md) and
+[machine-readable summary](evidence/imsai-7/SUMMARY.json). Frozen package source
+is `52a9699e8c7a11e05cd1a9381d424c48e96548d7`: 14 platform gates and all
+430 required cards pass, with no failures or blockers. The unpacked Source ZIP
+rebuilds all four release disks byte-for-byte; offline emulator rebuilding,
+session persistence and deterministic packaging also pass.
+
 OS and package version remain **1.3**. Existing published assets, tag and frozen
 identities are unchanged. IMSAI has its own media/source ZIPs, artifact ledger
 and checksums. Publication is a separate action.
