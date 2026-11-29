@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "base_main": "eeac905b9564a1be069dffe783504d40afbb3827",
+  "integration_source": "c4030f29473bf73194b9a78956e3e346c4240a12",
+  "version_and_frozen_release_metadata_unchanged": [
+    "metadata/utility-versions.tsv",
+    "metadata/subsystem-versions.tsv",
+    "metadata/release-package.json",
+    "metadata/release-assets-1.3.json"
+  ],
+  "published_imsai_source": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "published_asset_count": 37,
+  "published_imsai_hashes_unchanged": true,
+  "tag_count": 7,
+  "scope": "Integrate IMSAI with current main while preserving RomWBW/Kaypro platform registration and version assignments. Fresh integration media is tested separately from the unchanged frozen published assets."
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "source_pr": 704,
+  "source_merge": "f0935dd58efbfa4f617d7837edc7461375abc0d0",
+  "tested_source": "c4030f29473bf73194b9a78956e3e346c4240a12",
+  "merged_tree_identical_to_tested_source": true,
+  "compiled_input_files_verified": 2069,
+  "verification_method": "Whole Git tree identity; no compiled-prefix diff to checkout; hash every checked-out build input, dereferencing tracked symlinks as the builder does.",
+  "published_source_freeze_is_ancestor": true,
+  "observation": "Source PR was already merged when final completed qualification evidence was ready. Documentation-only follow-up records completed validation without changing the qualified source."
+}

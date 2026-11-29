@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "integration_source": "c4030f29473bf73194b9a78956e3e346c4240a12",
+  "platforms": {
+    "romwbw": {
+      "status": "PASS",
+      "receipt": "romwbw-system/result.json",
+      "scope": "initial emulator engineering acceptance"
+    },
+    "kaypro-ii": {
+      "status": "PASS",
+      "receipt": "kaypro-ii-system/result.json",
+      "scope": "engineering common-core acceptance; not release qualification"
+    },
+    "kaypro-iv": {
+      "status": "PASS",
+      "receipt": "kaypro-iv-system/result.json",
+      "scope": "engineering common-core acceptance; not release qualification"
+    }
+  },
+  "limits": "Fresh integrated builds and scoped common-core/file/TPA/warm-boot/RSX tests only. Existing published releases are untouched; these runs do not replace each platform full release qualification."
+}
