@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import subprocess
 import threading
 import tarfile
@@ -110,9 +111,15 @@ class KayproSession:
 
     def wait_screen(self, marker, timeout=30):
         deadline = time.monotonic()+timeout
+        banner = 'BetterCP/M 1.3 - Kaypro'
         while time.monotonic()<deadline:
             screen = self.screen()
-            if marker in screen:
+            if marker == 'A0>':
+                lines=screen.rstrip().splitlines()
+                prompt=bool(lines and re.fullmatch(r'A0> *[_ ]*',lines[-1].strip()))
+                if banner in screen and prompt:
+                    return screen
+            elif marker in screen:
                 return screen
             time.sleep(.1)
         raise RuntimeError(f'Timed out waiting for {marker!r}:\n{screen}\n'+self.request('DEBUG','DEBUG'))

@@ -125,7 +125,7 @@ def compile_image(assembler):
             raise ValueError(f'package slot overflow at {record}')
         payload[record*128:record*128+len(data)] = data
     put(0,boot,128)
-    startup = ''
+    startup = 'SUBMIT STARTUP'
     put(1,startup_record(startup,system_base=L['SYSTEM']),256)
     put(3,stub+stage2,640)
     put(8,resident,52*128)
@@ -209,6 +209,7 @@ def main():
     p.add_argument('--work',type=Path)
     p.add_argument('--assembler',type=Path,default=Path.home()/'bin/z80asm')
     p.add_argument('--model',choices=('II','IV'),required=True)
+    p.add_argument('--release',action='store_true',help='build with the assigned release identity')
     p.add_argument('--compile',action='store_true',help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.compile:
@@ -225,11 +226,14 @@ def main():
     root = prepare_profile(a.work.resolve(),'kaypro',identity,profile)
     environment = dict(os.environ)
     environment['BETTERCPM_IDENTITY_TARGET']='kaypro'
-    environment['BETTERCPM_IDENTITY_STATE']='development'
+    environment['BETTERCPM_IDENTITY_STATE']='assigned' if a.release else 'development'
     environment[CONTEXT_ENV] = str(root/'build/profile/context.json')
     with (root/'build.log').open('w') as log:
-        subprocess.run([sys.executable,'-B',str(root/'tools/build_kaypro.py'),'--compile',
-                        '--assembler',str(a.assembler.resolve()),'--model',a.model],cwd=root,env=environment,
+        command=[sys.executable,'-B',str(root/'tools/build_kaypro.py'),'--compile',
+                 '--assembler',str(a.assembler.resolve()),'--model',a.model]
+        if a.release:
+            command.append('--release')
+        subprocess.run(command,cwd=root,env=environment,
                        stdout=log,stderr=subprocess.STDOUT,check=True)
     print(root/'build/kaypro')
 

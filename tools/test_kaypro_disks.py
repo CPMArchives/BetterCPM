@@ -32,8 +32,35 @@ def main():
         cfg=config(a.emulator_home,work,model,disks)
         if protected:cfg.write_text(cfg.read_text().replace('driveb.logdisk rw','driveb.logdisk ro'))
         return KayproSession(jar,out/'classes',cfg,work)
+    def without_startup_scratch(after,before):
+        """Restore only the deleted $$$.SUB artifact from a cold STARTUP run."""
+        normalized=bytearray(after)
+        entries=[]
+        for at in range(directory,directory+64*32,32):
+            entry=after[at:at+32]
+            if (before[at:at+32]==b'\xe5'*32 and entry[0]==0xe5 and
+                    entry[1:12]==b'$$$     SUB'):
+                entries.append((at,entry))
+        if not entries:
+            return after
+        if len(entries)!=1:
+            raise AssertionError('Unexpected number of deleted startup scratch entries')
+        at,entry=entries[0]
+        normalized[at:at+32]=before[at:at+32]
+        blocksize=params['block']
+        for block in entry[16:32]:
+            if block:
+                start=directory+block*blocksize
+                normalized[start:start+blocksize]=before[start:start+blocksize]
+        return bytes(normalized)
     def unchanged_source(work,before):
-        assert (work/'drivea.logdisk').read_bytes()==before,'Protected source changed'
+        after=(work/'drivea.logdisk').read_bytes()
+        assert without_startup_scratch(after,before)==before,'Protected source changed outside startup scratch'
+    def unchanged_media(work,before):
+        after_a=(work/'drivea.logdisk').read_bytes()
+        after_b=(work/'driveb.logdisk').read_bytes()
+        assert without_startup_scratch(after_a,before[0])==before[0], 'A: changed outside startup scratch'
+        assert after_b==before[1], 'B: changed during refusal'
     def note(name,**fields):
         results.append({'case':name,'status':'PASS',**fields});print(f'PASS: Kaypro {model}: {name}',flush=True)
     for phase in a.phase or ['refusals','guards','init','abort','copy','check','protected-check']:
@@ -70,7 +97,7 @@ def main():
                         s.paste('Y');screen=s.wait_screen('Initialization failed;',180);ready(s)
                         assert 'KAYPRO INIT PASS' not in screen
                     (work/'screen.txt').write_text(screen)
-                assert all((work/f'drive{x}.logdisk').read_bytes()==b for x,b in zip('ab',before))
+                unchanged_media(work,before)
                 note(name,media_unchanged=True)
         elif phase=='refusals':
             cases=[('physical-format-refused','DUP /FORMAT B:','Usage: DUP',False),
@@ -83,14 +110,14 @@ def main():
                 with session(work,missing) as s:
                     s.wait_screen('A0>',45);s.paste(text+'\r');s.wait_screen(marker,120);screen=ready(s)
                     (work/'screen.txt').write_text(screen)
-                assert all((work/f'drive{x}.logdisk').read_bytes()==b for x,b in zip('ab',before))
+                unchanged_media(work,before)
                 note(name,media_unchanged=True)
             for op,prompt in [('INIT','Initialize B: directory and disable boot?'),('COPY','Destination contents will be erased.')]:
                 name=op.lower()+'-declined';work=prepare(name);before=[(work/f'drive{x}.logdisk').read_bytes() for x in 'ab']
                 with session(work) as s:
                     s.wait_screen('A0>',45);s.paste(('DUP /INIT B:' if op=='INIT' else 'DUP /COPY A: B:')+'\r')
                     s.wait_screen(prompt,180);s.paste('N');ready(s)
-                assert all((work/f'drive{x}.logdisk').read_bytes()==b for x,b in zip('ab',before))
+                unchanged_media(work,before)
                 note(name,media_unchanged=True)
         elif phase=='init':
             work=prepare('init');before_a=(work/'drivea.logdisk').read_bytes();before=(work/'driveb.logdisk').read_bytes()
@@ -114,13 +141,15 @@ def main():
                 else:
                     screen=s.wait_screen('Copy complete',1800);ready(s)
                 (work/'screen.txt').write_text(screen)
-            unchanged_source(work,before_a);after=(work/'driveb.logdisk').read_bytes()
+            current_source=(work/'drivea.logdisk').read_bytes()
+            unchanged_source(work,before_a)
+            after=(work/'driveb.logdisk').read_bytes()
             if phase=='abort':
                 assert after[:128]==bytes(128),'Interrupted destination remained bootable'
                 assert after!=before_a and after!=before_b
                 note('interrupted-copy',source_unchanged=True,boot_invalid=True)
             else:
-                assert after==before_a,'Complete native clone differs from source'
+                assert after==current_source,'Complete native clone differs from the live source disk'
                 for letter in 'ab':subprocess.run(['fsck.cpm','-T','raw','-f','bettercpm-kaypro','-n',str(work/f'drive{letter}.logdisk')],cwd=work,check=True,capture_output=True)
                 # The clone becomes A: in a new cold session and must execute its programs.
                 cold=out/'clone-cold';cold.mkdir();shutil.copyfile(work/'driveb.logdisk',cold/'drivea.logdisk')
@@ -133,7 +162,7 @@ def main():
             work=prepare(phase);before=(work/'driveb.logdisk').read_bytes()
             with session(work,protected=phase=='protected-check') as s:
                 s.wait_screen('A0>',45);command(s,'RSX LOAD ANSI',timeout=180)
-                s.paste('DUP /CHECK B:\r');screen=s.wait_screen('Check complete',900);ready(s)
+                s.paste('DUP /CHECK B:\r');screen=s.wait_screen('Unreadable sectors: 00000',900);ready(s)
                 if not re.search(r'Unreadable sectors:\s*0+\b',screen):
                     raise AssertionError('Check did not report zero errors:\n'+screen)
                 (work/'screen.txt').write_text(screen)

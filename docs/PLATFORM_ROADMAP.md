@@ -40,7 +40,7 @@ supply that status.
 | TRS-80 Model II | P0 | Published, maintained 1.3 baseline: 64 KiB, trs80gp, BCM2SS single-sided eight-inch IMDs, focused install/cold-boot acceptance and 57,344-byte unloaded COM floor. | Not validated | Maintain the released configuration and its exact-media evidence; other models/media remain separate candidates. |
 | TRS-80 Model 4D | P1 | Preliminary emulator boot success reported; no separate Model 4D qualification established. | Not validated | Reproduce with identified emulator, ROM, drive configuration and image, then run applicable platform checks. |
 | TRS-80 Model 4P | P1 | ROM/boot failure reported in emulation; cause unresolved. | Not validated | Record and reproduce the boot failure before choosing a bootstrap/adapter change. |
-| Kaypro II / IV | P1 | Common-core engineering port for the 1983 models, with separate SS and DS profiles. Both boot the shared core with 57,344-byte unloaded COM capacity. Focused native display, configuration/install, file/BIOS/RSX and DUP disk-utility checks pass on the pinned VirtualKaypro emulator. | Not validated | Broaden utility and terminal qualification, settle startup defaults, complete source/license companions, then assess release packaging. See the [port scope](engineering/Kaypro-II-IV-Port.md) and [current disk evidence](engineering/evidence/2026-11-29-kaypro-disks/README.md). |
+| Kaypro II / IV | P1 | Release-identity candidates for the 1983 hardware models, with separate SS and DS raw-sector media. Both pass startup, common-core/57,344-byte TPA, CONFIG/SYSGEN installation, shipped utility workflows, native display, 22-case ANSI qualification, and the 17-case DUP/media acceptance in VirtualKaypro with a private write-DRQ correction. Raw-sector package readback, archive integrity and hashes pass. No physical hardware validation. | Not validated | Complete release review and add the Kaypro packages as an additive 1.3 platform release. VirtualKaypro remains an optional test tool with a documented stock write-DRQ defect, not a product dependency. See the [release ledger](releases/KAYPRO-1.3-READINESS.md), [port scope](engineering/Kaypro-II-IV-Port.md), and [release evidence](engineering/evidence/2026-11-29-kaypro-release/README.md). |
 | MyZ80 1.24 under DOSBox-X | P2 | Planned emulator-native target; no BetterCP/M boot or qualification claimed. | N/A | Pin MyZ80 1.24, DOSBox-X and guest configuration; examine boot, disk and console interfaces and establish reproducible tests. |
 | z80pack IMSAI, Z80 configuration | P2 | Planned. Upstream source supports Z80 CPU selection, subject to build configuration; no BetterCP/M boot or qualification claimed. | Not validated | Pin a Z80-capable build and explicit CPU selection, ROM, memory, console and FIF disk setup; verify the configuration before porting. |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
@@ -103,11 +103,13 @@ and [release qualification](engineering/evidence/2026-11-28-romwbw-release/READM
 HBIOS is implemented in C++; no physical hardware or real-driver qualification
 is claimed.
 
-Kaypro II/IV is the current common-core engineering port. Its pinned emulator,
-two disk profiles, qualification boundaries and remaining work are recorded in
-the [port scope](engineering/Kaypro-II-IV-Port.md) and
-[platform adapter notes](../src/platform/kaypro/README.md). No release or
-physical-hardware qualification is claimed.
+Kaypro II/IV is an additive hardware release candidate. The private
+VirtualKaypro write-DRQ correction is a test-harness detail; stock VirtualKaypro
+remains an optional emulator limitation, not a product blocker. The final
+hardware packages use raw Kaypro sector images. No physical hardware
+qualification is claimed. See the [release ledger](releases/KAYPRO-1.3-READINESS.md),
+[port scope](engineering/Kaypro-II-IV-Port.md), and
+[platform adapter notes](../src/platform/kaypro/README.md).
 
 ## Shared core and advancement criteria
 

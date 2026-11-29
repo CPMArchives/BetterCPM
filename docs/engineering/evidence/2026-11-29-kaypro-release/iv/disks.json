@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "model": "IV",
+  "compatibility_id": "5b613a8789ae22dad8f7303a45b3b4c1",
+  "provenance": {
+    "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+    "harness_sha256": "f88cfbb268f8714a43dcb4b1abfc4ab8e4546301c1779ae057f9f0bccf9d124f",
+    "write_drq_status_fix": true,
+    "drq_status_regression": {
+      "original": {
+        "signal_raised": true,
+        "raised_status": 0,
+        "consumed_status": 0
+      },
+      "corrected": {
+        "signal_raised": true,
+        "raised_status": 2,
+        "consumed_status": 0
+      }
+    },
+    "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+    "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17",
+    "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)\n"
+  },
+  "cases": [
+    {
+      "case": "physical-format-refused",
+      "status": "PASS",
+      "evidence": "disks-v2/physical-format-refused"
+    },
+    {
+      "case": "invalid-unit",
+      "status": "PASS",
+      "evidence": "disks-v2/invalid-unit"
+    },
+    {
+      "case": "source-protected",
+      "status": "PASS",
+      "evidence": "disks-v2/source-protected"
+    },
+    {
+      "case": "copy-to-source",
+      "status": "PASS",
+      "evidence": "disks-v2/copy-to-source"
+    },
+    {
+      "case": "missing-media",
+      "status": "PASS",
+      "evidence": "disks-v2/missing-media"
+    },
+    {
+      "case": "init-declined",
+      "status": "PASS",
+      "evidence": "disks-v2/init-declined"
+    },
+    {
+      "case": "copy-declined",
+      "status": "PASS",
+      "evidence": "disks-v2/copy-declined"
+    },
+    {
+      "case": "help",
+      "status": "PASS",
+      "evidence": "disks-release-final/help"
+    },
+    {
+      "case": "foreign-private-id",
+      "status": "PASS",
+      "evidence": "disks-release-final/foreign-private-id"
+    },
+    {
+      "case": "wrong-user",
+      "status": "PASS",
+      "evidence": "disks-release-final/wrong-user"
+    },
+    {
+      "case": "wrong-current-drive",
+      "status": "PASS",
+      "evidence": "disks-release-final/wrong-current-drive"
+    },
+    {
+      "case": "write-protected-init",
+      "status": "PASS",
+      "evidence": "disks-release-final/write-protected-init"
+    },
+    {
+      "case": "logical-initialization",
+      "status": "PASS",
+      "evidence": "disks-release-final/init"
+    },
+    {
+      "case": "interrupted-copy",
+      "status": "PASS",
+      "evidence": "disks-release-final/abort"
+    },
+    {
+      "case": "complete-raw-clone",
+      "status": "PASS",
+      "source_unchanged": true,
+      "byte_identical": true,
+      "cold_boot": true,
+      "sha256": "f21f9a7c00998902a0f452c7d83223425bc73055de9228dea55d97f7557b9c14"
+    },
+    {
+      "case": "read-only-check-with-ANSI",
+      "status": "PASS",
+      "target_unchanged": true
+    },
+    {
+      "case": "protected-media-check-with-ANSI",
+      "status": "PASS",
+      "target_unchanged": true
+    }
+  ],
+  "phase_runs": [
+    "refusals/guards/init/abort",
+    "copy",
+    "check/protected-check"
+  ]
+}

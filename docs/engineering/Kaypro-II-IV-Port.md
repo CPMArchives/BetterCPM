@@ -1,7 +1,9 @@
 # Kaypro II / IV port scope
 
-Decision: 28 November 2026. Current status: **common-core engineering port**,
-with independent single-sided and double-sided media. This is not a release.
+Decision: 28 November 2026. Scope clarification: 29 November 2026. Current
+status: **additive Kaypro hardware release candidate**, with independent
+single-sided and double-sided media. Physical Kaypro hardware has not been
+available for direct testing; that limitation will be stated in the release.
 
 Implement one Kaypro II/IV (1983) port from the common BetterCP/M codebase.
 Distribute separate single-sided Kaypro II and double-sided Kaypro IV disk
@@ -9,10 +11,12 @@ sets. Both use the shared BDOS, CCP, PDS, checked reconstruction and RSX
 machinery; required geometry, boot and BIOS differences are selected at build
 time. Additional platforms do not imply a new OS version or a BDOS/CCP fork.
 
-The initial emulator is the user's installed VirtualKaypro. There is no
-physical Kaypro available; acceptance is limited to the specified emulator
-configuration. Kaypro 2X, 1984 models, Kaypro 10 and replacement ROMs remain
-outside this initial scope.
+VirtualKaypro was selected as the engineering test instrument; it is not the
+product target or a user dependency. Its stock WD1793 DRQ-status defect is
+corrected in the private qualification harness and tracked separately. Release
+media will use raw Kaypro sector images, while optional `.logdisk` images may
+be supplied separately for VirtualKaypro users. Kaypro 2X, 1984 models, Kaypro
+10 and replacement ROMs remain outside this initial scope.
 
 ## Engineering implementation
 

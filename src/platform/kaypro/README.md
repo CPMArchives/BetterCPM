@@ -9,7 +9,7 @@ hardware support. The later 1984/2X family and Kaypro 10 are outside scope.
 
 | Item | Kaypro II | Kaypro IV (4/83) |
 | --- | --- | --- |
-| VirtualKaypro model / ROM | II / 81-149c | IV / 81-232 |
+| Kaypro ROM | 81-149c | 81-232 |
 | Drives | Two SS/DD | Two DS/DD |
 | Physical layout | 40 cylinders, 10 sectors/side, 512 bytes/sector | Same, two sides |
 | Sector IDs | 0–9 | 0–9 side zero; 10–19 side one |
@@ -19,10 +19,18 @@ hardware support. The later 1984/2X family and Kaypro 10 are outside scope.
 | Directory entries | 64 | 64 |
 | Unloaded loadable COM capacity | 57,344 bytes | 57,344 bytes |
 
-VirtualKaypro's cylinder-major `logdisk` format appends a 128-byte footer.
-The footer is emulator metadata, not guest capacity. The generated cpmtools
-view uses the physical 512-byte sector length; the host 128-byte synthetic
-geometry was not usable for these images with the installed LibDsk.
+The engineering build emits VirtualKaypro `.logdisk` images with a 128-byte
+emulator footer. Release packages remove that footer and distribute the exact
+raw sector payload as `.img` files. The raw files contain 40 cylinders with
+one or two heads, ten 512-byte sectors per head, and continuous sector IDs
+across sides on the IV. Their sector order is cylinder/head/sector ID. The
+accompanying FlashFloppy `IMG.CFG` describes sector IDs and physical interleave
+3; CP/M filesystem skew remains zero. The cpmtools view uses 512-byte physical
+sectors and the BetterCP/M-specific reserved-track count. See
+[`docs/platform/KAYPRO-INSTALLATION.md`](../../../docs/platform/KAYPRO-INSTALLATION.md)
+for the media package formats and
+[`docs/platform/KAYPRO-DISK-IMAGE-FORMAT.md`](../../../docs/platform/KAYPRO-DISK-IMAGE-FORMAT.md)
+for the separate provenance of sector IDs, byte order and physical interleave.
 
 ## Implementation
 
@@ -70,6 +78,10 @@ Writes retain write-fault and write-protection checks. This permits reading
 write-protected media with the supplied controller.
 
 ## Emulator correction
+
+The defect, guest-level and controller-level reproduction steps, proposed
+patch, and report status are documented in
+[`docs/platform/KAYPRO-VIRTUALKAYPRO-DRQ-ISSUE.md`](../../../docs/platform/KAYPRO-VIRTUALKAYPRO-DRQ-ISSUE.md).
 
 The supplied VirtualKaypro JAR is left unchanged. `compile_harness` builds a
 private override of WD1793 from the supplied `vkaypro.tgz`, adding status-bit
@@ -122,8 +134,11 @@ python3 -B tools/launch_kaypro.py \
 Add `--utility-disk 1` to mount the HELP/NOAH utility disk in B: immediately.
 The launcher prints a reusable `Launch.command` for that session. Its changes
 persist in the private session disks. `--prepare-only` creates the session and
-launcher without opening a GUI. No automatic banner is configured; use
-`:VER /BANNER` or `SUBMIT STARTUP` to display the sample banner explicitly.
+launcher without opening a GUI. The default saved startup command runs
+`SUBMIT STARTUP`, displaying `BetterCP/M 1.3 - Kaypro II/IV` before returning
+to the command prompt. Use `:VER /BANNER` to display it again. The clean
+cold-boot path is qualified for both profiles by
+`tools/test_kaypro_startup.py`.
 
 ## Configuration and installation
 
@@ -195,8 +210,8 @@ PATH-overlay operations, ERA, SUBMIT, and TIME's missing-provider result;
 identification alone does not qualify all commands or options.
 
 Physical formatting, cross-format interchange, broader utility/terminal
-qualification, final startup/sign-on defaults, corresponding
-source/license companions and release packaging remain separate work.
+qualification, corresponding source/license companions and release packaging
+remain separate work.
 No new geometry is advertised as writable.
 
 `SYSBUILD` is not shipped: the common checked-build implementation refuses
