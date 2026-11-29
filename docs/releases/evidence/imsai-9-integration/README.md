@@ -1,9 +1,13 @@
 # IMSAI-9 main integration qualification
 
-**PASS before merge** for [PR #704](https://github.com/CPMArchives/BetterCPM/pull/704).
+**PASS for the merged source** in [PR #704](https://github.com/CPMArchives/BetterCPM/pull/704).
 The tested integration source is `c4030f29473bf73194b9a78956e3e346c4240a12`,
 combining IMSAI with main `eeac905b9564a1be069dffe783504d40afbb3827`.
-The later documentation/evidence commit changes no compiled inputs.
+PR #704 merged as `f0935dd58efbfa4f617d7837edc7461375abc0d0` while local
+qualification was running. Final validation then passed all gates. The merged
+tree is byte-for-byte identical to the tested source tree; all compiled inputs
+were independently verified against that merge. The documentation/evidence
+follow-up changes no compiled inputs.
 
 ## Integrated-source checks
 
@@ -42,7 +46,7 @@ No allocation limit was relaxed. Initial failed build/import-invocation logs
 are retained separately; the final committed build and corrected test invocation
 are the accepted runs.
 
-The merge is intended to retain full source ancestry, including published source
+The source merge retains full source ancestry, including published source
 freeze `52a9699e8c7a11e05cd1a9381d424c48e96548d7`. The published assets are
 still exactly the IMSAI-7 bytes verified at [IMSAI-8 publication](../imsai-8-publication/README.md).
 New main builds have their own private build identities after incorporating
@@ -68,7 +72,9 @@ the existing isolated VirtualKaypro write-DRQ test-harness correction; no
 installed emulator JAR is modified.
 
 No publish, release-edit, asset-delete, tag-write or version-bump action is
-part of IMSAI-9. After merge, the final main tree, all 37 published assets and
-all seven tags are checked against the retained before-merge inventory. The
+part of IMSAI-9. The merged source tree is verified in
+[source-merge-verification.json](source-merge-verification.json). After the
+documentation-only follow-up, the final main tree, all 37 published assets and
+all seven tags are checked against the retained before-task inventory. The
 post-merge receipt is retained in the full workspace evidence and linked by
-the completing chat; the PR records the GitHub merge commit.
+the completing chat; the PRs record their GitHub merge commits.

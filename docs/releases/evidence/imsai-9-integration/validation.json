@@ -1,5 +1,5 @@
 {
-  "status": "PASS; integration qualification complete before merge",
+  "status": "PASS; merged source fully qualified",
   "pr": "https://github.com/CPMArchives/BetterCPM/pull/704",
   "main_base": "eeac905b9564a1be069dffe783504d40afbb3827",
   "integration_source": "c4030f29473bf73194b9a78956e3e346c4240a12",
@@ -270,5 +270,7 @@
   "local_evidence_root": "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-9",
   "platform_result_sha256": "195c5b1a50acb892f55603399b03025a86b2268e476507dc792170994fafa019",
   "required_result_sha256": "5bc97a4c39ab03a3a7814d60b935226b9304c9aa538354f97548ab5a65cccfa2",
-  "scope": "Current-main integration qualification. Published release assets remain the original IMSAI-7/8 bytes, not these new integration builds."
+  "scope": "Current-main integration qualification. Published release assets remain the original IMSAI-7/8 bytes, not these new integration builds.",
+  "source_merge": "f0935dd58efbfa4f617d7837edc7461375abc0d0",
+  "source_merge_tree_identical_to_tested_source": true
 }
