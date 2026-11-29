@@ -20,7 +20,10 @@ def main():
     profile=PROFILES['cpmsim-imsai-compare'];identity=source_identity(profile)
     root=prepare_profile(out/'comparison','z80pack',identity,profile)
     env=context_environment(root/'build/profile/context.json',root/'src/system/layout.inc')
-    env['BETTERCPM_IDENTITY_STATE']='development'
+    collection=a.imsai_root/'build/imsai/release/collection.json'
+    state=json.loads(collection.read_text())['identity_state'] if collection.exists() else 'development'
+    assert state in ('assigned','development'),'unknown identity state'
+    env['BETTERCPM_IDENTITY_STATE']=state
     with (out/'build.log').open('w') as log:
         for name in ('bdos','ccp','rcp_cpx','fileloader'):
             subprocess.run([sys.executable,'-B',str(root/'tools'/f'build_{name}.py')],cwd=root,env=env,
@@ -39,7 +42,7 @@ def main():
             expected=(a.imsai_root/relative).read_bytes()
             assert expected==path.read_bytes()==(root/relative).read_bytes(),'shared source differs: '+relative
             sources[relative]=hashlib.sha256(expected).hexdigest()
-    report={'status':'PASS','mainline_base':baseline,'artifacts':results,'shared_core_sources':sources,'comparison_profile':identity['profile'],
+    report={'status':'PASS','identity_state':state,'mainline_base':baseline,'artifacts':results,'shared_core_sources':sources,'comparison_profile':identity['profile'],
             'reuse_boundary':'BDOS, RCP and file loader build identically for the common cpmsim sources linked at matching addresses. CCP shares exactly the same source, with the IMSAI foreign-hook rebinding conditional enabled. Compatibility fixes change shared sources: historical executable equivalence is not claimed. All required cards and platform gates must be rerun on the new media.'}
     (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
     print('PASS: common sources verified; BDOS, RCP and file loader identical at matched addresses; CCP platform hook conditional recorded')
