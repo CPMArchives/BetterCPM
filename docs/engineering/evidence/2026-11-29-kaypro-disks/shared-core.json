@@ -1,0 +1,12 @@
+{
+  "build/bdos/bdos.bin": {
+    "identical": true,
+    "bytes": 3447,
+    "sha256": "d13875aed0492f6ab9f3c4bc23852f7be56f0bc83fe16adfbdae30a0d5db0e50"
+  },
+  "build/ccp/ccp.bin": {
+    "identical": true,
+    "bytes": 8470,
+    "sha256": "f7ccff3596fc8cdc65204369fa57a7974ebee6905c638e94ec8e9906b92feef5"
+  }
+}

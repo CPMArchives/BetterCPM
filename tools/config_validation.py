@@ -8,9 +8,9 @@ import zlib
 from sysgen_image import sysgen_image
 
 
-def normalized(carrier, base, physical, logical):
+def normalized(carrier, base, physical, logical, physical_count=4, logical_count=4):
     data=bytearray(carrier)
-    ranges=[(physical-base,24)]+[(logical-base+i*80+16,64) for i in range(4)]
+    ranges=[(physical-base,6*physical_count)]+[(logical-base+i*80+16,64) for i in range(logical_count)]
     for start,size in ranges:
         if not 0<=start<=len(data)-size:
             raise ValueError('CONFIG editable range outside carrier')
@@ -18,11 +18,11 @@ def normalized(carrier, base, physical, logical):
     return bytes(data)
 
 
-def validation_record(resident,base,records,first,spt):
-    reference=sysgen_image(resident,base,records,first,spt)
+def validation_record(resident,base,records,first,spt,*,physical_count=4,logical_count=4):
+    reference=sysgen_image(resident,base,records,first,spt,physical_count=physical_count,logical_count=logical_count)
     header=reference[:16]
     physical,logical=struct.unpack_from('<HH',header,10)
-    checksum=zlib.crc32(normalized(reference[128:],base,physical,logical))
+    checksum=zlib.crc32(normalized(reference[128:],base,physical,logical,physical_count,logical_count))
     return header+struct.pack('<I',checksum)
 
 

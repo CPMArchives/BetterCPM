@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "build_profile_tests": 11,
+  "config_validation_tests": 3,
+  "geometry_tests": 1,
+  "final_build_inputs_match_current_source": true
+}

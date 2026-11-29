@@ -45,7 +45,7 @@ supply that status.
 | z80pack IMSAI, Z80 configuration | P0 | IMSAI-6 qualified: all 430 required cards, exact DRI abort path/state, 57,344-byte COM, native reader, runtime formats and installation. IMSAI-7 qualifies exact release media; IMSAI-8 publishes the additive 1.3 assets with verified downloads. | Not validated | Maintain the [published IMSAI packages](releases/evidence/imsai-8-publication/README.md) and [qualification](releases/IMSAI-1.3-READINESS.md). Maintain the [pinned configuration](platform/IMSAI-INSTALLATION.md). |
 | z80pack Altair, Z80 configuration | P0 | Published 1.3 emulator baseline as of 28 November 2026: Z80, 64 KiB, 88-2SIO and fixed Tarbell single-density geometry. Seven focused acceptance gates pass, including 269 compatibility assertions, configuration/installation, screen personalities, native tools and the four-volume distribution. | Not validated | Maintain the published configuration and [exact publication evidence](releases/evidence/altair-1.3-publication/README.md); see the [Altair implementation](../src/platform/altair/README.md). |
 | Cromemco Z-1 | P0 | Published additive 1.3 serial z80pack platform: 64 KiB, FDC UART and four 8-inch SSSD drives. | Not validated | Maintain the [published source/image-bound record](releases/CROMEMCO-1.3-READINESS.md). |
-| RomWBW / HBIOS | P0 | Published additive 1.3 emulator platform; verified in the public release inventory. Fixed hd512 configuration and separate qualified emulator/ROM. | Not validated | Maintain its [published package and exact evidence](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3); other boards/ROMs remain separate targets. |
+| RomWBW / HBIOS | P0 | Published add-on to 1.3 for the pinned macOS ARM64 romwbw_emu 1.51 / RomWBW 3.5.1 configuration. Thirteen release gates pass, including 269 compatibility assertions, 72 shipped files, four-drive HBIOS mapping, installation, terminal/editor workflows and an unpacked download test. 57,344-byte unloaded COM capacity. | Not validated | Maintain the exact released configuration and evidence. Other firmware, hardware and nonzero slices remain outside scope; banked RSX execution is deferred. See the [installation guide](platform/ROMWBW-INSTALLATION.md) and [release evidence](engineering/evidence/2026-11-28-romwbw-release/README.md). |
 | TRS-80 Model 12 | P3 | Exploratory. The Model II system image failed to boot on an emulated Model 12 with a reported ROM-level error. Exact message and cause are not established. | Not validated | Retain the observation; defer boot-protocol investigation until an actual Model 12 port is undertaken. |
 | TRS-80 Model 16 | P3 | Exploratory; no BetterCP/M boot or qualification evidence established. | Not validated | Select the Z80-side CP/M environment and emulator configuration when this port is taken up. |
 
@@ -96,13 +96,21 @@ This verifies a source capability, not a tested launch configuration. Record the
 selected build options and CPU mode explicitly; historical machine names and
 stock CP/M disk boot success are insufficient evidence for running BetterCP/M.
 
-The earlier RomWBW emulator candidate was
-[avwohl/romwbw_emu](https://github.com/avwohl/romwbw_emu).
-Its documentation describes banked ROM/RAM emulation and a C++ implementation
-of HBIOS. The published additive package now supplies a separate pinned,
-qualified emulator/ROM configuration, as recorded in the release inventory.
-That qualification does not establish compatibility with other boards or ROMs,
-physical hardware, or complete firmware coverage.
+RomWBW is published as an additive BetterCP/M 1.3 emulator platform using
+[avwohl/romwbw_emu](https://github.com/avwohl/romwbw_emu). The bundled native
+host and Z80 core derive from verified upstream snapshots. Release scope and
+limits are recorded in the [installation guide](platform/ROMWBW-INSTALLATION.md)
+and [release qualification](engineering/evidence/2026-11-28-romwbw-release/README.md).
+HBIOS is implemented in C++; no physical hardware or real-driver qualification
+is claimed.
+
+Kaypro II/IV is a published additive hardware release. The private
+VirtualKaypro write-DRQ correction is a test-harness detail; stock VirtualKaypro
+remains an optional emulator limitation, not a product blocker. The published
+hardware packages use raw Kaypro sector images. No physical hardware
+qualification is claimed. See the [release ledger](releases/KAYPRO-1.3-READINESS.md),
+[port scope](engineering/Kaypro-II-IV-Port.md), and
+[platform adapter notes](../src/platform/kaypro/README.md).
 
 ## Shared core and advancement criteria
 

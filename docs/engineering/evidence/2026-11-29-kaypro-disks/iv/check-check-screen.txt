@@ -1,0 +1,24 @@
+Check a disk for errors                                                         
+                                                                                
+Cylinder 39, side 1                                                             
+Check complete. Unreadable sectors: 00000                                       
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

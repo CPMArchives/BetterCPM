@@ -1,0 +1,10 @@
+{
+  "repository": "avwohl/romwbw_emu",
+  "revision": "b4a7ee6566e5418e386e1d97c35ff29de02d66d3",
+  "path": "roms/build_emu_rom.sh",
+  "sha256": "c90892fcb15bb44d6652190e3fbdc1379a1de3d7ffecdfa6e4f40ffddafc5451",
+  "upstream_rom_source": "https://github.com/wwarthen/RomWBW/tree/v3.5.1",
+  "source_archive": "https://github.com/wwarthen/RomWBW/archive/27ec33e0078cc63c9d0ee187d40d3752bb874203.tar.gz",
+  "upstream_rom_commit": "27ec33e0078cc63c9d0ee187d40d3752bb874203",
+  "upstream_tag_object": "b93c4ca7cec239bab38baa96806cc55361445c88"
+}

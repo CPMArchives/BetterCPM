@@ -67,6 +67,27 @@ preserves renderer registers/flags. Raw input uses the same bound BIOS's raw
 monitor vector. Neither path re-enters the active personality. Equivalent short
 branches and fixed bound-vector calls preserve the existing TCAP memory limits.
 
+The RomWBW adapter uses native MCON 1.0 capability 32 (bit 5), with the
+exact private checked-system binding. Each integrated renderer calls WB_TXA,
+the protected BIOS leaf that preserves AF/BC/DE/HL around HBIOS character
+output to unit zero. It neither uses a host I/O port nor re-enters BDOS or the
+monitor router. The leaf replaces unused halt code; the BIOS allocation and
+default 56 KiB COM capacity do not grow or shrink. ADM3A and VT52 retain the
+1,280-byte complete-path limit; ANSI retains the 1,792-byte limit. A module
+with the cpmsim capability is rejected even with the same private build ID.
+Console route 1 remains the supported default, as on Altair/Cromemco.
+
+The Kaypro II/IV adapter uses native MCON 1.0 capability 64 (bit 6) and
+requires the exact private checked-system binding. Its ADM3A/VT52/ANSI modules
+map the early 3000h video window only while executing on a protected resident
+stack, preserve the system latch and caller IFF, and synchronize the BIOS X/Y
+cursor fields. The renderer respects the 128-byte row stride and 80 visible
+cells. Raw keyboard operations remain outside the mapped interval. The
+complete budgeted ADM3A/VT52 path is 1,249 bytes against 1,280; ANSI uses
+1,761 bytes against 1,792;
+there is no permanent display reservation. Console selector 1 is required.
+Other-platform, public-native and foreign-private carriers are refused. The ANSI mapped stack uses 23 bytes; admission/route rules are unchanged.
+
 The loader's successful admission does not imply that a utility has admitted the
 current console route. The client checks the route again before each operation.
 
@@ -161,6 +182,7 @@ stack allowances, the complete counted paths are:
 | cpmsim | 1,247 bytes | 1,247 bytes | 1,759 bytes |
 | Model 4 | 994 bytes | 994 bytes | 1,762 bytes |
 | Model II | 994 bytes | 1,250 bytes | 1,762 bytes |
+| Kaypro II/IV | 1,249 bytes | 1,249 bytes | 1,761 bytes |
 
 The accepted ceilings are 1,280 bytes for ADM3A/VT52 and 1,792 bytes for ANSI,
 counting the full path and excluding only general RSX machinery. ANSI retains

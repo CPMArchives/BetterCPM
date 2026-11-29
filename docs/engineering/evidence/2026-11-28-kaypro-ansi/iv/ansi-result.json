@@ -1,0 +1,672 @@
+{
+  "status": "PASS",
+  "model": "IV",
+  "compatibility_id": "6c1110e7d25c5b21a4a92df4c40d270f",
+  "provenance": {
+    "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+    "harness_sha256": "f88cfbb268f8714a43dcb4b1abfc4ab8e4546301c1779ae057f9f0bccf9d124f",
+    "write_drq_status_fix": true,
+    "drq_status_regression": {
+      "original": {
+        "signal_raised": true,
+        "raised_status": 0,
+        "consumed_status": 0
+      },
+      "corrected": {
+        "signal_raised": true,
+        "raised_status": 2,
+        "consumed_status": 0
+      }
+    },
+    "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+    "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17",
+    "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)\n"
+  },
+  "oracle": "established ANSI CRT renderer on independent Z80 CPU core",
+  "cases": [
+    {
+      "name": "rendition",
+      "status": "PASS",
+      "cursor": [
+        6,
+        30
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "1b",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "05",
+        "A_FINAL": "6d",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "a069fca6f89c99b06c6fb843b71a67a4e77def4f23cf0ae990110197077f30c8"
+    },
+    {
+      "name": "erase-0J",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "00",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "01",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "c11ec57776d970a425acf34437da11d995ec5c9672e79db62016111172df8d9e"
+    },
+    {
+      "name": "erase-1J",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "01",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "01",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "c0d0e7150438be4888ae58d220686599db7ffb399282b3e78e88b8c3ebcc189e"
+    },
+    {
+      "name": "erase-2J",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "02",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "01",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "b77d0a94d55fc8be6efb2b702e019bedd31a12e7ee381133239f62b5590e310a"
+    },
+    {
+      "name": "erase-0K",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "00",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "00",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "919bc89c41c91df08bec9765b42e8369ffbed96db327dd2f7e13169dd60efd8e"
+    },
+    {
+      "name": "erase-1K",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "01",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "00",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "a425b12f3f2ae9c605bc769f16782cbb2e9ed1facb3ac6f51def4a5e7e72f8ad"
+    },
+    {
+      "name": "erase-2K",
+      "status": "PASS",
+      "cursor": [
+        10,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "02",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "00",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "c0b1751c5bff345dcd18195cb1f4b9da2aa59cd7959a8fc0e74c948eee88fafa"
+    },
+    {
+      "name": "region-3;5-5-1b44",
+      "status": "PASS",
+      "cursor": [
+        4,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "02",
+        "A_BOTTOM": "04",
+        "A_ACC": "00",
+        "A_P1": "05",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "6f3864378c80324a4aedc9dba439c53be8cdc4d50bbe898a501d5cce5bc7f2dc"
+    },
+    {
+      "name": "region-3;5-3-1b4d",
+      "status": "PASS",
+      "cursor": [
+        2,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "02",
+        "A_BOTTOM": "04",
+        "A_ACC": "00",
+        "A_P1": "03",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "b1da08ae58f89b6543d56bd28513b266e4569092e3739a5a346f368f352cd8bf"
+    },
+    {
+      "name": "region-1;2-2-1b441b44",
+      "status": "PASS",
+      "cursor": [
+        1,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "01",
+        "A_ACC": "00",
+        "A_P1": "02",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "49a5c2135391ffd101634a0a7d86f30593eac1ce629e383c9a93f63c89831203"
+    },
+    {
+      "name": "region-1;2-1-1b4d1b4d",
+      "status": "PASS",
+      "cursor": [
+        0,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "00",
+        "A_BOTTOM": "01",
+        "A_ACC": "00",
+        "A_P1": "01",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "49a5c2135391ffd101634a0a7d86f30593eac1ce629e383c9a93f63c89831203"
+    },
+    {
+      "name": "region-20;24-24-1b44",
+      "status": "PASS",
+      "cursor": [
+        23,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "18",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "32c97a496cff0b06f72321d6536ff2cdfa1cd7cf726a277bb4b348373a0de6fc"
+    },
+    {
+      "name": "region-20;24-20-1b4d",
+      "status": "PASS",
+      "cursor": [
+        19,
+        0
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "14",
+        "A_P2": "01",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0000",
+        "A_SAVREV": "00",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "e40e69dcb28869f585c1c3ae151697ff7b2fb5705a232763f595c7198ff6c521"
+    },
+    {
+      "name": "delayed-wrap-save",
+      "status": "PASS",
+      "cursor": [
+        1,
+        1
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "04",
+        "A_P2": "04",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "01",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "004f",
+        "A_SAVREV": "00",
+        "A_SAVWR": "01"
+      },
+      "cells_sha256": "87abeb6e650dbe9359393560caf8336ad83db1af2c231e9fddf74e4408d493d6"
+    },
+    {
+      "name": "cursor-save-rendition",
+      "status": "PASS",
+      "cursor": [
+        9,
+        20
+      ],
+      "state": {
+        "D_REV": "80",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "00",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "03",
+        "A_FINAL": "75",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "802e13d8008989f909da161c19b34c2fd3d1e40ab1386438bdc197b316a5ed5c"
+    },
+    {
+      "name": "atomic-sgr",
+      "status": "PASS",
+      "cursor": [
+        0,
+        9
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "1c",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "05",
+        "A_FINAL": "6d",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "d8b4546e9943d5c4e9a7c9d31842e4cae7788b1ec69e377eaacc936b7f0e6b5a"
+    },
+    {
+      "name": "bounded-and-strings",
+      "status": "PASS",
+      "cursor": [
+        0,
+        5
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "0c",
+        "A_P1": "00",
+        "A_P2": "00",
+        "A_NPAR": "00",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "04",
+        "A_FINAL": "6d",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "cd3da2c89849b5085d02e2483d550ce0286ed1e58315514075dc05f8fbcac7bc"
+    },
+    {
+      "name": "saturated-motion",
+      "status": "PASS",
+      "cursor": [
+        0,
+        1
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "ff",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "08",
+        "A_FINAL": "44",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "e382e945b98368243cf8d439953bae55e62ef18d0fca01b7a6d10548943605ed"
+    },
+    {
+      "name": "partial-csi",
+      "status": "PASS",
+      "cursor": [
+        0,
+        3
+      ],
+      "state": {
+        "D_REV": "00",
+        "D_ESC": "02",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "0c",
+        "A_P2": "00",
+        "A_NPAR": "01",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "05",
+        "A_FINAL": "44",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "e773481a301dfcba155e9bb7982473de2d31bd1047bc7438dfe441b832d98cba"
+    },
+    {
+      "name": "finish-partial-csi",
+      "status": "PASS",
+      "cursor": [
+        11,
+        20
+      ],
+      "state": {
+        "D_REV": "80",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "0c",
+        "A_P2": "14",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "08",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "9030a11eb40a2a40094dd9e4769445f5c8b708b28c0252c6b7b5d983e493491a"
+    },
+    {
+      "name": "direct-ops",
+      "status": "PASS",
+      "cursor": [
+        23,
+        5
+      ],
+      "state": {
+        "D_REV": "80",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "0c",
+        "A_P2": "14",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "08",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "bc2a7e75aeec3e8d3b20838020eb42ee0129df930df9bd1ffad07cc3816fc9b8"
+    },
+    {
+      "name": "invalid-direct",
+      "status": "PASS",
+      "cursor": [
+        23,
+        5
+      ],
+      "state": {
+        "D_REV": "80",
+        "D_ESC": "00",
+        "A_WRAP": "00",
+        "A_TOP": "13",
+        "A_BOTTOM": "17",
+        "A_ACC": "00",
+        "A_P1": "0c",
+        "A_P2": "14",
+        "A_NPAR": "02",
+        "A_BIG": "00",
+        "A_EXT": "00",
+        "A_PRIV": "00",
+        "A_COUNT": "08",
+        "A_FINAL": "48",
+        "A_STAGE": "00",
+        "A_SAVED": "0913",
+        "A_SAVREV": "80",
+        "A_SAVWR": "00"
+      },
+      "cells_sha256": "bc2a7e75aeec3e8d3b20838020eb42ee0129df930df9bd1ffad07cc3816fc9b8"
+    }
+  ],
+  "mapped_stack_guard_and_spare": true,
+  "underlying_ram_unchanged": true,
+  "low_stack_guard": true,
+  "iff_and_latch_preserved": true,
+  "relocation_and_unload": true,
+  "help_section_navigation": true
+}

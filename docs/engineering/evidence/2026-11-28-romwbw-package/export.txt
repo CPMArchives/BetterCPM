@@ -1,0 +1,49 @@
+[DISK] Validated disk0: <workspace>/build/romwbw-package-accept-03/source.img (8519680 bytes)
+[DISK] Validated disk1: <workspace>/build/romwbw-package-accept-03/target.img (8519680 bytes)
+[DISK] Validated disk2: <workspace>/build/romwbw-package-accept-03/packages.img (8519680 bytes)
+CPU mode: Z80
+RomWBW mode: 512KB ROM + 512KB RAM, bank switching enabled
+Auto-boot: configured NVRAM for '2' (this run only)
+Console escape: ^E - reserved by the emulator, the guest never sees it (--escape=none to disable)
+Instruction limit: 60000000000 - the run stops there with exit status 124 (--max-instructions=0 for none)
+RomWBW v3.5.1 (from <workspace>/build/romwbw-emulator/emu_avw.rom)
+Starting execution at 0x0000 in ROM bank 0
+
+
+RetroBrew SBC [SBC_simh_std] Boot Loader
+NV Switches Found
+
+AutoBoot in 0 Seconds (<esc> aborts, <enter> now)...
+
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+A0> CONFIG /LOGICAL=B /UNIT=3 /SAVE
+B: binding updated.
+Block configuration saved and verified.
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 2
+B: HBIOS unit 3
+C: unbound
+D: unbound
+
+A0> CONFIG /LOGICAL=C /UNIT=4 /SAVE
+C: binding updated.
+Block configuration saved and verified.
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 2
+B: HBIOS unit 3
+C: HBIOS unit 4
+D: unbound
+
+A0> CONFIG /STARTUP="HELLO"
+Save pending cold-boot changes on system disk A: (Y/N)?
+Pending cold-boot changes saved and verified.
+
+A0> CONFIG /IOBYTE=85
+Save disk-boot IOBYTE (Y/N)? Disk-boot IOBYTE saved; live unchanged.
+
+A0> SYSGEN A: C:BACKUP.SYS
+ROMWBW SYSGEN EXPORT PASS
+
+A0> _

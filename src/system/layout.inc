@@ -78,6 +78,8 @@ PL_M2           EQU     0
 PL_ALTAIR       EQU     0
 PL_CROM         EQU     0
 PL_IMSAI        EQU     0
+PL_WBW          EQU     0
+PL_KP           EQU     0
 
 ; Fixed command-environment state above the BDOS stack. The image builder
 ; reserves this range independently of the stack, PDS and extension code.

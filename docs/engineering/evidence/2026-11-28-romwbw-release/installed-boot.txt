@@ -1,0 +1,223 @@
+[DISK] Validated disk0: <workspace>/build/romwbw-release-final-06-accept/install/source.img (8519680 bytes)
+[DISK] Validated disk1: <workspace>/build/romwbw-release-final-06-accept/install/target.img (8519680 bytes)
+CPU mode: Z80
+RomWBW mode: 512KB ROM + 512KB RAM, bank switching enabled
+Auto-boot: configured NVRAM for '3' (this run only)
+Console escape: none - every key goes to the guest (sim> unreachable)
+Instruction limit: 40000000000 - the run stops there with exit status 124 (--max-instructions=0 for none)
+RomWBW v3.5.1 (from <workspace>/build/romwbw-release-emulator/emu_avw.rom)
+Starting execution at 0x0000 in ROM bank 0
+
+
+RetroBrew SBC [SBC_simh_std] Boot Loader
+NV Switches Found
+
+
+AutoBoot in 0 Seconds (<esc> aborts, <enter> now)...
+
+
+Booting Disk Unit 3, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+A0>
+A0> _
+A0>
+A0> C_
+A0> C
+A0> CO_
+A0> CO
+A0> CON_
+A0> CON
+A0> CONF_
+A0> CONF
+A0> CONFI_
+A0> CONFI
+A0> CONFIG_
+A0> CONFIG
+A0> CONFIG _
+A0> CONFIG
+A0> CONFIG /_
+A0> CONFIG /
+A0> CONFIG /S_
+A0> CONFIG /S
+A0> CONFIG /SH_
+A0> CONFIG /SH
+A0> CONFIG /SHO_
+A0> CONFIG /SHO
+A0> CONFIG /SHOW_
+A0> CONFIG /SHOW
+A0> CONFIG /SHOW
+Live IOBYTE (decimal): 149
+Saved disk-boot IOBYTE (decimal): 149
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 3
+B: unbound
+C: unbound
+D: unbound
+Saved cold-start command: disabled
+Saved H/M/V choices: 2 0 0
+
+A0>
+A0> _
+A0>
+A0> C_
+A0> C
+A0> CO_
+A0> CO
+A0> CON_
+A0> CON
+A0> CONF_
+A0> CONF
+A0> CONFI_
+A0> CONFI
+A0> CONFIG_
+A0> CONFIG
+A0> CONFIG _
+A0> CONFIG
+A0> CONFIG /_
+A0> CONFIG /
+A0> CONFIG /S_
+A0> CONFIG /S
+A0> CONFIG /SH_
+A0> CONFIG /SH
+A0> CONFIG /SHO_
+A0> CONFIG /SHO
+A0> CONFIG /SHOW_
+A0> CONFIG /SHOW
+A0> CONFIG /SHOW
+Live IOBYTE (decimal): 149
+Saved disk-boot IOBYTE (decimal): 149
+BetterCP/M RomWBW block configuration
+A: HBIOS unit 3
+B: unbound
+C: unbound
+D: unbound
+Saved cold-start command: disabled
+Saved H/M/V choices: 2 0 0
+
+A0>
+A0> _
+A0>
+A0> H_
+A0> H
+A0> HE_
+A0> HE
+A0> HEL_
+A0> HEL
+A0> HELL_
+A0> HELL
+A0> HELLO_
+A0> HELLO
+A0> HELLO
+ROMWBW TRANSIENT PASS
+
+A0>
+A0> _
+A0>
+A0> R_
+A0> R
+A0> RS_
+A0> RS
+A0> RSX_
+A0> RSX
+A0> RSX _
+A0> RSX
+A0> RSX L_
+A0> RSX L
+A0> RSX LO_
+A0> RSX LO
+A0> RSX LOA_
+A0> RSX LOA
+A0> RSX LOAD_
+A0> RSX LOAD
+A0> RSX LOAD _
+A0> RSX LOAD
+A0> RSX LOAD E_
+A0> RSX LOAD E
+A0> RSX LOAD EC_
+A0> RSX LOAD EC
+A0> RSX LOAD ECH_
+A0> RSX LOAD ECH
+A0> RSX LOAD ECHO_
+A0> RSX LOAD ECHO
+A0> RSX LOAD ECHO
+
+A0>
+A0> _
+A0>
+A0> A_
+A0> A
+A0> AE_
+A0> AE
+A0> AEC_
+A0> AEC
+A0> AECH_
+A0> AECH
+A0> AECHO_
+A0> AECHO
+A0> AECHO
+
+Hello from ECHO.RSX
+
+A0>
+A0> _
+A0>
+A0> R_
+A0> R
+A0> RS_
+A0> RS
+A0> RSX_
+A0> RSX
+A0> RSX _
+A0> RSX
+A0> RSX U_
+A0> RSX U
+A0> RSX UN_
+A0> RSX UN
+A0> RSX UNL_
+A0> RSX UNL
+A0> RSX UNLO_
+A0> RSX UNLO
+A0> RSX UNLOA_
+A0> RSX UNLOA
+A0> RSX UNLOAD_
+A0> RSX UNLOAD
+A0> RSX UNLOAD _
+A0> RSX UNLOAD
+A0> RSX UNLOAD E_
+A0> RSX UNLOAD E
+A0> RSX UNLOAD EC_
+A0> RSX UNLOAD EC
+A0> RSX UNLOAD ECH_
+A0> RSX UNLOAD ECH
+A0> RSX UNLOAD ECHO_
+A0> RSX UNLOAD ECHO
+A0> RSX UNLOAD ECHO
+
+A0>
+A0> _
+A0>
+A0> R_
+A0> R
+A0> RS_
+A0> RS
+A0> RSX_
+A0> RSX
+A0> RSX _
+A0> RSX
+A0> RSX L_
+A0> RSX L
+A0> RSX LI_
+A0> RSX LI
+A0> RSX LIS_
+A0> RSX LIS
+A0> RSX LIST_
+A0> RSX LIST
+A0> RSX LIST
+
+No RSXs loaded
+
+TPA available: 56K
+
+A0>
+A0> _

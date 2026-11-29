@@ -1,0 +1,10 @@
+{
+  "status": "CONFIRMED LIMITATION",
+  "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+  "source_sha256": "e2ce2b6523ce6c67f5aef937a40ecd3cd3b34f4a1569a93a9e2c4b8a0d8effec",
+  "installed_class_sha256": "86a1a74e9002c9ebafb4a5ab01ea7976365f5c12f72b9f51344628f148f26b37",
+  "rebuilt_class_sha256": "86a1a74e9002c9ebafb4a5ab01ea7976365f5c12f72b9f51344628f148f26b37",
+  "unmodified_source_matches_installed_class": true,
+  "behavior": "writeData accepts track-stream bytes but does not decode or write them to the sector image",
+  "consequence": "Physical formatting cannot be accepted on this backend. DUP exposes logical INIT only; FORMAT remains refused."
+}

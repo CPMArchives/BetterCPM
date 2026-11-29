@@ -1,0 +1,24 @@
+Initialize a preformatted Kaypro disk                                           
+                                                                                
+B: must already have the matching sector format.                                
+Initialize B: directory and disable boot? [Y/N] Initialization failed; B: may be
+ incomplete.                                                                    
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

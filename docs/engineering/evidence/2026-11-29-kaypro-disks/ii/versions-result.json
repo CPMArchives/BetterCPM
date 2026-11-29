@@ -1,0 +1,212 @@
+{
+  "status": "PASS",
+  "model": "II",
+  "compatibility_id": "cdbab6ec909aa185992c001b56d9b6e4",
+  "baseline_versions_sha256": "18748703d176c594f70f3f3db45c01d9f2485e7ced630f3f148af5747cc09cdc",
+  "reused_identical_files": [
+    "HELP",
+    "NOAH",
+    "CLS",
+    "COMPARE",
+    "COPY",
+    "CPX",
+    "CRCKSUM",
+    "DASM",
+    "DDT",
+    "DIR",
+    "DLINK",
+    "DSYM",
+    "DUMP",
+    "ERA",
+    "MD5SUM",
+    "MOVE",
+    "NDR",
+    "PATCH",
+    "PATH",
+    "PIP",
+    "REN",
+    "RSX",
+    "SUBMIT",
+    "TIME",
+    "TYPE",
+    "USER",
+    "VER",
+    "WARM",
+    "XSUB"
+  ],
+  "fresh_version_queries": [
+    "STAT"
+  ],
+  "files": [
+    {
+      "name": "HELP.COM",
+      "sha256": "2eddc8aa0b69cd89ceccf44470016cee76e4b20d9456a303a49c3684f6021fd4",
+      "status": "REUSED"
+    },
+    {
+      "name": "NOAH.COM",
+      "sha256": "08f2f7ee89d7ae925b60caad8ac5dcf8fd502e254beb03d203eb8be47c8476eb",
+      "status": "REUSED"
+    },
+    {
+      "name": "CLS.COM",
+      "sha256": "41a98310aecfe4e62f4d749eed3e88a4d6bc651e2dc3ecfc9735680c24e4e801",
+      "status": "REUSED"
+    },
+    {
+      "name": "COMPARE.COM",
+      "sha256": "490fb532ddf7d6a834d2334bcc5e4bc2a33212d1c4ec36b9bc14faa1335e3674",
+      "status": "REUSED"
+    },
+    {
+      "name": "COPY.COM",
+      "sha256": "bb19c1951ccccb0216ee81d3d2c0b1bec106a1cede78c22538ac5c5a9004b517",
+      "status": "REUSED"
+    },
+    {
+      "name": "CPX.COM",
+      "sha256": "a3ad7ccb60d6a80d1015c604ee1639df39d5cf37b2e629d20aa099247bb6ddcc",
+      "status": "REUSED"
+    },
+    {
+      "name": "CRCKSUM.COM",
+      "sha256": "5324b54ff0834117594e1bcad51ffd69c6f5befdcfcd86a88ea45999f0516262",
+      "status": "REUSED"
+    },
+    {
+      "name": "DASM.COM",
+      "sha256": "add895f0f75f2e07b593e21389eb7bb29105d90ea3af5158721e357c437275df",
+      "status": "REUSED"
+    },
+    {
+      "name": "DDT.COM",
+      "sha256": "ed81e6c02ad66d56ea4f841ea81c1da9221a0c4e484016327f68c9dc58fa24a6",
+      "status": "REUSED"
+    },
+    {
+      "name": "DIR.COM",
+      "sha256": "2f7f6a9b8159a1ae10161b9f1b744f75e32d016055d2fe9522166dbd2b7d9e11",
+      "status": "REUSED"
+    },
+    {
+      "name": "DLINK.COM",
+      "sha256": "d55f360f268267bd9a02c5be54cd40af9cbd7c70b8ed7da587e2f884df753f39",
+      "status": "REUSED"
+    },
+    {
+      "name": "DSYM.COM",
+      "sha256": "4cb8fcab697f8e9a4f582ebbdaa9644678922ead545f83ce9aa32250d3767c2b",
+      "status": "REUSED"
+    },
+    {
+      "name": "DUMP.COM",
+      "sha256": "df1dffa85ebe3d6613115e3eab2bbd51f8b6dfc8f130dc38d27b5c0c0e053b3c",
+      "status": "REUSED"
+    },
+    {
+      "name": "ERA.COM",
+      "sha256": "44faa1083640f4ccd6155dbb9a1a9c281a44b95be04f7129d496dbbbfa924bee",
+      "status": "REUSED"
+    },
+    {
+      "name": "MD5SUM.COM",
+      "sha256": "80179e2d48bac0a2384ec977857f07dbe32829c424c5784c89119b7d1422ba60",
+      "status": "REUSED"
+    },
+    {
+      "name": "MOVE.COM",
+      "sha256": "aa975ea50e2983527102666663b2b895d773379f6a0ca914ef5bf2a2313f949d",
+      "status": "REUSED"
+    },
+    {
+      "name": "NDR.COM",
+      "sha256": "a8c8096f7dce6f37c0b7a264cf6d8cc871d06be14118a677ab26fbd4d321cb24",
+      "status": "REUSED"
+    },
+    {
+      "name": "PATCH.COM",
+      "sha256": "4943f9849da46ddc74ec8b6d97949ef63de8c742dfb88fab51c4161225c14642",
+      "status": "REUSED"
+    },
+    {
+      "name": "PATH.COM",
+      "sha256": "abd247e08cb08ea08ded2b77221e65028dda76f8c9871052491462bb95e176dc",
+      "status": "REUSED"
+    },
+    {
+      "name": "PIP.COM",
+      "sha256": "f25181dbcd39be479bd969a3aebb2acf6676f89dbdaa50341db01c074fa32318",
+      "status": "REUSED"
+    },
+    {
+      "name": "REN.COM",
+      "sha256": "e4d3ec45273d382968408bba471ba6aaafd0de1f202cc21ecb59d38a26d83ee5",
+      "status": "REUSED"
+    },
+    {
+      "name": "RSX.COM",
+      "sha256": "349428e214b5859275223c329b22d6da14861dedafb31bdba6ec853051be3f20",
+      "status": "REUSED"
+    },
+    {
+      "name": "STAT.COM",
+      "sha256": "1e8626cdd79a3287f93dbd9f3844be70f7edcc936bb48ca5dc685c3555b9e711",
+      "status": "FRESH"
+    },
+    {
+      "name": "SUBMIT.COM",
+      "sha256": "2aedbf34dc8fcf550504102b393e27a1cffc826a061a525a8a7ff5b1f81516d2",
+      "status": "REUSED"
+    },
+    {
+      "name": "TIME.COM",
+      "sha256": "1384de3a7edd1a7d62e79ee709d861aca7505ea18cf23cba51e395f6759f8bb3",
+      "status": "REUSED"
+    },
+    {
+      "name": "TYPE.COM",
+      "sha256": "cc0a187d1fcd30f72a95c5215b0c4e71695ba4b074044f5c01761f9bcecfe8eb",
+      "status": "REUSED"
+    },
+    {
+      "name": "USER.COM",
+      "sha256": "784c010a334610efc53327a222568927f3c5937809c646f4a137eb2f34379432",
+      "status": "REUSED"
+    },
+    {
+      "name": "VER.COM",
+      "sha256": "f19f9c59974428803ec157b3b0e47e896ffc8a92d8fd0f6e09d84edd370df719",
+      "status": "REUSED"
+    },
+    {
+      "name": "WARM.COM",
+      "sha256": "0d3bbaa7359c1aa16e98aa721ff0246d5d79b118e3caa57e379f52d015d2da99",
+      "status": "REUSED"
+    },
+    {
+      "name": "XSUB.COM",
+      "sha256": "ac4d09b00b7a87de452767183f1d6a754abbeb1df67ecd906dbb9220c8f307be",
+      "status": "REUSED"
+    }
+  ],
+  "provenance": {
+    "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+    "harness_sha256": "f88cfbb268f8714a43dcb4b1abfc4ab8e4546301c1779ae057f9f0bccf9d124f",
+    "write_drq_status_fix": true,
+    "drq_status_regression": {
+      "original": {
+        "signal_raised": true,
+        "raised_status": 0,
+        "consumed_status": 0
+      },
+      "corrected": {
+        "signal_raised": true,
+        "raised_status": 2,
+        "consumed_status": 0
+      }
+    },
+    "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+    "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17",
+    "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)\n"
+  }
+}

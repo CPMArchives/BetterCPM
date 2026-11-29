@@ -33,6 +33,9 @@ class BuildProfiles(unittest.TestCase):
         for name, bdos, bios, top, tpa, reserved in [
                 ('imsai-fullram', 0xE2CD, 0xF591, 0x10000, 57344, 0),
                 ('cpmsim-imsai-compare', 0xE2CD, 0xF591, 0x10000, 57344, 0),
+                ('kaypro-ii', 0xE2C8, 0xF491, 0x10000, 57344, 0),
+                ('kaypro-iv', 0xE2C8, 0xF491, 0x10000, 57344, 0),
+                ('romwbw-hbios', 0xE2C8, 0xF3B1, 0xFE00, 57344, 512),
                 ('cromemco-fullram', 0xE2C8, 0xF591, 0x10000, 57344, 0),
                 ('altair-fullram', 0xE2C8, 0xF591, 0x10000, 57344, 0),
                 ('model2-fullram', 0xE2C8, 0xF5E9, 0x10000, 57344, 0),

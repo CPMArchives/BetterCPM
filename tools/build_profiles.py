@@ -44,6 +44,9 @@ PROFILES = {
     'cpmsim-imsai-compare': BuildProfile('cpmsim-imsai-compare', 'z80pack',
                                       0xC00, 0x10000, 0, gateway_bias=5),
     'imsai-fullram': BuildProfile('imsai-fullram', 'imsai', 0xC00, 0x10000, 0, gateway_bias=5),
+    'kaypro-ii': BuildProfile('kaypro-ii', 'kaypro', 0xC00, 0x10000, 0),
+    'kaypro-iv': BuildProfile('kaypro-iv', 'kaypro', 0xC00, 0x10000, 0),
+    'romwbw-hbios': BuildProfile('romwbw-hbios', 'romwbw', 0xA00, 0xFE00, 0x200),
     'cromemco-fullram': BuildProfile('cromemco-fullram', 'cromemco', 0xC00, 0x10000, 0),
     'altair-fullram': BuildProfile('altair-fullram', 'altair', 0xC00, 0x10000, 0),
     'model2-fullram': BuildProfile('model2-fullram', 'trs80m2', 0xC00, 0x10000, 0),
@@ -94,6 +97,19 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         # permit this five-byte shift without moving disk/BIOS/table regions.
         for name in ('LY_TPA', 'LY_HIST', 'LY_RSX', 'LY_SYS', 'LY_BDOS'):
             selected[name] += profile.gateway_bias
+    if profile.target == 'kaypro':
+        # Two shared-geometry drives and a protected 512-byte sector buffer.
+        selected['LY_BIOS'] -= 256
+        selected['LY_FILE'] -= 160
+        selected['LY_TAB'] -= 160
+    if profile.target == 'romwbw':
+        # Keep the 512-byte firmware proxy. A smaller HBIOS disk adapter
+        # recovers that space below the BIOS, preserving the 56 KiB COM floor.
+        for name in ('LY_TPA', 'LY_HIST', 'LY_SYS', 'LY_BDOS', 'LY_EXT', 'LY_DISK'):
+            selected[name] += 0x200
+        selected['LY_BIOS'] += 32
+        selected['LY_FILE'] -= 128
+        selected['LY_TAB'] -= 128
     if profile.target == 'trs80m2':
         # The FD1791/DMA reader needs more room than the simulated controller.
         # Move the BIOS start 88 bytes and its end 64; reserve a 64-byte ALV
@@ -125,6 +141,10 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         layout = layout.replace('PL_CROM         EQU     0', 'PL_CROM         EQU     1')
     if profile.target == 'altair':
         layout = layout.replace('PL_ALTAIR       EQU     0', 'PL_ALTAIR       EQU     1')
+    if profile.target == 'romwbw':
+        layout = layout.replace('PL_WBW          EQU     0', 'PL_WBW          EQU     1')
+    if profile.target == 'kaypro':
+        layout = layout.replace('PL_KP           EQU     0', 'PL_KP           EQU     1')
     layout = f'; Generated build profile: {profile.name}\n' + layout
     flags = (f'; Generated build profile: {profile.name}\n'
              f'BP_CHECKED EQU {int(profile.checked)}\n'

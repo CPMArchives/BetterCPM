@@ -26,6 +26,9 @@ def crt_bindings(listing, model2=False):
 def build(assembler, name, source, bindings, capability, entry):
     text = (ROOT/'src/rsx/screen'/source).read_text(encoding='ascii').replace(
         '        INCLUDE backend.inc', bindings)
+    if CONTEXT and CONTEXT[0]['target']=='romwbw':
+        bios=symbols(ROOT/'build/romwbw/bios.lst')
+        text=f"WB_TXA EQU 0{bios['WB_TXA']:04X}H\n"+text.replace('        OUT (1),A','        CALL WB_TXA')
     listing = OUT/(name+'.lst')
     code = assemble(assembler,text,OUT/(name+'.bin'),listing,0x8000)
     alt = assemble(assembler,text.replace('08000H','08101H'),OUT/(name+'-alt.bin'),
@@ -53,7 +56,7 @@ def main():
     if not CONTEXT:
         bindings=crt_bindings(ROOT/'build/bios/bios.lst')
         build(args.assembler,'M4SCRN','crt80x24.mac',bindings,1,'S_ENTRY')
-    build(args.assembler,'ANSISCRN','ansi-host.mac','',2,'SB_ENTRY')
+    build(args.assembler,'ANSISCRN','ansi-host.mac','',32 if CONTEXT and CONTEXT[0]['target']=='romwbw' else 2,'SB_ENTRY')
 
 
 if __name__=='__main__':

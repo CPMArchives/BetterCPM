@@ -59,6 +59,7 @@
         "z80pack",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ]
     },
@@ -70,6 +71,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -150,6 +153,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -195,6 +199,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -240,6 +245,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -285,6 +291,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -330,6 +337,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -375,6 +383,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -420,6 +429,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -482,6 +493,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -544,6 +557,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -678,6 +693,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -989,6 +1006,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -998,8 +1016,8 @@
       },
       "files": [
         "metadata/DISK.FDF",
-        "metadata/release-formats.fdf",
         "metadata/mm-builtin-formats.json",
+        "metadata/release-formats.fdf",
         "src/bdos/dirsvc.mac",
         "src/bdos/dispatch.mac",
         "src/bdos/unified.mac",
@@ -1018,6 +1036,7 @@
         "src/cpx/feature-hint.inc",
         "src/cpx/ren-select.inc",
         "src/cpx/type-select.inc",
+        "src/platform/kaypro/dup.inc",
         "src/platform/trs80m4/boot.mac",
         "src/platform/trs80m4/ccprelod.mac",
         "src/platform/trs80m4/ccprload.mac",
@@ -1122,6 +1141,7 @@
         "tools/build_disk_utilities.py",
         "tools/build_dup.py",
         "tools/build_fdf_catalog.py",
+        "tools/build_kaypro_dup.py",
         "tools/build_montezuma_extended_790k.py",
         "tools/build_profiles.py",
         "tools/build_rom_pack.py",
@@ -1152,8 +1172,8 @@
         "tools/startup_record.py",
         "tools/sysgen_image.py",
         "tools/system_layout.py",
-        "tools/utility_versions.py",
-        "tools/utility_help.py"
+        "tools/utility_help.py",
+        "tools/utility_versions.py"
       ],
       "identity_dependencies": [],
       "registry_fields": [
@@ -1403,6 +1423,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1466,6 +1488,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1530,6 +1554,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1605,6 +1631,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1668,6 +1696,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1802,6 +1832,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -1936,6 +1968,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -2070,6 +2104,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -2355,6 +2391,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -2540,6 +2577,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -2725,6 +2763,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -2831,6 +2871,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -2934,6 +2976,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -3016,6 +3060,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -3131,6 +3177,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -3194,6 +3241,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -3257,6 +3305,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -3322,6 +3371,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -3428,6 +3478,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -3533,6 +3585,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -3658,6 +3712,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -3792,6 +3848,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5091,6 +5149,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5150,6 +5210,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5197,6 +5259,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5241,6 +5305,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -5353,6 +5418,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5405,6 +5472,7 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -5463,6 +5531,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5524,6 +5594,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5588,6 +5660,8 @@
         "trs80gp",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5694,6 +5768,7 @@
         "z80pack",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -5733,6 +5808,7 @@
         "z80pack",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -5772,6 +5848,7 @@
         "z80pack",
         "altair",
         "cromemco",
+        "romwbw",
         "imsai"
       ],
       "profile": "default",
@@ -5813,6 +5890,8 @@
         "trs80m2",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5858,6 +5937,8 @@
         "trs80m2",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",
@@ -5913,6 +5994,8 @@
         "trs80m2",
         "altair",
         "cromemco",
+        "romwbw",
+        "kaypro",
         "imsai"
       ],
       "profile": "default",

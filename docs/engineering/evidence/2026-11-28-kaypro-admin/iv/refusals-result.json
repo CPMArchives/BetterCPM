@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "model": "IV",
+  "cases": [
+    {
+      "case": "reserved-corruption",
+      "status": "PASS",
+      "media_unchanged": true,
+      "seconds": 32.65
+    },
+    {
+      "case": "missing-media",
+      "status": "PASS",
+      "media_unchanged": true,
+      "seconds": 32.7
+    },
+    {
+      "case": "source-target-refusal",
+      "status": "PASS",
+      "media_unchanged": true,
+      "seconds": 25.16
+    }
+  ]
+}

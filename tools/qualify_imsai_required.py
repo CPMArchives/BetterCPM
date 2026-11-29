@@ -174,7 +174,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
     row['provider']='Declared public LIST trace; Ctrl-P followed by Z completes a cooked Function-1 call when toggles are consumed.'
     b=self.controlled(w,'CONSTEST');(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('TRACE.COM',b)]));command='TRACE /'+item+':REPORT'
    else:command='CONSTEST /'+item+':REPORT'
-   
+
    if n in (63,64,78):
     cfg=w/'system.conf';cfg.write_text(cfg.read_text().replace('sio1a_baud_rate 0','sio1a_baud_rate 9600'))
    t=AssistedTerminal(self.a.simulator.resolve(),w);t.prompt();t.send('B:',drive='B');
@@ -293,7 +293,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
    self.write(w,row)
   if not self.a.only or set(self.a.only)&{'0464','0465','0466'}:self.bios_boot()
  def bios_boot(self):
-  
+
   if self.a.retry:self.retry('bios','boot-retained')
   if (self.out/'bios/boot-retained/result.json').exists():return
   w=self.work('bios/boot-retained','BIOSTEST');t=None;row={'items':['0465','0466','0464'],'status':'HARNESS_ERROR','method':'Pinned two-invocation boot protocol, retained BTBOOT.DAT; host verifies cold A prompt before answering.'}
@@ -1004,7 +1004,7 @@ ROUT:  LD A,C
   result={'item':'0397','status':('PASS_EXTERNAL' if not differences else 'FAIL') if comparable else 'HARNESS_ERROR','acceptance_policy':'User explicitly requires exact DRI restart state. Compare public WBOOT interception, drive/user, IOBYTE, packed page4, gateway opcodes and version; platform-specific absolute BDOS/BIOS addresses excluded.','suite_revision':REV,'simulator_revision':'91fd28eb04e675c2127df88ed3f40675e15282e2','cases':results,'differences':differences}
   (out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print('0397 exact DRI',result['status'],differences,flush=True)
  def verify_export(self):
-  
+
   if self.a.retry:self.retry('','save-native-verification')
   if (self.out/'save-native-verification/result.json').exists():return
   w=self.work('save-native-verification');src=self.out/'strict/get-repro';(w/'disks/driveb.dsk').write_bytes((src/'disks/driveb.dsk').read_bytes());files=[]

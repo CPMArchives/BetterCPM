@@ -1,0 +1,127 @@
+{
+  "normalized_surface_crc16": 43522,
+  "io_operand_offset": 6057,
+  "source_records": 160,
+  "files": [
+    {
+      "name": "CONFIG.COM",
+      "crc16": 19856,
+      "records": 129
+    },
+    {
+      "name": "PDSCONF.OVL",
+      "crc16": 22601,
+      "records": 16
+    },
+    {
+      "name": "RCP.CPX",
+      "crc16": 25319,
+      "records": 77
+    },
+    {
+      "name": "R3PACK.RSX",
+      "crc16": 38769,
+      "records": 124
+    },
+    {
+      "name": "R3CACHE.RSX",
+      "crc16": 35354,
+      "records": 32
+    },
+    {
+      "name": "STARTUP.SUB",
+      "crc16": 1462,
+      "records": 1
+    },
+    {
+      "name": "README.TXT",
+      "crc16": 31110,
+      "records": 2
+    },
+    {
+      "name": "STAT.COM",
+      "crc16": 2585,
+      "records": 69
+    },
+    {
+      "name": "RSX.COM",
+      "crc16": 13651,
+      "records": 18
+    },
+    {
+      "name": "ECHO.RSX",
+      "crc16": 38552,
+      "records": 5
+    },
+    {
+      "name": "PATH.COM",
+      "crc16": 10514,
+      "records": 21
+    },
+    {
+      "name": "NDR.COM",
+      "crc16": 44554,
+      "records": 57
+    },
+    {
+      "name": "SUBMIT.COM",
+      "crc16": 24656,
+      "records": 31
+    },
+    {
+      "name": "XSUB.COM",
+      "crc16": 52168,
+      "records": 8
+    },
+    {
+      "name": "VER.COM",
+      "crc16": 5740,
+      "records": 57
+    },
+    {
+      "name": "NDR.RSX",
+      "crc16": 60198,
+      "records": 9
+    },
+    {
+      "name": "BATCHIO.RSX",
+      "crc16": 39438,
+      "records": 9
+    },
+    {
+      "name": "AFILE.COM",
+      "crc16": 18889,
+      "records": 3
+    },
+    {
+      "name": "ATPA.COM",
+      "crc16": 7253,
+      "records": 1
+    },
+    {
+      "name": "AIO.COM",
+      "crc16": 33093,
+      "records": 3
+    },
+    {
+      "name": "AERR.COM",
+      "crc16": 4830,
+      "records": 3
+    },
+    {
+      "name": "AECHO.COM",
+      "crc16": 41958,
+      "records": 1
+    },
+    {
+      "name": "HELLO.COM",
+      "crc16": 18370,
+      "records": 1
+    },
+    {
+      "name": "SYSGEN.COM",
+      "crc16": 65535,
+      "records": 23
+    }
+  ]
+}
