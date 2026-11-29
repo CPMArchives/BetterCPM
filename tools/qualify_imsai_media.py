@@ -103,10 +103,10 @@ def routes(build):
             cpu.run(base+offset);assert cpu.a==expected and keys==[0xe1]
         cpu.run(base+21)
         reader_tty=(byte&12)==0
-        assert cpu.a==(0xe1 if reader_tty else 26) and keys==([] if reader_tty else [0xe1])
+        assert cpu.a==(0x61 if reader_tty else 26) and keys==([] if reader_tty else [0xe1])
         keys[:]=[0xe1]
         cpu.run(base+9)
-        assert cpu.a==(0x61 if console==1 else 0xe1 if console==2 and reader_tty else 26)
+        assert cpu.a==(0x61 if console==1 else 0x61 if console==2 and reader_tty else 26)
         keys.clear();cpu.run(base+6);assert cpu.a==0
     return {'status':'PASS','iobyte_values':256,'scope':'unaltered emitted BIOS with simulated SIO-2 status/data ports'}
 

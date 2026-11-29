@@ -285,7 +285,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      if item=='0471':
       t.expect('Y=call, Q=skip:');self.sendbytes(t,b'YR');t.prompt('B');self.command(t,'A:STAT RDR:=PTR:');t.type_command('BIOSTEST /0471:REPORT');t.expect(r'controlled console/logical-device tests \(Y/N\)\?');os.write(t.master,b'Y');t.expect('Type one uppercase K now:');self.drain(t,.08);self.sendbytes(t,b'K');t.expect('Y=call verified provider, Q=leave 0471 UNTESTED:');self.drain(t,.08);os.write(t.master,b'Y')
     t.prompt('B');row.update(self.suite_row(t,item))
-    if item=='0471':row['provider']='Native RDR:TTY raw SIO input R followed by independent RDR:PTR absent EOF; pinned two-invocation protocol and BTRDR.DAT retained.'
+    if item=='0471':row['provider']='Native RDR:TTY zero-parity SIO input R followed by independent RDR:PTR absent EOF; pinned two-invocation protocol and BTRDR.DAT retained.'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
    finally:
     (w/'disks/drived.dsk').chmod(0o644)

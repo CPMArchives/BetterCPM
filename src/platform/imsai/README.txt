@@ -124,7 +124,7 @@ writing any system record. This milestone qualifies that refusal as well.
 
 IMSAI-6 compatibility follow-up:
 RDR:TTY (IOBYTE reader selector 0) blocks on the native SIO receiver and returns
-one raw byte. PTR/UR1/UR2 are absent and return immediate Ctrl-Z. BAT console
+one zero-parity ASCII byte. PTR/UR1/UR2 are absent and return immediate Ctrl-Z. BAT console
 input delegates to RDR; unsupported console inputs retain EOF. PUNCH is a sink.
 This is a serial provider, not a physical paper-tape peripheral claim.
 

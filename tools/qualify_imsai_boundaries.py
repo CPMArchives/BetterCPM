@@ -94,6 +94,32 @@ def main():
   t.close();assert (w/'disks/drivea.dsk').read_bytes()==master
   cases.append({'name':name,'status':'PASS','transcript_sha256':hashlib.sha256(t.data).hexdigest()})
  w=work('console');files=[fixture(w,'ROUTES',ROUTES)]
+ parity='''        ORG 100H
+        LD DE,READY
+        LD C,9
+        CALL 5
+        LD A,091H
+        LD (3),A
+        LD HL,(1)
+        LD DE,18
+        ADD HL,DE
+        CALL READER
+        CP 052H
+        LD DE,BAD
+        JR NZ,SHOW
+        LD DE,GOOD
+SHOW:   LD A,095H
+        LD (3),A
+        LD C,9
+        CALL 5
+        RET
+READER: JP (HL)
+READY: DB 'READER PARITY READY',13,10,'$'
+GOOD: DB 'READER PARITY PASS',13,10,'$'
+BAD: DB 'READER PARITY FAIL',13,10,'$'
+        END
+'''
+ files.append(fixture(w,'RPARITY',parity))
  for n,s in [('CHAR','morechar'),('BUFFER','bdos-manual-probes'),('BOOT','bootmore'),('KCASE','../model2/keycase')]:
   text=(ROOT/'tests/fixtures/conformance'/(s+'.mac')).read_text()
   if n=='BOOT':
@@ -160,6 +186,7 @@ FAIL: DB 'BOOT STATE FAIL',13,10,'$'
   block=bytes(t.data).split(b'ROUTE-BEGIN',1)[1].split(b'ROUTE-END',1)[0]
   expected=b''.join((b'A' if (v&3)==1 or ((v&3)==2 and v>>6==1) else b'')+(b'L' if v>>6==1 else b'') for v in range(256))
   assert block==expected,(len(block),len(expected))
+  t.cursor=len(t.data);t.type_command('B:RPARITY');t.expect('READER PARITY READY');__import__('time').sleep(.08);os.write(t.master,bytes([0xd2]));t.expect('READER PARITY PASS');t.prompt()
   t.send('B:CHAR');assert len(re.findall(rb'\d{4} P R Controlled logical-device boundary passed',t.data))==7 and b' F R ' not in t.data
   t.cursor=len(t.data);t.type_command('B:BUFFER');t.expect('0420 INPUT READY')
   for c in b'BUFFER42\r':os.write(t.master,bytes([c]));__import__('time').sleep(.02)
@@ -171,7 +198,7 @@ FAIL: DB 'BOOT STATE FAIL',13,10,'$'
    t.send('PATH B0:',drive=drive)
    t.send('BOOT V '+('0' if drive=='A' else '1'),'BOOT GATEWAYS VERSION DRIVE PASS',drive=drive)
   t.send('A:',drive='A');t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
- finally:finish(t,w,'256 native routes; controlled device dispatch; input editing; separate line/DMA; BOOT/WBOOT')
+ finally:finish(t,w,'256 native routes; zero-parity READER D2->52; controlled device dispatch; input editing; separate line/DMA; BOOT/WBOOT')
  for action in ('suspended','ignore','abort'):
   w=work('fault-'+action);code=(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text()
   files=[fixture(w,'FAULT',code),('BTONE.DAT',b'HEALTHY READ AFTER ABORT\r\n\x1a')]

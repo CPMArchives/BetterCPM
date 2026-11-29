@@ -180,10 +180,15 @@ BIOLIST:
 BIOREADR:
         IF PL_IMSAI EQ 1
         LD A,(0003H)
-        AND 0CH                         ; RDR:TTY uses the raw serial receiver
-        JP Z,PL_CONIN                   ; other reader assignments are absent/EOF
-        ENDIF
+        AND 0CH                         ; RDR:TTY uses the serial receiver
         LD A,01AH
+        RET NZ                          ; other reader assignments are absent/EOF
+        CALL PL_CONIN
+        AND 07FH                        ; BIOS READER returns zero-parity ASCII
+        RET
+        ELSE
+        LD A,01AH
+        ENDIF
 BIOPUNCH:                               ; output sink shares the reader's RET only
         RET
 

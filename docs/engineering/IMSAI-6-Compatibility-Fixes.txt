@@ -21,7 +21,7 @@ qualification; no publication or OS version bump is performed.
       across reconstruction. Run unmodified original SUBMIT/XSUB, consume the
       submitted Function-10 record, exhaust the queue, then exercise the stock
       release path and independently verify 57,344-byte capacity is reclaimed.
-0471: RDR:TTY uses the actual SIO receiver; absent PTR/UR1/UR2 return Ctrl-Z.
+0471: RDR:TTY uses the actual SIO receiver with parity cleared; absent PTR/UR1/UR2 return Ctrl-Z.
       The pinned two-invocation BIOSTEST and retained BTRDR.DAT are used.
 
 The default gateway moves E101h -> E106h, which leaves the same maximum 448
