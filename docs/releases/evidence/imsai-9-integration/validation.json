@@ -1,0 +1,274 @@
+{
+  "status": "PASS; integration qualification complete before merge",
+  "pr": "https://github.com/CPMArchives/BetterCPM/pull/704",
+  "main_base": "eeac905b9564a1be069dffe783504d40afbb3827",
+  "integration_source": "c4030f29473bf73194b9a78956e3e346c4240a12",
+  "published_source_freeze": "52a9699e8c7a11e05cd1a9381d424c48e96548d7",
+  "os_version": "1.3",
+  "maximum_default_com_bytes": 57344,
+  "runtime_format_abi": 5,
+  "system_sha256": "793f98984ddb2a3313740414f9abc033b42eca6ecb47a286f727af47f624007e",
+  "simulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "platform_gates": {
+    "loader": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_loader.py",
+        "--build-root",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/loader",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "fca067d1551b0eda8e2da844826656f1c28eb056fd59d726d6f36565ecede8d9",
+      "log_sha256": "83dc4cda0924d34e948ded146b6489ddb07ad2fdf9a5e02512d08d0efb525b2f",
+      "receipt_sha256": "52e9a80bc0e438dd997888a1bdc5e317100220924fff3030e65b87d27c08f9d4"
+    },
+    "utilities": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_utilities.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/utilities",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "3642c5517b6171d32e35b42cf4e5e7b4fdd19893bc5c9e04a74dd4022d41fe80",
+      "log_sha256": "47d9ebef472f59ef7846e911708642391c28cef60493bb248b36f6a30cc83032",
+      "receipt_sha256": "0736e7b445ad607afbf3a025e0ab5086805058e23ed60b0e72fca213b9f66921"
+    },
+    "console-boundaries": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_boundaries.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-platform/collection-view",
+        "--output",
+        "/private/tmp/imsai-9-platform/console-boundaries",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "3622ffe08632d6ad4afdd17165c304790e196e178c2bc37a7b3efde8aef0a000",
+      "log_sha256": "631be300efeac76a85c077196841e1dcbab52d5b65a72e4b03d88c287c88c168",
+      "receipt_sha256": "25fa0e9b27c938751bda260a5e6c7ce3a343abe9ce035abd95cb7bd9c338181d"
+    },
+    "media-routing": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_media.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-platform/collection-view",
+        "--output",
+        "/private/tmp/imsai-9-platform/media-routing",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "f9fe9872a74bca9a07d12ceb9d1a893c548852c0d5951f7cc6ac6054ad8627ba",
+      "log_sha256": "ed9497b25ee1c143a19d9755b93d1a6894a99307ae9845f99ab46a8c66aa1fc2",
+      "receipt_sha256": "5c766eee8130d15e0e32a1a7a921d3ae6a62e39f7a7ef95ab418df2855ef6179"
+    },
+    "compatibility": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_compatibility.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-platform/collection-view",
+        "--suite",
+        "/Users/nathanael/Documents/ChatGPT/M 2/romwbw-compat-suite",
+        "--output",
+        "/private/tmp/imsai-9-platform/compatibility",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "e64f23f8640fe7217df8bbd70a0d20b6fd95b3601445590bea4d0dfd857c9282",
+      "log_sha256": "af987e884babf2dd21cfac0427c46cdfac680231ac2274471d9062055aa32dd3",
+      "receipt_sha256": "98d974805d04bf317cc697dc4310e2c30a4ccfd901abea95fca5cdd80401c1de"
+    },
+    "suite-inventory": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_compatibility.py",
+        "--catalogs",
+        "--image-dir",
+        "/private/tmp/imsai-9-platform/collection-view",
+        "--suite",
+        "/Users/nathanael/Documents/ChatGPT/M 2/romwbw-compat-suite",
+        "--output",
+        "/private/tmp/imsai-9-platform/suite-inventory",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "e64f23f8640fe7217df8bbd70a0d20b6fd95b3601445590bea4d0dfd857c9282",
+      "log_sha256": "79ccc54df563b85e9ea54436a2204532c6bc84249ba09147d6b25cb02590aafe",
+      "receipt_sha256": "e3677d25823fd046ecbca98e5c69222d9cf4f62535b682d7885c17c666d76f9e"
+    },
+    "system": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_system.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/system",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "3c712785d3096ac8025f76d81eb4a625985525cc2f5d426edb588311ed8ecce0",
+      "log_sha256": "b743d4443522a5c0e46feec58928749f148ef27b5e5a3e9aa46c86bc0bfe75af",
+      "receipt_sha256": "962a54649e5afc2d8925b7b6c0a66ba16d4cf453a9e3603c295377b27b73a119"
+    },
+    "adapter": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_adapter.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/adapter",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "e7274a29086b51e5b8826728fdd25518e9df9bb12f97c5b85033057b411ea398",
+      "log_sha256": "ad5a0e55cdc1c44e6bc645a1f52233bafc98d19028633f4c11c94c6b5b37a231",
+      "receipt_sha256": "186d3b0f53b9e150f4bee0974123c7362ccf92aff6fa00281dc734cbdbe753cb"
+    },
+    "runtime-formats": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_runtime.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/runtime-formats",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "7c35f5804abe145f8daaa0f6b1363df18614c975e7503a040d1f53cb2961348d",
+      "log_sha256": "0f708f6e7ec551febdd7c01e958b4c69889ad3521356d4af10915c42a4b36458",
+      "receipt_sha256": "661b91ae33ba0665779fb0f61ce892636b09e424d1cbd739ed2f5793f46ef6b5"
+    },
+    "format-integrity": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_format.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/format-integrity",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "78cbdf82779ba2e9bbdb21090e7dbb791a3be01c1d9467ac3e36eb9a10dffd36",
+      "log_sha256": "ffbf44770ff6f710c60d40ddf36074c6dc3c9683109ddab619206ec42d8fe214",
+      "receipt_sha256": "a31b2c7fa11d856d1c20e2fc7a911751dc16022ef4407fe524b3d10adda9fa12"
+    },
+    "native-install": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_install.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/native-install",
+        "--simulator",
+        "/private/tmp/imsai-2-build-b/imsaisim/imsaisim"
+      ],
+      "tool_sha256": "d22a418f8f7cf6011b813c85f9e0f0efe888a1fee2104c0e4493347b4c459d29",
+      "log_sha256": "d68a992985eb1a6c86b380f81c25b89f0343c4b8d1e28236e3cf249f9edcc595",
+      "receipt_sha256": "687f0daeb4085c26fffb8c3d25815de5e497cd70944b6a55978f6cc65ddfee9e"
+    },
+    "display-transport": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_display_transport.py",
+        "--build-root",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/display-transport"
+      ],
+      "tool_sha256": "90afdef38d877a3dc20effa8ad7ac606a73fa8b6604ac1d9e9e853b5fa562433",
+      "log_sha256": "4745c610e92d6ab919fbab45f864c7e3b76f864f23704c5860d0783e23f5d694",
+      "receipt_sha256": "9b7d9879ac7c2ac4e060fbdf319f2d56f2b7f3bf91e000aa32cd5e254ee1c186"
+    },
+    "stage-unpack": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/test_imsai_stage_unpack.py",
+        "--image-dir",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai/build/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/stage-unpack"
+      ],
+      "tool_sha256": "381b19d56ffa263f1535b57c26c714c1c5e165945dadfa3a2f7b402ffd51040d",
+      "log_sha256": "6a9c67ebe9de5f87efa4c34468c6536c36ca4b8db1c6e12840fb42244df8fd65",
+      "receipt_sha256": "9e9d4314cf7705a22bdb65b68ba251fb653081e46f05b1d3bdf2984d7dd8964e"
+    },
+    "shared-core": {
+      "exit_code": 0,
+      "command": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-imsai/tools/qualify_imsai_shared_core.py",
+        "--imsai-root",
+        "/private/tmp/imsai-9-final-build/profiles/imsai-fullram/imsai",
+        "--output",
+        "/private/tmp/imsai-9-platform/shared-core"
+      ],
+      "tool_sha256": "e5f253aaed80e7f807716110cff145695f4ddb40e414584a1e315aaec7413af7",
+      "log_sha256": "ac6de14fc1d5927eea74cc6cd3c1d2844caedb113692854df792fcfb9cca67ba",
+      "receipt_sha256": "ef79ee4baa2b853dc8516020264493a7774a997b57dc51f662e7f8bb3131ee1e"
+    }
+  },
+  "automatic_required_passes": 269,
+  "remaining_required_passes": 161,
+  "combined_required_counts": {
+    "PASS": 430,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "exact_dri_restart": {
+    "differences": {},
+    "public_wboot_intercepted": true
+  },
+  "host_regression_tests": 34,
+  "other_platform_regressions": [
+    "RomWBW",
+    "Kaypro II",
+    "Kaypro IV"
+  ],
+  "github_checks": "No required checks configured; no CI status checks or reviews present before merge. Local validation receipts retained.",
+  "local_evidence_root": "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-9",
+  "platform_result_sha256": "195c5b1a50acb892f55603399b03025a86b2268e476507dc792170994fafa019",
+  "required_result_sha256": "5bc97a4c39ab03a3a7814d60b935226b9304c9aa538354f97548ab5a65cccfa2",
+  "scope": "Current-main integration qualification. Published release assets remain the original IMSAI-7/8 bytes, not these new integration builds."
+}

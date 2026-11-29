@@ -54,3 +54,10 @@ qualification. Optional/non-required ledger rows are not promoted to passes.
 The shared compatibility repairs do not imply a new release of other platforms.
 The final IMSAI-7 workspace evidence contains package hashes, source commit,
 rebuild comparison, all-card accounting and unpacked-package transcripts.
+
+## Current-main integration
+
+[IMSAI-9 integration qualification](evidence/imsai-9-integration/README.md)
+reruns all 14 platform gates and 430 required cards after combining the IMSAI
+source with current RomWBW/Kaypro main. The published source freeze and asset
+bytes remain unchanged. No OS version bump is implied by merging that source.

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "main_base": "eeac905b9564a1be069dffe783504d40afbb3827",
+  "inputs": [
+    "metadata/component-inputs.json",
+    "metadata/distribution.json"
+  ],
+  "predicate": "Recursive comparison retains every existing main object key/scalar/list member. Changes add IMSAI entries and targets."
+}
