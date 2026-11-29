@@ -181,7 +181,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
    if n==440:t.send('A:STAT LST:=CRT:',drive='B')
    t.type_command(command)
    if n in (436,438):
-    t.expect(r'\(Y/U; U=untested\)');os.write(t.master,b'U');t.prompt('B');row.update(status='BLOCKED',blocker='No normal READER provider: native BIOS returns immediate Ctrl-Z. A pending normal reader byte cannot be configured by IOBYTE.');return
+    t.expect(r'\(Y/U; U=untested\)');os.write(t.master,b'U');t.prompt('B');row.update(status='NEEDS_EXTERNAL',observation='This queue-separation recipe needs independently staged reader and console bytes. The native TTY receiver is qualified by 0471; independent R/K boundary providers are exercised under layers/reader-boundary.');return
    temporal={}
    if n in (63,64):
     t.expect('scrolling-control stream');os.write(t.master,b'\x13');self.drain(t,.25);first=bytes(t.data);self.drain(t,.25);second=bytes(t.data)
@@ -421,7 +421,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      ask=re.search(r'\[Y/N\]|\(Y/N\)|ALL.*\?',text,re.I)
      if ask:os.write(t.master,b'N');t.prompt('B')
      else:t.expect(r'B0> .*_',timeout=3)
-     verdict('0572',bool(ask),'Partial wildcard ERA ?.ONE requires confirmation; N must preserve both fixtures.')
+     verdict('0572',not ask,'The full pinned ledger requires no confirmation for a partial wildcard. Complete-wildcard N/Y and independent byte checks are exercised separately in extras/erase-all.')
      row['wildcard_confirmation']=bool(ask)
      self.command(t,'REN NEW.TMP=OLD.TMP');text=self.command(t,'DIR *.TMP');verdict('0574','NEW' in text and 'OLD' not in text,'REN creates NEW.TMP and removes OLD.TMP; extracted bytes retain original content.')
      text=self.command(t,'TYPE TYPES.TXT');segment=text.split('\r\n',1)[-1];verdict('0577','FIRST\r\nA       B\x08C\r\nLAST' in segment and 'HIDDEN' not in segment,'TYPE consumes the known graphic/control stream, terminates at Ctrl-Z, and routes controls through the declared formatted console.')
@@ -455,9 +455,9 @@ HOOK: DB '''+','.join(map(str,h))+'''
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('IOBYTE.COM',code)]));t=self.start(w)
      self.command(t,'A:STAT DEV:');self.command(t,'IOBYTE','IOBYTE 95 ORIGINAL');self.command(t,'A:STAT LST:=CRT:');text=self.command(t,'A:STAT DEV:');self.command(t,'IOBYTE','IOBYTE 55 ALTERNATE');row['invalid_assignment_output']=self.command(t,'A:STAT LST:=BOGUS:');self.command(t,'IOBYTE','IOBYTE 55 ALTERNATE');self.command(t,'A:STAT LST:=LPT:');self.command(t,'IOBYTE','IOBYTE 95 ORIGINAL')
      verdict('0612',True,'STAT DEV:, LST:=CRT:, DEV: and restore LST:=LPT: produce 95->55->95; BDOS Function 7 matches memory, only LIST bits changed; unknown assignment BOGUS is rejected without changing 55.')
-     for i in ('0606','0607'):row['verdicts'][i]={'status':'BLOCKED','blocker':'Native IMSAI BIOS has EOF-only READER and sink PUNCH; separately observable normal reader/punch endpoints required by this procedure are absent. Controlled test providers do not qualify these native endpoints.'}
+     for i in ('0606','0607'):row['verdicts'][i]={'status':'NEEDS_EXTERNAL','observation':'Native character-layer byte distinctions are qualified under layers/native-character-layer; normal native reader input and absent EOF use the retained 0471 procedure. PUNCH remains a documented sink.'}
     elif scenario=='core':
-     code=self.compile(w,'coremore',(ROOT/'tests/fixtures/conformance/coremore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('CORE.COM',code),('BTONE.DAT',b'ONE'.ljust(128,b'\x1a'))]));t=self.start(w);t.type_command('CORE');t.expect('COREMORE: type AB then Enter:');self.drain(t,.05);self.sendbytes(t,b'AB\r');t.expect('0519 P R');t.expect(r'D0> .*_');verdict('0420 0519',b'0420 P R' in t.data and b' F R ' not in t.data,'Function 10 DE buffer and DMA canary followed by a read; all A-D BIOS DPH DPB/ALV pointers match BDOS queries.')
+     code=self.compile(w,'coremore',(ROOT/'tests/fixtures/conformance/coremore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('CORE.COM',code),('BTONE.DAT',b'ONE'.ljust(128,b'\x1a'))]));t=self.start(w);t.type_command('CORE');t.expect('COREMORE: type AB then Enter:');self.drain(t,.05);self.sendbytes(t,b'AB\r');t.expect('0519 P R');t.expect(r'B0> .*_');verdict('0420 0519',b'0420 P R' in t.data and b' F R ' not in t.data,'Function 10 DE buffer and DMA canary followed by a read; all A-D BIOS DPH DPB/ALV pointers match BDOS queries.')
     elif scenario=='overlay-ret':
      source=(ROOT/'tests/fixtures/conformance/fullreturn.mac').read_text().replace('@COUNT@',str(57344-256)).replace('@ROUTE@','RET').replace('@EXIT@','        RET')
      code=self.compile(w,'fullret',source);assert len(code)<=256;data=code.ljust(57344,b'\xa5');(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FULLRET.COM',data)]));t=self.start(w);self.command(t,'FULLRET','FULL-TPA RET ENTERED');self.command(t,'A:VER','BetterCP/M 1.3');verdict('0590',b'PATTERN OR RETURN FAILED' not in t.data,'A full 56 KiB COM verifies bytes through E100h, overwrites the discarded CCP, then entry RET reconstructs a usable command environment.')
@@ -850,7 +850,7 @@ FAIL: DB 'NATIVE RAW IO FAIL',13,10,'$'
     elif name=='abort-state':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text())
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code,7),('STATE.COM',state,7),('BTONE.DAT',b'HEALTHY READ AFTER ABORT\r\n\x1a',7)]));t=self.start(w);self.command(t,'USER 7');t.type_command('FAULT');t.expect('Bad Sector');os.write(t.master,b'\x03');t.expect(r'B7> .*_');self.command(t,'STATE','STATE D=01 U=07 TOP=E106');self.command(t,'TYPE BTONE.DAT','HEALTHY READ AFTER ABORT')
-     row['verdicts']['0397']={'status':'BLOCKED_POLICY','blocker':'Pinned ledger 0397 explicitly requires a decision about an exact DRI post-abort state promise. Diagnosis: native Ctrl-C keeps current B/user 7 and reconstructs E106 with a usable command/disk environment. No new exact-DRI policy is assigned by this qualification run.'}
+     row['verdicts']['0397']={'status':'NEEDS_EXTERNAL','observation':'User requires exact DRI restart state. This recovery smoke is superseded by the pinned original-CP/M public-state comparison under reference-abort.'}
     row['status']='PASS' if row['verdicts'] and all(v['status'].startswith('PASS') for v in row['verdicts'].values()) else 'MIXED_RESULTS'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
    finally:
