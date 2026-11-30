@@ -32,7 +32,7 @@ Utilities and applications should continue to target ordinary CP/M 2.2 when that
 
 BetterCP/M is a native operating system for the Z80 family. The 8080 is not a target. Portability to modern Z80-family homebrew systems is part of the direction, and platform releases should continue to derive from a shared codebase, with hardware differences handled at the appropriate platform boundary.
 
-Banked memory may be explored as an architectural option for increasing usable memory or supporting optional system facilities while retaining the CP/M application contract. It is independent of whether a future product resembles CP/M 3. A banked configuration, a CP/M 3-like member of a possible BetterCP/M family, and the engineering needed to support either remain separate decisions; this vision commits to none of them.
+Banked memory is a selected post-1.0 architectural direction for increasing usable memory and supporting a fuller RomWBW/RC2014 integration while retaining the CP/M application contract. It is independent of whether a future product resembles CP/M 3. The design and implementation sequence are proposed in the [Banked-Memory Architecture and RomWBW Roadmap](../engineering/BANKED-MEMORY-ROADMAP.md); that roadmap does not assign release versions or commit to a CP/M 3-like product.
 
 The project is not open-endedly expanding into a general operating-system compatibility layer or a collection of unrelated operating systems. In particular, a CP/M compatibility subsystem inside a DOS-like host is outside the present direction. Any proposed expansion must remain connected to BetterCP/M's purpose and within a support commitment the project can sustain.
 
