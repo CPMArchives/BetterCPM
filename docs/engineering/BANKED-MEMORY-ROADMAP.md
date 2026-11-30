@@ -31,9 +31,9 @@ Create a small isolated proof program before refactoring BetterCP/M. Exercise se
 
 ### 3. Define the bank-aware RSX and resident-extension contract
 
-Review the current RSX lifecycle, loader, image format, entry points, callbacks, resident state, stacks, and TPA access. Determine what must change to invoke RSX code from an alternate bank while transient programs continue to execute with their expected CP/M 2.2 memory view. Define common-memory gateways, bank-local code/data ownership, cross-bank calls, and failure/unload behavior. Preserve existing RSXs on nonbanked builds; do not assume current RSX binaries can be moved into banks unchanged. Decide whether bank-resident extensions need a revised image/metadata format or a separately versioned bank-aware contract.
+Review the current RSX lifecycle, loader, image format, entry points, callbacks, resident state, stacks, and TPA access. Determine what must change to invoke RSX code from an alternate bank while transient programs continue to execute with their expected CP/M 2.2 memory view. Define common-memory gateways, bank-local code/data ownership, cross-bank calls, and failure/unload behavior. Do not assume current RSX binaries can be moved into banks unchanged. The existing BetterCP/M RSXs are project-owned, and no third-party BetterCP/M RSX binary-compatibility obligation has been identified. Therefore, backward compatibility with today's RSX contract must not constrain the banked design: an explicitly versioned, incompatible **RSX 2.0** contract is acceptable if it materially improves bank residency or simplifies safe dispatch. Assess the rebuild/migration cost for current modules, and define how older RSXs behave on nonbanked and banked builds during any transition.
 
-**Complete when:** the contract specifies how legacy and bank-aware RSXs coexist across build profiles, and a bounded implementation can be built without forking the shared CCP/BDOS.
+**Complete when:** the design explicitly chooses whether banked builds retain, adapt, or replace the current RSX contract; defines any RSX 2.0 versioning and migration path; and supports a bounded implementation without forking the shared CCP/BDOS.
 
 ### 4. Add a shared bank manager with a cpmsim backend
 
