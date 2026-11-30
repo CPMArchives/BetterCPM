@@ -47,13 +47,13 @@ Move code and data incrementally, prioritizing resident services and RSX bodies 
 
 **Complete when:** at least one meaningful service executes from a bank through the shared interface and survives the normal system lifecycle without changing CP/M 2.2-visible behavior.
 
-### 5. Meet and improve the TPA floor
+### 6. Meet and improve the TPA floor
 
 Measure maximum COM load capacity directly using the established full-TPA overwrite and return checks. Account for the bank manager, gateways, tables, stacks, buffers, copied state, and the common-memory cost of installed extensions. Report bank occupancy separately from TPA loss.
 
 **Complete when:** unloaded banked cpmsim provides at least 61,440 bytes maximum loadable COM capacity and relevant compatibility/system regressions pass. Record larger results separately; pursue higher capacity where useful. Optional-service configurations report their individual TPA costs.
 
-### 6. Implement and qualify the RomWBW memory backend
+### 7. Implement and qualify the RomWBW memory backend
 
 Implement the same shared operations using RomWBW's bank-management facilities and real firmware semantics. Qualify on a reproducible named RC2014 configuration with actual RomWBW firmware. Check HBIOS calls, bank ownership, interrupt behavior, buffer transfers, and recovery while BetterCP/M and transient programs are active.
 
@@ -63,25 +63,25 @@ Implement the same shared operations using RomWBW's bank-management facilities a
 
 These tracks are separate projects with their own design, memory accounting, and acceptance gates. They may proceed in parallel when their prerequisites are met; “full RomWBW integration” is not one release gate.
 
-### 7A. RomWBW storage integration
+### RomWBW storage integration
 
 Investigate HBIOS disk inventory, unit selection, slice and partition interpretation, sector geometry, bounds, write protection, and error handling. Keep physical-device/slice selection in the platform adapter and CP/M filesystem geometry/format selection in BetterCP/M's disk architecture.
 
 **Complete when:** a caller can identify and bind a supported RomWBW device/slice, perform bounded CP/M reads and writes, and retain those mappings across reboot. Test multiple slices, invalid ranges, read-only cases, and injected I/O failures on the named configuration.
 
-### 7B. Character devices and console routing
+### Character devices and console routing
 
 Add device discovery and selection for available character devices, including multiple serial providers where RomWBW exposes them. Define how console status/input/output, IOBYTE routing, and provider absence work.
 
 **Complete when:** console selection and routing persist as specified, fail safely for absent devices, and pass interactive input/output and interrupt tests on the reference configuration.
 
-### 7C. Clock and RTC service
+### Clock and RTC service
 
 Define a clock provider interface and connect it to the RomWBW RTC when available. Keep no-provider behavior valid on platforms without an RTC.
 
 **Complete when:** time query/set behavior, invalid/unavailable providers, and persistence or conversion rules are tested independently of the CP/M filesystem timestamp feature.
 
-### 7D. Banked resident services and developer support
+### Banked resident services and developer support
 
 Identify useful candidates—larger system utilities, optional services, overlays, or developer tools—and decide per component whether it belongs in common memory, a bank, or a transient utility. Document supported interfaces and provide examples and diagnostics before broad adoption.
 
