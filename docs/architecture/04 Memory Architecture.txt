@@ -49,7 +49,10 @@ that is private to the operating system.
 
 The initial memory architecture does not require bank switching,
 memory protection, virtual memory, or multiple simultaneous program
-address spaces.
+address spaces. That describes the original flat-memory implementation;
+it is not a constraint on the selected post-1.0 banked-memory work. The
+proposed shared design and milestones are tracked in
+`docs/engineering/BANKED-MEMORY-ROADMAP.md`.
 
 Memory shall remain a constrained system resource.  Resident memory
 consumed by BetterCP/M directly reduces the memory available to
