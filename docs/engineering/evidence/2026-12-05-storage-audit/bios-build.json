@@ -1,0 +1,8 @@
+{
+  "command": "python3 tools/build_bios.py",
+  "exit_code": 1,
+  "assembler_errors": 0,
+  "status": "BLOCKED",
+  "reason": "BIOS is 762 bytes; region E991h..EC85h permits 757 bytes (exceeds by 5 bytes); BIOS not installed",
+  "followup": "test_bios.py not run on a newly built binary"
+}

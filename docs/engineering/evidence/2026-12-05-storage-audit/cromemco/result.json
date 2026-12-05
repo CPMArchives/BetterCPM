@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "scope": "hardware bring-up; not an OS boot",
+  "command": [
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/cromemcosim",
+    "-z",
+    "-R",
+    "-M1",
+    "-f0",
+    "-r",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/roms",
+    "-c",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/system.conf",
+    "-d",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/disks"
+  ],
+  "cpu": "Z80",
+  "ram_bytes": 65536,
+  "boot": "RDOS 2.52 banked ROM; sector entry 0080h",
+  "console": "FDC UART, ports 00h/01h",
+  "emulator_sha256": "dff0200108196f0b4fdc500219d6632cec88e94a6e646c2aed24b918bb57cf7f",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "boot_sha256": "cf154c2c5437066f1cd02bf583cd714fc67bdd51462fd02b482ca3a16a3c9eed",
+  "probe_sha256": "590e516a4ee18ceb3f7cfe9e90ffad14eecc082ee7f61501f8f04e4def35e04c",
+  "probe_bytes": 680,
+  "images": [
+    {
+      "drive": "a",
+      "sha256": "6ea9f66a2ebfbae72104131cd8e2e9c47cad4a068092333047ddf4222e8c6d94"
+    },
+    {
+      "drive": "b",
+      "sha256": "dd4d9c7ae7511c825aee13ae67b0e7959f60f3f5f0c5ccc2eb0932af8bd74696"
+    },
+    {
+      "drive": "c",
+      "sha256": "96e962acc0ec5715198fd4f45e07864d67e17d5d1099acd3200c1f797cbef4dd"
+    },
+    {
+      "drive": "d",
+      "sha256": "f9b2603490d7b1c902e4e2406e62ffb531b26cf62ad37a7cd5e0e41d89dbf612"
+    }
+  ],
+  "checks": [
+    "CROMEMCO Z80 16FDC BOOT",
+    "ROM RECLAIM AND UPPER 16K RAM PASS",
+    "CONSOLE INPUT PASS",
+    "FOUR DRIVE READ WRITE PASS",
+    "INVALID ADDRESS PASS",
+    "CROMEMCO PROBE PASS"
+  ],
+  "fault_cases": [
+    {
+      "case": "missing",
+      "status": "PASS",
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/cromemcosim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/missing/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/missing/disks"
+      ],
+      "media_unchanged": true,
+      "probe_sha256": "5e35607ffe5e8a329499e09eeb01a0edf0f44c100ee49dc8911082a5647b732b"
+    },
+    {
+      "case": "wrong-size",
+      "status": "PASS",
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/cromemcosim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/wrong-size/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/wrong-size/disks"
+      ],
+      "media_unchanged": true,
+      "probe_sha256": "5e35607ffe5e8a329499e09eeb01a0edf0f44c100ee49dc8911082a5647b732b"
+    },
+    {
+      "case": "read-only",
+      "status": "PASS",
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/cromemcosim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-cromemco/build/cromemco-offline-emulator/cromemcosim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/read-only/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-audit/cromemco/read-only/disks"
+      ],
+      "media_unchanged": true,
+      "probe_sha256": "c666e81295b09a850b4e28f2ed26219ca895f90528a89bc1993e90b544ee90bc"
+    }
+  ],
+  "exit_code": 0
+}

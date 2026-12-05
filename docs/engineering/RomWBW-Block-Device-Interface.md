@@ -5,6 +5,11 @@ Function 181 ABI 5 and their existing configuration/installation behavior.
 
 ## Why a distinct interface
 
+The [shared storage correctness contract](Storage-Correctness.md) applies to this
+adapter and future slices, FAT access or banked caching. Qualification shall use
+its applicable SQ cases; the [current audit](Storage-Correctness-Audit-2026-12-05.md)
+distinguishes the present write-through design from future write-back obligations.
+
 ABI 5's physical profiles and 64-byte floppy binding have an eight-bit cylinder
 count and controller timing fields. RomWBW hd512 exposes 1040 tracks. Inventing
 floppy cylinders, sides or timing values would misrepresent that device.
