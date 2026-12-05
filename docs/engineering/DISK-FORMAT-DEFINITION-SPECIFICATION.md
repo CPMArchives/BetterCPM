@@ -7,6 +7,10 @@ and implemented on 6 November 2026; see the [Model II qualification](evidence/20
 
 ## 1. Scope and boundary
 
+Runtime storage behavior shall also satisfy the [shared storage correctness
+contract and qualification cases](Storage-Correctness.md). Geometry admission
+alone does not establish HOME, deblocking, cache-coherency or transition safety.
+
 `DISK.FDF` describes the format-dependent information an independent BetterCP/M BIOS needs to provide the CP/M disk interface. Controller commands, ports, drive selection, timing, buffering, retry policy and derived drive-binding state remain BIOS responsibilities. Image containers and host-file serialization remain separate adapter concerns.
 
 Version 1 targets the recovered 96-entry MM catalogue as a reference corpus, the 16 recovered MM built-in definitions, and the demonstrated BetterCP/M mappings intentionally retained here. Catalogue membership is not proof of validity or compatibility. Five entries currently fail capacity or directory-allocation checks and must remain excluded from a qualified runtime database pending independent correction.

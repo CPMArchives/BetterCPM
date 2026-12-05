@@ -15,6 +15,8 @@ The [maintained platforms and qualification matrix](platform/SUPPORT-1.3.md) cov
 
 ## Supporting publications
 
+- Cross-platform storage engineering: [correctness requirements and qualification cases](engineering/Storage-Correctness.md), with the [5 December 2026 port audit](engineering/Storage-Correctness-Audit-2026-12-05.md). Applies to logical addressing, deblocking, cache lifecycle and storage transitions on all platforms.
+
 - Installation: [patched cpmsim](platform/CPMSIM-INSTALLATION.md), [Model 4/trs80gp](platform/MODEL4-INSTALLATION.md), [Model II/trs80gp](platform/MODEL2-INSTALLATION.md), [named System-binding walkthrough](platform/MODEL4-SHIPPED-INSTALLATION.txt).
 - Building: [Source Build and Reconstruction Guide](SOURCE-BUILD.md), [System Disk construction](releases/DISTRIBUTION-BUILD.md), [native build material](programmers/BUILD-DISK.md).
 - Release: [1.3 release notes](releases/RELEASE-NOTES-1.3.md), [TCAP 2.0 ABI](engineering/TCAP-Direct-ABI.md), [VER disposition](releases/1.1-VER-DISPOSITION.md), [delivered inventory](releases/DISTRIBUTION-MANIFEST.md), and historical [1.0 errata](releases/1.0-ERRATA.md).
