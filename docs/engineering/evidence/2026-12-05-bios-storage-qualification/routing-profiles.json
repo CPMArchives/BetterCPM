@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "scope": "Execute canonical BIOS input routing for every port flag and every IOBYTE.\n\nConsole endpoints are controlled stubs. The production routing instructions,\nconditional assembly, parity mask and public entry vectors execute unchanged.\n",
+  "profiles": [
+    {
+      "port": "model4",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    },
+    {
+      "port": "cpmsim",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    },
+    {
+      "port": "model2",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "bda78e2af57d79ead0ef1ee9078768113a3774e34906586a6904d459d18de360"
+    },
+    {
+      "port": "altair",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    },
+    {
+      "port": "cromemco",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    },
+    {
+      "port": "imsai",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "bcc42eb4962affa8b3c7da7e95707894a666a4e9740a5766de3fe34913411ab2"
+    },
+    {
+      "port": "kaypro",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    },
+    {
+      "port": "romwbw",
+      "input_cases": 512,
+      "status": "PASS",
+      "binary_sha256": "935d79b307ecd98d496ceb96374e3f7e5fc3d4a134c023de1f11b31490f6e2e2"
+    }
+  ],
+  "production_bytes": 756,
+  "production_limit": 757,
+  "oversize_rejected": true,
+  "source_sha256": "f666136e01c5fa6b5e0b4ae72ced5b156a62d3a1c112083b727cadb52ddab2ad",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc"
+}

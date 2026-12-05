@@ -1,0 +1,8 @@
+{
+  "status": "BLOCKED",
+  "command": "python3 tools/test_disk_config.py",
+  "observation": "trs80gp terminated by SIGABRT before guest qualification",
+  "preflight": "trs80gp_launch.launch_services_lookup()",
+  "launchservices_result": 1100,
+  "meaning": "BOOTSTRAP_NOT_PRIVILEGED"
+}

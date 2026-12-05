@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "scope": "ABI-5 formatting through logical-to-physical binding",
+  "command": [
+    "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+    "-z",
+    "-R",
+    "-M1",
+    "-f0",
+    "-r",
+    "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+    "-c",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-format/system.conf",
+    "-d",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-format/disks"
+  ],
+  "simulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+  "candidate_sha256": "5ba3ac436a275853faf6babc3c4eaf7205e11008569ca3d7382f8b7e290aec7b",
+  "transcript_sha256": "f4dcb5a66c7d425aa014dec33600f03f9254062c7d3f8a82e99dcbacf94f03a0",
+  "images": [
+    {
+      "physical_drive": "A",
+      "before_sha256": "2c3fb1824c99ad8135a94bb87dafa046dfb180a5092cc02fd91fc9fbf42fc68b",
+      "after_sha256": "2c3fb1824c99ad8135a94bb87dafa046dfb180a5092cc02fd91fc9fbf42fc68b",
+      "expected_sha256": "2c3fb1824c99ad8135a94bb87dafa046dfb180a5092cc02fd91fc9fbf42fc68b",
+      "whole_image_matches": true
+    },
+    {
+      "physical_drive": "B",
+      "before_sha256": "78d09cb422dfa36cc0f934e0c135a8391952877adf3cd00eb1b725722ad0fe76",
+      "after_sha256": "7b242dddd483824c39d1974f361a8e64f975c01a5df14d10df1ed52cf7427a12",
+      "expected_sha256": "7b242dddd483824c39d1974f361a8e64f975c01a5df14d10df1ed52cf7427a12",
+      "whole_image_matches": true
+    },
+    {
+      "physical_drive": "C",
+      "before_sha256": "78d09cb422dfa36cc0f934e0c135a8391952877adf3cd00eb1b725722ad0fe76",
+      "after_sha256": "c877120e7e13de4c1610639501b71fb397d969028c387f84b31123568e0488c3",
+      "expected_sha256": "c877120e7e13de4c1610639501b71fb397d969028c387f84b31123568e0488c3",
+      "whole_image_matches": true
+    },
+    {
+      "physical_drive": "D",
+      "before_sha256": "78d09cb422dfa36cc0f934e0c135a8391952877adf3cd00eb1b725722ad0fe76",
+      "after_sha256": "78d09cb422dfa36cc0f934e0c135a8391952877adf3cd00eb1b725722ad0fe76",
+      "expected_sha256": "78d09cb422dfa36cc0f934e0c135a8391952877adf3cd00eb1b725722ad0fe76",
+      "whole_image_matches": true
+    }
+  ],
+  "checks": [
+    "invalid final sector leaves all 26 sectors unwritten",
+    "physical A protected through logical B alias",
+    "unsupported side rejected",
+    "stream DMA wrap rejected",
+    "all 26 payloads preserved from reverse-order sector headers (not replaced with E5)",
+    "exact target cylinder and assigned physical drive",
+    "whole-image comparisons on A-D",
+    "shared DUP formats and verifies all 77 tracks using its real FM stream"
+  ]
+}

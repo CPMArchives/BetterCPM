@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "scope": "Execute SQ cases on the assembled shared BIOS and production disk mapper.\n\nOnly physical sector READ/WRITE vectors are replaced by controlled host devices.\nThis qualifies record/mapping behavior, not WD timing, firmware or power safety.\nRun after build_bdos.py, build_fileloader.py and build_system.py.\n",
+  "checks": [
+    {
+      "case": "SQ-01 HOME followed by READ, A-D, sector and DMA retained",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-04/SQ-16 all subrecords, A-D, boundary tracks, sides, IDs, write types",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-05 failed prerequisite read suppresses write and preserves DMA",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-06 failed writes propagate; explicit retry succeeds",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-08 sequential BIOS alias reads see completed writes",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-10/SQ-11 direct BIOS rereads replaced/external data; no persistent cache",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-14 flat-RAM DMA crosses 8000h with canaries intact",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-15 invalid track/record rejected before physical I/O; invalid SELDSK",
+      "physical_bytes": 128,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-01 HOME followed by READ, A-D, sector and DMA retained",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-04/SQ-16 all subrecords, A-D, boundary tracks, sides, IDs, write types",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-05 failed prerequisite read suppresses write and preserves DMA",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-06 failed writes propagate; explicit retry succeeds",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-08 sequential BIOS alias reads see completed writes",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-10/SQ-11 direct BIOS rereads replaced/external data; no persistent cache",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-14 flat-RAM DMA crosses 8000h with canaries intact",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-15 invalid track/record rejected before physical I/O; invalid SELDSK",
+      "physical_bytes": 256,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-01 HOME followed by READ, A-D, sector and DMA retained",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-04/SQ-16 all subrecords, A-D, boundary tracks, sides, IDs, write types",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-05 failed prerequisite read suppresses write and preserves DMA",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-06 failed writes propagate; explicit retry succeeds",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-08 sequential BIOS alias reads see completed writes",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-10/SQ-11 direct BIOS rereads replaced/external data; no persistent cache",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-14 flat-RAM DMA crosses 8000h with canaries intact",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-15 invalid track/record rejected before physical I/O; invalid SELDSK",
+      "physical_bytes": 512,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-01 HOME followed by READ, A-D, sector and DMA retained",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-04/SQ-16 all subrecords, A-D, boundary tracks, sides, IDs, write types",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-05 failed prerequisite read suppresses write and preserves DMA",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-06 failed writes propagate; explicit retry succeeds",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-08 sequential BIOS alias reads see completed writes",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-10/SQ-11 direct BIOS rereads replaced/external data; no persistent cache",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-14 flat-RAM DMA crosses 8000h with canaries intact",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    },
+    {
+      "case": "SQ-15 invalid track/record rejected before physical I/O; invalid SELDSK",
+      "physical_bytes": 1024,
+      "status": "PASS"
+    }
+  ],
+  "inputs": {
+    "build/bios/bios.bin": "fa2ec6039a6b865b4edd7363d5c09ef472eefcc9c66b4f693d7103c20ff44b13",
+    "build/bios/bios.lst": "b8e5261218fca5877e1a5091e8f7db2eb03bea77416d233bc4c25ac5359f515f",
+    "build/system/disk.bin": "7659a7df978637ff0115ba92435ddd2e7ce21416527b42cea5c1404712177296",
+    "build/system/tables.bin": "a2e09e0f789f061c44504aa7fe248ca47c0a35219c648d440e175ac25b0c6354",
+    "tools/test_storage_correctness.py": "9686cef1f6e6f50f8d4e8287314fdb93bfa83f47c91bda106949cf848e2dd1d4"
+  },
+  "limits": [
+    "controlled physical devices; no controller timing or physical hardware",
+    "shared Model 4 record path and common mapper, not all platform adapters",
+    "no full BDOS media-change, format or warm-boot qualification",
+    "flat DMA case is not RomWBW bank-switch qualification"
+  ]
+}
