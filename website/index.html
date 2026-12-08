@@ -34,12 +34,17 @@
 @media(max-width:500px){.platform-band{padding-top:18px}.platform-controls p{font-size:10px;letter-spacing:.06em}.platform-group{gap:24px;padding-inline:12px}.platform-band + .hero{padding-top:32px}}
 @media(prefers-reduced-motion:reduce){.platform-track{animation:none;width:100%}.platform-group{width:100%;flex-wrap:wrap;justify-content:center;gap:18px;padding:8px 0}.platform-group[aria-hidden="true"]{display:none}.platform-marquee{mask-image:none;-webkit-mask-image:none}.platform-controls{justify-content:center}.platform-pause{display:none}}
 
-/* Optional paper palette; the dark terminal remains a deliberate system-console panel. */
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f1e8;--panel:#fffdf7;--line:#d8d2c3;--green:#315f3b;--amber:#965d20;--text:#202820;--muted:#606a60}
-:root[data-theme="light"] .strip{background:#eae8dc}
-:root[data-theme="light"] .platform-logo img{filter:brightness(0) saturate(100%) invert(28%) sepia(16%) saturate(1210%) hue-rotate(79deg) brightness(92%) contrast(88%)}
+/* HUMONGOUS Archives light palette, shared across both project sites. */
+:root[data-theme="light"]{color-scheme:light;--bg:#bfd3b6;--panel:#a8c3b0;--line:#7c9d80;--green:#204a32;--amber:#78451d;--text:#203527;--muted:#3c5141}
+:root[data-theme="light"] .primary{background:var(--green);color:#edf3df;border-color:var(--green)}
+:root[data-theme="light"] .terminal{background:#90b39e;border-color:#648b71;box-shadow:0 14px 40px #25342818}
+:root[data-theme="light"] .termbar{background:#779c87;border-bottom-color:#648b71;color:#203e2c}
+:root[data-theme="light"] .dim{color:#34533e}
+:root[data-theme="light"] .cursor{background:var(--green);color:var(--bg)}
+:root[data-theme="light"] .termnote{color:var(--muted)}
+:root[data-theme="light"] .strip{background:#9ab99e}
+:root[data-theme="light"] .platform-logo img{filter:brightness(0) saturate(100%) invert(23%) sepia(16%) saturate(1210%) hue-rotate(79deg) brightness(82%) contrast(96%)}
 :root[data-theme="light"] .platform-pause{color:var(--muted)}
-:root[data-theme="light"] .primary{background:#315f3b;color:#fffdf7;border-color:#315f3b}
 .theme-toggle{appearance:none;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--text);cursor:pointer;padding:8px 11px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
 .theme-toggle:hover{border-color:var(--green);color:var(--green)}
 .theme-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
