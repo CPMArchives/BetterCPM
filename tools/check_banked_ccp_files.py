@@ -89,7 +89,8 @@ def prepare(work, args, layout, item, linked, split, *, profile=None):
     ly, ccp, labels, bdos, ub = linked
     disk, params, sizes, end = fs.prepare(work, args, layout, item, args.fmt, fs.BANKED_STACK,
                                           stage=STAGE, sector=SECTOR,
-                                          bios_source=profile.bios() if profile else None)
+                                          bios_source=profile.bios() if profile else None,
+                                          default_b=profile is not None)
     check(0x800+sizes['mapper'] <= SECTOR and SECTOR+1024 <= 0x1000, 'physical buffer')
     check(0x4600+sizes['files'] <= ly['LY_FILE'] and STAGE+len(item.raw) <= COMMAND, 'private slots')
     check(labels['CCP_ENTRY'] == COMMAND and len(ccp) <= 0x4000-COMMAND, 'CCP placement')

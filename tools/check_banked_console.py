@@ -14,6 +14,7 @@ import tempfile
 import time
 import tty
 
+import banked_console_apps as apps
 import check_banked_ccp as launch
 import check_banked_ccp_files as commands
 import check_banked_files as fs
@@ -70,8 +71,16 @@ class Interactive:
             check(src.count(marker) == 1, 'diagnostic drift')
             src = src.replace(marker, '')
         src = replace(src, 'OVERSIZE:', 'BADCOM:', "OVERSIZE: LD A,'O'\n        JP CMDERROR")
-        src = src.replace('        CP 25\n        JP Z,UB_ENTRY', '''        CP 9
+        src = src.replace('        CP 25\n        JP Z,UB_ENTRY', '''        CP 1
+        JP Z,UB_ENTRY
+        CP 6
+        JP Z,UB_ENTRY
+        CP 9
         JP Z,04C0CH
+        CP 10
+        JP Z,04C18H
+        CP 11
+        JP Z,UB_ENTRY
         CP 25
         JP Z,UB_ENTRY''')
         src = replace(src, 'CONSOLE:', '; A damaged candidate', 'CONSOLE: JP UB_ENTRY')
@@ -89,6 +98,11 @@ IOABORT: JP 04C0FH''')
         src = src.replace('LOAD:   LD SP,07400H', '''LOAD:   LD SP,07400H
         LD HL,0FFFFH
         LD (COMCRC),HL''')
+        # A nonlocal abort from the application must revoke its grants
+        # through warm boot. CLEAN reinstates the editor's cancel vector.
+        src = src.replace('COMTRANSFER:', '''COMTRANSFER:
+        LD HL,WARM
+        LD (1),HL''')
         return src.replace('COPYREC:\n', 'COPYREC:\n        CALL 04C12H\n')
 
 
@@ -149,9 +163,12 @@ def build(work, args, layout, item, linked, split):
     source = equates(**links)+(DATA/'console.mac').read_text()
     support, labels = assemble(work, args.assembler, 'console', source, CONSOLE)
     check(ly['LY_BUF']+RECORD <= CONSOLE, 'console overlaps loader buffer')
-    commands.put(disk, CONSOLE, support, 0x5000)
-    sizes.update(console=len(support), pds=len(code), calls=21)
-    for i, name in enumerate(('STARTCCP', 'AGAIN', 'PRIVATE', 'LOGIN', 'USERPRINT', 'CANCEL', 'CHECKSUM', 'REFUSED')):
+    check(labels['LINEBUF']+257 <= 0x5000, 'private input workspace')
+    commands.put(disk, CONSOLE, support, labels['LINEBUF'])
+    sizes.update(console=len(support), input_buffer=257, pds=len(code), calls=21)
+    entries = ('STARTCCP', 'AGAIN', 'PRIVATE', 'LOGIN', 'USERPRINT',
+               'CANCEL', 'CHECKSUM', 'REFUSED', 'USERLINE')
+    for i, name in enumerate(entries):
         check(support[i*3:i*3+3] == launch.jump(labels[name]), 'console entry drift')
     struct.pack_into('<HHHBBH', disk, p['RECORDS']-RECORD, 0, 0, fs.position(end-p['PROVCOUNT']), 0, 1, 0)
     first, _ = fs.boot.build(work, args, 'first.mac', 0, CORELEN=commands.CORELEN,
@@ -164,7 +181,7 @@ def build(work, args, layout, item, linked, split):
 def media(work, args, split, case):
     # Keep the state-dependent diagnostic pair off the hands-on disk.
     com, warm, fault = b'', None, 'missing'
-    if case != 'demo':
+    if case in ('gap', 'service'):
         fault = 'gap' if case == 'gap' else 'initializer'
         clients = [commands.client(work, args, second, split, 496, True, 'JP 0', None, False)
                    for second in (False, True)]
@@ -184,6 +201,8 @@ def media(work, args, split, case):
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),
              (7, b'XL      COM', 65, big+bytes(RECORD))]
+    if case in ('demo', 'applications'):
+        extra.extend(apps.programs(work, args, case == 'applications'))
     _, raw = fs.media(work, args.fmt, com, fault, None, warm=warm, extra=extra)
     return raw
 
@@ -205,7 +224,7 @@ def prompt(user=31):
     return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
 
 
-def exercise(proc, master, case):
+def exercise(proc, master, case, banked):
     """Wait for the editor's complete redraw before sending the next keys."""
     transcript = bytearray()
     steps = []
@@ -234,13 +253,20 @@ def exercise(proc, master, case):
         transcript.extend(buff)
         if keys:
             steps.append(keys.decode('ascii'))
+        return bytes(buff)
 
     def line(keys, reply=b'', user=31):
         exchange(keys+b'\r', b' \r\n'+reply+prompt(user))
 
-    exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
-                  b'Try HELLO, BIG or EXIT.\r\n'+prompt())
-    if case == 'service':
+    if banked:
+        exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
+                      b'Try HELLO, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.\r\n'+prompt())
+    else:
+        exchange(b'', b'\r\nA0> \rA0> _ \rA0> ')
+    comparison = None
+    if case == 'applications':
+        comparison = apps.exercise(exchange, prompt(0), banked)
+    elif case == 'service':
         first = b'b0:probe b:one.txt two.dat'
         line(first, b'TDL1HR2')
         exchange(b'\x0b', b'\rB31> '+first+b'_ \rB31> '+first)
@@ -264,7 +290,7 @@ def exercise(proc, master, case):
         line(b'big', b'62 KiB COM passed\r\n')
     exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
     check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
-    return steps, digest(transcript)
+    return steps, digest(transcript), comparison
 
 
 def trial(work, args, disk, split, case):
@@ -278,7 +304,7 @@ def trial(work, args, disk, split, case):
         with subprocess.Popen([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
                               stdin=slave, stdout=slave, stderr=slave) as proc:
             try:
-                keys, trace = exercise(proc, master, case)
+                keys, trace, comparison = exercise(proc, master, case, bool(split))
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -297,7 +323,8 @@ def trial(work, args, disk, split, case):
         (out/'diskdefs').write_text(fs.diskdefs(args.fmt))
         (out/'drivea.dsk').write_bytes(disk)
         (out/'driveb.dsk').write_bytes(before)
-    return dict(split=f'{split:04X}', case=case, keys=keys, transcript_sha256=trace,
+    return dict(split=f'{split:04X}' if split else 'Standard', case=case, keys=keys,
+                transcript_sha256=trace, **({'comparison_sha256': comparison} if comparison else {}),
                 boot_sha256=digest(disk), before_sha256=digest(before), after_sha256=digest(after),
                 changed_bytes=sum(x != y for x, y in zip(before, after)))
 
@@ -347,17 +374,24 @@ def main():
         check(digest(layout.common) == filesystem['gateway_template_sha256'],
               'gateway drift')
         check(digest(linked[1]) == baseline['ccp_sha256'], 'CCP drift')
+        control = trial(work, args, apps.standard(work, args), 0, 'applications')
         runs = []
+        cases = ('service', 'gap', 'demo', 'applications')
         for split in (0xc000, 0x8000):
             disk, sizes = build(work, args, layout, item, linked, split)
-            for case in ('service', 'gap', 'demo'):
-                runs.append(trial(work, args, disk, split, case))
-    for left, right in zip(runs[:3], runs[3:]):
+            for case in cases:
+                result = trial(work, args, disk, split, case)
+                if case == 'applications':
+                    check(control['before_sha256'] == result['before_sha256'], 'different application disks')
+                    check(control['comparison_sha256'] == result['comparison_sha256'],
+                          'application output differs from Standard')
+                runs.append(result)
+    for left, right in zip(runs[:len(cases)], runs[len(cases):]):
         check(left['case'] == right['case'] and left['transcript_sha256'] == right['transcript_sha256'],
               'console behavior differs between splits')
     if args.export:
         launcher(args)
-    paths = [Path(__file__).resolve(), *proofs, DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac',
+    paths = [Path(__file__).resolve(), *proofs, *apps.SOURCES, DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac',
              fs.PLATFORM/'biosplat.inc', fs.BIOS, SYSTEM/'pds-worker.mac', SYSTEM/'mcl-worker.inc',
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
     print(json.dumps(dict(scope='Interactive CCP, history and CCS commands, cpmsim polling',
@@ -366,7 +400,7 @@ def main():
                           common_bytes=len(layout.common)+launch.STACK,
                           free_common=65536-layout.sym['BOUND']-launch.STACK,
                           simulator_sha256=baseline['simulator_sha256'],
-                          assembler_sha256=baseline['assembler_sha256'], runs=runs), indent=2))
+                          assembler_sha256=baseline['assembler_sha256'], control=control, runs=runs), indent=2))
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@
         JP CANCEL
         JP CHECKSUM
         JP REFUSED
+        JP USERLINE
 STARTCCP:
         LD A,041H                  ; CRT console and list
         LD (3),A
@@ -44,7 +45,7 @@ STARTCCP:
         CALL UB_ENTRY
         JP CCP_ENTRY
 BANNER: DB 'BetterCP/M Banked 1.0   cpmsim console trial',13,10
-        DB 'Try HELLO, BIG or EXIT.',13,10,'$'
+        DB 'Try HELLO, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.',13,10,'$'
 CANCEL: LD SP,07400H
         LD A,1
         LD (STATE),A
@@ -59,7 +60,9 @@ AGAIN:  LD SP,07400H
         ; the fixups twice. The empty CPX profile has no callbacks.
         LD SP,CCP_STKTOP
         JP CCP_BOOTCMD
-CLEAN:  XOR A
+CLEAN:  LD HL,CANCEL
+        LD (1),HL
+        XOR A
         LD (0048H),A
         LD (LY_LERR),A
         LD HL,0080H
@@ -146,4 +149,66 @@ REFUSED:
 REPORT: LD C,9
         CALL UB_ENTRY
         JP CANCEL
+
+; Function 10. Validate the whole advertised capacity before waiting for
+; a key. Private BDOS owns the edit buffer until it returns normally.
+LINEBUF EQU 05000H-257
+USERLINE:
+        LD (LINEADDR),DE
+        EX DE,HL
+        LD C,1
+        CALL GET
+        OR A
+        JR NZ,LINEBAD
+        LD HL,GATE-2
+        LD DE,(LINEADDR)
+        OR A
+        SBC HL,DE
+        JR C,LINEBAD
+        LD A,(WINDOW)
+        LD (LINEBUF),A
+        LD E,A
+        LD D,0
+        SBC HL,DE
+        JR C,LINEBAD
+        LD DE,LINEBUF
+        LD C,10
+        CALL UB_ENTRY
+        ; Publish only the count and returned text. The largest result
+        ; is 256 bytes, exactly two passes through the 128-byte window.
+        LD HL,LINEBUF+1
+        LD A,(HL)
+        CP 128
+        JR C,LASTPART
+        LD C,128
+        CALL LINEPUT
+        LD HL,(LINEADDR)
+        LD DE,128
+        ADD HL,DE
+        LD (LINEADDR),HL
+        LD HL,LINEBUF+129
+        LD A,(LINEBUF+1)
+        SUB 128
+LASTPART:
+        INC A
+        LD C,A
+        CALL LINEPUT
+        XOR A
+        JP PRINTRET
+LINEPUT:
+        LD B,0
+        PUSH BC
+        LD DE,WINDOW
+        LDIR
+        POP BC
+        LD HL,(LINEADDR)
+        INC HL                    ; skip the maximum byte
+        CALL PUT
+        OR A
+        JP NZ,FAIL                ; preflight guarantees a valid span
+        RET
+LINEBAD:
+        LD A,0FFH
+        JP PRINTRET
+LINEADDR: DW 0
         END

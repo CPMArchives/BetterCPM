@@ -1046,8 +1046,9 @@ reconciliation gate precede the corresponding implementation program.
   Review the [shared CCP launch and warm return trial](docs/engineering/2.0-CCP-LAUNCH.md).
   Review the [combined two-command disk trial](docs/engineering/2.0-CCP-FILES.md).
   Review the [interactive console and history trial](docs/engineering/2.0-CONSOLE.md).
-  Compare public console Functions 1, 6, 10 and 11 with Standard and
-  run an unmodified utility. Preserve the 62 KiB transfer, history,
+  Review the [application input and DRI DUMP tests](docs/engineering/2.0-CONSOLE.md#application-input-and-compatibility).
+  Compare directory search Functions 17 and 18 with Standard and run a
+  directory utility. Preserve the 62 KiB transfer, console, history,
   allocation and recovery checks. Keep the production TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR

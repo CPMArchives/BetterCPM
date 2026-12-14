@@ -100,7 +100,7 @@ def unified(work, args, base, bios, system, stack=STOCK_STACK):
 
 
 def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
-            stage=STAGE, sector=0x2400, bios_source=None):
+            stage=STAGE, sector=0x2400, bios_source=None, default_b=False):
     old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
@@ -129,8 +129,8 @@ def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
     params['STACKLEN'] = stack
     private = bytearray(bdos)
     private[ub['UB_STACK']-0x6000:ub['UB_STKTOP']-0x6000] = b'\x5a'*stack
-    prefix = equates(UB_ENTRY=ub['UB_ENTRY'], **{k: params[k] for k in
-                     ('WINDOW', 'GATE', 'GET', 'PUT', 'RECORDS')})
+    prefix = equates(UB_ENTRY=ub['UB_ENTRY'], UB_DRIVE=ub['UB_DRIVE'], DEFAULT_B=int(default_b),
+                     **{k: params[k] for k in ('WINDOW', 'GATE', 'GET', 'PUT', 'RECORDS')})
     files, fs = assemble(work, args.assembler, 'files', prefix+(DATA/'files.mac').read_text(), 0x4600)
     params.update(UB_STACK=ub['UB_STACK'], **{k: fs[k] for k in ('FILESIZE', 'LOADFILE', 'FSBDOS', 'RESETDMA')})
     links = equates(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=tables, LY_BUF=sector,

@@ -82,8 +82,8 @@ MORE:   LD DE,PROBE
         JP NC,BADFILE
         RET
 
-; Admit only explicit drive B. Copy exactly the FCB span in use and
-; validate both spans before a call can mutate filesystem state.
+; Admit only B. The interactive shell also allows default B. Copy
+; exactly the FCB span in use. Validate both spans before a mutation.
 FSBDOS: LD (FUNC),A
         CP 26
         JP Z,SETDMA
@@ -114,6 +114,13 @@ FETCH:  LD A,C
         OR A
         JP NZ,INVALID
         LD A,(WINDOW)
+        IF DEFAULT_B EQ 1
+        OR A
+        JR NZ,EXPLICIT
+        LD A,(UB_DRIVE)
+        INC A                       ; zero-based BDOS to FCB numbering
+EXPLICIT:
+        ENDIF
         CP 2
         JP NZ,INVALID
         LD HL,WINDOW
