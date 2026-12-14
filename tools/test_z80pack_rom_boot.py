@@ -12,6 +12,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from build_z80pack_rom_boot import intel_hex
+from test_cpmsim_rom_guard import ROM_START
 from system_layout import LAYOUT
 from fdf_format import select_fdf
 from startup_record import build as startup_record
@@ -52,6 +54,13 @@ def main() -> None:
     parser.add_argument("--stack-report", type=Path)
     args = parser.parse_args()
     image = args.image_dir.resolve()
+    _, boot_hex = verified_boot(image)
+    qualify(image, args.simulator.expanduser().resolve(), boot_hex,
+            args.rom_start, args.stack_report)
+
+
+def verified_boot(image: Path) -> tuple[dict, bytes]:
+    """Bind cpmsim's exact launch bytes, including its start record, to the ROM."""
     manifest = json.loads(
         (image / "rom/rom-boot.json").read_text(encoding="ascii"))
     if (manifest["boot_integrated"] is not True or
@@ -62,6 +71,21 @@ def main() -> None:
             manifest["ccp_external_reference_count"] != 89 or
             manifest["spare_bytes"] != 448):
         raise AssertionError("accepted ROM boot layout changed")
+    payload = (image / "rom/rom-boot.bin").read_bytes()
+    base = int(ROM_START, 16)
+    if (manifest["base"] != base or manifest["end"] != 0x10000 or
+            manifest["bytes"] != len(payload) or base + len(payload) != 0x10000):
+        raise AssertionError("ROM boot payload does not span the protected region")
+    if hashlib.sha256(payload).hexdigest() != manifest["sha256"]:
+        raise AssertionError("ROM boot payload does not match its manifest")
+    boot_hex = (image / "rom/rom-boot.hex").read_bytes()
+    if boot_hex != intel_hex(payload, base, manifest["entry"]):
+        raise AssertionError("ROM boot HEX does not match the verified payload and entry")
+    return manifest, boot_hex
+
+
+def qualify(image: Path, simulator: Path, boot_hex: bytes,
+            rom_start: str | None, stack_report: Path | None) -> None:
     config_report = json.loads(
         (image / "rom/rom-config.json").read_text(encoding="ascii"))
     config_image = (image / "rom/rom-config.bin").read_bytes()
@@ -200,11 +224,12 @@ exit [lindex [wait] 3]
 '''
         test = work / "test.exp"
         test.write_text(script, encoding="ascii")
-        simulator = args.simulator.expanduser().resolve()
+        launch = work / "rom-boot.hex"
+        launch.write_bytes(boot_hex)
         env = dict(os.environ)
         env["PATH"] = str(simulator.parent / "srctools") + os.pathsep + env["PATH"]
-        if args.rom_start:
-            env["CPMSIM_ROM_START"] = args.rom_start
+        if rom_start:
+            env["CPMSIM_ROM_START"] = rom_start
         else:
             env.pop("CPMSIM_ROM_START", None)
         results = {}
@@ -217,15 +242,15 @@ exit [lindex [wait] 3]
             report = work / (name+".txt")
             run = subprocess.run(
                 ["expect", str(test), str(simulator),
-                 str(image / "rom/rom-boot.hex"), str(disks), str(report),
-                 args.rom_start or "", name, owners, str(maximum)],
+                 str(launch), str(disks), str(report),
+                 rom_start or "", name, owners, str(maximum)],
                 cwd=work, env=env, text=True, stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT, timeout=90)
             if run.returncode:
                 detail = report.read_text(errors="replace")[-1800:] if report.exists() else run.stdout[-1800:]
                 raise AssertionError(f"ROM boot failed:\n{detail}")
-            if args.stack_report:
-                if not args.rom_start:
+            if stack_report:
+                if not rom_start:
                     raise AssertionError("stack measurement requires protected ROM mode")
                 transcript = report.read_text(errors="replace")
                 pattern = re.compile(
@@ -242,7 +267,7 @@ exit [lindex [wait] 3]
                     for match in pattern.finditer(transcript)
                 }
                 results[name] = dict(stacks=stacks, owners=lengths, maximum_com=maximum)
-                args.stack_report.write_text(json.dumps(
+                stack_report.write_text(json.dumps(
                     {"stacks": results["default"]["stacks"], "profiles": results},
                     indent=2, sort_keys=True) + "\n", encoding="ascii")
                 expected = {
@@ -261,7 +286,7 @@ exit [lindex [wait] 3]
                     if measured["used"] <= 0 or measured["margin"] < 8:
                         raise AssertionError(f"{label} stack lacks measured reserve: {measured}")
             print(f"PASS {name} PDS, {maximum} COM bytes, Function 182 before and after WARM")
-    protected = f" under enforced {args.rom_start}h protection" if args.rom_start else ""
+    protected = f" under enforced {rom_start}h protection" if rom_start else ""
     print("ROM cold entry verified" + protected + ": RAM initialized, relocated "
           "BIOS BOOT entered, relocated disk reloader reached A0>, DIR, "
           "transient execution, CPX load/list/reconstruction/unload, and "

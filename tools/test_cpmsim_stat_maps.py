@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fdf_format import select_fdf
 from system_layout import LAYOUT
-from test_z80pack_rom_boot import PROFILES, select_profile
+from test_z80pack_rom_boot import PROFILES, select_profile, verified_boot
 
 # Independent acceptance fixture. Pin the measured ROM link and its writable
 # reservations so a table-generation error cannot validate its own output.
@@ -118,7 +118,9 @@ def check_map(block, fixed, lengths, maximum, rsx, cpx):
         raise AssertionError(f"STAT MEM mismatch\n{block}\nExpected:\n" + "\n".join(expected))
 
 
-def qualify(image: Path, simulator: Path):
+def qualify(image: Path, simulator: Path, boot_hex: bytes | None = None):
+    if boot_hex is None:
+        _, boot_hex = verified_boot(image)
     fmt = json.loads((image / "boot-format.json").read_text())
     geometry = select_fdf(Path(fmt["fdf"]), fmt["format"])
     slots = geometry.raw_record_map()
@@ -138,14 +140,16 @@ def qualify(image: Path, simulator: Path):
         # Use the cpmrecv built with this simulator, as in the ROM boot probe.
         env["PATH"] = str(simulator.parent / "srctools") + os.pathsep + env["PATH"]
         env.pop("CPMSIM_ROM_START", None)
-        entry = ""
         if mode == "rom":
             env["CPMSIM_ROM_START"] = "DF00"
-            entry = str(image / "rom/rom-boot.hex")
         counts = []
         for choices, lengths, maximum in PROFILES:
             with tempfile.TemporaryDirectory(prefix="bettercpm-stat-") as tmp:
                 work = Path(tmp)
+                entry = ""
+                if mode == "rom":
+                    entry = "rom-boot.hex"
+                    (work / entry).write_bytes(boot_hex)
                 shutil.copytree(source, work / "disks", ignore=shutil.ignore_patterns("library"))
                 disk = work / "disks/drivea.dsk"
                 select_profile(disk, slots, choices)
