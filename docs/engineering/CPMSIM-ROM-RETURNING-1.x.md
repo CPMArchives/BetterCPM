@@ -8,7 +8,9 @@ per disk set** with zero reported failures or errors. The [controlled disk table
 and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
 covered nine more requirements. The [track and sector translation campaign](#track-offset-and-sector-translation)
 repeated those checks and added two more. The [DMA and transfer checks](#dma-transfers-and-write-types)
-brought the total to **287 of 430**. Release scope is unchanged.
+brought the total to 287. The [boot checks](#boot-wboot-and-gateway-reconstruction)
+reran the earlier groups and brought coverage to **290 of 430**.
+Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -379,8 +381,80 @@ The runner checks the preceding ledger hash before adding the three cases.
 The output retains the private disks, transcripts, raw BIOS traces,
 combined cards.tsv and rom-transfers.json.
 
+## BOOT, WBOOT and gateway reconstruction
+
+On 15 December 2026 the [boot runner](../../tools/run_validation_rom_boot.py)
+at `203955e5` verified 0464–0466 on the 332 KiB focused, 692 KiB focused
+and 692 KiB development sets. The [run record](evidence/2026-12-15-cpmsim-rom/rom-boot-contracts.json)
+includes the three rebuilt image identities, continuation records, CCP
+handoffs, disk hashes and trace hashes. The runner repeated all 11 returning
+groups and 14 earlier controlled cases per set on the new guest bytes.
+The combined ledger has **290 of 430 required passes** per set, comprising
+273 returning and 17 controlled passes. The remaining 140 include 78 skips
+and 62 cases without rows. The 28 profile requirements remain unassessed.
+
+### Why the first CCP instruction matters
+
+On the previous 332 KiB image, all three BIOSTEST selectors printed P.
+The [instruction observer](../../tools/cpmsim_boot_trace.h) caught a defect
+before the CCP could mask it. BOOT from B reached the CCP with the BDOS
+drive set to A, C still holding function number 0Eh and 0004h still holding
+01h. The A prompt alone could not establish the register contract.
+
+The [shared Standard gateway](../../src/system/gateway.mac) at `af013a7b`
+publishes the saved drive at 0004h and in C after Function 13. Drive A
+bypasses Function 14. For other drives UB_SELECT leaves the selected
+drive in C. The CCP still packs the user nibble on transient entry.
+The gateway fits its original allocation and preserves the system stack.
+The [ROM inventory](159%20ROM-RAM%20Ownership%20Inventory.md) accounts
+for the two absolute operands removed by relative branches. Any Banked
+integration should check its own CCP entry and page-zero handling.
+
+### Observed public state
+
+Each run installed the pinned BIOSTEST.COM on an empty private B disk.
+The runner invoked each selector twice, first to save BTBOOT.DAT and
+transfer control, then to verify the result. It checked the entire B
+image after each step, including the saved drive, pending selector,
+pass bits and gateway operands. A, C, D and all source disks stayed
+unchanged. The ordinary qualification build and the observed build
+agreed on disk contents, records and stack margins. The loader, system
+and BDOS retained 44, 20 and 12 bytes respectively in these sessions.
+
+| Case | Transfer from B | Evidence before CCP execution |
+| --- | --- | --- |
+| 0465 | Programmed WBOOT | C, BDOS drive and 0004h all held 01h. The prompt and next BIOSTEST launch were on B. |
+| 0466 | WBOOT through the saved operand | At WBOOT both JMP opcodes were 00h with operands intact. Both were C3h at CCP entry and at the next transient entry. |
+| 0464 | Programmed BOOT | C, BDOS drive and 0004h all held 00h, as at initial cold start. The runner required the A prompt before switching back to B to verify. |
+
+The observer followed the live CCP descriptor through JP (HL). At each
+handoff DMA was 0080h and IOBYTE was 95h. For these images 0000h jumped
+to F1ACh and 0005h jumped to the live TPA boundary at D501h, which
+jumped to BDOS at DF9Eh. These addresses describe the tested configuration.
+No BIOS vector or ROM byte was patched.
+
+### Repeat the boot checks
+
+Build all three sets at `203955e5` using the
+[development procedure](CPMSIM-ROM-COVERAGE-1.x.md#reproduction).
+Use the [pinned suite and simulator](#reproduction), the original
+qualification sources and environment.json, and a fresh output directory
+on a filesystem that enforces Unix write permissions. The runner repeats
+the earlier disk and DMA tests before launching the boot selectors.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"; do
+  python3 -B tools/test_z80pack_rom_xip.py --image-dir "$IMAGE" \
+    --simulator "$GUARD/z80pack/cpmsim/cpmsim" || exit 1
+done
+python3 -B tools/run_validation_rom_boot.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
 ## Next evidence
 
-Check cold entry, programmed warm restart and gateway reconstruction
-(0464–0466). Capture the public state at CCP entry and verify both page-zero
-gateways on the next transient launch. Keep console and device cases separate.
+0467 is outside scope. Check BIOS console status, console input and
+character output (0468–0470). Verify that polling preserves queued
+input and capture output at each logical device boundary.

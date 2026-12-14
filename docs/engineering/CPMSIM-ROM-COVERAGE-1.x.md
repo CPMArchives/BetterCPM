@@ -337,8 +337,10 @@ add seven distinct required cases. [Direct BIOS setup and drive selection](CPMSI
 add two more on all three sets. The [track and sector translation campaign](CPMSIM-ROM-RETURNING-1.x.md#track-offset-and-sector-translation)
 reran these checks on the corrected BDOS and added two cases. The
 [DMA and transfer checks](CPMSIM-ROM-RETURNING-1.x.md#dma-transfers-and-write-types)
-added three more. Protected coverage stands at **287 of 430** required
-cases. Profile requirements remain open.
+added three more. The [boot checks](CPMSIM-ROM-RETURNING-1.x.md#boot-wboot-and-gateway-reconstruction)
+repeated all preceding cases after the CCP drive handoff fix and added
+0464–0466. Protected coverage stands at **290 of 430** required cases.
+Profile requirements remain open.
 
 ## Reproduction
 
