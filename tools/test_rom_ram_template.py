@@ -29,11 +29,11 @@ def main() -> None:
         raise AssertionError("RAM initialization manifest differs from regenerated facts")
     if hashlib.sha256(actual).hexdigest() != manifest["sha256"]:
         raise AssertionError("RAM initialization hash does not describe the template")
-    if manifest["immutable_source_bytes"] != 5501:
+    if manifest["immutable_source_bytes"] != 5488:
         raise AssertionError("current immutable-source measurement changed")
-    if manifest["rom_used_before_initializer"] != 7913:
+    if manifest["rom_used_before_initializer"] != 7916:
         raise AssertionError("current pre-initializer ROM budget changed")
-    if manifest["rom_spare_before_initializer"] != 535:
+    if manifest["rom_spare_before_initializer"] != 532:
         raise AssertionError("current pre-initializer ROM headroom changed")
 
     for row in read_map():
@@ -44,21 +44,21 @@ def main() -> None:
         if any(actual[start:start + size]):
             raise AssertionError(f"{row['entry']} is not zero before cold initialization")
 
-    table = 0xD784 - RAM_BASE
+    table = 0xD794 - RAM_BASE
     for drive in range(4):
         record = table + drive * 80
         expected_words = (
-            0xD9ED,
-            0xD784 + drive * 80 + 17,
-            0xD784 + 448 + drive * 32,
-            0xD784 + 320,
+            0xD9FD,
+            0xD794 + drive * 80 + 17,
+            0xD794 + 448 + drive * 32,
+            0xD794 + 320,
         )
         actual_words = tuple(
             get_word(actual, record + offset) for offset in (8, 10, 12, 14))
         if actual_words != expected_words:
             raise AssertionError(
                 f"drive {drive} DPH pointers {actual_words!r}, expected {expected_words!r}")
-    header = actual[0xD644 - RAM_BASE:0xD647 - RAM_BASE]
+    header = actual[0xD650 - RAM_BASE:0xD653 - RAM_BASE]
     if header != b"BM\x01":
         raise AssertionError(f"live descriptor header is {header!r}, expected b'BM\\x01'")
     print(f"ROM RAM template verified: {len(actual)} bytes, 16 relocated DPH pointers, "

@@ -5,14 +5,14 @@ pds-directory	object	pds-directory	D5C4	D5CF	12	runtime	none	PD ABI 2 fixed owne
 gateway-entry-reserve	reserved	none	D5D0	D623	84	zero	none	stable system entry and future ROM trampolines
 system-stack	object	system-stack	D624	D643	32	zero	none	system reconstruction stack
 gateway-handoff-reserve	reserved	none	D644	D64F	12	zero	none	stable COM handoff and descriptor alignment
-descriptor-header	reserved	none	D650	D652	3	copy	D644	live descriptor magic and version copied from ROM template
+descriptor-header	reserved	none	D650	D652	3	copy	D650	live descriptor magic and version copied from ROM template
 extension-control-live	object	extension-control-live	D653	D663	17	copy	D653	live extension-control descriptor fields
 cpx-profile	object	cpx-profile	D664	D68C	41	copy	D664	persistent CPX reconstruction profile
 monitor-binding	object	z80pack-monitor-binding	D68D	D68E	2	zero	none	BIOS-owned monitor target initialized by cold BOOT
 com-read-result	object	com-read-result	D68F	D68F	1	zero	none	protected loader result for CCP reentry
 numeric-path	object	numeric-path	D690	D69C	13	zero	none	live numeric command search policy
 gateway-tail-reserve	reserved	none	D69D	D6C7	43	zero	none	fixed gateway growth and ROM-entry trampolines
-bdos-live-state	object	bdos-live-state	D6C8	D70A	67	copy	E3C6	BDOS persistent and call-local state
+bdos-live-state	object	bdos-live-state	D6C8	D70A	67	copy	E3BF	BDOS persistent and call-local state
 bdos-stack	object	bdos-stack	D70B	D732	40	zero	none	private BDOS stack
 extension-live-state	object	extension-live-state	D733	D737	5	zero	none	extension dispatcher call state
 rsx-call-target	object	rsx-call-target	D738	D739	2	runtime	none	cold-fixed RAM call/stack operand; future ROM writable trampoline
@@ -20,7 +20,7 @@ rsx-service-target	object	rsx-service-target	D73A	D73B	2	runtime	none	cold-fixed
 rsx-stack-target	object	rsx-stack-target	D73C	D73D	2	runtime	none	cold-fixed RAM call/stack operand; future ROM writable trampoline
 physical-drive-profiles	object	z80pack-physical-drive-profiles	D73E	D755	24	copy	E951	live z80pack physical-drive profiles
 disk-session-state	object	z80pack-disk-session-state	D756	D763	14	copy	E969	z80pack disk transfer state
-bios-disk-state	object	z80pack-bios-disk-state	D764	D76F	12	copy	EB64	BIOS logical and physical disk state
+bios-disk-state	object	z80pack-bios-disk-state	D764	D76F	12	copy	EB63	BIOS logical and physical disk state
 file-stream-fcb	object	file-stream-fcb	D770	D793	36	zero	none	protected carrier-stream FCB
 live-disk-tables	object	z80pack-live-disk-tables	D794	D9D3	576	copy-fixup	ED17	live DPH bindings, ALV and CSV records
 rsx-profile	object	rsx-profile	D9D4	D9FC	41	zero	none	active RSX reconstruction profile

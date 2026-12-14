@@ -8,20 +8,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from build_rom_pack import component_inputs, immutable_fragments, mutable_ranges
 from system_layout import LAYOUT
 
 ROOT = Path(__file__).resolve().parents[1]
 RAM_MAP = ROOT / "metadata/rom-profile-ram-z80pack.tsv"
 RAM_BASE = LAYOUT["TPA"]
-MUTABLE_COMPONENT_BYTES = {
-    "gateway.bin": 90,
-    "bdos.bin": 123,
-    "extensions.bin": 5,
-    "disk.bin": 38,
-    "bios.bin": 14,
-    "fileloader.bin": 36,
-    "tables.bin": 576,
-}
 
 
 def read_map() -> list[dict[str, str]]:
@@ -29,44 +21,28 @@ def read_map() -> list[dict[str, str]]:
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
-def current_image(z80pack_build: Path) -> bytearray:
+def current_image(z80pack_build: Path) -> tuple[bytearray, int]:
+    """Measure the same mutable ranges the ROM packer removes from each input."""
     image = bytearray(LAYOUT["RAM_END"] - RAM_BASE)
-    parts = (
-        (LAYOUT["SYSTEM"], z80pack_build / "gateway.bin"),
-        (LAYOUT["BDOS"], ROOT / "build/bdos/bdos.bin"),
-        (LAYOUT["EXTENSIONS"], z80pack_build / "extensions.bin"),
-        (LAYOUT["DISK"], z80pack_build / "disk.bin"),
-        (LAYOUT["BIOS"], z80pack_build / "bios.bin"),
-        (LAYOUT["FILE"], ROOT / "build/system/fileloader.bin"),
-        (LAYOUT["TABLES"], z80pack_build / "tables.bin"),
-    )
-    for address, path in parts:
+    mutable = mutable_ranges()
+    immutable_bytes = 0
+    for _, address, path in component_inputs(z80pack_build):
         data = path.read_bytes()
         offset = address - RAM_BASE
         image[offset:offset + len(data)] = data
-    return image
-
-
-def component_paths(z80pack_build: Path) -> tuple[Path, ...]:
-    return (
-        z80pack_build / "gateway.bin",
-        ROOT / "build/bdos/bdos.bin",
-        z80pack_build / "extensions.bin",
-        z80pack_build / "disk.bin",
-        z80pack_build / "bios.bin",
-        ROOT / "build/system/fileloader.bin",
-        z80pack_build / "tables.bin",
-    )
+        fragments, _ = immutable_fragments(address, data, mutable)
+        immutable_bytes += sum(len(fragment) for _, fragment in fragments)
+    return image, immutable_bytes
 
 
 def put_word(data: bytearray, offset: int, value: int) -> None:
     data[offset:offset + 2] = bytes((value & 0xFF, value >> 8))
 
 
-def fix_disk_table_pointers(template: bytearray, target: int) -> list[dict[str, int]]:
+def fix_disk_table_pointers(template: bytearray, target: int,
+                            directory: int) -> list[dict[str, int]]:
     """Relocate the four live DPH pointer quartets inside their 576-byte object."""
     table = target - RAM_BASE
-    directory = 0xD9ED
     alv = target + 320
     csv_base = target + 448
     fixups = []
@@ -88,7 +64,9 @@ def build(z80pack_build: Path) -> tuple[bytes, dict[str, object]]:
     rows = read_map()
     end = max(int(row["ram_end"], 16) for row in rows) + 1
     template = bytearray(end - RAM_BASE)
-    current = current_image(z80pack_build)
+    current, immutable_source_bytes = current_image(z80pack_build)
+    directory = next(int(row["ram_start"], 16) for row in rows
+                     if row["source_object"] == "directory-buffer")
     copied = []
     fixups: list[dict[str, int]] = []
     for row in rows:
@@ -109,12 +87,9 @@ def build(z80pack_build: Path) -> tuple[bytes, dict[str, object]]:
         if policy == "copy-fixup":
             if row["entry"] != "live-disk-tables":
                 raise ValueError(f"{row['entry']}: no declared pointer-fixup implementation")
-            fixups.extend(fix_disk_table_pointers(template, start))
+            fixups.extend(fix_disk_table_pointers(template, start, directory))
     payload = bytes(template)
     boundary = (end + 0xFF) & 0xFF00
-    immutable_source_bytes = sum(
-        path.stat().st_size - MUTABLE_COMPONENT_BYTES[path.name]
-        for path in component_paths(z80pack_build))
     rom_capacity = 0x10000 - boundary
     rom_used = len(payload) + immutable_source_bytes
     if rom_used > rom_capacity:
