@@ -1032,6 +1032,11 @@ reconciliation gate precede the corresponding implementation program.
   runtime overlay windows and monolithic or build-assembled CCPs; measure net
   TPA savings, reload costs, state/recovery obligations and floppy versus fast
   storage tradeoffs before selecting a design.
+- [ ] **2.0 architecture workstream** — Review the
+  [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
+  and TPA budgets. Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
+  for component placement, cross-bank calls, banked RSXs and a bounded
+  prototype. Continue 1.x development independently.
 - [ ] Before full 2.0 design, use the 1.0 retrospective and experience from
   bounded later-1.x ports to reassess memory placement, workspace lifetime and
   overlay organization, ROM execution, PDS allocation, banking, firmware and

@@ -1,0 +1,56 @@
+{
+  "scope": "Reference profile 0.1. Emulator build only. No guest execution.",
+  "status": "BUILT",
+  "profile": "runtime",
+  "bettercpm_revision": "b38475b6618b3fd91f3922ebbfdc348465197d73",
+  "builder_sha256": "fef1692fd17d3491a4e8d1fbf011588db0b823fb8a7d4b463ff7ad2ef7c7ce29",
+  "host": "macOS-27.2-arm64-arm-64bit",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "make": "GNU Make 3.81",
+  "source_archive_sha256": "010576d4035f6db5e616a6cb143dab47754ca375d9e7a451ee9bdf1b700a5b3b",
+  "patch_set_sha256": "41377ca4d3314d829fc90a46609f2c9816a3fd2bf076fd9600aac5c49616bddf",
+  "patches": [
+    {
+      "file": "0001-disk-geometry.patch",
+      "sha256": "44644855fc50d650ea0c476c2fb419a04f25e57ac536590ca03a85a252f6b3a2"
+    },
+    {
+      "file": "0002-raw-fdf-backend.patch",
+      "sha256": "8fabbc3344f4183c302affe02cfb6f29107106d711e672e7a962581563fdd9be"
+    },
+    {
+      "file": "0004-live-media.patch",
+      "sha256": "157d86d7b226c349ea6883ead09a801fd5045fa038a4581220bfed59b24ff4f4"
+    },
+    {
+      "file": "0005-host-transfer.patch",
+      "sha256": "6aeb1f9a25b8cab3a8de820c47aa91601679077a017da783ad1b60c1a71fae5e"
+    },
+    {
+      "file": "0006-guest-mount.patch",
+      "sha256": "3ef3a643041b9664709e8fb511a081e7c30af2335f137785f2338359e16ec87a"
+    },
+    {
+      "file": "0007-mount-help.patch",
+      "sha256": "128f278e4d32c149a965d9f2084caee3e82b13db613bb5de7063ca9eff556d72"
+    },
+    {
+      "file": "0008-guest-help-topics.patch",
+      "sha256": "de20d1a059b5fc99362c8c10275e7bf4abb8ac876b36dde3a8dc2df691311598"
+    }
+  ],
+  "upstream": {
+    "repository": "https://github.com/udo-munk/z80pack.git",
+    "commit": "91fd28eb04e675c2127df88ed3f40675e15282e2"
+  },
+  "patched_input_sha256": {
+    "cpmsim/srcsim/simio.c": "4a8f7f11354a07072939e8853ff985e90950e8059396b895fd189aee0353e471",
+    "cpmsim/srcsim/simmem.c": "87897269f48c4b26563e1625f7248b504480d309d0c57c58e49a9bc8a464290b",
+    "cpmsim/srcsim/simmem.h": "3c8b5b20fabcdacc6bb94a6c5df83e42fec8fd3711a61e5065010cca9af8fe17",
+    "z80core/simmain.c": "13a53639462a22732c1712a6df9ede36baa00fdac755fe69891ee3258c008e2d"
+  },
+  "executables": {
+    "cpmsim/cpmsim": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+  }
+}
