@@ -41,7 +41,8 @@ def main():
         '     FDB in.FDF out.FDB    Compile FDF text to a catalogue.\r\n\r\n'
         '   Options:\r\n'
         '     /H /HELP    Display this help.\r\n'
-        '     /VER        Display utility identification.\r\n')
+        '     /VER        Display utility identification.\r\n'
+        'For detailed help, see HELP FDB\r\n')
     files = {diskkey(2,'KEEP.BIN',7):b'PRESERVE ALL BYTES'}
     query_stack = 0
     for word, expected in [('/VER',version),('/H',help_text),('/HELP',help_text)]:

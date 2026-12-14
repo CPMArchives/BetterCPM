@@ -250,9 +250,13 @@ before and after WARM. Unloading TEST restored the original COM limit.
 | Default | 192 / 0 / 0 | D104h | D501h | 54,272 |
 | Maximum | 384 / 128 / 512 | CDC4h | D1C1h | 53,376 |
 
-Measured minimum free stack space was 42 bytes for the loader, **8 bytes
-for the system** and 10 bytes for BDOS. The system stack meets the
-acceptance threshold exactly. Repeat the measurements after stack changes.
+At the relocation baseline (`14c364fa`), minimum free stack space was
+42 bytes for the loader, 8 bytes for the system and 10 bytes for BDOS.
+The subsequent [shared query change](Utility%20Version%20Qualification.md#2026-12-14-shared-query-stack-on-1x)
+increased the system reserve to **12 bytes on this boot test** and
+**10 bytes on the tested help and version paths**. Loader and BDOS
+reserves on the boot test stayed unchanged. The eight-byte acceptance
+threshold still applies. Repeat the measurements after stack changes.
 The test records the ROM and disk hashes, profiles and stack measurements
 in `rom/rom-xip-qualification.json`. The standalone boot manifest records
 only the build stage.
