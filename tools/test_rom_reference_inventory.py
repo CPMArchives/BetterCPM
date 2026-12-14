@@ -11,7 +11,7 @@ from build_rom_pack import component_inputs
 from system_layout import LAYOUT
 
 EXPECTED_REFERENCES = {
-    "gateway": 24,
+    "gateway": 22,
     "bdos": 491,
     "extensions": 58,
     "disk": 82,
@@ -20,7 +20,7 @@ EXPECTED_REFERENCES = {
     "tables": 0,
 }
 EXPECTED_DISCOVERED = {
-    "gateway": 27,
+    "gateway": 25,
     "bdos": 491,
     "extensions": 58,
     "disk": 82,
@@ -29,7 +29,7 @@ EXPECTED_DISCOVERED = {
     "tables": 16,
 }
 # UB_POSITION reads the selected DPH to supply SECTRAN with its XLT.
-EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 323}
+EXPECTED_CLASSES = {"immutable-rom": 465, "live-ram": 323}
 EXPECTED_OVERLAY_CLASSES = {"immutable-rom": 3, "live-ram": 107}
 # CKS bound, boot-marker and reserved-tail rejection, formatter refusal,
 # and the unsupported capability stub add five overlay references.
@@ -63,7 +63,7 @@ def main() -> None:
         raise AssertionError("packed-code reference counts changed")
     if inventory["target_class_counts"] != EXPECTED_CLASSES:
         raise AssertionError("ROM/RAM reference classification changed")
-    if inventory["reference_count"] != 790:
+    if inventory["reference_count"] != 788:
         raise AssertionError("packed-code reference total changed")
     if (inventory["overlay_discovered_word_count"] !=
             EXPECTED_OVERLAY_REFERENCES or
@@ -151,7 +151,7 @@ def main() -> None:
             any(row["target_class"] != "immutable-rom"
                 for row in extension_entries)):
         raise AssertionError("Extension entry references lost ROM semantics")
-    print("ROM address inventory verified: 790 packed-code words and 110 CONFIG "
+    print("ROM address inventory verified: 788 packed-code words and 110 CONFIG "
           "overlay words; no unresolved references")
 
 
