@@ -2,11 +2,11 @@
   "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
   "sources": {
     "tools/check_banked_console.py": "6a114b88daaba574d758bb22bc8b3d49ac7da3924e61a21ee6752890d436c83f",
-    "tools/banked_console_copy.py": "0f893391ccf4e3e3056ff2017c17b186202443f51b3209a66de6dad6bd6748ab",
+    "tools/banked_console_copy.py": "89727b8454954f50264833b0d0cb04dd2461f8d8c86bbaba470de5c58e03bfe2",
     "docs/engineering/evidence/2.0-banked-files/results.json": "0ecddcf1710d7f6d821a5b6ea87b3931f86a3011a3c74ca0ca8c1f27f31f41b4",
     "docs/engineering/evidence/2.0-ccp-launch/results.json": "eec279a766b51849ac3c9d3ee7eb0f2b89ead938ec81daaa46a168bbb87d0a03",
     "docs/engineering/evidence/2.0-ccp-files/results.json": "7a22ab171457b79c463807a4eda40e0c4867e666ee9c79a8c27349e3a11d55bf",
-    "tools/banked_console_apps.py": "5a592754bb10e2669d8a9bf2fcd6b6962fd5cbabbb814357376e30e6563282d6",
+    "tools/banked_console_apps.py": "706d03466878a5548080183a9eb492b097ac6a811a3d6e4778e920878d143d9a",
     "docs/engineering/evidence/2.0-console/keys.mac": "1c95f840791a736b2bfb2513c0c4b5d3ce8530e343464a329b5cf908ad225b77",
     "docs/engineering/evidence/2.0-console/lines.mac": "33de916c1a20602069143869492d91f158207ce40582fd0c4f112573ae481926",
     "docs/engineering/evidence/2.0-console/scan.mac": "b66bf2d008cad0f0766120af2f495f062ab58b739979c00a643bad1767e0da18",
@@ -110,6 +110,8 @@
     "keys": [
       "B0:\r",
       "copy test.dat saved.dat /v\r",
+      "dir *.dat\r",
+      "dump saved.dat\r",
       "copy hello.com saved.dat\r",
       "n",
       "copy hello.com saved.dat /o /v\r",
@@ -123,8 +125,8 @@
       "dir *.dat\r",
       "exit\r"
     ],
-    "transcript_sha256": "f936573a761940684e4b4fd4d16272b086606781782c3e4042edbdb7324d89fa",
-    "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+    "transcript_sha256": "0769fcfa49f67d2bc2bac3526d6b03fd1f3264daa70c8725a64f10bf1af4fa18",
+    "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
     "checkpoints": [
       {
         "action": "create",
@@ -278,6 +280,12 @@
       "keys": [
         "B0:\r",
         "copy test.dat saved.dat /v\r",
+        "dir *.dat\r",
+        "dump saved.dat\r",
+        "big\r",
+        "\u000b",
+        "\u000b",
+        "\r",
         "copy hello.com saved.dat\r",
         "n",
         "copy hello.com saved.dat /o /v\r",
@@ -292,8 +300,8 @@
         "b31:lock\r",
         "exit\r"
       ],
-      "transcript_sha256": "1caf4d28213cd772cd51b1cfa03243fc4868ee05b8015a881811c035980998a2",
-      "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+      "transcript_sha256": "4e71c90b7661e3f4f70d25f7c7b26e46ac3f60466e812f8592c7cd3c7609ac87",
+      "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
       "checkpoints": [
         {
           "action": "create",
@@ -461,6 +469,12 @@
       "keys": [
         "B0:\r",
         "copy test.dat saved.dat /v\r",
+        "dir *.dat\r",
+        "dump saved.dat\r",
+        "big\r",
+        "\u000b",
+        "\u000b",
+        "\r",
         "copy hello.com saved.dat\r",
         "n",
         "copy hello.com saved.dat /o /v\r",
@@ -475,8 +489,8 @@
         "b31:lock\r",
         "exit\r"
       ],
-      "transcript_sha256": "1caf4d28213cd772cd51b1cfa03243fc4868ee05b8015a881811c035980998a2",
-      "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+      "transcript_sha256": "4e71c90b7661e3f4f70d25f7c7b26e46ac3f60466e812f8592c7cd3c7609ac87",
+      "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
       "checkpoints": [
         {
           "action": "create",

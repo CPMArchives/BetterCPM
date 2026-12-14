@@ -1,4 +1,6 @@
 """Compare the Standard COPY transient and the resulting CCS disk in cpmsim."""
+
+from banked_console_apps import dump_rows
 from check_banked_calls import check, digest
 from check_banked_files import RECORD
 
@@ -81,6 +83,19 @@ class CopyTrial:
         run(b'copy test.dat saved.dat /v', b'B0:TEST.DAT -> B0:SAVED.DAT [2K]')
         self.expected['0:SAVED.DAT'] = self.expected['0:TEST.DAT']
         self.snapshot('create', 164)
+        run(b'dir *.dat', b'B0:\r\nSAVED    DAT  2K : TEST     DAT  2K\r\n'
+                          b'---- 2 FILES, 4K TOTAL, 164K FREE ----')
+        dump = b'dump saved.dat'
+        rows = dump_rows(self.expected['0:SAVED.DAT'][0])
+        observed.extend(exchange(dump+b'\r', b'\rB0> '+dump+b' \r\n'+rows+b'\r\n'+prompt))
+        if banked:
+            # Fill the TPA, then walk back past BIG and execute DUMP with Return alone.
+            exchange(b'big\r', b' \r\n62 KiB COM passed\r\n'+prompt)
+            for command in (b'big', dump):
+                exchange(b'\x0b', b'\rB0> '+command+b'_ \rB0> '+command)
+            exchange(b'\r', b'\rB0> '+dump+b' \r\n'+rows+b'\r\n'+prompt)
+        check(self.drive.read_bytes() == self.image, 'reading SAVED.DAT changed the disk')
+
         observed.extend(exchange(b'copy hello.com saved.dat\r',
                                  b'B0:HELLO.COM -> B0:SAVED.DAT [Destination exists. Overwrite? Y/N/O/S/R/?] '))
         observed.extend(exchange(b'n', b'N\r\n\r\nSKIPPED\r\n'+prompt))

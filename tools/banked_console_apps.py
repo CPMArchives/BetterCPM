@@ -96,6 +96,11 @@ def listing(diagnostic):
             b'---- 9 FILES, 164K TOTAL, 166K FREE ----\r\n')
 
 
+def dump_rows(data):
+    return b''.join(f'\r\n{i:04X} '.encode()+data[i:i+16].hex(' ').upper().encode()
+                    for i in range(0, len(data), 16))
+
+
 def exercise(exchange, prompt, banked):
     """Keep a byte-exact comparison from the B0 prompt through the common tests."""
     exchange(b'B0:\r', b' \r\n'+prompt)
@@ -118,8 +123,7 @@ def exercise(exchange, prompt, banked):
     run(b'dir *.zzz', b'\r\nB0: NO FILE\r\n---- 178K FREE ----\r\n'+prompt)
     run(b'dir b31:', b'\r\nB31: NO FILE\r\n---- 178K FREE ----\r\n'+prompt)
 
-    rows = b''.join(f'\r\n{i:04X} '.encode()+fs.TEST[i:i+16].hex(' ').upper().encode()
-                    for i in range(0, len(fs.TEST), 16))
+    rows = dump_rows(fs.TEST)
     run(b'dump test.dat', rows+b'\r\n'+prompt)
     run(b'dump b:test.dat', rows+b'\r\n'+prompt)
     run(b'dump a:test.dat', b'\r\nNO INPUT FILE PRESENT ON DISK\r\n'+prompt)
