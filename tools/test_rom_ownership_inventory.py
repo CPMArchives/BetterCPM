@@ -84,6 +84,8 @@ def main() -> None:
     args = parser.parse_args()
     with INVENTORY.open(newline="", encoding="ascii") as stream:
         all_rows = list(csv.DictReader(stream, delimiter="\t"))
+    if len({row["object"] for row in all_rows}) != len(all_rows):
+        raise AssertionError("duplicate ownership object")
     if set(row["object"] for row in all_rows) != set(ANCHORS):
         missing = sorted(set(ANCHORS) - {row["object"] for row in all_rows})
         extra = sorted({row["object"] for row in all_rows} - set(ANCHORS))
@@ -93,13 +95,14 @@ def main() -> None:
     ranges = []
     relocation = 0
     rom_ram = 0
+    drift = []
     for row in rows:
         start = int(row["current_start"], 16)
         end = int(row["current_end"], 16) + 1
         expected_start, expected_end = (
             symbol(anchor, args.listing_root) for anchor in ANCHORS[row["object"]])
         if (start, end) != (expected_start, expected_end):
-            raise AssertionError(
+            drift.append(
                 f"{row['object']} is {start:04X}h..{end - 1:04X}h; "
                 f"build says {expected_start:04X}h..{expected_end - 1:04X}h")
         if int(row["bytes"]) != end - start:
@@ -117,6 +120,8 @@ def main() -> None:
                 "relocate to ROM-profile RAM", "retain in ROM-profile RAM"):
             rom_ram += end - start
 
+    if drift:
+        raise AssertionError("\n".join(drift))
     ranges.sort()
     for left, right in zip(ranges, ranges[1:]):
         if left[1] > right[0]:
