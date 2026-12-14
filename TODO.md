@@ -1032,7 +1032,7 @@ reconciliation gate precede the corresponding implementation program.
   runtime overlay windows and monolithic or build-assembled CCPs; measure net
   TPA savings, reload costs, state/recovery obligations and floppy versus fast
   storage tradeoffs before selecting a design.
-- [ ] **2.0 architecture workstream** — Review the
+- [ ] **BetterCP/M Banked architecture workstream** — Review the
   [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
   and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
   Review [monitor, Function 182 and interrupt decisions](docs/engineering/2.0-BANK-SERVICES.md).
@@ -1049,10 +1049,10 @@ reconciliation gate precede the corresponding implementation program.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.
-  Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
+  Follow the [BetterCP/M Banked roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.
-- [ ] Before full 2.0 design, use the 1.0 retrospective and experience from
+- [ ] Before finalizing the banked design, use the 1.0 retrospective and experience from
   bounded later-1.x ports to reassess memory placement, workspace lifetime and
   overlay organization, ROM execution, PDS allocation, banking, firmware and
   device services, CONFIG/FDF/installation boundaries, and platform interfaces
