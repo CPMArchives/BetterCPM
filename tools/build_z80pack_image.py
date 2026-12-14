@@ -354,6 +354,8 @@ def main():
  files.append(('HELLO.COM',hello))
  # cpmsim hardware control: unlock, then halt the emulator cleanly.
  files.append(('BYE.COM',build_bye(args.assembler,out/'tools')))
+ # CONFIG F loads its CRC-bound companion from A0 on both development disks.
+ files.append(('PDSCONF.OVL',(ROOT/'build/utilities/PDSCONF.OVL').read_bytes()))
  start=fmt.reserved_records*128;block=fmt.directory_blocks;entry=0
  for name,data in files:
   if name=='STAT.COM':data=stat
