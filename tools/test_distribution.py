@@ -4,19 +4,44 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from build_distribution import capacity, selected_files, current_build, digest, publish_named, publish_generation, validate_config_fingerprint, development_identity
+from build_distribution import capacity, selected_files, current_build, digest, publish_named, publish_generation, validate_config_fingerprint, development_identity, validate_cpmsim_banner
 
 
 class DistributionGates(unittest.TestCase):
-    def test_default_identity_distinguishes_development_from_frozen_core(self):
+    def test_package_identity_is_independent_of_rcp_development(self):
         from unittest.mock import patch
-        release = json.loads((Path(__file__).resolve().parents[1]/'metadata/release-package.json').read_text())['version']
-        for development, expected in ((True,'BetterCP/M '+release if release=='1.1' or release.startswith('1.1.') else 'BetterCP/M development (after core 1.0)'),
-                                      (False,'BetterCP/M '+release)):
+        package = json.loads((Path(__file__).resolve().parents[1]/'metadata/release-package.json').read_text())
+        expected = 'BetterCP/M ' + package['version']
+        if package['version'] == '1.3' and not package['status'].startswith('qualified'):
+            expected += ' candidate'
+        for development in (True, False):
             with patch('utility_versions.display_development',return_value=development):
-                self.assertEqual(development_identity(),expected)
+                self.assertEqual(development_identity(), expected)
         source=(Path(__file__).resolve().parents[1]/'src/cpx/rcp.mac').read_text()
         self.assertRegex(source,r'BC_VERSION:\s*; @release-heading@')
+
+    def test_cpmsim_cold_banner_and_ver(self):
+        from build_rcp_transients import release_banner
+        banner = release_banner('z80pack')
+        identity = development_identity()
+        echo = 'A0> _ \rA0> V_ \rA0> VE_ \rA0> VER_ \rA0> VER\rA0> VER \r\n'
+        prompt = '\r\nA0> \rA0> _ '
+        transcript = banner + echo + identity + prompt
+        validate_cpmsim_banner(transcript, identity)
+        validate_cpmsim_banner(banner + echo + identity + ' candidate' + prompt,
+                                identity + ' candidate')
+        for case, invalid in {
+            'wrong platform': transcript.replace(' - cpmsim', ' - IMSAI'),
+            'missing hint': transcript.replace('Type TYPE README.TXT for more', ''),
+            'warm banner': transcript + banner,
+            'late banner': echo + identity + prompt + banner,
+            'missing VER': banner + echo + prompt,
+            'wrong VER': banner + echo + identity + '.99' + prompt,
+            'repeated VER': transcript + '\r\n' + identity + prompt,
+            'identity from ED': banner + echo + prompt + 'A0> ED /VER\r\n' + identity + prompt,
+        }.items():
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                validate_cpmsim_banner(invalid, identity)
 
     def test_planned_missing_is_reported(self):
         m={'system_disk':[{'name':'WHEREIS.COM','targets':['z80pack'],
@@ -95,7 +120,8 @@ class DistributionGates(unittest.TestCase):
         self.assertEqual(len(entries),1)
         self.assertEqual(entries[0]['status'],'implemented')
         self.assertEqual(entries[0]['artifact'],'build/utilities/ED.COM')
-        self.assertEqual(set(entries[0]['targets']),{'z80pack','trs80gp','trs80m2'})
+        self.assertEqual(set(entries[0]['targets']),
+                         {'z80pack','trs80gp','trs80m2','altair','cromemco','imsai'})
 
     def test_config_fingerprint_manifest(self):
         root=Path(__file__).resolve().parents[1]

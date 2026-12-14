@@ -327,6 +327,32 @@ def development_identity():
     return prepared.split("'",2)[1]
 
 
+def validate_cpmsim_banner(text, identity):
+    """Verify the platform sign-on separately from the explicit VER response."""
+    from version_metadata import rows
+    version = next(row['implementation_version'] for row in rows()
+                   if row['component'] == 'BetterCP/M')
+    heading = f'BetterCP/M {version} - cpmsim'
+    hint = 'Type TYPE README.TXT for more'
+    # STARTUP.SUB echoes commands before the first interactive prompt.
+    cold, prompt, _ = text.partition('A0> _ ')
+    if (not prompt or text.count(hint) != 1 or hint not in cold or
+            text.count(heading) != 1 or
+            not any(line.strip('| ') == heading for line in cold.splitlines())):
+        raise ValueError('cpmsim cold banner missing, incorrect or repeated; see boot.txt')
+
+    # Bare CR redraws the CCP input line. Keep the final echo before each LF
+    # so the last keystroke and the submitted command count only once.
+    lines = [line.rstrip('\r').rsplit('\r', 1)[-1].strip() for line in text.split('\n')]
+    lines = [line for line in lines if line]
+    if lines.count('A0> VER') != 1 or lines.count(identity) != 1:
+        raise ValueError('cpmsim VER command or identity missing or repeated; see boot.txt')
+    index = lines.index('A0> VER') + 1
+    if (index + 1 >= len(lines) or lines[index] != identity or
+            not lines[index + 1].startswith('A0>')):
+        raise ValueError('unexpected cpmsim VER response; see boot.txt')
+
+
 def boot(target, image, out, root, simulator, emulator):
     from utility_versions import banner as utility_banner
     ed_identity = utility_banner('ED')
@@ -348,10 +374,7 @@ def boot(target, image, out, root, simulator, emulator):
             raise ValueError('cpmsim boot/system/provider identity missing')
         if ed_identity not in text:
             raise ValueError('installed ED identity missing; see boot.txt')
-        # Styled cold banner separates product and release onto different lines.
-        # Its unique operator hint must appear once; VER supplies the compact identity.
-        if text.count('Type TYPE README.TXT for more') != 1 or text.count(identity) != 1:
-            raise ValueError('cold banner missing or repeated on warm boot; see boot.txt')
+        validate_cpmsim_banner(text, identity)
         if 'Error' in text or 'NOT FOUND' in text:
             raise ValueError('cpmsim command failure; see boot.txt')
         # A second private boot proves BYE returns control to the host.
