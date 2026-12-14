@@ -1,5 +1,12 @@
 # z80pack ROM stack-capacity qualification
 
+## Standard 1.x follow-up
+
+The [protected CP/M 2.2 returning tests](CPMSIM-ROM-RETURNING-1.x.md#stack-regression-and-correction)
+exposed deeper filesystem paths and record the mapper correction. The
+current BDOS stack occupies D70Bh–D732h. The original measurements below
+describe the earlier build and workload.
+
 ## Decision
 
 The three stacks retained by the z80pack 1.0 ROM profile have measured

@@ -261,6 +261,12 @@ Separate monitor qualification scripts support ROM runs but were outside
 this rerun. Model 4 runtime verification remains independent. Future 2.0
 integration must reassess private addresses, caller stacks and test fixtures.
 
+## Returning-suite progress
+
+The [Standard 1.x returning campaign](CPMSIM-ROM-RETURNING-1.x.md) records
+273 required passes on each disk set after the cpmsim mapper stack fix,
+the complete 627-card ledger and the outstanding controlled witnesses.
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the
