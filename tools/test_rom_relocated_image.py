@@ -12,14 +12,14 @@ from pathlib import Path
 from build_rom_relocated_image import build
 
 EXPECTED_COMPONENTS = {
-    "bdos": 490,
+    "bdos": 491,
     "bios": 122,
     "disk": 82,
     "extensions": 58,
     "fileloader": 13,
     "gateway": 24,
 }
-EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 322}
+EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 323}
 
 
 def digest(data: bytes) -> str:
@@ -56,12 +56,12 @@ def main() -> None:
     if (manifest["boot_integrated"] is not False or
             manifest["protected_xip_qualified"] is not False):
         raise AssertionError("relocation artifact overclaims later qualification")
-    if (manifest["relocation_words"] != 789 or
-            manifest["changed_words"] != 777 or
+    if (manifest["relocation_words"] != 790 or
+            manifest["changed_words"] != 778 or
             manifest["unchanged_final_words"] != 12 or
-            manifest["changed_bytes"] != 1555):
+            manifest["changed_bytes"] != 1557):
         raise AssertionError("accepted relocation totals changed")
-    if (manifest["accounted_layout_words"] != 808 or
+    if (manifest["accounted_layout_words"] != 809 or
             manifest["mutable_template_fixups"] != 16 or
             manifest["mutable_already_final_words"] != 3):
         raise AssertionError("mutable layout-word accounting changed")

@@ -1,0 +1,120 @@
+; D:XLTCHECK on private media. Read B with its original null XLT, then
+; redirect C's live DPH to a test permutation for the duration of its reads.
+        ORG 100H
+        LD SP,4000H
+        LD DE,BUFFER
+        LD C,26
+        CALL 5
+        LD C,1
+        CALL HEADER
+        CALL CHECK
+        OR A
+        JP NZ,FAIL
+        LD DE,FIRST
+        LD C,9
+        CALL 5
+        LD C,2
+        CALL HEADER
+        LD (SAVED),HL
+        LD DE,XLT
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        CALL CHECK
+        PUSH AF
+        LD HL,(SAVED)
+        XOR A
+        LD (HL),A
+        INC HL
+        LD (HL),A
+        POP AF
+        OR A
+        JR NZ,FAIL
+        LD C,2
+        CALL HEADER                     ; re-query the restored C header
+        LD E,0
+        LD C,14
+        CALL 5
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+
+HEADER: LD A,C
+        LD (UNIT),A
+        LD HL,(1)
+        LD DE,24                        ; WBOOT + 24 = SELDSK
+        ADD HL,DE
+        LD DE,0
+        CALL VECTOR
+        LD A,H
+        OR L
+        JR Z,FAIL
+        LD A,(HL)
+        INC HL
+        OR (HL)
+        DEC HL
+        JR NZ,FAIL                      ; only a null XLT can be replaced
+        RET
+VECTOR: JP (HL)
+
+CHECK:  LD A,(UNIT)
+        LD E,A
+        LD C,14
+        CALL 5
+        LD HL,FCB+12
+        LD DE,FCB+13
+        LD BC,23
+        LD (HL),0
+        LDIR
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        INC A
+        JR Z,ERROR
+        XOR A
+        LD (INDEX),A
+RECORD: LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,ERROR
+        LD A,(UNIT)
+        RRCA
+        RRCA
+        LD B,A
+        LD A,(INDEX)
+        ADD A,B
+        LD HL,BUFFER
+        LD B,128
+MATCH:  CP (HL)
+        JR NZ,ERROR
+        INC HL
+        INC A
+        DJNZ MATCH
+        LD A,(INDEX)
+        INC A
+        LD (INDEX),A
+        CP 64
+        JR C,RECORD
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        DEC A                           ; EOF
+        RET
+ERROR:  LD A,1
+        RET
+
+FIRST:  DB 13,10,'XLTCHECK B OK',13,10,'$'
+GOOD:   DB 13,10,'XLTCHECK COMPLETE',13,10,'$'
+BAD:    DB 13,10,'XLTCHECK FAIL',13,10,'$'
+SAVED:  DW 0
+UNIT:   DB 0
+INDEX:  DB 0
+FCB:    DB 0,'POSITIONDAT'
+        DS 24
+XLT:    DB @XLT@
+BUFFER  EQU 2000H
+        END

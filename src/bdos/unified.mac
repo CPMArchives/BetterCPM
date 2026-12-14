@@ -2386,23 +2386,24 @@ UB_DIRPOS:                              ; dirpos
 
 UB_POSITION:                            ; position BIOS for logical record
         LD      DE,(UB_DPBC)            ; SPT
-        LD      BC,0FFFFH
+        LD      BC,(UB_DPBC+13)         ; start at OFF, advance per complete track
         OR      A
-UB_POSDIV:
+        JR      UB_POSDIV
+UB_POSNEXT:
         INC     BC
+UB_POSDIV:
         SBC     HL,DE
-        JR      NC,UB_POSDIV
+        JR      NC,UB_POSNEXT
 
 UB_POSDONE:                             ; posdone
-        ADD     HL,DE                   ; HL=remainder sector, BC=track
+        ADD     HL,DE                   ; zero-based record within track
         PUSH    HL
-        LD      HL,(UB_DPBC+13)         ; OFF
-        ADD     HL,BC
-        LD      B,H
-        LD      C,L
         CALL    BIO_SETTRK
         POP     BC
-        LD      DE,0
+        LD      HL,(UB_DPH)             ; selected DPH begins with its XLT pointer
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)                  ; null retains identity translation
         CALL    BIO_SECTRAN
         LD      B,H
         LD      C,L

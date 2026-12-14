@@ -209,8 +209,10 @@ The 1.x ROM profile uses existing RAM reservations for all three words.
 The 8,448-byte DF00h–FFFFh image uses 5,488 immutable source bytes, six
 link bytes, a 2,428-byte RAM template, 25 initializer bytes, 19 trampoline
 bytes and a 34-byte boot entry at FE1Eh. This leaves **448 bytes free**.
-The inventory resolves 789 packed words (467 ROM and 322 RAM), 16 DPH
-fixups and three stable descriptor words. All 808 are accounted for.
+The inventory resolves 790 packed words (467 ROM and 323 RAM), 16 DPH
+fixups and three stable descriptor words. All 809 are accounted for.
+The BDOS positioning routine reads the current DPH pointer for sector
+translation. This adds one live RAM reference within the same code size.
 The inverse test restores the original pack including the LD SP opcode.
 
 The cpmsim reloader reads the cold PDS worker from records 84–99. It
