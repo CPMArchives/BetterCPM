@@ -1,0 +1,15 @@
+PASS default PDS, 54272 COM bytes, Function 182 before and after WARM
+PASS minimum PDS, 54400 COM bytes, Function 182 before and after WARM
+PASS maximum PDS, 53376 COM bytes, Function 182 before and after WARM
+ROM cold entry verified under enforced DF00h protection: RAM initialized, relocated BIOS BOOT entered, relocated disk reloader reached A0>, DIR, transient execution, CPX load/list/reconstruction/unload, and dynamic RSX load/list/unload passed
+ROM workspace: 1024 bytes retained; 943-byte CONFIG overlay and three lifetime classes verified
+PASS: execute-in-place
+PASS: cpu-write
+PASS: guest-unlock
+PASS: guest-boundary-change
+PASS: dma-write
+PASS: reset-reapplies-protection
+PASS: ordinary-mode-unchanged
+PASS STAT MEM RAM 15 complete maps across 3 profiles
+PASS STAT MEM ROM 15 complete maps across 3 profiles
+PASS: BetterCP/M executes in place at DF00h with locked CPU and DMA write protection

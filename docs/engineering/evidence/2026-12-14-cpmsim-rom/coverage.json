@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-14",
+  "source": "c9431da8fa9a2eab6f38060337b83e6cf576bff3",
+  "z80pack": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "patch_set_sha256": "5f61b0da2cd2ce49893bb9bdc0f89dbdf9c58ed03dcfa11b1f28e399c568dafc",
+  "profile": "qualification",
+  "cpmsim_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "cases": {
+    "332-focused": {
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "xip_driver": "PASS",
+      "report_sha256": "bba60e68ed579b30b47bfb31944cd4f85af03fed2ba2761ad95a87c472f01f22",
+      "boot_bin_sha256": "99aa83354cd1710617336e7e003eecc1eb7961a7f50b9e0611f764cd1599bdf0",
+      "boot_hex_sha256": "897ce8e3b2850d57f7993582ab55e1be7b877a2a898da9e391c960f52ce7b37a",
+      "hex_matches_bin_and_entry": true,
+      "stat_maps": {
+        "ram": {
+          "disk_sha256": "13e0551ea8638a319f9ee8c8fa2ee1649210bfec9f2fd30241eb76c455dd3883",
+          "fixed_rows": 11,
+          "maps": 15,
+          "profiles": 3
+        },
+        "rom": {
+          "disk_sha256": "91a9eb6ad646913034d58ad242ed74cc09752051fb5c863fef1c1c7974c42187",
+          "fixed_rows": 27,
+          "maps": 15,
+          "profiles": 3
+        },
+        "stat_sha256": "c21200daf4957f73bd0bb3dadb61aba38b1ff6cc7d56ef856862ee8ecc5ccd0e"
+      }
+    },
+    "692-focused": {
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "xip_driver": "PASS",
+      "report_sha256": "94e800a1ff7739c948c57893cf073f9358c52ca79ac22164865a90c852670836",
+      "boot_bin_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "boot_hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "hex_matches_bin_and_entry": true,
+      "stat_maps": {
+        "ram": {
+          "disk_sha256": "9459211bb4e84bc659dce13ee5885f9259a092430fecb6d08a4728df97d56284",
+          "fixed_rows": 11,
+          "maps": 15,
+          "profiles": 3
+        },
+        "rom": {
+          "disk_sha256": "024dc7f0069e4c4e98c47b2a175c299de3a1fb8b8361cd182dfcee7b3c4ad76e",
+          "fixed_rows": 27,
+          "maps": 15,
+          "profiles": 3
+        },
+        "stat_sha256": "c21200daf4957f73bd0bb3dadb61aba38b1ff6cc7d56ef856862ee8ecc5ccd0e"
+      }
+    },
+    "692-development": {
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "xip_driver": "PASS",
+      "report_sha256": "2982216952fabbf1fa020575ba18b09aa6f2188a9eaf9f387d98306afb73a580",
+      "boot_bin_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "boot_hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "hex_matches_bin_and_entry": true,
+      "stat_maps": {
+        "ram": {
+          "disk_sha256": "4c261fb9b2004ccc38c50b2d2c89c0dff0d8bc1fa1278e74f253b3d2e6d7dc04",
+          "fixed_rows": 11,
+          "maps": 15,
+          "profiles": 3
+        },
+        "rom": {
+          "disk_sha256": "f1133cb9206322a663d18604dc24dfc6aaca5efea07f40b6581c6788336c03c0",
+          "fixed_rows": 27,
+          "maps": 15,
+          "profiles": 3
+        },
+        "stat_sha256": "c21200daf4957f73bd0bb3dadb61aba38b1ff6cc7d56ef856862ee8ecc5ccd0e"
+      }
+    }
+  },
+  "common": {
+    "boundary": 57088,
+    "pds_profiles": {
+      "default": {
+        "maximum_com": 54272,
+        "owners": [
+          192,
+          0,
+          0
+        ],
+        "stacks": {
+          "bdos": {
+            "capacity": 40,
+            "low": 55051,
+            "margin": 10,
+            "top": 55091,
+            "used": 30
+          },
+          "loader": {
+            "capacity": 64,
+            "low": 1216,
+            "margin": 42,
+            "top": 1280,
+            "used": 22
+          },
+          "system": {
+            "capacity": 32,
+            "low": 54820,
+            "margin": 12,
+            "top": 54852,
+            "used": 20
+          }
+        }
+      },
+      "maximum": {
+        "maximum_com": 53376,
+        "owners": [
+          384,
+          128,
+          512
+        ],
+        "stacks": {
+          "bdos": {
+            "capacity": 40,
+            "low": 55051,
+            "margin": 10,
+            "top": 55091,
+            "used": 30
+          },
+          "loader": {
+            "capacity": 64,
+            "low": 1216,
+            "margin": 42,
+            "top": 1280,
+            "used": 22
+          },
+          "system": {
+            "capacity": 32,
+            "low": 54820,
+            "margin": 12,
+            "top": 54852,
+            "used": 20
+          }
+        }
+      },
+      "minimum": {
+        "maximum_com": 54400,
+        "owners": [
+          0,
+          0,
+          0
+        ],
+        "stacks": {
+          "bdos": {
+            "capacity": 40,
+            "low": 55051,
+            "margin": 10,
+            "top": 55091,
+            "used": 30
+          },
+          "loader": {
+            "capacity": 64,
+            "low": 1216,
+            "margin": 42,
+            "top": 1280,
+            "used": 22
+          },
+          "system": {
+            "capacity": 32,
+            "low": 54820,
+            "margin": 12,
+            "top": 54852,
+            "used": 20
+          }
+        }
+      }
+    },
+    "rsx_overlay_file_count": 19,
+    "rsx_overlay_reference_count": 863,
+    "workspace": {
+      "config_overlay_bytes": 943,
+      "lifetimes": {
+        "carrier_reconstruction": "lower module block plus upper fixed-A 512-byte sector staging",
+        "config_control_overlay": "exclusive full workspace while disk I/O is idle",
+        "physical_sector_1024": "exclusive full workspace"
+      },
+      "lower_bytes": 512,
+      "maximum_physical_sector_bytes": 1024,
+      "reduction_permitted": false,
+      "upper_bytes": 512,
+      "workspace_bytes": 1024,
+      "workspace_end_exclusive": 56957,
+      "workspace_start": 55933
+    }
+  },
+  "negative_control": {
+    "original": "332-focused",
+    "hex_change": "FFFFh padding FFh to FEh, corrected Intel HEX checksum",
+    "boot_hex_sha256": "adc50aac55964b5ecff369691635a711a6c0496c6bf24026ca0161538bb7e47d",
+    "hex_matches_bin": false,
+    "xip_driver": "PASS",
+    "report_identical_to_original": true,
+    "audit_finding": "Driver accepted mismatched HEX and BIN"
+  }
+}
