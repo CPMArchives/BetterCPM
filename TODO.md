@@ -1032,7 +1032,7 @@ reconciliation gate precede the corresponding implementation program.
   runtime overlay windows and monolithic or build-assembled CCPs; measure net
   TPA savings, reload costs, state/recovery obligations and floppy versus fast
   storage tradeoffs before selecting a design.
-- [ ] **BetterCP/M Banked architecture workstream** — Review the
+- [ ] **BetterCP/M Banked 1.0** — Review the
   [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
   and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
   Review [monitor, Function 182 and interrupt decisions](docs/engineering/2.0-BANK-SERVICES.md).
@@ -1049,7 +1049,7 @@ reconciliation gate precede the corresponding implementation program.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.
-  Follow the [BetterCP/M Banked roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
+  Follow the [BetterCP/M Banked 1.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.
 - [ ] Before finalizing the banked design, use the 1.0 retrospective and experience from
@@ -1096,12 +1096,12 @@ reconciliation gate precede the corresponding implementation program.
   core tests. Keep BetterCP/M within its existing 64 KiB execution model and do
   not expose RomWBW banks to the core, PDS, RSXs, or transient programs. Broader
   RomWBW configurations and devices may follow in a later minor release.
-- [ ] Reserve full RomWBW integration for 2.0. Design and qualify explicit bank
-  ownership and allocation, bank-qualified references, inter-bank call and copy
-  services, bank-aware PDS/RSX/transient lifecycles, reconstruction across bank
-  changes, and a generalized firmware/device architecture. Treat this as an
-  architectural version boundary rather than an expansion of the basic HBIOS
-  adapter.
+- [ ] Reserve full RomWBW integration for BetterCP/M Banked. Design and
+  qualify   explicit bank ownership and allocation, bank-qualified references,
+  inter-bank call and copy   services, bank-aware PDS/RSX/transient
+  lifecycles, reconstruction across bank   changes, and a generalized
+  firmware/device architecture. Keep the basic   HBIOS adapter in BetterCP/M
+  Standard independent of this work.
 - [ ] After 1.0, evaluate a conventional third 64 KiB platform without making
   it a retroactive 1.0 release gate. Prefer z80pack Cromemco for disk/controller
   and removable-media evidence; retain Altair/Tarbell as the lower-cost

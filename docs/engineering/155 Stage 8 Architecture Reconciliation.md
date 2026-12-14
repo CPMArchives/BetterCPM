@@ -84,8 +84,8 @@ Later 1.x retains HISTORY.RSX, NDR/PATH, a general PDS, terminal-capability
 redesign, filesystem timestamps, broader historical clock/OS adapters,
 mixed-track FDF/FDB and developer-platform facilities. The bounded single-bank
 RomWBW/HBIOS port remains a 1.1 or 1.2 candidate. General bank-aware RomWBW
-architecture remains 2.0 work. The final 1.0 utility and disk inventory remains
-a later 1.0 decision point, not deferred post-1.0 scope.
+architecture belongs to BetterCP/M Banked. The final 1.0 utility and disk
+inventory remains a later 1.0 decision point, not deferred post-1.0 scope.
 
 Subsequent decision, 2026-10-12: the bounded
 [terminal-monitor RSX](../architecture/31%20Terminal%20Monitor%20RSX.md) is accepted

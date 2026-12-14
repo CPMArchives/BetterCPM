@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Map a checked cpmsim-fullram build for the BetterCP/M 2.0 placement audit."""
+"""Map a checked cpmsim-fullram build for the BetterCP/M Banked 1.0 placement audit."""
 import argparse
 from collections import Counter
 import hashlib
