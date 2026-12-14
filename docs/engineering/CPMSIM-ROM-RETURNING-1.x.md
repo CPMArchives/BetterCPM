@@ -4,8 +4,10 @@ On 14 December 2026 the [ROM runner](../../tools/run_validation_rom.py)
 completed 11 groups on each of the three development images from
 [the protected ROM campaign](CPMSIM-ROM-COVERAGE-1.x.md). The 332 KiB
 focused disk and both 692 KiB disks gave **273 distinct required passes
-per disk set** with zero reported failures or errors. The remaining 157
-baseline requirements still need evidence. Release scope is unchanged.
+per disk set** with zero reported failures or errors. The [controlled disk table checks](#controlled-disk-tables)
+and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
+covered nine more requirements, bringing the total to **282 of 430**.
+Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -113,9 +115,125 @@ The runner retains the media, boot HEX, Expect scripts, transcripts and
 group results under the output directory. It writes cards.tsv and
 returning.json only after all groups complete and the inputs still match.
 
+## Controlled disk tables
+
+On 15 December 2026 the [guest probe](../../tests/fixtures/conformance/rom-disk-tables.mac)
+and [host verifier](../../tools/run_validation_rom_tables.py) at `abb258d7`
+covered seven additional BIOSTEST requirements on each of the same three
+protected images. The [run record](evidence/2026-12-15-cpmsim-rom/rom-tables.json)
+maps each card to its observations. Each table sample gives HL and the
+bytes copied from that address in hexadecimal.
+
+**The first supplement brought coverage to 280 of 430 required cases.** The returning ledger above
+keeps its 273 P rows. The combined ledger marks seven former skips as
+PASS_CONTROLLED, leaving 88 skips and 62 cases without a row. All 28
+profile requirements remain unassessed. The suite's allocation group runs
+the safe checks alone. Its full controlled path also attempts to patch
+BIOS jumps for disk tracing. The standalone probe calls public BDOS
+functions and leaves those vectors alone.
+
+| Cards | Controlled observation |
+| --- | --- |
+| 0424–0425 | Function 27 followed B, C and B again. C held SEED.DAT across blocks 7, 8 and DSM. The host checked its contents with cpmtools and compared every allocation byte, most significant bit first. |
+| 0426 | Empty B matched AL0 and AL1 with every remaining byte clear. |
+| 0427 | B gained one block after writing and closing LIVE.DAT. Reopening returned all 128 bytes and then EOF. Deletion freed the block. Both live and freed snapshots preceded drive reselection. |
+| 0431–0432 | All 15 Function 31 bytes on B and C matched the configured FDF fields. B and C used the same geometry within each set. The verifier accepts shared or distinct pointers. |
+| 0433 | After verifying B's DPB, the guest changed the low byte of OFF from 6 to 7, queried it again, copied the response and restored the original byte before any output or file access. The next query and later reselections returned the original DPB. |
+
+| Disk set | DSM | ALV bytes | Reserved blocks | LIVE.DAT block |
+| --- | ---: | ---: | --- | ---: |
+| 332 KiB focused | 165 | 21 | 0 | 1 |
+| 692 KiB focused | 345 | 44 | 0–4 | 5 |
+| 692 KiB development | 345 | 44 | 0–4 | 5 |
+
+The ALV length is (DSM + 8) divided by 8 with the remainder discarded.
+Both geometries used a shared ALV at D8D4h and separate DPBs at D7F5h
+and D845h. Those addresses describe these runs only. The loader, system
+and BDOS stacks retained 44, 20 and 12 bytes respectively.
+
+All source disks stayed byte-identical. Each private A, C and D matched
+its pre-run hash. The verifier compared the whole private B against an
+erased disk with exactly the deleted directory entry and its data record.
+These tests cover the Standard cpmsim ROM profile. Any Banked adoption
+needs fresh measurements of its public pointers and stack use.
+
+### Repeat the controlled checks
+
+Use the three image directories, guarded simulator and pinned suite from
+the reproduction steps above. Choose a new output directory. The verifier
+matches the inputs to the returning record, tests ROM protection, then
+assembles and installs TABLES.COM on each private D.
+
+```sh
+python3 -B tools/run_validation_rom_tables.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
+The output includes the private disks, listings, transcripts, a 627-row
+cards.tsv with separate returning and combined results, and rom-tables.json.
+The checked-in record includes the combined ledger hash. Simulator timing
+can change transcript hashes between runs.
+
+## Direct BIOS setup and drive selection
+
+On 15 December 2026 the [direct BIOS probe](../../tests/fixtures/conformance/rom-bios-setup.mac)
+and [verifier](../../tools/rom_bios_setup.py) at `eaf88d63` passed 0449 and
+0450 on the 332 KiB focused, 692 KiB focused and 692 KiB development sets.
+The [combined run record](evidence/2026-12-15-cpmsim-rom/rom-bios.json)
+includes a fresh run of the seven table checks. Only 0449 and 0450
+changed in the 627-card ledger. The 273 returning passes and nine
+controlled passes leave **148 required cases open**, comprising 86 skips
+and 62 without rows. The 28 profile requirements remain unassessed.
+
+**0449.** Each session called the public BIOS via the page-zero WBOOT
+pointer. The guest varied the drive, track, sector and DMA address one at
+a time. Five initial reads checked independently seeded records on B and C.
+Each of five ordinary writes was followed by a read with no intervening
+setup. The guest checked the entire 128-byte pattern, the other DMA buffer
+and the surrounding guard bytes. It buffered the trace until all calls
+finished, then printed it after restoring A and DMA 0080h.
+
+The host compared both private scratch images byte for byte against the
+expected records in FDF sector order. The fifth write replaced the fourth
+at B track 9 record 1 after changing only DMA. The intervening read
+verified the fourth pattern. Private A and D and all source media remained
+unchanged. Stack reserves were 44 bytes for the loader, 20 for the system
+and 12 for BDOS in all six sessions.
+
+**0450.** SELDSK returned four distinct headers for A–D. Every configured
+selection yielded a DPB matching all 15 geometry bytes. Repeated selections
+returned the same header for the selected drive. All E–P selections
+returned zero. The verifier assumes no fixed header addresses.
+
+The pinned cpmsim controller rejects command 2 at port 13 before opening
+media and retains status 7 at port 14. Before each call the guest set a
+known physical drive, track FEh and that status marker. All 30 selection
+and setup calls left the three values unchanged. All 15 transfers returned
+success with status zero and the expected physical drive and track.
+These are controller samples at call boundaries. They establish deferred
+I/O for this adapter and cannot count individual commands within a call.
+No protected vector or simulator change was needed.
+
+### Repeat the direct BIOS checks
+
+Append `--bios` to the [controlled checks command](#repeat-the-controlled-checks)
+with a fresh output directory. The runner installs SETUP.COM on a separate
+private D for each BIOS session. It writes rom-bios.json and cards.tsv
+after all six sessions pass. Without the option it retains the seven-case
+behavior.
+
+In the run record, each BIOS transfer lists direction, drive, decimal track
+and record, hexadecimal DMA address and first data byte. Each eight-byte
+sample contains the BIOS vector offset, a little-endian argument word
+(data seed for transfers), controller status, physical drive, physical
+track and little-endian SELDSK result (zero for other calls).
+
 ## Next evidence
 
-Start with controlled BIOS witnesses for allocation vectors and parameter
-blocks (0424–0427 and 0431–0433). Use private media and confirm restoration
-of any modified parameters. Keep console input, command launch, termination,
-error and media-change witnesses distinct from returning-suite observations.
+Trace track boundaries and the reserved track offset for 0453, then test
+the SECTRAN to SETSEC sequence with a controlled nonidentity translation
+table for 0454. Physical sector skew alone does not establish that sequence.
+Keep console input, command launch, termination, error and media-change
+evidence separate.
