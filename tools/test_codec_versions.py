@@ -95,7 +95,8 @@ def main():
                              f' |   Usage: {command} [drive:]file [destination-drive:]',
                              '', '   Options:',
                              '     /H /HELP    Display this help.',
-                             '     /VER        Display utility identification.']
+                             '     /VER        Display utility identification.',
+                             f'For detailed help, see HELP {command}']
             assert all(line == line.rstrip() for line in lines)
             assert len(lines) <= 23 and max(map(len, lines)) <= 79
             assert all(32 <= ord(c) <= 126 or c in '\r\n' for c in screen)
