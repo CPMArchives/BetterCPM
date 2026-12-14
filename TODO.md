@@ -1038,7 +1038,9 @@ reconciliation gate precede the corresponding implementation program.
   Review [monitor, Function 182 and interrupt decisions](docs/engineering/2.0-BANK-SERVICES.md).
   Review the [banked RSX lifecycle and measurements](docs/engineering/2.0-RSX-LIFECYCLE.md).
   Resolve guest image identity, private recipe placement and boot policy.
-  Measure integrated private stacks and scratch space.
+  Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
+  with integrated private stacks and scratch space. Track base and NDR
+  profiles separately at 62 KiB.
   Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.

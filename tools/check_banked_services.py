@@ -20,10 +20,18 @@ def source(name):
     return (ROOT / 'src' / name).read_text()
 
 
-def build(work, args, timer):
+def build(work, args, timer, *, layout=None):
     def asm(name, text, base):
         return assemble(work, args.assembler, name, text, base)
 
+    if layout:
+        gates, sym, regions = layout.common, layout.sym, layout.regions
+    else:
+        gates, sym, regions = service_gates(asm, timer)
+    return exercise(work, args, timer, asm, gates, sym, regions, layout)
+
+
+def service_gates(asm, timer):
     text = (DATA / 'gates.mac').read_text()
     if timer:
         # Test-only waits at the deepest exchange push, immediately
@@ -33,12 +41,16 @@ def build(work, args, timer):
             check(before in text, 'interrupt site changed')
             text = text.replace(before, before.replace('\n', '\n        HALT\n'), 1)
     gates, sym = asm('gates', text, ORIGIN)
+    return gates, sym, REGIONS
+
+
+def exercise(work, args, timer, asm, gates, sym, regions, layout):
     check(sym['GATE'] == ORIGIN and sym['ADAPTERS'] == ORIGIN + 895, 'audit drift')
     check(sym['BOUND'] == ORIGIN + len(gates) < 65536, 'overflow or no guard')
     check([sym[f'S{i}'] for i in range(8)] == [sym['S0'] + 7*i for i in range(8)],
           'slot stride changed')
     check(sym['WINDOW'] - sym['XSTACK'] == 8, 'exchange stack changed')
-    sizes = {a: sym[b] - sym[a] for a, b in zip(REGIONS, REGIONS[1:])}
+    sizes = {a: sym[b] - sym[a] for a, b in zip(regions, regions[1:])}
     echo = provider(work, args.assembler, 'echo', 'ER_DISPATCH', sym['DOECHO'], sym['TABLES'])
     fdf = provider(work, args.assembler, 'fdf', 'FD_DISPATCH', 0x2100, sym['TABLES'])
     check(len(echo) <= 256 and len(fdf) <= sym['DOLEAF'] - 0x20F8, 'RSX overlap')
@@ -67,6 +79,8 @@ def build(work, args, timer):
     extra.update({k: sym[k] for k in names.split()})
     fixture = (DATA / 'probe.mac').read_text().replace(
         '        INCLUDE tcap2.inc', source('utilities/common/tcap2.inc'))
+    if layout:
+        fixture = layout.prepare(fixture, services=True)
     prefix = ''.join(f'{k} EQU {v}\n' for k, v in extra.items())
     records = []
     for split in (0xC000, 0x8000):
@@ -83,6 +97,8 @@ def build(work, args, timer):
         binding = sym['TABLES'] + 16
         image[binding+16:binding+22] = bytes([80, 2, 0, 0x4C, 1, 2])
         image[binding+52:binding+54] = bytes([1, 8])
+        if layout:
+            layout.install(image)
         file = work / 'input.bin'
         file.write_bytes(b'\xff\x00\x00' + image)
         run = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks', '-x', file.name],

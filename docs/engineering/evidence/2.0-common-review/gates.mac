@@ -1,0 +1,364 @@
+; Three separately installed sections, assembled together for cross-references.
+; The checker supplies TIMER and NDRSPACE and strips the gaps. No bank 1 private code.
+        ASEG
+        ORG 04000H
+MMU     EQU 21
+OSDISP  EQU 01000H
+DOPRINT EQU 01100H
+DOCOLD  EQU 01200H
+DOWARM  EQU 01300H
+DOECHO  EQU 02000H
+DOLEAF  EQU 02400H
+LEAFSP  EQU 07400H
+OSSP    EQU 07000H
+CBSP    EQU 07200H
+BOOTSP  EQU 07400H
+SVSP    EQU 07000H
+
+; AF stays intact through the dispatch adapter. The selector is consumed
+; by bank 0 before it allows any nested call.
+SELECT MACRO NUMBER
+        LD (SAVEA),A
+        LD A,NUMBER
+        JR ROUTE
+        ENDM
+
+; Enter on the exchange stack with AF saved. No CALL until a private SP
+; is active. The interrupt handler can still push PC and AF at any point.
+SAVE MACRO SLOT
+        PUSH HL
+        IF TIMER EQ 1
+        HALT
+        ENDIF
+        LD HL,(TRIAL)
+        LD (SLOT),HL
+        POP HL
+        LD (SLOT+2),IX
+        LD (SLOT+4),IY
+        ENDM
+
+RESUME MACRO SLOT
+        LD IX,(SLOT+2)
+        LD IY,(SLOT+4)
+        POP AF
+        LD SP,(SLOT)
+        RET
+        ENDM
+
+RUN MACRO TOP,TARGET,DEST,BRIDGE
+        POP AF
+        LD SP,TOP
+        CALL TARGET
+        LD SP,XTOP
+        PUSH AF
+        LD A,DEST
+        JP BRIDGE
+        ENDM
+
+; Bank 0. Save application IX/IY here, after the switch. Only its SP
+; needs to be readable from bank 1, including during a nonlocal abort.
+OSBASE:
+ENTER0: PUSH HL
+        IF TIMER EQ 1
+        HALT
+        ENDIF
+        LD HL,(TRIAL)
+        LD (USERSP),HL
+        POP HL
+        LD (USERIX),IX
+        LD (USERIY),IY
+        POP AF
+        LD SP,OSSP
+        CALL OSDISP
+        LD SP,XTOP
+        PUSH AF
+        LD IX,(USERIX)
+        LD IY,(USERIY)
+        XOR A
+        LD (STATE),A
+        INC A
+        JP TOUSER
+
+; The two bank 0 callers can be suspended simultaneously.
+PREECHO:
+        LD A,(STATE)
+        CP 1
+        JP NZ,REJECT
+        SAVE RSXCTX
+        LD A,2
+        LD (STATE),A
+        JP TOECHO
+BACKECHO:
+        LD A,1
+        LD (STATE),A
+        RESUME RSXCTX
+PRELEAF:
+        LD A,(STATE)
+        CP 3
+        JR Z,LEAFOK
+        CP 1
+        JP NZ,REJECT
+LEAFOK: LD (PARENT),A
+        SAVE LEAFCTX
+        LD A,4
+        LD (STATE),A
+        LD A,2
+        JP TOLEAF
+BACKLEAF:
+        LD A,(PARENT)
+        LD (STATE),A
+        RESUME LEAFCTX
+INPRINT:
+        RUN CBSP,DOPRINT,2,TOPROV
+; Bank 0 private dispatcher authorizes each span. C=1..128, HL=foreign.
+; Never transfer into the protected top. On return A=0 or FF, HL/DE/BC
+; are scratch. The enclosing caller keeps its own persistent DMA owner.
+GET:    XOR A
+        JR COPY
+PUT:    LD A,1
+COPY:   LD (WRITING),A
+        IN A,(MMU)
+        OR A
+        JR NZ,BADCOPY
+        LD A,C
+        DEC A
+        CP 128
+        JR NC,BADCOPY
+        LD B,0
+        PUSH HL
+        DEC BC
+        ADD HL,BC
+        LD A,H
+        POP HL
+        JR C,BADCOPY
+        CP 0F9H
+        JR NC,BADCOPY
+        INC BC
+        LD DE,WINDOW
+        LD A,(WRITING)
+        OR A
+        JR Z,OWNER
+        EX DE,HL
+OWNER:  LD A,(STATE)
+        CP 1
+        JR Z,TRANSFER
+        CP 3
+        JR NZ,BADCOPY
+        DEC A
+TRANSFER:
+        LD (TRIAL),SP
+        LD SP,XTOP
+        JP MOVEBYTES
+COPYDONE:
+        LD SP,(TRIAL)
+        RET
+BADCOPY:
+        LD A,0FFH
+        RET
+
+ABORT:  LD SP,XTOP
+        XOR A
+        LD (STATE),A
+        LD IX,(USERIX)
+        LD IY,(USERIY)
+        INC A
+        JP TOZERO
+BOOT0:  LD (STATE),A
+        LD SP,BOOTSP
+        JP DOCOLD
+WBOOT0: LD (STATE),A
+        LD SP,BOOTSP
+        JP DOWARM
+USERIX: DW 0
+USERIY: DW 0
+RSXCTX: DS 6
+LEAFCTX: DS 6
+WRITING: DB 0
+OSEND:
+
+        DS 06000H-$
+; Bank 2. Reserve this code and its callback context outside module pages.
+PROVBASE:
+INECHO: RUN SVSP,DOECHO,0,TOOS
+INLEAF: RUN LEAFSP,DOLEAF,0,TOCALLER
+PREPRINT:
+        LD A,(STATE)
+        CP 2
+        JP NZ,REJECT
+        SAVE CBCTX
+        LD A,3
+        LD (STATE),A
+        XOR A
+        JP TOSPOOL
+BACKPRINT:
+        LD A,2
+        LD (STATE),A
+        RESUME CBCTX
+CBCTX:  DS 6
+PROVEND:
+
+        DS 0F900H-$
+; Common. Check provenance before jumping to any private address.
+FROMBANK MACRO SRC
+        LD (TRIAL),SP
+        LD SP,XTOP
+        PUSH AF
+        IN A,(MMU)
+        CP SRC
+        JP NZ,REJECT
+        ENDM
+
+SWITCH MACRO TARGET
+        OUT (MMU),A
+        IF TIMER EQ 1
+        HALT
+        ENDIF
+        JP TARGET
+        ENDM
+
+GATE:   JP BDOSIN
+BIOS:   JP COLD
+        JP WARM
+        JP V2
+        JP V3
+        JP V4
+        JP V5
+        JP V6
+        JP V7
+        JP V8
+        JP V9
+        JP V10
+        JP V11
+        JP V12
+        JP V13
+        JP V14
+        JP V15
+        JP V16
+        JP V17
+        JP V18
+        JP V19
+        JP V20
+        JP V21
+        JP V22
+        JP V23
+        JP V24
+TABLES: DS 576
+DIRBUF: DS 128
+BV:     DS 73
+BDCF:   DS 40
+
+ADAPTERS:
+BDOSIN: SELECT 255
+V2:    SELECT 2
+V3:    SELECT 3
+V4:    SELECT 4
+V5:    SELECT 5
+V6:    SELECT 6
+V7:    SELECT 7
+V8:    SELECT 8
+V9:    SELECT 9
+V10:    SELECT 10
+V11:    SELECT 11
+V12:    SELECT 12
+V13:    SELECT 13
+V14:    SELECT 14
+V15:    SELECT 15
+V16:    SELECT 16
+ROUTE:  LD (VECTOR),A
+        LD A,(SAVEA)
+        JP OUTER
+V17:    SELECT 17
+V18:    SELECT 18
+V19:    SELECT 19
+V20:    SELECT 20
+V21:    SELECT 21
+V22:    SELECT 22
+V23:    SELECT 23
+V24:    SELECT 24
+S0:     SELECT 128
+S1:     SELECT 129
+S2:     SELECT 130
+S3:     SELECT 131
+S4:     SELECT 132
+S5:     SELECT 133
+S6:     SELECT 134
+S7:     SELECT 135
+OUTER:  FROMBANK 1
+        LD A,(STATE)
+        OR A
+        JP NZ,REJECT
+        INC A
+        LD (STATE),A
+        XOR A
+        SWITCH ENTER0
+TOUSER: OUT (MMU),A
+        IF TIMER EQ 1
+        HALT
+        ENDIF
+        POP AF
+        LD SP,(USERSP)
+        RET
+
+ECHO:   FROMBANK 0
+        JP PREECHO
+TOECHO: SWITCH INECHO
+TOOS:   SWITCH BACKECHO
+LEAF:   FROMBANK 0
+        JP PRELEAF
+TOLEAF: SWITCH INLEAF
+TOCALLER: SWITCH BACKLEAF
+PRINT:  FROMBANK 2
+        JP PREPRINT
+TOSPOOL: SWITCH INPRINT
+TOPROV: SWITCH BACKPRINT
+
+REJECT: POP AF
+        LD SP,(TRIAL)
+        LD B,0
+        LD HL,0FFFFH
+        LD A,0FFH
+        RET
+
+MOVEBYTES:
+        OUT (MMU),A
+        IF TIMER EQ 1
+        HALT
+        ENDIF
+        LDIR
+        XOR A
+        OUT (MMU),A
+        JP COPYDONE
+COLD:   LD SP,XTOP
+        XOR A
+        OUT (MMU),A
+        JP BOOT0
+WARM:   LD SP,XTOP
+        XOR A
+        OUT (MMU),A
+        JP WBOOT0
+TOZERO: OUT (MMU),A
+        LD SP,(USERSP)
+        JP 0
+
+DATA0:
+STATE:  DB 0
+VECTOR: DB 0
+SAVEA:  DB 0
+TRIAL:  DW 0
+USERSP: DW 0
+PARENT: DB 0
+KIND:   DB 0
+PENDING: DB 0
+FACTS:  DS 8
+XSTACK: DS 8
+XTOP:
+WINDOW: DS 128
+; Optional size experiment. No NDR service is installed by this probe.
+NDRVIEW:
+        IF NDRSPACE EQ 1
+        REPT 320
+        DB 0A5H
+        ENDM
+        ENDIF
+BOUND:
+        END

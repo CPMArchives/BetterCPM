@@ -52,13 +52,15 @@ def provider(work, assembler, name, entry, address, table):
     return code
 
 
-def probe(work, args, gates, symbols, providers, split):
+def probe(work, args, gates, symbols, providers, split, *, layout=None):
     names = ('BOUND', 'GATE', 'BIOS', 'VECTOR', 'STATE', 'TABLES', 'WINDOW',
              'ECHO', 'PRINT', 'MAPPER', 'GET', 'PUT', 'ABORT', 'OSDISP', 'DOPRINT',
              'DOCOLD', 'DOWARM', 'BOOTSP', 'DOECHO')
     prefix = ''.join(f'{name} EQU {symbols[name]}\n' for name in names)
     prefix += f'SPLIT EQU {split}\n'
     body = prefix + (DATA / 'probe.mac').read_text()
+    if layout:
+        body = layout.prepare(body, services=False)
     code, labels = assemble(work, args.assembler, f'check{split:04x}', body, 0)
     check(len(code) < 0xC800 and labels['USEREND'] - labels['USER'] <= 0x800,
           'probe staging collision')
@@ -73,6 +75,8 @@ def probe(work, args, gates, symbols, providers, split):
     image[binding+1] = 5
     image[binding+16:binding+22] = bytes([80, 2, 0, 0x4C, 1, 2])
     image[binding+52:binding+54] = bytes([1, 8])
+    if layout:
+        layout.install(image)
     file = work / 'case.bin'
     file.write_bytes(b'\xff\x00\x00' + image)
     run = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks', '-x', file.name],
