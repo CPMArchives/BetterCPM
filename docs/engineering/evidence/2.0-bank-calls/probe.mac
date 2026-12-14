@@ -1,0 +1,357 @@
+; Instruction-level checks only. The runner supplies gate symbols and SPLIT.
+; User and both service stacks deliberately share the numerical top 7000h.
+        ASEG
+        ORG 0
+        JP SETUP
+        DS 0100H-$
+USER:   LD SP,07000H
+        LD IX,01234H
+        LD IY,05678H
+        LD A,05AH
+        LD (0F8FFH),A
+        LD (BOUND),A
+        LD HL,SPLIT-64
+        LD B,128
+FILL:   LD (HL),B
+        INC HL
+        DJNZ FILL
+        LD C,199
+        CALL 5
+        CP 043H
+        JP NZ,FAIL
+        LD DE,04543H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,'E'
+        OUT (1),A
+        LD C,20
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,'F'
+        OUT (1),A
+        LD A,076H
+        SCF
+        CALL BIOS+66
+        JP NC,FAIL
+        CP 06AH
+        JP NZ,FAIL
+        ; Direct SELDSK stand-in. Follow the DPH and nested DPB in bank 1.
+        LD C,0
+        CALL BIOS+27
+        LD DE,TABLES
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ADD HL,DE
+        LD DE,10
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD A,(DE)
+        CP 5
+        JP NZ,FAIL
+        LD A,'V'
+        OUT (1),A
+        LD HL,SPLIT-64
+        LD B,128
+VERIFY: LD A,(HL)
+        XOR B
+        CP 0FFH
+        JP NZ,FAIL
+        INC HL
+        DJNZ VERIFY
+        LD A,'C'
+        OUT (1),A
+        ; A simulated nonlocal BDOS abort must honor bank 1's jump at zero.
+        LD C,222
+        CALL 5
+        JP FAIL
+INTERCEPT:
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        LD HL,2
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(0F8FFH)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(BOUND)
+        CP 05AH
+        JP NZ,FAIL
+        ; A fresh outer call must succeed after abandoning all three frames.
+        LD A,076H
+        SCF
+        CALL BIOS+66
+        JP NC,FAIL
+        CP 06AH
+        JP NZ,FAIL
+        LD A,'A'
+        OUT (1),A
+        JP BIOS+3
+USEREND:
+        DS OSDISP-$
+        ; Stand-in bank 0 dispatcher, before the ordinary BDOS frame.
+        PUSH AF
+        LD A,(VECTOR)
+        CP 22
+        JR NZ,DISPATCH
+        POP AF
+        JP NC,FAIL
+        CP 076H
+        JP NZ,FAIL
+        LD A,06AH
+        SCF
+        RET
+DISPATCH:
+        CP 9
+        JR NZ,TRYBDOS
+        POP AF
+        LD A,C
+        OR A
+        JP NZ,FAIL
+        LD HL,TABLES
+        RET
+TRYBDOS:
+        CP 255
+        JP NZ,FAIL
+        POP AF
+        LD A,C
+        CP 199
+        JP Z,ECHO
+        CP 20
+        JP Z,READ
+        CP 222
+        JP NZ,FAIL
+        LD (ABORTING),A
+        LD C,199
+        JP ECHO
+ABORTING: DB 0
+
+        DS DOPRINT-$
+        ; Only the test string is admitted. GET must read bank 2's bytes.
+        LD A,C
+        CP 9
+        JP NZ,FAIL
+        LD A,(STATE)
+        CP 3
+        JP NZ,FAIL
+        LD A,(ABORTING)
+        OR A
+        JP NZ,ABORT
+        EX DE,HL
+        LD C,24
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        ; A fourth transition must fail without reusing the live RSX slot.
+        CALL ECHO
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,(STATE)
+        CP 3
+        JP NZ,FAIL
+        LD IX,0FACEH
+        LD IY,0CAFEH
+        LD HL,WINDOW
+        LD B,23
+OUTPUT: LD A,(HL)
+        OUT (1),A
+        INC HL
+        DJNZ OUTPUT
+        LD A,(HL)
+        CP '$'
+        JP NZ,FAIL
+        XOR A
+        RET
+
+        DS DOCOLD-$
+        JP FAIL
+        DS DOWARM-$
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,BOOTSP
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,'W'
+        OUT (1),A
+        JP STOP
+
+READ:   ; Synthetic active disk frame, an invalid binding, then a valid one.
+        ; Wrong source bank for a callback, with an active outer frame.
+        CALL PRINT
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,(STATE)
+        CP 1
+        JP NZ,FAIL
+        LD HL,0BEEFH
+        PUSH HL
+        LD IX,TABLES+17
+        LD DE,3
+        LD HL,3
+        LD BC,001B7H
+        CALL MAPPER
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,B
+        OR A
+        JP NZ,FAIL
+        LD IX,TABLES+16
+        LD DE,3
+        LD HL,3
+        LD BC,001B7H
+        CALL MAPPER
+        JP NZ,FAIL
+        OR A
+        JP NZ,FAIL
+        LD A,B
+        CP 092H
+        JP NZ,FAIL
+        LD A,C
+        CP 1
+        JP NZ,FAIL
+        LD A,D
+        CP 1
+        JP NZ,FAIL
+        LD A,E
+        CP 4
+        JP NZ,FAIL
+        LD DE,0301H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,TABLES+16
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        POP HL
+        LD DE,0BEEFH
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; Copy boundary and length refusals must not change either guard.
+        LD HL,0F8FFH
+        LD C,2
+        CALL PUT
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,0FFFFH
+        LD C,2
+        CALL GET
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,0100H
+        LD C,0
+        CALL GET
+        CP 0FFH
+        JP NZ,FAIL
+        LD C,129
+        CALL PUT
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,SPLIT-64
+        LD C,128
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD HL,WINDOW
+        LD B,128
+INVERT: LD A,(HL)
+        CPL
+        LD (HL),A
+        INC HL
+        DJNZ INVERT
+        LD HL,SPLIT-64
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        LD A,(SPLIT-64)
+        CP 0A6H
+        JP NZ,FAIL
+        XOR A
+        RET
+
+        DS 0C100H-$
+SETUP:  DI
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD A,0A6H
+        LD (SPLIT-64),A
+        LD HL,USER
+        LD DE,0C800H
+        LD BC,USEREND-USER
+        LDIR
+        LD A,2
+        OUT (21),A
+        LD HL,0D000H
+        LD DE,DOECHO-8
+        LD BC,0800H
+        LDIR
+        LD A,0C3H
+        LD (5),A
+        LD HL,PRINT
+        LD (6),HL
+        LD A,1
+        OUT (21),A
+        ; Identical low addresses in the user bank must not supply ECHO.
+        LD HL,DOECHO
+        LD B,64
+POISON: LD (HL),0A5H
+        INC HL
+        DJNZ POISON
+        LD HL,0C800H
+        LD DE,USER
+        LD BC,USEREND-USER
+        LDIR
+        LD A,0C3H
+        LD (0),A
+        LD (5),A
+        LD HL,INTERCEPT
+        LD (1),HL
+        LD HL,GATE
+        LD (6),HL
+        LD A,'>'
+        OUT (1),A
+        JP USER
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        END

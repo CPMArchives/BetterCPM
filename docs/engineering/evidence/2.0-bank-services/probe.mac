@@ -1,0 +1,649 @@
+; Isolated fixture. Private assembly addresses supplied by the checker.
+; The low vectors and test stacks here belong to this harness alone.
+        ASEG
+        ORG 0
+        JP SETUP
+        DS 038H-$
+        JP ISR
+        DS 0100H-$
+USER:   LD SP,07000H
+        LD IX,01234H
+        LD IY,05678H
+        LD A,05AH
+        LD (0F8FFH),A
+        LD (BOUND),A
+        ; No calls through a slot before successful discovery.
+        CALL S7
+        CP 0FFH
+        JP NZ,FAIL
+        ; Exercise the shipped direct client including paired provider lookup.
+        CALL T2_OPEN
+        OR A
+        JP NZ,FAIL
+        LD DE,FACTS
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(FACTS+4)
+        LD DE,05018H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD BC,01234H
+        LD DE,05678H
+        XOR A
+        CALL S0
+        OR A
+        JP NZ,FAIL
+        LD A,B
+        CP 012H
+        JP NZ,FAIL
+        LD A,C
+        CP 034H
+        JP NZ,FAIL
+        LD HL,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,2
+        LD BC,01800H
+        CALL T2_EMIT
+        CP 3
+        JP NZ,FAIL
+        ; Start a partial ANSI escape, then reset using the monitor route.
+        LD C,27
+        XOR A
+        CALL S1
+        LD A,5
+        CALL BIOS+66
+        ; The raw status path must not re-enter the monitor router.
+        LD A,1
+        CALL S1
+        LD A,(REFUSED)
+        CP 4
+        JP NZ,FAIL
+        LD A,(RAWSEEN)
+        CP 1
+        JP NZ,FAIL
+        ; A fourth live frame now enters the monitor from PRINT.
+        LD C,199
+        CALL 5
+        LD DE,04543H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,'E'
+        OUT (1),A
+        LD C,20
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,'F'
+        OUT (1),A
+        ; The same request block straddles each configured split.
+        LD HL,REQ
+        LD DE,SPLIT-10
+        LD BC,20
+        LDIR
+        LD DE,SPLIT-10
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD BC,S7
+        OR A
+        SBC HL,BC
+        JP NZ,FAIL
+        LD HL,SPLIT-10
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(SPLIT+2)
+        LD DE,RETURNED
+        PUSH DE
+        JP (HL)
+RETURNED:
+        LD DE,05253H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; ENUMERATE gives HL=0 and a callable address at +12.
+        LD A,1
+        LD (REQ+2),A
+        LD A,2
+        LD (REQ+18),A
+        CALL LOOK
+        OR A
+        JP NZ,FAIL
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD HL,(REQ+12)
+        LD DE,S7
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; DESCRIBE returns counts without granting an entry.
+        LD A,2
+        LD (REQ+2),A
+        CALL LOOK
+        OR A
+        JP NZ,FAIL
+        LD HL,(REQ+12)
+        LD DE,3
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(REQ+16)
+        LD DE,8
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; Require an unavailable TEST capability.
+        XOR A
+        LD (REQ+2),A
+        LD A,2
+        LD (REQ+10),A
+        CALL LOOK
+        CP 4
+        JP NZ,FAIL
+        LD HL,(REQ+12)
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD A,'S'
+        OUT (1),A
+        ; Simulated publication revokes old slots and detaches the console.
+        LD C,177
+        CALL 5
+        CALL S7
+        CP 0FFH
+        JP NZ,FAIL
+        CALL S0
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,(FACTS)
+        OR A
+        JP NZ,FAIL
+        CALL LOOK
+        CP 1
+        JP NZ,FAIL
+        LD C,'R'
+        XOR A
+        CALL BIOS+66
+        ; Rebind the TEST provider to another slot. Resolve afresh.
+        LD C,177
+        CALL 5
+        LD A,1
+        LD (REQ+10),A
+        CALL LOOK
+        OR A
+        JP NZ,FAIL
+        LD DE,S6
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        CALL S7
+        CP 0FFH
+        JP NZ,FAIL
+        CALL S6
+        LD DE,05253H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(0F8FFH)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(BOUND)
+        CP 05AH
+        JP NZ,FAIL
+        LD HL,(FACTS+6)
+        LD DE,020FH
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        JP DONE
+LOOK:   LD DE,REQ
+        LD C,182
+        JP 5
+REQ:    DB 1,20,0,0,'TEST',1,0,1,0
+        DS 8
+        INCLUDE tcap2.inc
+USEREND:
+        DS 0700H-$
+; IM 1. The measured handler only pushes AF, sets PENDING and returns.
+; The following observations add no pushes. Their storage is test-only.
+ISR:    PUSH AF
+        LD A,1
+        LD (PENDING),A
+        LD (LASTSP),SP
+        LD A,(LASTSP)
+        CP XSTACK AND 255
+        JR NZ,MARK
+        LD A,(LASTSP+1)
+        CP XSTACK/256
+        JR NZ,MARK
+        LD A,1
+        LD (PEAK),A
+MARK:   IN A,(21)
+        OR A
+        JR Z,IN0
+        DEC A
+        JR Z,IN1
+        LD (IRQ2),A
+        JR IRET
+IN0:    LD (IRQ0),A
+        JR IRET
+IN1:    LD (IRQ1),A
+IRET:   POP AF
+        EI
+        RETI
+
+ISRFIN:
+        DS OSDISP-$
+        PUSH AF
+        LD A,(VECTOR)
+        CP 22
+        JP Z,CONSOLE
+        CP 255
+        JP NZ,SERVICE
+        POP AF
+        LD A,C
+        CP 199
+        JP Z,ECHO
+        CP 182
+        JP Z,RESOLVE
+        CP 177
+        JP Z,PUBLISH
+        CP 20
+        JP Z,READ
+        JP FAIL
+CONSOLE:
+        LD A,(HEAD)
+        OR A
+        JR NZ,ACTIVE
+        LD A,(HEAD+1)
+        OR A
+        JR NZ,ACTIVE
+        POP AF
+        LD A,C
+        OUT (1),A
+        RET
+ACTIVE: LD A,1
+        LD (KIND),A
+        POP AF
+        JP LEAF
+
+        DS DOPRINT-$
+        LD A,C
+        CP 9
+        JP NZ,FAIL
+        EX DE,HL
+        LD C,24
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD HL,WINDOW
+        LD B,23
+NEXTCH: PUSH BC
+        PUSH HL
+        LD C,(HL)
+        LD A,1
+        LD (KIND),A
+        XOR A
+        CALL LEAF
+        LD A,(STATE)
+        CP 3
+        JP NZ,FAIL
+        POP HL
+        POP BC
+        INC HL
+        DJNZ NEXTCH
+        LD A,(HL)
+        CP '$'
+        JP NZ,FAIL
+        XOR A
+        RET
+
+READ:   LD A,2
+        LD (KIND),A
+        LD IX,TABLES+16
+        LD BC,001B7H
+        LD DE,3
+        LD HL,3
+        CALL LEAF
+        JP NZ,FAIL
+        LD A,B
+        CP 092H
+        JP NZ,FAIL
+        LD A,C
+        CP 1
+        JP NZ,FAIL
+        LD A,D
+        CP 1
+        JP NZ,FAIL
+        LD A,E
+        CP 4
+        JP NZ,FAIL
+        LD DE,0301H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        XOR A
+        RET
+
+; Bank 0 registry projection. The original resolver performs ABI checks.
+; Grant only the current slot after copying the result back.
+RESOLVE:
+        PUSH DE
+        EX DE,HL
+        LD C,20
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD DE,WINDOW
+        CALL RR_ENTRY
+        POP DE
+        PUSH DE
+        PUSH AF
+        PUSH HL
+        EX DE,HL
+        LD C,20
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP HL
+        POP AF
+        POP DE
+        OR A
+        RET NZ
+        LD A,(WINDOW+2)
+        CP 2
+        JR NC,NOGRANT
+        PUSH HL
+        PUSH DE
+        LD HL,(WINDOW+12)
+        LD DE,S0
+        OR A
+        SBC HL,DE
+        LD DE,7
+        LD B,8
+        LD A,1
+GRANT:  LD C,A
+        LD A,H
+        OR L
+        JR Z,COMMIT
+        OR A
+        SBC HL,DE
+        LD A,C
+        ADD A,A
+        DJNZ GRANT
+        JP FAIL
+COMMIT: LD A,(GRANTS)
+        OR C
+        LD (GRANTS),A
+        POP DE
+        POP HL
+NOGRANT:
+        XOR A
+        RET
+
+; Test descriptors use slots 0,1,7 and later 6. All others are refused.
+SERVICE:
+        PUSH BC
+        SUB 128
+        CP 8
+        JR NC,REFUSE
+        LD B,A
+        LD C,A
+        INC B
+        LD A,(GRANTS)
+BITLOOP:
+        RRCA
+        DJNZ BITLOOP
+        JR NC,REFUSE
+        LD A,C
+        CP 1
+        JR Z,BOUNDOK
+        OR A
+        LD A,3
+        JR Z,BOUNDOK
+        LD A,4
+BOUNDOK:
+        LD (KIND),A
+        POP BC
+        POP AF
+        JP LEAF
+REFUSE: POP BC
+        POP AF
+        LD A,0FFH
+        LD HL,0
+        RET
+
+PUBLISH:
+        XOR A
+        LD (GRANTS),A
+        LD HL,(HEAD)
+        LD A,H
+        OR L
+        JR Z,RELOAD
+        LD HL,0
+        LD (HEAD),HL
+        LD (FACTS),HL
+        LD (FACTS+2),HL
+        LD (FACTS+4),HL
+        LD (FACTS+6),HL
+        RET
+RELOAD: LD HL,S6-PROV2
+        LD (TSLOT),HL
+        LD HL,FACTCOPY
+        LD DE,FACTS
+        LD BC,8
+        LDIR
+        LD HL,PROV1
+        LD (HEAD),HL
+        RET
+GRANTS: DB 0
+PROV1:  DW PROV2+8,PROV1+8
+        DB 2,0
+        DW 8
+        DB 'TCAP',2,0
+        DW S0-PROV1,0
+        DB 'MCON',1,0
+        DW S1-PROV1,2
+PROV2:  DW 5,PROV2+8
+        DB 1,0
+        DW 8
+        DB 'TEST',1,0
+TSLOT:  DW S7-PROV2,1
+
+; Private bank 2 dispatch and raw transport. No ordinary BDOS entry.
+        DS DOLEAF-$
+        PUSH AF
+        LD A,(PARENT)
+        CP 3
+        JR NZ,ROUTED
+        LD A,(KIND)
+        CP 1
+        JP NZ,FAIL
+ROUTED: LD A,(KIND)
+        CP 1
+        JR Z,MONITOR
+        CP 2
+        JR Z,MAP
+        CP 3
+        JR Z,CAP
+        CP 4
+        JP NZ,FAIL
+        POP AF
+        JP TR_SERVICE
+MONITOR:
+        ; Deliberately attempt one forbidden provider-to-BDOS callback.
+        LD A,(REFUSED)
+        OR A
+        JR NZ,NORECUR
+        PUSH HL
+        PUSH BC
+        LD C,9
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,(STATE)
+        CP 4
+        JP NZ,FAIL
+        LD (REFUSED),A
+        POP BC
+        POP HL
+NORECUR:
+        POP AF
+        JP D_ENTRY
+MAP:    POP AF
+        JP DOMAP
+CAP:    POP AF
+        OR A
+        JP NZ,D_TCAP
+        CALL D_TCAP
+        OR A
+        RET NZ
+        LD HL,FACTS
+        RET
+        DS 02845H-$
+        LD A,1
+        LD (RAWSEEN),A
+        IN A,(0)
+        AND 1
+        RET
+LEAFEND:
+        DS 0C100H-$
+SETUP:  DI
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD HL,PROV1
+        LD (HEAD),HL
+        LD HL,0
+        LD DE,0C800H
+        LD BC,0800H
+        LDIR
+        LD HL,DOLEAF
+        LD DE,0D800H
+        LD BC,LEAFEND-DOLEAF
+        LDIR
+        LD A,2
+        OUT (21),A
+        LD HL,0C800H+038H
+        LD DE,038H
+        LD BC,ISRFIN-038H
+        LDIR
+        LD HL,0D000H
+        LD DE,DOECHO-8
+        LD BC,0800H
+        LDIR
+        LD HL,0D800H
+        LD DE,DOLEAF
+        LD BC,LEAFEND-DOLEAF
+        LDIR
+        LD HL,0E000H
+        LD DE,03000H
+        LD BC,01000H
+        LDIR
+        LD HL,02803H
+        LD (1),HL
+        LD A,0C3H
+        LD (5),A
+        LD HL,PRINT
+        LD (6),HL
+        LD HL,D_DESC
+        LD DE,FACTS
+        LD BC,8
+        LDIR
+        LD A,1
+        OUT (21),A
+        LD HL,0C800H
+        LD DE,0
+        LD BC,0800H
+        LDIR
+        LD HL,GATE
+        LD (6),HL
+        LD A,0C3H
+        LD (5),A
+        XOR A
+        LD (3),A
+        IM 1
+        IF TIMER EQ 1
+        LD A,1
+        OUT (27),A
+        EI
+        ENDIF
+        JP USER
+
+DONE:   IF TIMER EQ 1
+        LD A,I
+        JP PO,FAIL
+        DI
+        XOR A
+        OUT (27),A
+        LD A,(PENDING)
+        CP 1
+        JP NZ,FAIL
+        LD A,(PEAK)
+        CP 1
+        JP NZ,FAIL
+        LD A,(IRQ0)
+        OR A
+        JP NZ,FAIL
+        LD A,(IRQ1)
+        OR A
+        JP NZ,FAIL
+        LD A,(IRQ2)
+        CP 1
+        JP NZ,FAIL
+        ELSE
+        LD A,I
+        JP PE,FAIL
+        LD A,(PENDING)
+        OR A
+        JP NZ,FAIL
+        ENDIF
+        LD A,'K'
+        OUT (1),A
+        JP STOP
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+IRQ0:   DB 255
+IRQ1:   DB 255
+IRQ2:   DB 255
+PEAK:   DB 0
+LASTSP: DW 0
+RAWSEEN: DB 0
+REFUSED: DB 0

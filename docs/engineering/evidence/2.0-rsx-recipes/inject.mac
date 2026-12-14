@@ -1,0 +1,27 @@
+; Test-only shim at DOLEAF. Preserve the real register contract.
+        ASEG
+        ORG 02400H
+        PUSH AF
+        LD A,(FAULT)
+        CP 2
+        JR NZ,STRUCT
+        LD HL,PLAN+PACKLEN-1
+        INC (HL)
+        JR PASS
+STRUCT: CP 3
+        JR NZ,SHORT
+        LD HL,03FFFH
+        LD (PLAN+6),HL
+        PUSH BC
+        LD DE,PLAN
+        LD HL,0FFFFH
+        CALL CRC16
+        EX DE,HL
+        POP BC
+        JR PASS
+SHORT:  CP 4
+        JR NZ,PASS
+        DEC BC
+PASS:   POP AF
+        JP RECEIVE
+        END

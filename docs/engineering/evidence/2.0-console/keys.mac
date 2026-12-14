@@ -1,0 +1,72 @@
+; Application console exercise. Uses only CP/M 2.2 CALL 5 and RET.
+        ASEG
+        ORG 0100H
+        LD DE,COOKED
+        CALL PRINT
+WAITKEY:
+        LD C,11
+        CALL 5
+        OR A
+        JR Z,WAITKEY
+        CP 0FFH
+        JR NZ,BAD
+        CALL CHECK
+        LD C,1
+        CALL 5
+        CALL CHECK
+        LD DE,DIRECT
+        CALL PRINT
+POLL:   LD E,0FFH
+        LD C,6
+        CALL 5
+        OR A
+        JR Z,POLL
+        CALL CHECK
+        LD E,A
+        LD C,6
+        CALL 5
+        LD DE,EDIT
+        CALL PRINT
+        LD DE,BUFFER
+        LD C,10
+        CALL 5
+        CALL CHECK
+        LD DE,RESULT
+        CALL PRINT
+        LD HL,BUFFER+1
+        LD B,(HL)
+SHOW:   LD A,B
+        OR A
+        JR Z,DONE
+        INC HL
+        PUSH HL
+        PUSH BC
+        LD E,(HL)
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        DJNZ SHOW
+DONE:   LD DE,CRLF
+PRINT:  LD C,9
+        JP 5
+CHECK:  CP L
+        JR NZ,BAD
+        PUSH AF
+        LD A,H
+        OR B
+        JR NZ,BAD
+        POP AF
+        RET
+BAD:    LD DE,ERROR
+        CALL PRINT
+        JP 0
+COOKED: DB 'Press a key (cooked): $'
+DIRECT: DB 13,10,'Press a key (direct): $'
+EDIT:   DB 13,10,'Type a line: $'
+RESULT: DB 10,'You typed: $'
+CRLF:   DB 13,10,'$'
+ERROR:  DB 'BAD RESULT',13,10,'$'
+BUFFER: DB 40
+        DS 41,0
+        END

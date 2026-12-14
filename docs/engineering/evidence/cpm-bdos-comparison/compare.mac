@@ -1,0 +1,150 @@
+; One cpmsim COM, unchanged between the two guest systems.
+; Use the simulator console port for diagnostics so CALL 5 cannot
+; consume the test key or interpret output via the selected delimiter.
+        ASEG
+        ORG 0100H
+        LD SP,4000H
+        LD C,12
+        CALL 5
+        LD (VERS),HL
+        LD DE,0FFFFH
+        LD C,110
+        CALL 5
+        LD (DELIM),A
+        ; Exercise the coupling between Functions 110 and 9.
+        LD DE,33
+        LD C,110
+        CALL 5
+        LD A,'{'
+        OUT (1),A
+        LD DE,TEXT
+        LD C,9
+        CALL 5
+        LD A,'}'
+        OUT (1),A
+        LD DE,36
+        LD C,110
+        CALL 5
+        LD C,75
+        CALL 5
+        LD (UNKNOWN),HL
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        LD E,1
+        LD C,46
+        CALL 5
+        LD HL,DMA
+        LD DE,SPACE
+        LD BC,3
+        LDIR
+        ; Inspect the public user mask, then explicitly select user 1.
+        ; No directory operation runs with an out-of-range user.
+        LD E,17
+        LD C,32
+        CALL 5
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        LD (USER),A
+        ; Open user zero's system file as user 1, then test the
+        ; same name in user zero as a positive control.
+        LD E,1
+        LD C,32
+        CALL 5
+        LD DE,FCB1
+        LD C,15
+        CALL 5
+        LD (OTHER),A
+        LD A,(FCB1+8)
+        AND 080H
+        LD (FLAG),A
+        LD E,0
+        LD C,32
+        CALL 5
+        LD DE,FCB0
+        LD C,15
+        CALL 5
+        LD (LOCAL),A
+        ; R2:R1:R0 = 01:00:00. Only read from the one-record control.
+        LD A,1
+        LD (FCB0+35),A
+        LD DE,FCB0
+        LD C,33
+        CALL 5
+        LD (RANDOM),A
+
+        LD A,'~'
+        OUT (1),A
+POLL:   IN A,(0)
+        AND 1
+        JR Z,POLL
+        LD C,11
+        CALL 5
+        LD (READY),A
+        LD C,1
+        CALL 5
+        LD (FIRST),A
+        LD A,'^'
+        OUT (1),A
+POLL2:  IN A,(0)
+        AND 1
+        JR Z,POLL2
+        LD E,0FEH
+        LD C,6
+        CALL 5
+        LD (STATUS),A
+        LD E,0FFH
+        LD C,6
+        CALL 5
+        LD (KEY),A
+
+        LD A,'['
+        OUT (1),A
+        LD HL,VERS
+        LD B,LIMIT-VERS
+DUMP:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,(HL)
+        CALL DIGIT
+        INC HL
+        DJNZ DUMP
+        LD A,']'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+DIGIT:  AND 15
+        ADD A,'0'
+        CP 58
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+TEXT:   DB 'A!B$'
+VERS:   DW 0
+DELIM:  DB 0
+UNKNOWN: DW 0
+SPACE:  DS 3,0
+OTHER:  DB 0
+FLAG:   DB 0
+LOCAL:  DB 0
+READY:  DB 0
+STATUS: DB 0
+KEY:    DB 0
+FIRST:  DB 0
+USER:   DB 0
+RANDOM: DB 0
+LIMIT:
+FCB1:   DB 2,'SHARED  DAT'
+        DS 24,0
+FCB0:   DB 2,'SHARED  DAT'
+        DS 24,0
+DMA:    DS 128,0A5H
+        END

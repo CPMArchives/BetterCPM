@@ -1,5 +1,8 @@
 # BetterCP/M
 
+**[BetterCP/M Banked 1.0](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md) is in development on this branch.**
+It targets CP/M 2.2 applications on bank-switched systems. BetterCP/M Standard and BetterCP/M Banked have independent release numbers.
+
 **BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).
 
 BetterCP/M is a compact, maintainable CP/M-compatible operating system for Z80-class computers. Download the System package for your platform from the [published v1.3 release](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3), then follow the [quick start](#quick-start) below. Matching Utilities, complete Source and the four-manual Documentation collection are separate downloads. See the [documentation index](docs/README.md).

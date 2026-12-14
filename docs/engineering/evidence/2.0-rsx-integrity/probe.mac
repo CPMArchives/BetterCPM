@@ -1,0 +1,199 @@
+; Disposable cpmsim harness. Install the worker, plan and allocation in
+; bank 2. Both passes enter via this harness with the supplied live bytes.
+        ASEG
+        ORG 0
+        JP SETUP
+        DS 0C100H-$
+SETUP:  DI
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD A,2
+        OUT (21),A
+        LD SP,07000H
+        LD HL,0D000H
+        LD DE,BASE
+        LD BC,SPAN
+        LDIR
+        LD HL,0E000H
+        LD DE,VERIFY
+        LD BC,WORKLEN
+        LDIR
+        LD A,05AH
+        LD (BASE-1),A
+        LD (BASE+SPAN),A
+        LD (06F00H),A
+        CALL VERIFY
+        OR A
+        JP NZ,FAIL
+        LD A,'>'
+        OUT (1),A
+        IF STAT EQ 1
+        IF MOVED EQ 0
+        LD DE,REQUEST
+        CALL SERVICE
+        OR A
+        JP NZ,FAIL
+        ENDIF
+        LD A,1
+        LD (REQUEST+2),A
+        LD DE,REQUEST
+        CALL SERVICE
+        OR A
+        JP NZ,FAIL
+        LD A,2
+        LD (REQUEST+2),A
+        LD DE,REQUEST
+        CALL SERVICE
+        CP 0A2H+MOVED
+        JP NZ,FAIL
+        LD HL,(REQUEST+4)
+        LD DE,1+MOVED
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(REQUEST+6)
+        LD DE,BUFFER
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(REQUEST+8)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ENDIF
+        IF ANSI EQ 1
+        LD HL,PACKET
+SEND:   LD C,(HL)
+        INC HL
+        LD A,C
+        OR A
+        JR Z,SENT
+        PUSH HL
+        XOR A
+        CALL SERVICE
+        POP HL
+        JR SEND
+SENT:
+        ENDIF
+        IF NDR EQ 1
+        LD HL,NAMES
+        IF MOVED EQ 0
+        LD A,3
+        ELSE
+        LD B,4
+        XOR A
+        ENDIF
+        CALL SERVICE
+        OR A
+        JP NZ,FAIL
+        IF MOVED EQ 1
+        LD HL,0307H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ENDIF
+        ENDIF
+        CALL VERIFY
+        OR A
+        JP NZ,FAIL
+        ; Damage a protected byte after mutable state where possible.
+        LD HL,PROTECTED
+        LD A,(HL)
+        XOR 1
+        LD (HL),A
+        CALL EXPECTBAD
+        LD HL,PROTECTED
+        LD A,(HL)
+        XOR 1
+        LD (HL),A
+        ; A different in-range static address must fail even with good bounds.
+        LD HL,BASE+2
+        INC (HL)
+        CALL EXPECTBAD
+        LD HL,BASE+2
+        DEC (HL)
+        ; Force an out-of-bounds static word, then a foreign live pointer.
+        LD HL,(BASE+2)
+        PUSH HL
+        LD HL,BASE+SPAN
+        LD (BASE+2),HL
+        CALL EXPECTBAD
+        POP HL
+        LD (BASE+2),HL
+        IF STAT EQ 1
+        LD HL,(RUNTIME)
+        PUSH HL
+        LD HL,BASE-1
+        LD (RUNTIME),HL
+        CALL EXPECTBAD
+        POP HL
+        LD (RUNTIME),HL
+        ENDIF
+        CALL VERIFY
+        OR A
+        JR NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD A,(06F00H)
+        CP 05AH
+        JR NZ,FAIL
+        LD A,(BASE-1)
+        CP 05AH
+        JR NZ,FAIL
+        LD A,(BASE+SPAN)
+        CP 05AH
+        JR NZ,FAIL
+        LD A,'#'
+        OUT (1),A
+        LD HL,BASE
+        LD BC,SPAN
+DUMP:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        LD A,(HL)
+        CALL HEX
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,DUMP
+        LD A,'<'
+        OUT (1),A
+        JR STOP
+HEX:    AND 15
+        ADD A,'0'
+        CP 58
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+EXPECTBAD:
+        CALL VERIFY
+        CP 0FFH
+        RET Z
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+REQUEST: DB 1,16,0
+        DS 13,0
+NAMES:  DB 'TEST    ',3,7
+        DS 310,0
+        IF MOVED EQ 0
+PACKET: DB 27,'[4;8H',27,'[3',0
+        ELSE
+PACKET: DB '1m',0
+        ENDIF
+        END

@@ -1,0 +1,90 @@
+; Bank 2. Link NR_SERVICE and NR_TABLE from the original provider.
+; No private pointer can be interpreted by the caller as a successful result.
+NDRLEAF:
+        OR A
+        JR Z,FIND2
+        CP 1
+        JR Z,REVERSE2
+        CP 2
+        LD HL,STAGE
+        JP Z,NR_SERVICE
+        CP 3
+        JR Z,REPLACE2
+        ADD HL,DE
+        LD DE,WINDOW
+        CP 4
+        JR Z,COPY2
+        EX DE,HL
+COPY2:  LDIR
+        XOR A
+        RET
+FIND2:  LD HL,WINDOW
+        JP NR_SERVICE
+REVERSE2:
+        CALL NR_SERVICE
+        OR A
+        JR NZ,NORESULT
+        ; Last entry starts at 310. Keep the whole returned name inside the table.
+        PUSH HL
+        LD DE,NR_TABLE
+        OR A
+        SBC HL,DE
+        LD DE,311
+        OR A
+        SBC HL,DE
+        POP HL
+        JR NC,NORESULT
+        IF ABI EQ 1
+        ; Translate a known entry address to its packed eight-byte name.
+        LD DE,NR_TABLE
+        OR A
+        SBC HL,DE
+        LD DE,NDRVIEW
+        LD BC,10
+INDEX:  LD A,H
+        OR L
+        JR Z,FOUND
+        OR A
+        SBC HL,BC
+        JR C,NORESULT
+        PUSH HL
+        LD HL,8
+        ADD HL,DE
+        EX DE,HL
+        POP HL
+        JR INDEX
+FOUND:  EX DE,HL
+        ELSE
+        LD DE,WINDOW
+        LD BC,8
+        LDIR
+        ENDIF
+        XOR A
+        RET
+NORESULT:
+        LD HL,0
+        LD A,255
+        RET
+REPLACE2:
+        CALL NR_SERVICE
+        OR A
+        RET NZ
+        IF ABI EQ 1
+        ; Also run on first installation before publishing the grant.
+PROJECT:
+        LD HL,NR_TABLE
+        LD DE,NDRVIEW
+        LD A,32
+PACK:   LD BC,8
+        LDIR
+        INC HL
+        INC HL
+        DEC A
+        JR NZ,PACK
+        ENDIF
+        LD HL,0
+        LD DE,0
+        RET
+LEAFEND:
+STAGE:  DS 320
+WORKEND:

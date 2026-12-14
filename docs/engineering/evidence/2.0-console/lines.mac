@@ -1,0 +1,135 @@
+; Boundary diagnostics for the automated disk only. The same COM runs on
+; Standard and Banked. Only Banked has a gateway starting at F900h.
+        ASEG
+        ORG 0100H
+        LD C,11
+        CALL 5
+        CALL ZERO
+        LD E,0FFH
+        LD C,6
+        CALL 5
+        CALL ZERO
+        LD DE,READY
+        CALL PRINT
+WAIT:   LD E,0FFH
+        LD C,6
+        CALL 5
+        OR A
+        JR Z,WAIT
+        CP 3                      ; direct input must pass Ctrl-C unchanged
+        JP NZ,BAD
+        LD HL,07FFEH              ; count below 8000h, text above
+        LD A,8
+        LD (HL),A
+        INC HL
+        LD (HL),0A5H
+        LD DE,08000H
+        LD BC,8
+        LDIR
+        LD DE,07FFEH
+        LD HL,SHORT
+        CALL ASK
+        LD HL,07FFEH
+        LD DE,EXPECTED
+        LD B,10
+COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC DE
+        INC HL
+        DJNZ COMPARE
+        LD HL,0BF80H              ; first 128-byte PUT crosses C000h
+        CALL LONG
+        LD HL,(6)
+        LD DE,0F900H
+        OR A
+        SBC HL,DE
+        JR NZ,PASS
+        LD HL,0F7FFH              ; exactly through F8FFh
+        CALL LONG
+        LD HL,0F8FEH
+        LD (HL),0
+        LD DE,0F8FEH
+        LD C,10
+        CALL 5
+        CALL ZERO
+        LD A,(0F8FFH)
+        OR A
+        JP NZ,BAD
+        LD HL,0F8FEH
+        LD (HL),1                 ; one byte too many, even for empty input
+        INC HL
+        LD (HL),0A5H
+        LD DE,0F8FEH
+        CALL REJECT
+        LD DE,0F8FFH
+        CALL REJECT
+        LD DE,0F900H
+        CALL REJECT
+        LD DE,0FFFFH
+        CALL REJECT
+        LD A,(0F8FFH)
+        CP 0A5H
+        JP NZ,BAD
+PASS:   LD DE,OK
+        JP PRINT
+
+LONG:   LD (START),HL
+        LD (HL),255
+        LD DE,(START)
+        LD HL,FULL
+        CALL ASK
+        LD HL,(START)
+        LD A,(HL)
+        CP 255
+        JR NZ,BAD
+        INC HL
+        LD A,(HL)
+        CP 255
+        JR NZ,BAD
+        LD B,255
+        LD A,'A'
+VERIFY: INC HL
+        CP (HL)
+        JR NZ,BAD
+        INC A
+        CP 'Z'+1
+        JR NZ,MORE
+        LD A,'A'
+MORE:   DJNZ VERIFY
+        RET
+ASK:    PUSH DE
+        EX DE,HL
+        CALL PRINT
+        POP DE
+        LD C,10
+        CALL 5
+ZERO:   OR L
+        OR B
+        OR H
+        JR NZ,BAD
+        RET
+REJECT: LD C,10
+        CALL 5
+        CP 0FFH
+        JR NZ,BAD
+        CP L
+        JR NZ,BAD
+        LD A,B
+        OR H
+        JR NZ,BAD
+        RET
+BAD:    LD DE,ERROR
+        CALL PRINT
+        JP 0
+PRINT:  LD C,9
+        JP 5
+START:  DW 0
+EXPECTED: DB 8,3,'abc',0A5H,0A5H,0A5H,0A5H,0A5H
+READY:  DB 'Raw: $'
+SHORT:  DB 'Short: $'
+FULL:   DB 'Full: $'
+OK:     DB 'Lines OK',13,10,'$'
+ERROR:  DB 'BAD LINE',13,10,'$'
+        END

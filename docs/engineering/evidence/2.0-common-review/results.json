@@ -1,0 +1,328 @@
+{
+  "scope": "Isolated common-memory review, Stage 2 fixtures with private OS stand-ins",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "sources": {
+    "docs/engineering/evidence/2.0-common-review/gates.mac": "da142be09bbd4f44506c86212955735d2634e36460b6858fc895761172b7dca3",
+    "docs/engineering/evidence/2.0-bank-services/results.json": "f5133833790372c5b8c477891ea6948d0931dbf8865a30df9632a249c30914ce",
+    "docs/engineering/evidence/2.0-bank-calls/probe.mac": "2e67a471693e8610913d695bfce6fa0b2c4f32ba94b0a01e3193d98671effc91",
+    "docs/engineering/evidence/2.0-bank-services/probe.mac": "756408a4b8b1fb66a521cb87762614323ee988f12efee2458ce4bd65b296213b",
+    "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
+    "tools/check_banked_services.py": "be97f6c715a1d3f13ec0900b4560266fddfe2930b00fce632f2a9762e4421435",
+    "tools/check_banked_common.py": "007fb3714c2616176235bad5587b0713e55d5449f5f8f63701e71e4394e0b01f",
+    "src/rsx/echo.mac": "98bfefcd1b29502c23919d5c5e632f2ea39f4823a471b5da5f70543cc65360e8",
+    "src/rsx/fdf.mac": "1a404a371a802b18bff33e5a732d8916dc6a42516101c54616ec4749d51c5f3a",
+    "src/rsx/testsvc.mac": "2c788c163605705bf024caa71a8677e4a8b2b53a0006190f79a944b449b79e30",
+    "src/rsx/compact/ansi.mac": "9287c55d5e96ef873b67ece4e42b7ddcb9b563ce7fef3af31b91c88974f0476a",
+    "src/rsx/compact/ansi-host.inc": "6f382a62a4170b5e0fa4f95b64e3622f4175fb527094a9751be4b9524469c077",
+    "src/system/rsxresol.mac": "fa28d6ffe610566bbb09660ba2da5572c67233a330e18bfa0bd6fba832346357",
+    "src/utilities/common/tcap2.inc": "615afac39644b18c8216655bfc3306d5b6e2bc58ebc492574fcd57faf01e3c99"
+  },
+  "saved": 326,
+  "remaining_with_ndr_reservation": 16,
+  "remaining": {
+    "60": 2384,
+    "61": 1360,
+    "62": 336
+  },
+  "runs": [
+    {
+      "timer": false,
+      "total": 1456,
+      "sha256": "4d5eb09c173002f7e30a5e98f7d2bd05ca31e5a511f5fb5841eb466d8f2ae3fc",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 40,
+        "ECHO": 28,
+        "LEAF": 28,
+        "PRINT": 28,
+        "REJECT": 13,
+        "MOVEBYTES": 10,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 0
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "822a9ec8691a33ca41681678a4078f52952ba26afe9232a14a9122efe0e6a0b0",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "dd5c6af3e59bc14d5738f7e8c2b0ef32772b0922ca0d8c4024d7f66f5830eac2",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "7000",
+      "private": {
+        "bank0": {
+          "size": 298,
+          "sha256": "ed0f5d83395400d8f65e3fab5cb0486f753026f41f626ad1a81cea1206867ae5"
+        },
+        "bank2": {
+          "size": 90,
+          "sha256": "bb5eeb30521ab5c1c60bb98c5cbb6162aa9e421c840fd2a7a7fc943f91f48878"
+        }
+      },
+      "calls": [
+        {
+          "split": "C000",
+          "image_sha256": "648d491726a1beecfe65c99e842cecd54896308bf16b24fa07bec4aea7483475",
+          "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "36f17978cab05ecf7d551749b405183677653f2381c19d9abb24344b144f5d83",
+          "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "timer": true,
+      "total": 1465,
+      "sha256": "80e9268641af29705d64b3c9a6ef4cdc615fcf309c65acfe3cb17412b77bff18",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 42,
+        "ECHO": 30,
+        "LEAF": 30,
+        "PRINT": 30,
+        "REJECT": 13,
+        "MOVEBYTES": 11,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 0
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "78dc55d59659819d79e810508a6efcfa9af581b5218b18d93de8d88454cf0ada",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "b05e5f357f415480a683a49559e1ca341f34ccf5d17185f18669b545f27b7014",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "7000",
+      "private": {
+        "bank0": {
+          "size": 301,
+          "sha256": "b108cef23acec6c291918ee719821283fae6cf7da9c5c9621607784fa36c92f9"
+        },
+        "bank2": {
+          "size": 91,
+          "sha256": "eb39bee2986c34c9fe19e4ac67e696bf736c3bc47ac7911310bdb86f469f8ed0"
+        }
+      }
+    },
+    {
+      "timer": false,
+      "total": 1456,
+      "sha256": "4d5eb09c173002f7e30a5e98f7d2bd05ca31e5a511f5fb5841eb466d8f2ae3fc",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 40,
+        "ECHO": 28,
+        "LEAF": 28,
+        "PRINT": 28,
+        "REJECT": 13,
+        "MOVEBYTES": 10,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 0
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "ea89890b3e9bc31afeabf44de875e373f4035530956450b65013586e7adfe895",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "0fc41cce872f125333b8be025472509b14e5acde3905bbd00ad411af6d90d14b",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "F800",
+      "private": {
+        "bank0": {
+          "size": 298,
+          "sha256": "ed0f5d83395400d8f65e3fab5cb0486f753026f41f626ad1a81cea1206867ae5"
+        },
+        "bank2": {
+          "size": 90,
+          "sha256": "bb5eeb30521ab5c1c60bb98c5cbb6162aa9e421c840fd2a7a7fc943f91f48878"
+        }
+      },
+      "calls": [
+        {
+          "split": "C000",
+          "image_sha256": "1ed328f3a9799d2fe9352a5e3c9ca9eaaf25a36e1442436af31c56c16c4c4174",
+          "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "89791e31f57eeb907c0b30b426836d105623717cbdf5a12109cfba0525d6a8ae",
+          "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "timer": true,
+      "total": 1465,
+      "sha256": "80e9268641af29705d64b3c9a6ef4cdc615fcf309c65acfe3cb17412b77bff18",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 42,
+        "ECHO": 30,
+        "LEAF": 30,
+        "PRINT": 30,
+        "REJECT": 13,
+        "MOVEBYTES": 11,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 0
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "40491e3b6aa8cf6aae70263b345f2be6c79511a4f29ba8f7bb4203c44ad74bd8",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "21c85e299322a4de3563e983819aef994c00aade3a4040fe3cad08f72642b7f0",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "F800",
+      "private": {
+        "bank0": {
+          "size": 301,
+          "sha256": "b108cef23acec6c291918ee719821283fae6cf7da9c5c9621607784fa36c92f9"
+        },
+        "bank2": {
+          "size": 91,
+          "sha256": "eb39bee2986c34c9fe19e4ac67e696bf736c3bc47ac7911310bdb86f469f8ed0"
+        }
+      }
+    },
+    {
+      "timer": false,
+      "total": 1776,
+      "sha256": "9eb253552fecca392f0fd0702429df77019ff750a4c2416b6c8d0b4067792c54",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 40,
+        "ECHO": 28,
+        "LEAF": 28,
+        "PRINT": 28,
+        "REJECT": 13,
+        "MOVEBYTES": 10,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 320
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "8c6f8285fd013aa8da8ef81da08ee6d346188476f4b5c00f5536c46940351872",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "20b39502bf5fe45b16299d8330e98bad3af97fba75a6bb3591375da77e840b33",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "7000",
+      "private": {
+        "bank0": {
+          "size": 298,
+          "sha256": "ed0f5d83395400d8f65e3fab5cb0486f753026f41f626ad1a81cea1206867ae5"
+        },
+        "bank2": {
+          "size": 90,
+          "sha256": "bb5eeb30521ab5c1c60bb98c5cbb6162aa9e421c840fd2a7a7fc943f91f48878"
+        }
+      }
+    },
+    {
+      "timer": true,
+      "total": 1785,
+      "sha256": "0b7082f406df6fd87840304878c6ba59bd6b261f48b713eca6a031fa36cd97fd",
+      "sizes": {
+        "GATE": 78,
+        "TABLES": 817,
+        "ADAPTERS": 233,
+        "OUTER": 42,
+        "ECHO": 30,
+        "LEAF": 30,
+        "PRINT": 30,
+        "REJECT": 13,
+        "MOVEBYTES": 11,
+        "COLD": 27,
+        "DATA0": 10,
+        "FACTS": 8,
+        "XSTACK": 8,
+        "WINDOW": 128,
+        "NDRVIEW": 320
+      },
+      "probes": [
+        {
+          "split": "C000",
+          "image_sha256": "fcde9e5e007f5820c13ae7f5e583807010fcdd3310ae30fb268b3f4ddc0d1290",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "image_sha256": "91498fcae95fa1704f0ed8459cc26e86002bbad4b87bd5999119b891095e0bc1",
+          "status": "PASS"
+        }
+      ],
+      "user_sp": "7000",
+      "private": {
+        "bank0": {
+          "size": 301,
+          "sha256": "b108cef23acec6c291918ee719821283fae6cf7da9c5c9621607784fa36c92f9"
+        },
+        "bank2": {
+          "size": 91,
+          "sha256": "eb39bee2986c34c9fe19e4ac67e696bf736c3bc47ac7911310bdb86f469f8ed0"
+        }
+      }
+    }
+  ]
+}

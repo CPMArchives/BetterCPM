@@ -56,7 +56,7 @@ including the behavior of applications which bypass BDOS.
 
 Investigate a minimal demonstrated consumer first. Report compatibility benefit,
 API/lifecycle costs and qualification burden before proposing implementation.
-This may be substantial 1.x or 2.0 work. Coordinate the study with CONFIG policy
+Either edition may need substantial work. Coordinate the study with CONFIG policy
 and the later architecture review; defer any endpoint schema or dependency
 framework until a concrete design demonstrates the need.
 

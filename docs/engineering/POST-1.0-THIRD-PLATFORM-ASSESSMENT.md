@@ -16,9 +16,9 @@ gate.
 After 1.0, z80pack Cromemco is the preferred conventional third-platform
 candidate. No release number is assigned here. This work remains separate from
 the bounded RomWBW/HBIOS port proposed for 1.1 or 1.2 and the bank-aware
-RomWBW architecture reserved for 2.0. Altair/Tarbell remains a lower-cost
-demonstration option; IMSAI/FIF is worth reconsidering when controller-interface
-diversity matters more than disk-format diversity.
+RomWBW architecture reserved for BetterCP/M Banked. Altair/Tarbell remains a
+lower-cost demonstration option; IMSAI/FIF is worth reconsidering when
+controller-interface diversity matters more than disk-format diversity.
 
 ## Evidence and limits
 

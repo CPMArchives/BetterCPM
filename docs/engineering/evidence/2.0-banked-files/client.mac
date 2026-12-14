@@ -1,0 +1,178 @@
+; Included inside the Stage 4 client. Exercise FCB and DMA transfers
+; across the split separately so the two buffers never alias.
+        IF SECONDCLIENT EQ 0
+FILETEST:
+        LD DE,CEILING-35
+        LD C,35
+        CALL REJECT
+        LD DE,0FFF0H
+        LD C,15
+        CALL REJECT
+        LD DE,TESTFCB
+        LD C,15
+        CALL REJECT
+        LD A,2
+        LD (TESTFCB),A
+        LD HL,TESTFCB
+        LD DE,SPLIT-16
+        LD BC,36
+        LDIR
+        LD DE,SPLIT-16
+        LD C,35
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD HL,(SPLIT+17)
+        LD DE,2
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD DE,SPLIT-16
+        LD C,15
+        CALL 5
+        CP 4
+        JP NC,FAIL
+        LD HL,SPLIT-16
+        LD DE,TESTFCB
+        LD BC,33
+        LDIR
+        LD DE,SPLIT-64
+        CALL DMA
+        LD DE,CEILING-127
+        LD C,26
+        CALL REJECT
+        CALL GETREC
+        LD HL,SPLIT-64
+        LD B,128
+        XOR A
+BYTES:  CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC A
+        DJNZ BYTES
+        LD DE,CEILING-128
+        CALL DMA
+        CALL GETREC
+        LD A,(TESTFCB+32)
+        CP 2
+        JP NZ,FAIL
+        LD HL,CEILING-128
+        LD B,128
+        LD A,0FEH
+ADJ:    CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DEC A
+        DJNZ ADJ
+        ; Distinguish a clean EOF from copying stale private DMA again.
+        LD A,05AH
+        LD (CEILING-128),A
+        LD C,20
+        CALL FILEOP
+        CP 1
+        JP NZ,FAIL
+        LD A,(CEILING-128)
+        CP 05AH
+        JP NZ,FAIL
+        ; Overwrite the first logical record and close. Reopen it and
+        ; read into a freshly cleared split buffer.
+        LD DE,SPLIT-64
+        CALL DMA
+        LD HL,SPLIT-64
+        LD B,128
+INVERT: LD A,(HL)
+        CPL
+        LD (HL),A
+        INC HL
+        DJNZ INVERT
+        XOR A
+        LD (TESTFCB+32),A
+        LD C,21
+        CALL FILEOP
+        OR A
+        JP NZ,FAIL
+        CALL CLOSE
+        LD HL,TESTFCB+12
+        LD B,24
+ZERO:   LD (HL),0
+        INC HL
+        DJNZ ZERO
+        LD C,15
+        CALL FILEOP
+        CP 4
+        JP NC,FAIL
+        LD HL,SPLIT-64
+        LD B,128
+WIPE:   LD (HL),0
+        INC HL
+        DJNZ WIPE
+        CALL GETREC
+        LD HL,SPLIT-64
+        LD B,128
+        LD A,0FFH
+VERIFY: CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DEC A
+        DJNZ VERIFY
+CLOSE:  LD C,16
+        CALL FILEOP
+        CP 4
+        JP NC,FAIL
+        RET
+REJECT: CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        RET
+DMA:    LD C,26
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        RET
+GETREC: LD C,20
+        CALL FILEOP
+        OR A
+        JP NZ,FAIL
+        RET
+FILEOP: LD DE,TESTFCB
+        CALL 5
+        CP L
+        JP NZ,FAIL
+        LD A,H
+        OR B
+        JP NZ,FAIL
+        LD A,L
+        RET
+TESTFCB: DB 1,'TEST    DAT'
+        DS 24,0
+        ELSE
+; The first client left DMA at SPLIT-64. Read back the updated record
+; through the default page-zero DMA without issuing another Function 26.
+AFTER:  LD DE,REOPEN
+        LD C,15
+        CALL 5
+        CP 4
+        JP NC,FAIL
+        LD DE,REOPEN
+        LD C,20
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD HL,0080H
+        LD B,128
+        LD A,0FFH
+AGAIN:  CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DEC A
+        DJNZ AGAIN
+        LD DE,REOPEN
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,FAIL
+        LD A,'A'
+        JP PRINT
+REOPEN: DB 2,'TEST    DAT'
+        DS 24,0
+        ENDIF

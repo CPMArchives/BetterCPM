@@ -1,0 +1,31 @@
+; Private filesystem BIOS. Only B is mounted. Trap console/error exits
+; so a controller fault cannot restart the cold reader through bank 0.
+        ASEG
+        ORG LY_BIOS
+        REPT 9
+        JP IOFAIL
+        ENDM
+        JP SELECT
+        JP BIOSETTR
+        JP BIOSETSE
+        JP BIOSETDM
+        JP BIOREAD
+        JP BIOWRITE
+        JP IOFAIL
+        JP BIOSECTR
+SELECT: LD A,C
+        CP 1
+        JP Z,LY_DISK+6
+        LD HL,0
+        RET
+IOFAIL: LD A,'E'
+        JP STOPIO
+BIO_DRIVE: DB 0
+BIO_TRACK: DW 0
+BIO_SECTOR: DW 0
+BIO_DMA: DW 0
+BIO_QUART: DB 0
+        INCLUDE setters.inc
+        INCLUDE recordio.inc
+        INCLUDE translate.inc
+        END

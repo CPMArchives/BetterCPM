@@ -1,0 +1,224 @@
+; Standalone policy trial. Bank 0 receives the checked core at 0100h.
+; No CALL 5, disk mapper, filesystem, RSX or monitor required for raw I/O.
+        ASEG
+        ORG 0100H
+        XOR A
+        OUT (23),A
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        IN A,(22)
+        CP SPLIT/256
+        JP NZ,FATAL
+        IN A,(20)
+        CP 3
+        JP NZ,FATAL
+        IN A,(21)
+        OR A
+        JP NZ,FATAL
+        IN A,(23)
+        OR A
+        JP NZ,FATAL
+        LD HL,03000H
+        LD DE,0C000H
+        LD BC,0E00H
+        LDIR
+        LD HL,02800H
+        LD DE,GATE
+        LD BC,GATELEN
+        LDIR
+        JP 0C000H
+; Entered via the existing COLD -> BOOT0 -> DOCOLD path in bank 0.
+START:  LD A,'['
+        OUT (1),A
+        LD A,1
+        LD (STATE),A              ; private outer owner, polling only
+        LD HL,BINDING
+        LD DE,TABLES+16
+        LD BC,64
+        LDIR
+        ; Mirror z80pack Z_MAP's choice before normal drive access.
+        LD A,(TABLES+16+19)
+        AND 15
+        LD HL,TABLES+16+52
+        OR (HL)
+        JR Z,STANDARD
+        LD IY,MAPSLOT
+        LD DE,MAPDISK
+        LD B,MAPCOUNT
+        CALL LOAD
+        JP NZ,REQUIRED
+        LD A,1
+        CALL SERVICE
+        JP NZ,REQUIRED
+        LD A,1
+        LD (PENDINGSET),A
+        LD A,'F'
+        OUT (1),A
+        JR DEFAULT
+STANDARD:
+        LD A,'B'
+        OUT (1),A
+DEFAULT:
+        LD A,DISPLAY
+        OR A
+        JR Z,BASIC
+        LD IY,ANSISLOT
+        LD DE,ANSIDISK
+        LD B,ANSICOUNT
+        CALL LOAD
+        JR NZ,RAW
+        LD A,2
+        CALL SERVICE
+        JR NZ,RAW
+        LD HL,PENDINGSET
+        SET 1,(HL)
+        LD A,'A'
+        JR PUBLISH
+BASIC:  LD A,'M'
+        JR PUBLISH
+RAW:    LD A,'R'                  ; independent raw console
+PUBLISH:
+        OUT (1),A
+        LD A,(PENDINGSET)
+        LD (LIVE),A
+        LD A,1
+        LD (GENERATION),A         ; first visible generation
+        LD A,'+'
+        OUT (1),A
+        IF INJECT NE 0
+        ; Test-only upset after publication, before the retained checks.
+        LD HL,INJECT
+        INC (HL)
+        ENDIF
+        CALL RETAINED
+        JP NZ,FATAL
+        LD A,REQUEST
+        OR A
+        JR Z,FINISH
+        ; Test-only explicit optional request after cold publication.
+        LD IY,NDRSLOT
+        LD DE,NDRDISK
+        LD B,NDRCOUNT
+        CALL LOAD
+        JR NZ,REFUSED
+        LD A,3
+        CALL SERVICE
+        JR NZ,REFUSED
+        LD HL,LIVE
+        SET 2,(HL)
+        LD A,2
+        LD (GENERATION),A
+        LD A,'N'
+        JR AGAIN
+REFUSED:
+        LD A,(LIVE)
+        LD HL,PENDINGSET
+        CP (HL)
+        JR NZ,FATAL
+        LD A,(GENERATION)
+        CP 1
+        JR NZ,FATAL
+        LD A,'-'
+AGAIN:  OUT (1),A
+        CALL RETAINED
+        JR NZ,FATAL
+FINISH: LD A,(LIVE)
+        ADD A,'0'
+        OUT (1),A
+        LD A,(GENERATION)
+        ADD A,'0'
+        OUT (1),A
+        JR STOP
+REQUIRED:
+        LD A,'F'
+        JR RECOVER
+FATAL:  LD A,'X'
+RECOVER:
+        LD B,A
+        XOR A
+        LD (LIVE),A
+        LD (GENERATION),A
+        LD A,'!'
+        OUT (1),A
+        LD A,B
+        OUT (1),A
+STOP:   XOR A
+        LD (STATE),A
+        LD A,']'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+; Read a complete candidate from raw slots before private admission.
+LOAD:   LD HL,STAGE
+        CALL READ
+        JR Z,LOADED
+        LD A,'?'
+        OUT (1),A
+        RET
+LOADED: LD A,1
+ADMIT:  PUSH AF
+        XOR A
+        LD (KIND),A
+        POP AF
+        CALL MANAGE
+        OR A
+        RET
+SERVICE:
+        LD (KIND),A
+        CALL LEAF
+        OR A
+        RET
+; Recheck existing published services without using the source bytes.
+RETAINED:
+        ; Check shared metadata even when every candidate was skipped.
+        ; Both tables are fixed for this build and carry no live state.
+        LD HL,0FFFFH
+        LD DE,ROOT
+        LD BC,DIRLEN
+        CALL CRC16
+        LD DE,POOL
+        LD BC,POOLSIZE
+        CALL CRC16
+        LD DE,METACRC
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD A,(LIVE)
+        AND 1
+        JR Z,TRYANSI
+        LD IY,MAPSLOT
+        XOR A
+        CALL ADMIT
+        RET NZ
+        LD A,1
+        CALL SERVICE
+        RET NZ
+TRYANSI:
+        LD A,(LIVE)
+        AND 2
+        JR Z,TRYNDR
+        LD IY,ANSISLOT
+        XOR A
+        CALL ADMIT
+        RET NZ
+        LD A,2
+        CALL SERVICE
+        RET NZ
+TRYNDR: LD A,(LIVE)
+        AND 4
+        RET Z
+        LD IY,NDRSLOT
+        XOR A
+        CALL ADMIT
+        RET NZ
+        LD A,3
+        JP SERVICE
+PENDINGSET: DB 0
+LIVE:   DB 0
+GENERATION: DB 0
+        END

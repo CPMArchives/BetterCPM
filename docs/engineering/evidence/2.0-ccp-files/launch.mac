@@ -1,0 +1,269 @@
+; Bank 0 only. Entry points shared with the cold kernel and the CCP.
+        ASEG
+        ORG 01900H
+        JP INSTALL
+        JP RESUME
+        JP COMTRANSFER
+        JP LOAD
+        JP REJECTEDCOM
+INSTALL:
+        ; The live reader now has a separate copy below DOCOLD. Retire
+        ; the original boot sector before the CCP uses private page zero.
+        XOR A
+        OUT (10),A
+        LD HL,CCP_ENTRY
+        LD DE,CCPDISK
+        LD B,CCPRECS
+        CALL READ
+        JP NZ,FAIL
+        LD HL,0FFFFH
+        LD DE,CCP_ENTRY
+        LD BC,CCPRECS*128
+        CALL CRC16
+        LD DE,CCPCRC
+        OR A
+        SBC HL,DE
+        JR Z,COMMANDOK
+        LD A,'Q'
+        JP FINISH
+COMMANDOK:
+        LD HL,0
+        LD (HL),L
+        LD DE,1
+        LD BC,255
+        LDIR
+        LD A,0C3H
+        LD (0),A
+        LD (5),A
+        LD HL,IOABORT
+        LD (1),HL
+        LD HL,UB_ENTRY
+        LD (6),HL
+        LD HL,GATE
+        LD (SYS+090H),HL
+        LD A,1
+        LD (SYS+095H),A
+        LD E,1
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD E,31
+        LD C,32
+        CALL 5
+        LD HL,BOUND
+        LD B,0
+FILLVIEW:
+        LD (HL),05AH
+        INC HL
+        DJNZ FILLVIEW
+        LD (HL),05AH             ; low guard for the 32-byte entry stack
+        LD HL,FIRSTCMD
+        JR COMMAND
+RESUME:
+        LD A,(UB_STACK)
+        CP 05AH
+        JP NZ,FAIL
+        CALL RESTORE
+        LD HL,(WARMCRC)
+        LD (COMCRC),HL
+        LD HL,SECONDCMD
+COMMAND:
+        LD SP,CCP_STKTOP
+        LD A,(HL)
+        LD (CCP_COUNT),A
+        LD C,A
+        LD B,0
+        INC HL
+        LD DE,CCP_DATA
+        LDIR
+        XOR A
+        LD (0080H),A
+        LD HL,0080H
+        LD DE,0081H
+        LD BC,127
+        LDIR
+        CALL CCP_SNAPSHOT
+        CALL CCP_UPPER
+        CALL CCP_LOAD
+        JP NC,FAIL
+        LD A,'M'
+        JP REJECTEDCOM
+
+; CL_NEXT owns the open FCB copied by CCP_LEOF. Size writes only the
+; three random-record bytes. Keep both the preflight and per-copy checks.
+LOAD:   LD SP,07400H
+        LD DE,LY_FCB
+        LD C,35
+        CALL 5
+        OR A
+        JP NZ,BADFILE
+        LD A,(LY_FCB+35)
+        OR A
+        JR NZ,BIG
+        LD HL,(LY_FCB+33)
+        LD (RECORDS),HL
+        LD A,H
+        OR L
+        JP Z,BADFILE
+        LD DE,MAXREC
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        JR C,BIG
+        LD HL,0100H
+        JP CL_NEXT
+BIG:    JP OVERSIZE
+        INCLUDE reader.inc
+        INCLUDE copy.inc
+LOADED: LD A,(LY_LERR)
+        OR A
+        JP NZ,BADFILE
+        LD DE,(RECORDS)
+        ; Compare the first free byte against 0100h + records * 128.
+        EX DE,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        INC H
+        OR A
+        SBC HL,DE
+        JP NZ,BADFILE
+        LD DE,LY_FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,BADFILE
+        CALL RESTUSER
+        CALL RESETDMA
+        LD HL,0FFFFH
+        LD (RUNCRC),HL
+        JP SWEEPCOM
+; Optional one-shot BIOS error after 254 complete program records.
+; Only this fault path supplies a console response to the real BDOS.
+NEXTREC:
+        LD A,(FAULT)
+        OR A
+        JP Z,CL_NEXT
+        LD A,H
+        CP 080H
+        JP NZ,CL_NEXT
+        XOR A
+        LD (FAULT),A
+        PUSH HL
+        LD HL,(READJP)
+        LD (OLDREAD),HL
+        LD HL,FAILREAD
+        LD (READJP),HL
+        LD HL,(INJP)
+        LD (OLDIN),HL
+        LD HL,(OUTJP)
+        LD (OLDOUT),HL
+        LD HL,ABORTKEY
+        LD (INJP),HL
+        LD HL,MESSAGE
+        LD (OUTJP),HL
+        POP HL
+        JP CL_NEXT
+FAILREAD:
+        LD HL,(OLDREAD)
+        LD (READJP),HL
+        LD A,1
+        RET
+MESSAGE:
+        LD HL,(MSGPTR)
+        LD A,(HL)
+        CP C
+        JP NZ,FAIL
+        INC HL
+        LD (MSGPTR),HL
+        RET
+ABORTKEY:
+        LD HL,(MSGPTR)
+        LD DE,MSGEND
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(OLDIN)
+        LD (INJP),HL
+        LD HL,(OLDOUT)
+        LD (OUTJP),HL
+        LD A,3
+        RET
+OLDREAD: DW 0
+OLDIN:   DW 0
+OLDOUT:  DW 0
+MSGPTR:  DW MSG
+MSG:     DB 13,10,'Bad Sector',13,10
+MSGEND:
+IOABORT:
+        LD SP,07400H
+        LD A,(SYS+095H)
+        BIT 2,A
+        JP Z,FAIL
+        LD A,'E'
+        JR REJECTEDCOM
+BADFILE:
+        LD A,'F'
+REJECTEDCOM:
+        ; One subsequent command is available. Never replay either file.
+        LD SP,07400H
+        LD HL,OPENED
+        BIT 1,(HL)
+        JR NZ,NOFOLLOW
+        OUT (1),A
+        JP RESTART
+NOFOLLOW:
+        PUSH AF
+        CALL RESTORE
+        POP AF
+        JP FINISH
+RESTUSER:
+        LD A,(0046H)
+        LD E,A
+        LD C,32
+        CALL 5
+        XOR A
+        LD (0048H),A
+        RET
+RESTORE:
+        CALL RESETDMA
+        CALL CCP_RESTART
+        LD A,(004FH)
+        OR A
+        JP NZ,FAIL
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,FAIL
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        CP 31
+        JP NZ,FAIL
+        XOR A
+        LD (0048H),A
+        RET
+COMTRANSFER:
+        LD HL,BOUND
+        LD B,0
+GUARD:  LD A,(HL)
+        CP 05AH
+        JP NZ,FAIL
+        INC HL
+        DJNZ GUARD
+        LD A,(HL)
+        CP 05AH
+        JP NZ,FAIL
+        INCLUDE handoff.inc
+FIRSTCMD:
+        DB FIRSTEND-FIRSTCMD-1,'B0:probe b:one.txt two.dat'
+FIRSTEND:
+SECONDCMD:
+        DB SECONDEND-SECONDCMD-1,'B0:return'
+SECONDEND:
+        END

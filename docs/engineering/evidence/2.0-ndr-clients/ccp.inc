@@ -1,0 +1,26 @@
+        CALL CN_PROMPT
+        CALL LOOKED
+        LD HL,COMMAND
+        LD DE,CCP_DATA
+        LD BC,ENDCMD-COMMAND
+        LD A,C
+        LD (CCP_COUNT),A
+        LDIR
+        CALL CN_NORMAL
+        JP C,FAIL
+        CALL LOOKED
+        LD HL,CCP_DATA
+        LD DE,NUMERIC
+        LD B,ENDNUM-NUMERIC
+        CALL MATCH
+        LD A,(CCP_COUNT)
+        CP ENDNUM-NUMERIC
+        JP NZ,FAIL
+        CALL CN_PROMPT
+        CALL LOOKED
+        JR CCPEND
+COMMAND: DB 'DIR TOOLS:*.TXT'
+ENDCMD:
+NUMERIC: DB 'DIR B03:*.TXT'
+ENDNUM:
+CCPEND:

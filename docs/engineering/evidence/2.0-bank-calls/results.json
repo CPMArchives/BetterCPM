@@ -1,0 +1,45 @@
+{
+  "scope": "Isolated gate worksheet and RSX dispatch bodies with OS stand-ins",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "sources": {
+    "docs/engineering/evidence/2.0-bank-calls/gates.mac": "ffdad6310bf787551afc695de5fba7b9c7598d321ee5101e93c6309d1106e501",
+    "docs/engineering/evidence/2.0-bank-calls/probe.mac": "2e67a471693e8610913d695bfce6fa0b2c4f32ba94b0a01e3193d98671effc91",
+    "src/rsx/echo.mac": "98bfefcd1b29502c23919d5c5e632f2ea39f4823a471b5da5f70543cc65360e8",
+    "src/rsx/fdf.mac": "1a404a371a802b18bff33e5a732d8916dc6a42516101c54616ec4749d51c5f3a",
+    "tools/check_banked_calls.py": "2d0218fab12d35c7793b18cc917bbb2fb6b9d865813a5b07c8d6bc345817cfbe"
+  },
+  "worksheet_sha256": "d8eb45da03e622c92cd2e272432e9f5b1e48b83216a210546d411531943c6781",
+  "sizes": {
+    "GATE": 78,
+    "TABLES": 817,
+    "ADAPTERS": 198,
+    "OUTER": 82,
+    "ECHO": 82,
+    "MAPPER": 82,
+    "PRINT": 82,
+    "REJECT": 13,
+    "GET": 77,
+    "COLD": 55,
+    "DATA0": 24,
+    "XSTACK": 4,
+    "WINDOW": 128
+  },
+  "total": 1722,
+  "switching_bytes": 827,
+  "remaining_at_62k": 70,
+  "probes": [
+    {
+      "split": "C000",
+      "image_sha256": "8427b45364490a71f4478308c248764fb76531b032293b110506a5859ec999b8",
+      "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+      "status": "PASS"
+    },
+    {
+      "split": "8000",
+      "image_sha256": "3a658cdd1c75a38a98bb628242237d414369258b4f5b8e084e91b3090cba80dc",
+      "observed": ">\nHello from ECHO.RSX\nEFVCAW",
+      "status": "PASS"
+    }
+  ]
+}

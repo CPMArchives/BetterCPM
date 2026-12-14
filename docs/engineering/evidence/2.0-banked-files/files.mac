@@ -1,0 +1,314 @@
+; Bank 0. The loader and the CALL 5 adapter share one private DMA
+; record. The raw A reader is used only for bootstrap and RSX images.
+        ASEG
+        ORG 04600H
+RESETDMA:
+        IF INTERACTIVE EQ 1
+        XOR A
+        LD (DIRBANK),A           ; never continue a loader or prior COM scan
+        ENDIF
+        LD HL,0080H
+        LD (USERDMA),HL
+        LD DE,DMAREC
+        LD C,26
+        JP UB_ENTRY
+
+        IF INTERACTIVE EQ 0
+FILESIZE:
+        CALL RESETDMA
+        LD DE,PROBE
+        LD C,35
+        CALL UB_ENTRY
+        OR A
+        JR NZ,MISSING
+        LD A,(PROBE+35)
+        OR A
+        JR NZ,BADFILE
+        LD HL,(PROBE+33)
+        LD (RECORDS),HL
+        RET
+MISSING:
+        LD A,'M'
+        JR STOPIO
+        ENDIF
+BADFILE:
+        LD A,'F'
+STOPIO: OUT (1),A
+        LD A,']'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+
+        IF INTERACTIVE EQ 0
+LOADFILE:
+        LD DE,PROBE
+        LD C,15
+        CALL UB_ENTRY
+        CP 4
+        JR NC,BADFILE
+        LD HL,0100H
+        LD (CURSOR),HL
+        LD HL,(RECORDS)
+        LD (LEFT),HL
+MORE:   LD DE,PROBE
+        LD C,20
+        CALL UB_ENTRY
+        OR A
+        JR NZ,BADFILE
+        LD HL,DMAREC
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        LD HL,(CURSOR)
+        LD C,128
+        CALL PUT
+        OR A
+        JR NZ,BADFILE
+        LD HL,(CURSOR)
+        LD BC,128
+        ADD HL,BC
+        LD (CURSOR),HL
+        LD HL,(LEFT)
+        DEC HL
+        LD (LEFT),HL
+        LD A,H
+        OR L
+        JR NZ,MORE
+        LD DE,PROBE
+        LD C,20
+        CALL UB_ENTRY
+        CP 1
+        JR NZ,BADFILE
+        LD DE,PROBE
+        LD C,16
+        CALL UB_ENTRY
+        CP 4
+        JP NC,BADFILE
+        RET
+
+        ENDIF
+; Admit only B. The interactive shell also allows default B. Copy
+; exactly the FCB span in use. Validate both spans before a mutation.
+FSBDOS: LD (FUNC),A
+        CP 26
+        JP Z,SETDMA
+        IF INTERACTIVE EQ 1
+        CP 18
+        JP Z,DIRNEXT
+        XOR A
+        LD (DIRBANK),A
+        LD A,(FUNC)
+        ENDIF
+        LD (CALLFCB),DE
+        IF INTERACTIVE EQ 1
+        CP 17
+        JP Z,DIRFIRST
+        LD C,12                    ; drive and eleven name/type bytes
+        CP 30
+        JR Z,FETCH
+        ENDIF
+        LD C,36
+        CP 35
+        JR Z,FETCH
+        LD C,32
+        CP 19
+        JR Z,FETCH
+        CP 23
+        JR Z,FETCH
+        LD C,33
+        CP 22
+        JR Z,FETCH
+        CP 15
+        JR Z,FETCH
+        CP 16
+        JR Z,FETCH
+        CP 20
+        JR Z,FETCH
+        CP 21
+        JP NZ,INVALID
+FETCH:  LD A,C
+        LD (SPAN),A
+        EX DE,HL
+        CALL GET
+        OR A
+        JP NZ,INVALID
+        LD A,(WINDOW)
+        IF INTERACTIVE EQ 1
+        OR A
+        JR NZ,EXPLICIT
+        LD A,(UB_DRIVE)
+        INC A                       ; zero-based BDOS to FCB numbering
+EXPLICIT:
+        ENDIF
+        CP 2
+        JP NZ,INVALID
+        LD HL,WINDOW
+        LD DE,FCB
+        LD A,(SPAN)
+        LD C,A
+        LD B,0
+        LDIR
+        LD A,(FUNC)
+        CP 21
+        JR NZ,INVOKE
+        LD HL,(USERDMA)
+        LD C,128
+        CALL GET
+        OR A
+        JP NZ,INVALID
+        LD HL,WINDOW
+        LD DE,DMAREC
+        LD BC,128
+        LDIR
+INVOKE: LD A,(FUNC)
+        LD C,A
+        LD DE,FCB
+        IF INTERACTIVE EQ 1
+        CP 30
+        JP Z,UB_ENTRY              ; Set Attributes has no FCB output
+        ENDIF
+        CALL UB_ENTRY
+        PUSH AF
+        OR A
+        JR NZ,FCBOUT
+        LD A,(FUNC)
+        CP 20
+        JR NZ,FCBOUT
+        IF INTERACTIVE EQ 1
+        CALL PUTDMA
+        JR FCBOUT
+PUTDMA:
+        ENDIF
+        LD HL,DMAREC
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        LD HL,(USERDMA)
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,BADFILE
+        IF INTERACTIVE EQ 1
+        RET
+        ENDIF
+FCBOUT: LD HL,FCB
+        LD DE,WINDOW
+        LD A,(SPAN)
+        LD C,A
+        LD B,0
+        LDIR
+        LD HL,(CALLFCB)
+        LD A,(SPAN)
+        LD C,A
+        CALL PUT
+        OR A
+        JP NZ,BADFILE
+        POP AF
+        JR RESULT
+SETDMA: LD HL,GATE-128
+        OR A
+        SBC HL,DE
+        JR C,INVALID
+        LD (USERDMA),DE
+        LD DE,DMAREC
+        LD C,26
+        CALL UB_ENTRY
+        JR RESULT
+INVALID:
+        LD A,0FFH
+RESULT: LD L,A
+        LD H,0
+        LD B,0
+        RET
+        IF INTERACTIVE EQ 1
+; Search First keeps the original caller address. Search Next ignores its
+; own DE but the iterator still consults the caller's live 12-byte pattern.
+DIRNEXT:
+        LD A,(DIRBANK)
+        CP 1                       ; only bank 1 can initiate public searches
+        JR NZ,INVALID
+        CALL PATTERN
+        JP NZ,DIREND
+        LD C,18
+        CALL UB_ENTRY
+        JR DIRRESULT
+DIRFIRST:
+        CALL PATTERN
+        JP NZ,INVALID
+        LD A,(UB_DRIVE)
+        CP 1
+        JP NZ,INVALID
+        LD A,(FCB)
+        CP '?'
+        JR Z,DIRCALL               ; all users, Standard leaves S2 alone
+        OR A
+        JR Z,DIRSPAN
+        CP 2
+        JR NZ,INVALID
+DIRSPAN:
+        LD HL,GATE-15
+        LD DE,(CALLFCB)
+        OR A
+        SBC HL,DE
+        JR C,INVALID               ; reject before changing iterator or DMA
+DIRCALL:
+        LD DE,FCB
+        LD C,17
+        CALL UB_ENTRY
+        PUSH AF
+        LD A,(FCB)
+        CP '?'
+        JR Z,NOS2
+        LD A,(FCB+14)
+        LD (WINDOW),A
+        LD HL,(CALLFCB)
+        LD DE,14
+        ADD HL,DE
+        LD C,1
+        CALL PUT                   ; S2 precedes DMA, even when they overlap
+        OR A
+        JP NZ,BADFILE
+NOS2:   POP AF
+DIRRESULT:
+        CP 4
+        JR NC,DIREND
+        PUSH AF
+        CALL PUTDMA                ; a whole record for any of slots 0..3
+        LD A,1
+        LD (DIRBANK),A
+        POP AF
+        JP RESULT
+DIREND: XOR A
+        LD (DIRBANK),A
+        JP INVALID
+PATTERN:
+        LD HL,(CALLFCB)
+        LD C,13
+        CALL GET
+        OR A
+        RET NZ
+        LD HL,WINDOW
+        LD DE,FCB
+        LD BC,13
+        LDIR
+        XOR A
+        RET
+DIRBANK: DB 0                      ; 0 = idle, 1 = caller in bank 1
+        ELSE
+PROBE:  DB 2,'PROBE   COM'
+        DS 24,0
+        ENDIF
+FCB:    DS 36,0
+USERDMA: DW 0080H
+FUNC:   DB 0
+SPAN:   DB 0
+CALLFCB: DW 0
+        IF INTERACTIVE EQ 0
+CURSOR: DW 0
+LEFT:   DW 0
+        ENDIF
+DMAREC: DS 128,0
+        END

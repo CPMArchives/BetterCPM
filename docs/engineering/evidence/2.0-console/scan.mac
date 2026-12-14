@@ -1,0 +1,277 @@
+; One COM on Standard and both splits. The harness appends four complete
+; directory records at 0500h. Slot expectations below are independent.
+        ASEG
+        ORG 0100H
+CAT     EQU 0500H
+        LD SP,07000H
+        LD HL,(6)
+        LD DE,0F900H
+        OR A
+        SBC HL,DE
+        JR NZ,START
+        ; Only Banked owns these addresses. Do not expose the CCP scan.
+        CALL NEXT
+        CALL MISS
+        LD E,0                     ; raw A is not a Banked filesystem
+        LD C,14
+        CALL 5
+        CALL MISS
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        LD C,31
+        CALL 5
+        LD DE,DPB
+        CALL PTR
+        LD C,27
+        CALL 5
+        LD DE,ALV
+        CALL PTR
+START:  LD DE,07FC0H
+        CALL DMA
+        LD DE,PAT
+        CALL FIRST
+        LD DE,SLOTS
+        LD (CUR),DE
+LOOP:   CALL ALIAS
+        LD HL,(CUR)
+        LD E,(HL)
+        INC HL
+        LD (CUR),HL
+        LD D,A
+        LD A,E
+        AND 3
+        CP D
+        JP NZ,BAD
+        LD A,E
+        AND 0FCH
+        LD L,A
+        LD H,0
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        LD DE,CAT
+        ADD HL,DE
+        CALL RECORD
+        LD A,(PAT+14)
+        OR A
+        JP NZ,BAD
+        LD A,(PAT+15)
+        CP 0A5H
+        JP NZ,BAD
+        LD HL,(CUR)
+        LD A,(HL)
+        CP 0FFH
+        JR Z,ENDSCAN
+        ; Change DMA between First and Next. Each span crosses a split.
+        LD DE,0BFC0H
+        CALL DMA
+        CALL NEXT
+        JR LOOP
+ENDSCAN:
+        CALL PAINT
+        CALL NEXT
+        CALL MISS
+        CALL NEXT
+        CALL MISS
+        CALL INTACT
+        ; Edits to the original pattern apply to Next even with DE=FFFF.
+        LD DE,PAT
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD A,'D'
+        LD (PAT+1),A
+        CALL NEXT
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT+256
+        CALL RECORD
+        LD A,'?'
+        LD (PAT+1),A
+        ; Explicit B, mask EX=0 against BIG's physical EX=1, split FCB.
+        LD HL,BIG
+        LD DE,07FF8H
+        LD BC,16
+        LDIR
+        LD DE,07FF8H
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT+128
+        CALL RECORD
+        LD A,(08006H)
+        OR A
+        JP NZ,BAD
+        CALL NEXT
+        CALL MISS
+        ; An overlapping FCB must not overwrite the directory record.
+        ; S2 aliases the first byte of the allocation map of HELLO.COM.
+        LD HL,PAT
+        LD DE,0BFE2H
+        LD BC,16
+        LDIR
+        LD DE,0BFE2H
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT
+        CALL RECORD
+        ; User 31 cannot see B0 files by default. '?' sees all users.
+        LD E,31
+        LD C,32
+        CALL 5
+        CALL PAINT
+        LD DE,BIG
+        CALL FIRST
+        CALL MISS
+        LD A,(BIG+14)
+        OR A
+        JP NZ,BAD
+        CALL INTACT
+        LD DE,ALL
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT
+        CALL RECORD
+        LD A,(ALL+14)
+        CP 0A5H
+        JP NZ,BAD
+        LD E,0
+        LD C,32
+        CALL 5
+        LD HL,(6)
+        LD DE,0F900H
+        OR A
+        SBC HL,DE
+        JP NZ,PASS
+        ; Last allowed DMA. Failed SETDMA must preserve this destination.
+        LD DE,0F880H
+        CALL DMA
+        LD DE,0F881H
+        LD C,26
+        CALL 5
+        CALL MISS
+        LD DE,PAT
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT
+        CALL RECORD
+        LD DE,0BFC0H
+        CALL DMA
+        CALL PAINT
+        ; The last normal S2 byte may occupy F8FFh.
+        LD HL,PAT
+        LD DE,0F8F1H
+        LD BC,15
+        LDIR
+        LD DE,0F8F1H
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT
+        CALL RECORD
+        LD A,(0F8FFH)
+        OR A
+        JP NZ,BAD
+        CALL PAINT
+        ; Name fits but S2 would land in the gateway. Refuse both calls.
+        LD HL,PAT
+        LD DE,0F8F2H
+        LD BC,14
+        LDIR
+        LD DE,0F8F2H
+        CALL FIRST
+        CALL MISS
+        CALL NEXT
+        CALL MISS
+        CALL INTACT
+        ; The '?' variant needs only 13 bytes. No S2 access is allowed.
+        LD HL,ALL
+        LD DE,0F8F3H
+        LD BC,13
+        LDIR
+        LD DE,0F8F3H
+        CALL FIRST
+        CP 1
+        JP NZ,BAD
+        LD HL,CAT
+        CALL RECORD
+        LD DE,0F8F4H
+        CALL FIRST
+        CALL MISS
+        CALL NEXT
+        CALL MISS
+PASS:   LD DE,OK
+        JR PRINT
+BAD:    LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+PTR:    CP L
+        JR NZ,BAD
+        LD A,B
+        CP H
+        JR NZ,BAD
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        RET
+FIRST:  LD C,17
+        JP 5
+NEXT:   LD DE,0FFFFH
+        LD C,18
+        JP 5
+MISS:   CP 0FFH
+        JR NZ,BAD
+ALIAS:  CP L
+        JR NZ,BAD
+        PUSH AF
+        LD A,H
+        OR B
+        JR NZ,BAD
+        POP AF
+        RET
+DMA:    LD (DEST),DE
+        LD C,26
+        CALL 5
+        OR A
+        JR NZ,BAD
+PAINT:  LD HL,(DEST)
+        LD B,128
+FILL:   LD (HL),0A5H
+        INC HL
+        DJNZ FILL
+        RET
+INTACT: LD HL,(DEST)
+        LD B,128
+VERIFY: LD A,(HL)
+        CP 0A5H
+        JR NZ,BAD
+        INC HL
+        DJNZ VERIFY
+        RET
+RECORD: LD DE,(DEST)
+        LD B,128
+COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JR NZ,BAD
+        INC DE
+        INC HL
+        DJNZ COMPARE
+        RET
+DEST:   DW 0
+CUR:    DW 0
+SLOTS:  DB 1,3,5,6,7,8,9,11,12,13,14,0FFH
+PAT:    DB 0,'????????COM?',0,0A5H,0A5H
+BIG:    DB 2,'BIG     COM',0,0,0A5H,0A5H
+ALL:    DB '?','????????COM?',0,0A5H,0A5H
+OK:     DB 'Search OK',13,10,'$'
+ERROR:  DB 'BAD SEARCH',13,10,'$'
+        END

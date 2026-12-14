@@ -1,0 +1,85 @@
+{
+  "scope": "Isolated service routes and timer checks with private OS fixtures",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "sources": {
+    "docs/engineering/evidence/2.0-bank-services/gates.mac": "03c0b2e4a21ba37483fe7f6ed1bddc4932823b1a813d81ba4a023bf2420758c9",
+    "docs/engineering/evidence/2.0-bank-services/probe.mac": "756408a4b8b1fb66a521cb87762614323ee988f12efee2458ce4bd65b296213b",
+    "tools/check_banked_calls.py": "2d0218fab12d35c7793b18cc917bbb2fb6b9d865813a5b07c8d6bc345817cfbe",
+    "tools/check_banked_services.py": "6bb920ebebf04df02873619f8c9c2442b1c829d03c46ee2501f6a4789e2710bd",
+    "src/rsx/echo.mac": "98bfefcd1b29502c23919d5c5e632f2ea39f4823a471b5da5f70543cc65360e8",
+    "src/rsx/fdf.mac": "1a404a371a802b18bff33e5a732d8916dc6a42516101c54616ec4749d51c5f3a",
+    "src/rsx/testsvc.mac": "2c788c163605705bf024caa71a8677e4a8b2b53a0006190f79a944b449b79e30",
+    "src/rsx/compact/ansi.mac": "9287c55d5e96ef873b67ece4e42b7ddcb9b563ce7fef3af31b91c88974f0476a",
+    "src/rsx/compact/ansi-host.inc": "6f382a62a4170b5e0fa4f95b64e3622f4175fb527094a9751be4b9524469c077",
+    "src/system/rsxresol.mac": "fa28d6ffe610566bbb09660ba2da5572c67233a330e18bfa0bd6fba832346357",
+    "src/utilities/common/tcap2.inc": "615afac39644b18c8216655bfc3306d5b6e2bc58ebc492574fcd57faf01e3c99"
+  },
+  "normal": {
+    "timer": false,
+    "total": 1782,
+    "sha256": "ca693b13c7bae1e0bd87742d1f5de973aba26951955b46e3687ae95befb0009a",
+    "sizes": {
+      "GATE": 78,
+      "TABLES": 817,
+      "ADAPTERS": 233,
+      "OUTER": 81,
+      "ECHO": 81,
+      "LEAF": 89,
+      "PRINT": 81,
+      "REJECT": 13,
+      "GET": 77,
+      "COLD": 55,
+      "DATA0": 33,
+      "FACTS": 8,
+      "XSTACK": 8,
+      "WINDOW": 128
+    },
+    "probes": [
+      {
+        "split": "C000",
+        "image_sha256": "be73b71b4d27e0f6a3dec19cc2a2b28eb8d82ddfd209411e701ea68c807260bf",
+        "status": "PASS"
+      },
+      {
+        "split": "8000",
+        "image_sha256": "35dbce03840bb996a09e15c28adc317885c847e4af6c09c6561a16c6cfdd5aba",
+        "status": "PASS"
+      }
+    ]
+  },
+  "instrumented": {
+    "timer": true,
+    "total": 1791,
+    "sha256": "f837ac652099a822f898a4935d7d3a71d7e4bb0a15ca15b32cf9201140a9bd8f",
+    "sizes": {
+      "GATE": 78,
+      "TABLES": 817,
+      "ADAPTERS": 233,
+      "OUTER": 83,
+      "ECHO": 83,
+      "LEAF": 91,
+      "PRINT": 83,
+      "REJECT": 13,
+      "GET": 78,
+      "COLD": 55,
+      "DATA0": 33,
+      "FACTS": 8,
+      "XSTACK": 8,
+      "WINDOW": 128
+    },
+    "probes": [
+      {
+        "split": "C000",
+        "image_sha256": "42adf204fca2df53148f8e566f6e954693963931f67b7c60e53a1323c861760a",
+        "status": "PASS"
+      },
+      {
+        "split": "8000",
+        "image_sha256": "65b2c003584f45507bbb7f4938701a65e0b8ac46addb1b64b65f5bb5cebd993d",
+        "status": "PASS"
+      }
+    ]
+  },
+  "remaining_at_62k": 10
+}
