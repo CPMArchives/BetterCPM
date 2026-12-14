@@ -1,0 +1,292 @@
+; Isolated command launch. The test runner supplies file records and labels.
+; Standard runs the checked gateway and extensions. Banked uses the same
+; CCP with private layout constants, then a streaming bank 0 adapter.
+        ASEG
+        ORG 0800H
+START:  DI
+        LD SP,CCP_STKTOP
+        IF BANKED EQ 1
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD A,1
+        LD (STATE),A
+        LD A,05AH
+        LD (INITSP-32),A
+        LD HL,BOUND
+        LD B,0
+NAMES:  LD (HL),0A5H
+        INC HL
+        DJNZ NAMES
+        ELSE
+        LD HL,BIOS+3
+        LD (1),HL
+        ENDIF
+        LD A,'['
+        OUT (1),A
+        LD A,CALLER
+        LD (UB_USERNO),A
+        LD A,HOME
+        LD (UB_DRIVE),A
+        LD HL,TOP
+        LD (SYS+090H),HL
+        LD A,1
+        LD (SYS+095H),A
+        LD HL,CHAIN
+        LD (SYS+086H),HL
+        CALL CCP_SNAPSHOT
+        CALL CCP_UPPER
+        CALL CCP_LOAD
+        JP FAIL
+CHAIN:  DW 0,0,0,SHUT
+SHUT:   LD A,(UB_USERNO)
+        CP CALLER
+        JP NZ,FAIL
+        LD A,(UB_DRIVE)
+        CP HOME
+        JP NZ,FAIL
+        LD A,'S'
+        OUT (1),A
+        RET
+
+; Only Select, Open and sequential Read are controlled. Keep the actual
+; unified BDOS for user state, current drive, DMA and Standard Function 0.
+SERVICE:
+        LD A,C
+        CP 14
+        JR Z,SELECTD
+        CP 15
+        JR Z,OPEN
+        CP 20
+        JR Z,READ
+        JP UB_STANDARD
+SELECTD:
+        LD A,E
+        LD (UB_DRIVE),A
+        XOR A
+        RET
+OPEN:   LD A,(UB_USERNO)
+        CP LOOKUP
+        JR NZ,MISS
+        LD A,(DE)
+        CP FDRIVE
+        JP NZ,FAIL
+        LD HL,15
+        ADD HL,DE
+        LD (HL),4
+        XOR A
+        RET
+MISS:   LD A,'M'
+        OUT (1),A
+        LD A,0FFH
+        RET
+READ:   LD HL,FCBADDR
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(DE)
+        CP FDRIVE
+        JP NZ,FAIL
+        INC DE
+        LD A,(DE)
+        CP 'X'
+        JP NZ,FAIL
+        LD A,(UB_USERNO)
+        CP LOOKUP
+        JP NZ,FAIL
+        LD HL,(UB_DMA)
+        LD DE,BUF
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(LEFT)
+        LD A,H
+        OR L
+        LD A,READRESULT
+        RET Z
+        DEC HL
+        LD (LEFT),HL
+        LD HL,(SOURCE)
+        LD DE,BUF
+        LD BC,128
+        LDIR
+        LD A,H
+        CP 052H
+        JR NZ,ADVANCE
+        ; Record 4 ends the template. Stamp a unique countdown in every
+        ; further record so the client checks both sides of each split.
+        LD HL,(LEFT)
+        LD (BUF+124),HL
+        JR READY
+ADVANCE: LD (SOURCE),HL
+READY:  XOR A
+        RET
+LEFT:   DW RECORDS
+SOURCE: DW 05000H
+
+        IF BANKED EQ 1
+; Private replacement for SYS_COMSTART. Use the shared CL_NEXT reader
+; with only its local record-copy instruction sequence replaced.
+LOAD:   LD SP,07400H
+        PUSH AF
+        LD HL,0100H
+        JP CL_NEXT
+        INCLUDE reader.inc
+COPYREC:
+        PUSH DE
+        LD DE,WINDOW
+        LDIR
+        POP HL
+        PUSH HL
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP HL
+        LD DE,128
+        ADD HL,DE
+        JP CL_NEXT
+FINISH: POP DE
+        LD E,D
+        LD C,32
+        CALL UB_ENTRY
+        LD DE,BUF
+        LD C,26
+        CALL UB_ENTRY
+        XOR A
+        LD (0048H),A
+        LD A,(ERR)
+        OR A
+        JP NZ,RETURN
+        LD HL,0080H
+        LD (USERDMA),HL
+        LD A,(4)
+        LD (VECTORS+4),A
+        LD HL,VECTORS
+        LD DE,0
+        LD BC,8
+        CALL SEND
+        LD HL,005CH
+        LD DE,005CH
+        LD BC,36
+        CALL SEND
+        LD HL,0080H
+        LD DE,0080H
+        LD BC,128
+        CALL SEND
+        ; Two words outside page zero. TOUSER consumes the first.
+        LD HL,0100H
+        LD (INITSP-4),HL
+        LD HL,(VECTORS+1)
+        LD (INITSP-2),HL
+        LD HL,INITSP-4
+        LD (USERSP),HL
+        LD SP,XTOP
+        XOR A
+        LD (STATE),A
+        PUSH AF
+        INC A
+        JP TOUSER
+SEND:   PUSH DE
+        PUSH BC
+        LD DE,WINDOW
+        LDIR
+        POP BC
+        POP HL
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        RET
+VECTORS: JP BIOS+3
+        DB 0,0
+        JP GATE
+USERDMA: DW 0
+DISPATCH:
+        LD A,C
+        OR A
+        JP Z,WARM                    ; Function 0 bypasses the user JP 0
+        CP 25
+        JP Z,UB_ENTRY
+        CP 32
+        JP Z,UB_ENTRY
+        JP FAIL
+        ENDIF
+
+; The client changes its user before returning. Simulate the warm reset
+; and run the shared restart routine against its original private snapshot.
+RETURN: LD SP,07400H
+        LD HL,(LEFT)
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD A,(ERR)
+        CP WANTERR
+        JP NZ,FAIL
+        LD HL,(SYS+086H)
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        IF BANKED EQ 1
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        LD A,(GATE)
+        CP 0C3H
+        JP NZ,FAIL
+        LD HL,BOUND
+        LD B,0
+INTACT: LD A,(HL)
+        CP 0A5H
+        JP NZ,FAIL
+        INC HL
+        DJNZ INTACT
+        LD A,(INITSP-32)
+        CP 05AH
+        JP NZ,FAIL
+        LD HL,(UB_DMA)
+        LD DE,BUF
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(USERDMA)
+        ELSE
+        LD HL,(UB_DMA)
+        ENDIF
+        IF WANTERR EQ 0
+        LD DE,0080H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ELSE
+        LD A,(UB_USERNO)
+        CP CALLER
+        JP NZ,FAIL
+        ENDIF
+        XOR A
+        LD (UB_DRIVE),A
+        CALL CCP_RESTART
+        LD A,(UB_USERNO)
+        CP CALLER
+        JP NZ,FAIL
+        LD A,(UB_DRIVE)
+        CP HOME
+        JP NZ,FAIL
+        LD A,(4)
+        CP PACKED
+        JP NZ,FAIL
+        LD A,(004FH)
+        OR A
+        JP NZ,FAIL
+        LD A,'W'
+        OUT (1),A
+        LD A,']'
+        JR STOP
+FAIL:   LD A,'!'
+STOP:   OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        END

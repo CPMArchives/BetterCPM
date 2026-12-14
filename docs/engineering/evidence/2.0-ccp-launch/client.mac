@@ -1,0 +1,95 @@
+; First four fixture records. Do not replace the inherited stack.
+        ASEG
+        ORG 0100H
+        LD HL,0
+        ADD HL,SP
+        LD DE,INITSP-2
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        POP HL
+        PUSH HL
+        LD DE,(1)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,(4)
+        CP PACKED
+        JP NZ,BAD
+        LD HL,005CH
+        LD DE,0200H
+        LD B,164
+COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC DE
+        INC HL
+        DJNZ COMPARE
+        IF BANKED EQ 1
+        LD HL,02FCH
+        LD DE,RECORDS-4
+TAG:    LD A,(HL)
+        CP E
+        JP NZ,BAD
+        INC HL
+        LD A,(HL)
+        CP D
+        JP NZ,BAD
+        LD A,D
+        OR E
+        JR Z,LAST
+        DEC DE
+        LD BC,127
+        ADD HL,BC
+        JR TAG
+LAST:
+        ENDIF
+        LD A,(TOP-1)
+        CP 0A7H
+        JP NZ,BAD
+        LD C,25
+        CALL 5
+        CP ENTRYDRIVE
+        JP NZ,BAD
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        CP CALLER
+        JP NZ,BAD
+        LD E,9
+        LD C,32
+        CALL 5
+        IF BANKED EQ 1
+        LD HL,0FFFFH                 ; cannot corrupt private saved DU
+        LD (004DH),HL
+        ENDIF
+        LD A,'C'
+        OUT (1),A
+        LD HL,HOOK
+        LD (1),HL
+        IF HOW EQ 0
+        RET
+        ENDIF
+        IF HOW EQ 1
+        JP 0
+        ENDIF
+        IF HOW EQ 2
+        LD C,0
+        CALL 5
+        JP BAD
+        ENDIF
+        IF HOW EQ 3
+        JP BIOS+3
+        ENDIF
+HOOK:   LD A,'H'
+        OUT (1),A
+        JP BIOS+3
+BAD:    LD A,'!'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        END
