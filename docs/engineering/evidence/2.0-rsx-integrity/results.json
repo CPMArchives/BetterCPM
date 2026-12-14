@@ -1,0 +1,319 @@
+{
+  "scope": "Isolated bank 2 CRC worker, host admission and relocation",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "worker_bytes": 168,
+  "worker_sha256": "bcdf56483779a3817db021ce8c2d0812dfd060612b6b96f2bf68038d6f485f97",
+  "sources": {
+    "tools/check_banked_rsx_integrity.py": "20cbe872bac827f53d8c4274071cb559ff11417f77bea7c3def8f24e1901fe99",
+    "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
+    "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
+    "docs/engineering/evidence/2.0-rsx-lifecycle/results.json": "21c6403d802c2808db49af606b761b8b4505ec8c377faa6607fcb889a11c5064",
+    "docs/engineering/evidence/2.0-common-review/results.json": "1ff46161977fb50578df22e75538cf109dd4660891431689861aafda4bf50a4d",
+    "docs/engineering/evidence/2.0-rsx-integrity/verify.mac": "729ba0b2ef99d7ad3157684798345a79686c0fc62d0cf7551edf90165a8acf1f",
+    "docs/engineering/evidence/2.0-rsx-integrity/probe.mac": "985dc43ca28401a2ab2fc5fefaacccc241bfb6e3cd2e4de6d343c1f06ce38297",
+    "src/rsx/ndr.mac": "64c864f5d086ed367e4f17b1c70332ac1e93b7109f20190f1f5996aaaef0fca1",
+    "src/rsx/stateful.mac": "33e90e9c92ce7ba198b69c208520d0e64c97a7887574741223d96156ad9f3459",
+    "src/rsx/compact/ansi.mac": "9287c55d5e96ef873b67ece4e42b7ddcb9b563ce7fef3af31b91c88974f0476a",
+    "src/rsx/compact/ansi-host.inc": "6f382a62a4170b5e0fa4f95b64e3622f4175fb527094a9751be4b9524469c077"
+  },
+  "modules": {
+    "NDR": {
+      "input_sha256": "108f682f22e7fd1b93336bb76c07bda05b5449a77d6833aa2988d63ccfabc665",
+      "payload": 478,
+      "span": 512,
+      "static_words": 6,
+      "live_offsets": [],
+      "writable_ranges": [
+        [
+          158,
+          320
+        ]
+      ],
+      "immutable_bytes": 158,
+      "canonical_crc16": "F77D",
+      "canonical_sha256": "fbbfb7e6e31fde23bc2864b6cdd9b1d1df9e107003d81a764aeccdd8db36d001",
+      "recipe_bytes": 86,
+      "appendix_bytes": 40,
+      "plan_bytes": 24,
+      "rejected_recipes": [
+        "empty",
+        "past payload",
+        "wrap",
+        "overlap",
+        "unsorted",
+        "half static",
+        "entry",
+        "export",
+        "omission",
+        "exclude code",
+        "truncated",
+        "prefix",
+        "identity",
+        "CRC",
+        "resealed prefix",
+        "resealed identity",
+        "resealed CRC",
+        "changed mutable initializer"
+      ],
+      "host": [
+        {
+          "base": "3000",
+          "rejected_bits": 1264,
+          "accepted_state_bytes": 320,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 0
+        },
+        {
+          "base": "5E00",
+          "rejected_bits": 1264,
+          "accepted_state_bytes": 320,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 0
+        }
+      ],
+      "runs": [
+        {
+          "split": "C000",
+          "base": "3000",
+          "terminal": "",
+          "guest_rejections": 3,
+          "image_sha256": "4edff6af8a40638d661c698ee1f9e36844afdd6709f53537cfd017b897abc8eb",
+          "after_sha256": "40996c4b55f59cf9baa860568ed2b07bb26af970acf8e1e44c8175a71fd7d68a",
+          "status": "PASS"
+        },
+        {
+          "split": "C000",
+          "base": "5E00",
+          "terminal": "",
+          "guest_rejections": 3,
+          "image_sha256": "8871006ffc396d27d3b70d1c4081c3015ab336ed2ea555fcb50ea300605fbee5",
+          "after_sha256": "517d1cd0b5dce1442d9ea6c696bd567f7c2ccd2d710595149bcc059851601eb0",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "3000",
+          "terminal": "",
+          "guest_rejections": 3,
+          "image_sha256": "fba3953b7c12631bdd8df35887b7142037e9cc9f759a6cf65364bd52a9e5ab33",
+          "after_sha256": "40996c4b55f59cf9baa860568ed2b07bb26af970acf8e1e44c8175a71fd7d68a",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "5E00",
+          "terminal": "",
+          "guest_rejections": 3,
+          "image_sha256": "9191abdc03f117fa113ea77c0368133ffb4126ee15849be811b5b694f9ba0505",
+          "after_sha256": "517d1cd0b5dce1442d9ea6c696bd567f7c2ccd2d710595149bcc059851601eb0",
+          "status": "PASS"
+        }
+      ]
+    },
+    "STATEFUL": {
+      "input_sha256": "156e8fd71d21ac0963872ba23c4b4583058b9187d35f1512535e4651be3ac878",
+      "payload": 138,
+      "span": 256,
+      "static_words": 17,
+      "live_offsets": [
+        122
+      ],
+      "writable_ranges": [
+        [
+          132,
+          6
+        ]
+      ],
+      "immutable_bytes": 130,
+      "canonical_crc16": "6648",
+      "canonical_sha256": "61afcdd4b87cb1a959e323b8560053559c913cc1a92d92d440e27630f970adbe",
+      "recipe_bytes": 110,
+      "appendix_bytes": 40,
+      "plan_bytes": 48,
+      "rejected_recipes": [
+        "empty",
+        "past payload",
+        "wrap",
+        "overlap",
+        "unsorted",
+        "half static",
+        "entry",
+        "export",
+        "omission",
+        "exclude code",
+        "half live",
+        "truncated",
+        "prefix",
+        "identity",
+        "CRC",
+        "resealed prefix",
+        "resealed identity",
+        "resealed CRC",
+        "changed mutable initializer"
+      ],
+      "host": [
+        {
+          "base": "3000",
+          "rejected_bits": 1040,
+          "accepted_state_bytes": 6,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 6
+        },
+        {
+          "base": "5F00",
+          "rejected_bits": 1040,
+          "accepted_state_bytes": 6,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 6
+        }
+      ],
+      "runs": [
+        {
+          "split": "C000",
+          "base": "3000",
+          "terminal": "",
+          "guest_rejections": 4,
+          "image_sha256": "6d150e17372b1c600315ba0c7221217f9dad8ecdb76c795bdf8251e27e9e3284",
+          "after_sha256": "3a79315d964831c7176d696c66632056cac45891785c18918b479bff678332ea",
+          "status": "PASS"
+        },
+        {
+          "split": "C000",
+          "base": "5F00",
+          "terminal": "",
+          "guest_rejections": 4,
+          "image_sha256": "49cf045c70beedcee6d3b84a0802fe33c8f39d030c135d39fca5fd604ef8b3c4",
+          "after_sha256": "3402f32ceb25b4a1083724c0eb5a5422062fbed3a26d008350a395241e6db4da",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "3000",
+          "terminal": "",
+          "guest_rejections": 4,
+          "image_sha256": "abfbb63a3e533b8ec234853924daddf7d1a6d606b41174afc77db210a9a3a7f0",
+          "after_sha256": "3a79315d964831c7176d696c66632056cac45891785c18918b479bff678332ea",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "5F00",
+          "terminal": "",
+          "guest_rejections": 4,
+          "image_sha256": "3ed7c38e49a70a6f03677414d075963a91b0526ea0de92f07a9c32b374f717da",
+          "after_sha256": "3402f32ceb25b4a1083724c0eb5a5422062fbed3a26d008350a395241e6db4da",
+          "status": "PASS"
+        }
+      ]
+    },
+    "ANSI": {
+      "input_sha256": "1ac1c8686f33c3db4f44292349a8cc95904d62e092d2ecd320626325efb3aa4f",
+      "payload": 1505,
+      "span": 1536,
+      "static_words": 223,
+      "live_offsets": [],
+      "writable_ranges": [
+        [
+          1397,
+          2
+        ],
+        [
+          1446,
+          21
+        ],
+        [
+          1469,
+          30
+        ]
+      ],
+      "immutable_bytes": 1452,
+      "canonical_crc16": "57DB",
+      "canonical_sha256": "b14e87b5da5abd18918b522d26fa23c92e67de7ef4053c40f77614b37f3f589d",
+      "recipe_bytes": 530,
+      "appendix_bytes": 48,
+      "plan_bytes": 466,
+      "rejected_recipes": [
+        "empty",
+        "past payload",
+        "wrap",
+        "overlap",
+        "unsorted",
+        "half static",
+        "entry",
+        "export",
+        "omission",
+        "exclude code",
+        "initializer",
+        "truncated",
+        "prefix",
+        "identity",
+        "CRC",
+        "resealed prefix",
+        "resealed identity",
+        "resealed CRC",
+        "changed mutable initializer"
+      ],
+      "host": [
+        {
+          "base": "3000",
+          "rejected_bits": 11616,
+          "accepted_state_bytes": 53,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 0
+        },
+        {
+          "base": "5A00",
+          "rejected_bits": 11616,
+          "accepted_state_bytes": 53,
+          "rejected_wrong_base": true,
+          "rejected_truncation": true,
+          "live_bounds_cases": 0
+        }
+      ],
+      "runs": [
+        {
+          "split": "C000",
+          "base": "3000",
+          "terminal": "\u001b[4;8H",
+          "guest_rejections": 3,
+          "image_sha256": "5082cb1adae2cddad5d68226ca675b51a164d4cd23b02cdbc601637de516223e",
+          "after_sha256": "e6db9b7dfeaec7a2de9f8a3ce88854bac39384f0e7df1c4a277523eae162dc05",
+          "status": "PASS"
+        },
+        {
+          "split": "C000",
+          "base": "5A00",
+          "terminal": "\u001b[31m",
+          "guest_rejections": 3,
+          "image_sha256": "e1bb8feb41db35d1b8cd0c14ed2b498b23d9228e8771ea06bc56510e68d07eb8",
+          "after_sha256": "2a68a719326d173a213aadd35956c99d19f3a84ddf6185a67d0da232ece6fc85",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "3000",
+          "terminal": "\u001b[4;8H",
+          "guest_rejections": 3,
+          "image_sha256": "6e602399c0f41c50227dbeef5698ca7b57ba832681ce2ad2013d562dc83135ab",
+          "after_sha256": "e6db9b7dfeaec7a2de9f8a3ce88854bac39384f0e7df1c4a277523eae162dc05",
+          "status": "PASS"
+        },
+        {
+          "split": "8000",
+          "base": "5A00",
+          "terminal": "\u001b[31m",
+          "guest_rejections": 3,
+          "image_sha256": "62a619c0b4bdc3d1abb69e451cc1824d9b2bd1d7fd137cd8d2eb95e47691eb5d",
+          "after_sha256": "2a68a719326d173a213aadd35956c99d19f3a84ddf6185a67d0da232ece6fc85",
+          "status": "PASS"
+        }
+      ]
+    }
+  }
+}

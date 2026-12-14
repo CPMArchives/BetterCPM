@@ -1,0 +1,108 @@
+; Isolated bank 2 worker. The manager supplies a validated, private plan.
+; No module-specific addresses. Return A=0 for match, FF for failure.
+        ASEG
+        ORG 06100H
+PLAN    EQU 06300H
+VERIFY: LD DE,(PLAN)              ; allocation base
+        LD HL,0FFFFH              ; CRC-16/CCITT
+        LD IX,PLAN+6
+NEXT:   PUSH HL
+        LD L,(IX+0)
+        LD A,(IX+1)
+        AND 03FH
+        LD H,A
+        LD BC,(PLAN)
+        ADD HL,BC
+        LD B,H
+        LD C,L
+        POP HL
+SCAN:   LD A,D
+        CP B
+        JR NZ,BYTE
+        LD A,E
+        CP C
+        JR Z,EVENT
+BYTE:   LD A,(DE)
+        INC DE
+        CALL FEED
+        JR SCAN
+EVENT:  LD A,(IX+1)
+        INC IX
+        INC IX
+        AND 0C0H
+        CP 0C0H
+        JR Z,DONE
+        CP 080H
+        JR Z,SKIP
+        LD B,A                    ; 00 static, 40 live
+        PUSH HL
+        LD A,(DE)
+        LD L,A
+        INC DE
+        LD A,(DE)
+        LD H,A
+        INC DE
+        OR L
+        JR NZ,REBASE
+        LD A,B
+        OR A
+        JR NZ,RESUME              ; null live word
+REBASE: PUSH BC
+        LD BC,(PLAN)
+        OR A
+        SBC HL,BC
+        JR C,BADWORD
+        LD BC,(PLAN+2)
+        OR A
+        SBC HL,BC
+        JR NC,BADWORD
+        ADD HL,BC
+        POP BC
+        LD A,B
+        OR A
+        JR NZ,RESUME              ; live words are checked but excluded
+        LD B,H
+        LD C,L
+        POP HL
+        LD A,C
+        CALL FEED
+        LD A,B
+        CALL FEED
+        JR NEXT
+SKIP:   PUSH HL
+        LD L,(IX+0)
+        LD H,(IX+1)
+        INC IX
+        INC IX
+        ADD HL,DE
+        EX DE,HL
+RESUME: POP HL
+        JP NEXT
+BADWORD:
+        POP BC
+        POP HL
+BAD:    LD A,0FFH
+        RET
+DONE:   LD BC,(PLAN+4)
+        OR A
+        SBC HL,BC
+        JR NZ,BAD
+        XOR A
+        RET
+FEED:   XOR H
+        LD H,A
+        LD A,8
+SHIFT:  ADD HL,HL
+        JR NC,NOPOLY
+        PUSH AF
+        LD A,H
+        XOR 10H
+        LD H,A
+        LD A,L
+        XOR 21H
+        LD L,A
+        POP AF
+NOPOLY: DEC A
+        JR NZ,SHIFT
+        RET
+        END
