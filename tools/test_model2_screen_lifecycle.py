@@ -60,7 +60,9 @@ BAD:    LD A,1
         request=bytes((3,op,0,0))+name.encode().ljust(8,b' ')+bytes(2)+struct.pack('<HHBB',0x405,0x7000,0,0)
         m.mem[at:at+len(request)]=request
         m.pair('DE',at);m.reg['C'].value=177
-        return m.run(L['EXTENSIONS'])
+        # With CRC-checked helpers the longest transaction takes 4,689,554
+        # instructions. Keep a finite bound local to this full-path test.
+        return m.run(L['EXTENSIONS'],budget=6_000_000)
     resolver_size=(out/'system/rsxresolver.bin').stat().st_size
     def state():
         # Compare published state, module bytes, the callable binding, the

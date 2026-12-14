@@ -183,11 +183,10 @@ def check(cpu,staged,legacy):
         invoke(6,23,0);invoke(24,b=0);assert cell(23,0)==0xa0
         invoke(0,c=7)
         for name,_,address in SCREEN_CASES:
-            # Bind the relocated production frontend as the manager would.
             frontend=(output/'rsx'/(name+'.RSX')).read_bytes()
             frontbase=0x4200
             cpu.load_module(frontend,frontbase)
-            cpu.put(frontbase+12,struct.pack('<H',entry))
+            # TCAP 2.0 integrates the renderer. Offset 12 is executable code.
             descriptor=frontend.index(b'MCON',struct.unpack_from('<H',frontend,30)[0])
             dispatch=frontbase+struct.unpack_from('<H',frontend,descriptor+6)[0]
             for c in address+b'M2!':

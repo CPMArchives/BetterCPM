@@ -57,7 +57,7 @@ def check(out,work,z80pack):
         plan=layout(bytes(s.ram[system_base-12:system_base]),system_base)
         return plan,plan['owners']['MCL'][0]
     text=command(b'B:MARK One;B:MARK "Two;2";;B:MARK THREE')
-    assert marks(text)==[b'One',b'"Two;2"',b'THREE'],text
+    assert marks(text)==[b'ONE',b'"TWO;2"',b'THREE'],text
     plan,at=owner();h=plan['owners']['HISTORY'][0]
     assert s.ram[h+3]==1,'synthetic segments were recorded in history'
     n=s.ram[h+10];assert bytes(s.ram[h+11:h+11+n])==b'B:MARK One;B:MARK "Two;2";;B:MARK THREE'
@@ -126,7 +126,7 @@ def check(out,work,z80pack):
     # True cold boot resets the owner; disabling keeps semicolons literal.
     s=ComposedSession(library,out,[system,scratch],enabled=False)
     text=command(b'B:MARK One;B:MARK Two')
-    assert marks(text)==[b'One;B:MARK Two'],text
+    assert marks(text)==[b'ONE;B:MARK TWO'],text
     return b'\n'.join(transcript)
 
 

@@ -13,7 +13,7 @@ def main():
     p.add_argument('--build-root',type=Path,default=ROOT/'build')
     a=p.parse_args();folder=a.build_root/'system'
     def symbol(file,name):
-        match=re.search(r'^([0-9a-f]{4}).*?\b'+name+r':',file.read_text(),re.M|re.I)
+        match=re.search(r'^([0-9a-f]{4}).*?\b'+name+r':',file.read_text(encoding='latin-1'),re.M|re.I)
         assert match,name
         return int(match[1],16)
     listing=folder/'config.lst'

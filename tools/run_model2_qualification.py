@@ -77,12 +77,18 @@ STEPS=[('', ['A0>']), ('B:STATE',['STATE D=00 U=00 TOP=E101']),
 
 
 def audit_captures(work,report):
+    # Older captures predate the spaced prompt and qualified execution
+    # drive. B:STATE now queries B during execution and returns to A0.
+    current = report.get('qualified_execution_drive', False)
+    prompt = 'A0> ' if current else 'A0>'
+    state = 'STATE D=01' if current else 'STATE D=00'
     for i,(command,witnesses) in enumerate(STEPS):
+        witnesses = [w.replace('STATE D=00', state) for w in witnesses]
         text=screen(work/f'trs80-text-{i}.bin')
         (work/f'screen-{i:02}.txt').write_text(text+'\n')
         window=text
         if command:
-            echo='A0>'+command
+            echo=prompt+command
             if echo not in text:raise ValueError(f'missing command echo: {command}')
             window=text.rsplit(echo,1)[1]
         returned=window.rstrip().endswith('A0>')
@@ -92,8 +98,8 @@ def audit_captures(work,report):
             # must then prove the return, the state transition and its own return.
             next_command,next_witnesses=STEPS[i+1]
             following=screen(work/f'trs80-text-{i+1}.bin')
-            after=following.rpartition('A0>'+command)
-            later=after[2].partition('A0>'+next_command)
+            after=following.rpartition(prompt+command)
+            later=after[2].partition(prompt+next_command)
             returned=bool(after[1] and later[1] and all(w in later[2] for w in next_witnesses)
                           and later[2].rstrip().endswith('A0>'))
             source='next command echo and service result'
@@ -122,10 +128,11 @@ def audit_captures(work,report):
     before,after=rows(final_index-1),rows(final_index)
     first=0
     evidence=[]
-    for token in ('A0>RSX UNLOAD ANSI','A0>RSX UNLOAD M2SCRN','A0>B:STATE',
-                  'STATE D=00 U=00 TOP=E101','A0>'):
+    final_state = state + ' U=00 TOP=E101'
+    for token in (prompt+'RSX UNLOAD ANSI',prompt+'RSX UNLOAD M2SCRN',prompt+'B:STATE',
+                  final_state,'A0>'):
         for row in range(first,len(after)):
-            matches=(after[row]==token if token in ('A0>','STATE D=00 U=00 TOP=E101') else after[row].startswith(token))
+            matches=(after[row]==token if token in ('A0>',final_state) else after[row].startswith(token))
             if matches and not before[row].startswith(token):
                 first=row+1;evidence.append(first);break
         else:raise ValueError(f'missing fresh final screen row for {token!r}')
@@ -187,7 +194,7 @@ def main():
         cmd+=enter('RSX LOAD '+monitor)+enter('B:'+name)+['-it','-i',' ','-id','6000']
         cmd+=enter('RSX UNLOAD '+monitor)
     cmd+=enter('RSX UNLOAD M2SCRN')+enter('B:STATE')+['-it','-ix']
-    report={'status':'PREPARED','scope':'cold boot, 56 KiB boundary and recovery, RET/JP 0/BDOS 0, CPX, public RSX lifecycle/allocation, TIME without provider, screen personality positioning/unload',
+    report={'status':'PREPARED','qualified_execution_drive':True,'scope':'cold boot, 56 KiB boundary and recovery, RET/JP 0/BDOS 0, CPX, public RSX lifecycle/allocation, TIME without provider, screen personality positioning/unload',
             'candidate':manifest,'emulator':str(emu),'version':'2.5.8','rom':'built in; no -rom override',
             'emulator_sha256':EMU_SHA,'machine':'Model II 64K, two single-sided IMD drives',
             'arguments':cmd,'fixture_sha256':sha(secondary),'captures':[]}

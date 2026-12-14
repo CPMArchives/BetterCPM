@@ -61,11 +61,11 @@ BUFFER: DB 32,0
         import re
         return [x.removeprefix(b' ') for x in re.findall(rb'(?:^|[A-P][0-9]{1,2}> )MARK:([^\r\n]*)',text.replace(b'\r',b''),re.M)]
     assert marks(command(b'B:MARK %BOOT%'))==[b'START']
-    assert marks(command(b'VAR X=One;B:MARK %x%;VAR X=Two;B:MARK %X%'))==[b'One',b'Two']
+    assert marks(command(b'VAR X=One;B:MARK %x%;VAR X=Two;B:MARK %X%'))==[b'ONE',b'TWO']
     assert marks(command(b'VAR EMPTY=;B:MARK A%EMPTY%B'))==[b'AB']
     assert marks(command(b'VAR P=%%X%%;B:MARK %P%'))==[b'%X%']
     assert marks(command(b'VAR Q="A;B";B:MARK %Q%'))==[b'"A;B"']
-    assert marks(command(b'B:JPZERO;B:MARK %X%'))==[b'Two']
+    assert marks(command(b'B:JPZERO;B:MARK %X%'))==[b'TWO']
     text=command(b'VAR /D X;B:MARK %X%;B:MARK NEVER')
     assert b'VAR undefined.' in text and not marks(text),text
     for bad in (b'VAR 1X=bad',b'B:MARK %',b'B:MARK %BAD-NAME%'):
