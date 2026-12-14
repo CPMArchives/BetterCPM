@@ -143,3 +143,5 @@ SQ coverage without executing the missing scenarios.
 
 See the [current-port audit](Storage-Correctness-Audit-2026-12-05.md) for source
 findings, executed checks and remaining qualification work.
+The [overflow correction and qualification follow-up](BIOS-Overflow-and-Storage-Qualification.md)
+records the focused assembled-code tests and native emulator receipts added next.

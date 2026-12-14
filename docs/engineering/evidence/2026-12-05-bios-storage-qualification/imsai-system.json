@@ -1,0 +1,697 @@
+{
+  "status": "PASS",
+  "scope": "bounded OS integration, not release qualification",
+  "command": [
+    "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+    "-z",
+    "-R",
+    "-M1",
+    "-f0",
+    "-r",
+    "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+    "-c",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-system/system.conf",
+    "-d",
+    "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-system/disks"
+  ],
+  "candidate": {
+    "target": "imsai",
+    "status": "engineering image; guest checks pending",
+    "contract": {
+      "contract": {
+        "schema": 1,
+        "profile": "imsai-fullram",
+        "checked": true,
+        "private_epoch": 2,
+        "carrier_epoch": 2,
+        "package_epoch": 2,
+        "layout_sha256": "d94a0f925a7029af7b374caf402c51291197fc98acb6664e1853410bbdacd057",
+        "profile_flags_sha256": "96e33fb5fd0e4033fb9e116c19db1e1d8471f59124a7f2aec7eb3f47fca555ac",
+        "scratch_bytes": 4096,
+        "command_loader": "header-stream-v1",
+        "private_inputs": {
+          "src/bdos/dirsvc.mac": "96ccc02f15186d24fee6697824eea7bb43e0cd8c206b1f7b05cf6f95c36c0f2b",
+          "src/bdos/dispatch.mac": "7f0f9d8bb0c9472bd681980835b314e6a8e77e2a232bbca3a34dd7f480010275",
+          "src/bdos/unified.mac": "bbd88a56f1c0981970a1bda8920c5768bc942faf642bb9385b9082684ff12566",
+          "src/bdos/versions.inc": "0bac29abd74e2e61947d3aad98903dc40abd9467dcf3c94afbabda7016bf2978",
+          "src/bios/bios.mac": "f666136e01c5fa6b5e0b4ae72ced5b156a62d3a1c112083b727cadb52ddab2ad",
+          "src/bios/biosplat.inc": "58b1aa618335220ff7b858720c01d6149de67da4383ff3184e03ead6e49083a5",
+          "src/bios/config.mac": "14d7c26e57933756736eb3b1874c35a15ec2136ba71298338ad3634f0b74a7d8",
+          "src/bios/disk.mac": "7420081d3bab27b125c35e5a6dcab3a7cc9c7b9a42991c309c969901acbd2f90",
+          "src/bios/tables.mac": "9b98eaa3cfed208133d24acb2bde4103b2fed4b448a317b29e1cef926b8925e9",
+          "src/ccp/ccp.mac": "c02aac5b9cb6420732411a0e80ac21f1baf575b43e44a4479f9118f9c64b61d1",
+          "src/ccp/ndr.inc": "ab52310a58d1d4d243d13ad082a75a57bfcaf79aa8a9cbb7c41f8b2d9da6fc4d",
+          "src/ccp/unpack-body.mac": "5715fb14c55591b3cabde750a99cb2c217b0a0dd5bfdc9e4d1ba352170c87913",
+          "src/ccp/unpack.mac": "514e893293366d5d78357ed03c311fbf79761daa19a478de4d8d447b0f16a0ac",
+          "src/ccp/var.inc": "e51dc4b482b3ff652a6a6550d8060e442a2ff1f378584eb1a2e03c2a3d9c3d14",
+          "src/platform/altair/ALTRB77.FDF": "89fc4b862ba493d1b02fb5404728dc0f6eb79e7aec9001cd2c9b67520b2bf4ab",
+          "src/platform/altair/apitest.mac": "a3e65df3ec7e8dc9f9df36d5456662660ebff1d9d232263a6472ebbc4cbb23bc",
+          "src/platform/altair/biosplat.inc": "05b3aafc7f5d624a011bfcef5642680b7c7981b2018d425726cd9ffa8fd6b8fe",
+          "src/platform/altair/boot.mac": "e9bbecf8d45c83d7701f73dc10302ed1fbe28a1375cfa921fe734243d1beab85",
+          "src/platform/altair/console.inc": "0add43af0864f0c671cdeb041fcdd27a9d2d13c0acec4f0fc5c22a58e4d8694b",
+          "src/platform/altair/disk.mac": "fc44f0c0e857d60ba4c286d0568ab9ee4a176979fc7aaae2fc59202aaa7155b5",
+          "src/platform/altair/filetest.mac": "e48cd394d04e2a4a3b2da27a4566f7e80997aa385d9a5b183c6264c72f5f1a1f",
+          "src/platform/altair/hardware.inc": "1617bd6d70a5d6a7943ca7fa4200f61ddcde60d01b41891ba4525e1f917ad579",
+          "src/platform/altair/probe.mac": "c60a0cc01b4a3183f3bdd96d8f7924c961f9ca3f6687bb346b821a44d6ba242b",
+          "src/platform/altair/recordio.inc": "344799707f6b81e457214dccf3b2b6c0795e6d6bf442a26390dd4f28af9ef43d",
+          "src/platform/altair/systemboot.mac": "fdce627f725e14dcdf52a50a7fd71a0db6c3cd92bb5c370d4d0984ef6cdf8527",
+          "src/platform/altair/tarbell.inc": "583ee9e5a6634186d914bf34f76f65588c35cede17752959746ca010b76bf4a2",
+          "src/platform/altair/tpatest.mac": "38a3b0935fd916a40ea928c37aac01029791442e20d560fc8217dea398b87644",
+          "src/platform/cromemco/CRMF77.FDF": "3be3689fc9059d40c332f7ab94a6b842a3b4a025e4ccb9fbb05c684c14bc2d13",
+          "src/platform/cromemco/apitest.mac": "9b0c7e7d0687ad8e7f68685046acc11bfe2fbc6a7229c84ea9774bc4f11b6c1f",
+          "src/platform/cromemco/biosplat.inc": "ec1b3f0245bd9a13541d3b70cdc097223798bff47750372e322245b035e7a6a8",
+          "src/platform/cromemco/boot.mac": "03eab3840de1f7baa591b11f892426a8d5db2c2b8b6f17c71542dd72d8296f70",
+          "src/platform/cromemco/console.inc": "4ba5d6677877b80cf25008b267cd666fc10b3256895f23996faee1f51cc00f99",
+          "src/platform/cromemco/disk.mac": "68949759138d0c7ca378c75fb1095de1ba556f2684d16729a88858dd60422b88",
+          "src/platform/cromemco/fdc.inc": "450610ab54862d1a1985535825373d90172f63c6589d40cac5a6af8629cc4cc9",
+          "src/platform/cromemco/filetest.mac": "9de702369921e9c13b8cccb862f3042e648e5ae144e7505b1e67124d2b6856fc",
+          "src/platform/cromemco/hardware.inc": "c942fab03a33ce9b7e69973083937ef16025e355e6d51a9e61c39063b33dfd19",
+          "src/platform/cromemco/probe.mac": "69c5e4dea3c8f9feca2099b0defa14ec72667005b7eb3d562f594ffc30e5608c",
+          "src/platform/cromemco/recordio.inc": "344799707f6b81e457214dccf3b2b6c0795e6d6bf442a26390dd4f28af9ef43d",
+          "src/platform/cromemco/systemboot.mac": "38d2e8e8960c7d2c3fb2a4dda97171d27704bb2de79dc8cb841dab0548e47dd5",
+          "src/platform/cromemco/tpatest.mac": "27b3855933e0a6f92aa6fa40f92a1a6a6769cf7f48cc607a3d2f3ab1aca7bdfe",
+          "src/platform/imsai/IMSF77.FDF": "c66b592e2ef7962686523a89cd6bef222a4edb16617402ad9038c93ccf180cee",
+          "src/platform/imsai/README.txt": "611384325773b8cffad176a20fe494d47c03ebd88f99f965fe6073fd233e27ae",
+          "src/platform/imsai/apitest.mac": "50eb26aef4ac215deac24bc10ae00a4045a11d045ed68c1bfbf75dcb3db7dd0f",
+          "src/platform/imsai/biosplat.inc": "62d736d858d54f36711e2a930ee198e1f9403a5ff05d4aa755c3090ffb7b5aec",
+          "src/platform/imsai/boot.mac": "cc170bfdb1011f43f3a9dfc545eaa5cfee7fda52132addc5d18a422850220698",
+          "src/platform/imsai/console.inc": "80968474d61aff10a45be5215370ef2e8cf0b913559b6d3a5e8bb9937ed7d5b2",
+          "src/platform/imsai/control.inc": "55c3d48dadf56839af0b5e31711c7402d36d6ba99881141bc16403845a0c5916",
+          "src/platform/imsai/disk.mac": "06b8f93b7064019e108325419ad599b9de91382a64c4cdca2f0658b7d9d1b418",
+          "src/platform/imsai/fif.inc": "51579943af6e0346f2454b4827522e9a2e3e9897b2ef58b4fc7580c06e58945e",
+          "src/platform/imsai/filetest.mac": "7dc21ca04e4e3a938b7f18e9ad4b69108cd5bb9b1ef14b73e232050ac05890d8",
+          "src/platform/imsai/format.inc": "e901d40ad972c371cd220002b3d0618eb532265f095c3dbff878127356e57b04",
+          "src/platform/imsai/formattest.mac": "cf5ba0a8918e54fda8ee9cf5575064210ebfa36eb650af7d9e3c2668fd69f68d",
+          "src/platform/imsai/hardware.inc": "68c4f692c26bdbd2667cec18720f45d318763822cf21d497921cc203989fc8ec",
+          "src/platform/imsai/recordio.inc": "344799707f6b81e457214dccf3b2b6c0795e6d6bf442a26390dd4f28af9ef43d",
+          "src/platform/imsai/runtime.mac": "a797c2b5ab2fe890ec0be8ff0d3d9330160dae92c0534f4473cc69720d01f099",
+          "src/platform/imsai/systemboot.mac": "d17e1d2566c2865a89cd6ae48ec13b238c4b0121d84c5f0a44b4d2d9489f65b9",
+          "src/platform/imsai/tpatest.mac": "92a0cbad90c45fcaa24359967ceced57d440f8864de3ba911692f65ebaec0d4d",
+          "src/platform/imsai/transfertest.mac": "0f9d9f09467054d6cbaf76d26ac7457f606f2c3e4a66c793e7267a03e1c1dd8f",
+          "src/platform/kaypro/biosplat.inc": "5ccfa4ba739d7ba97cc9c0ba4ca1b55079c11d4cac49690a8e17e88198234f3c",
+          "src/platform/kaypro/control.inc": "3ec854ff17e8788330f98d5e5ad6c4f96d5fea7283240ebd569c3807e6edd791",
+          "src/platform/kaypro/disk.mac": "b4af3e5fc16c1930636e12fdc87f6912f28c120c789cb0c8b33f92d1ffaf2ea3",
+          "src/platform/kaypro/dup.inc": "2b7918c197eeab1da3ffff742997887df52317167244ccbfa95addcf67d52aed",
+          "src/platform/kaypro/fdc.inc": "f4efca05453735985b166040fbb66e52c0a78cadc7c927952e6f47e205f48c81",
+          "src/platform/kaypro/filetest.mac": "785b65ef5241f05e1f45b26f2b5797100da638c952cd2764da8322adb81840d7",
+          "src/platform/kaypro/hardware.inc": "0dfbd05447ac28aacd3d5d1265e7b4ec463db147d1ef584ef234604b9055a9f5",
+          "src/platform/kaypro/iotest.mac": "673bf6241df701cee46f928749b292e69b81b82813fe92b8c1b0c2375b61cead",
+          "src/platform/kaypro/probe.mac": "0938b03515079710b44efa6a42c6eb3c0021b489e3eac49cadec7b849cd46988",
+          "src/platform/kaypro/rawread.inc": "f33b8d1fab29709c30daba28e04ce14272ca6875db71e3513dbfff63798bb99c",
+          "src/platform/kaypro/recordio.inc": "02d4ccb961e1638c9fe7b37da8296a8bd518c8c1c3cf9df0cb4a35b6562c66d0",
+          "src/platform/kaypro/sysgen.mac": "77928c435fc6c91d7f1126616f99dc0fa8789032a46bfc9f9a0dc364c120c828",
+          "src/platform/kaypro/systemboot.mac": "abf003025563d03ce9ed9b741d48894eb60b3ac59d02d0fbc6f407bc585c11db",
+          "src/platform/kaypro/tpatest.mac": "6a2d33a4f710e4f1857b347d348019d4e7e56feae698fbd9dd861373a9948120",
+          "src/platform/romwbw/biosplat.inc": "8475b844c7b4a436a4d0999e8b9a0f5927baeae83c3b125407d5b0798cb40153",
+          "src/platform/romwbw/boot.mac": "79ffd559a35bff211c69fbb4cab64b09bd4f067d0fc9c9aee534f5ac6ef018ba",
+          "src/platform/romwbw/config-backend.inc": "676c5614ac1fcf085a845dc16b761d8f7d44eac95feedcdf5032c18979f40821",
+          "src/platform/romwbw/config.mac": "5287b06122edd50ee5943a489fc1feac6d2193954cf5dc260ff9d9a36b54c278",
+          "src/platform/romwbw/control.inc": "7c6e0df3ec209e608e782ffa014319ad90f294486f3966edad582dcc7d86364f",
+          "src/platform/romwbw/disk.mac": "4ee6700340957bea7170de09f634a355cacec3314c24d8715b0da1dfc233e6d1",
+          "src/platform/romwbw/failio.mac": "8f60f431a281e548f646ab459a06d148057618706386c038d47c59a35e0610cd",
+          "src/platform/romwbw/filetest.mac": "8433343cb0563ba5ddd5d4bcff6921e00baf4f643248339d38f3ab9a71c9c1ee",
+          "src/platform/romwbw/format.mac": "2040c12f1bd5493e53a4716b3fe209430200e1a118d218942ac040091b0e1f00",
+          "src/platform/romwbw/iotest.mac": "bf7af66d86569a137c9ce28b8824b8b23ea4ed317d983c08b1034f8ac6ff9245",
+          "src/platform/romwbw/package.inc": "89af82819306e5725382948c3f7589710c0047538e9c7a4fc955fc862939283b",
+          "src/platform/romwbw/recordio.inc": "d7203490bce1f40953fb5c2957ad945782bfb31958c8ae49af72f7643d31f7b1",
+          "src/platform/romwbw/state.inc": "98527faf55cd04fb809892eeb46231376a429fc2ed8fb3a414f990fbb1fc3d7a",
+          "src/platform/romwbw/sysgen.mac": "3e991895cdbe9702bb6e948aae4207a102c11a46d8306e88aa2640284fd34c5c",
+          "src/platform/romwbw/tpatest.mac": "d6ed5ce4be6545c701c42237537caf0662b837fe79f02ea400710ebb3fde4444",
+          "src/platform/romwbw/utility.inc": "797d01639bf595e1ac60d1787b2c6e1fab98f95aaed9b5636a622b90751c367f",
+          "src/platform/trs80m2/BCM2SS.FDF": "f5c087f33add7f85a6281693027104b9b814c8651b4c39939f898dff23b0f4a1",
+          "src/platform/trs80m2/boot.mac": "9c8cba4ce4e28df9126521d014880ee5f169bc28aaf451f7e77bf38bc08180a1",
+          "src/platform/trs80m2/console.inc": "d1dabf010108d3ba0fce2af8b13caf08acc2cdcb2cf6e07a55daba714dc67c6f",
+          "src/platform/trs80m2/control.inc": "94962c7e74b6dae50487d47306a7650518bf1eb7ef3559dc7b9674f0604b8c01",
+          "src/platform/trs80m2/package-map.inc": "5355ffa70ff32cf5e7cd297318a05e2c7bb712361936e8aee2f3501b98d0a47f",
+          "src/platform/trs80m2/physical.inc": "f6b41d7d9eb6cbefc29315f07b2b055e0e14d9f80f13d5c0794d3dceb1aa3f51",
+          "src/platform/trs80m2/raw.inc": "f671b591fd8f1a02446b87c0f70e2c68703d24eca4b65184fdd6722faef4a369",
+          "src/platform/trs80m2/transfer.inc": "72bfb87fcb35237d44ea4de76918b1a4e9c5bc6879450f74b2cba8d2adda9a41",
+          "src/platform/trs80m4/boot.mac": "39ca9dcebe9a4257aba478704e2e5d6839a201351d014d6fb97c0a27a25fa388",
+          "src/platform/trs80m4/ccprelod.mac": "07736687d02ad226e62367a4dc03a3d95fc764bb79d9bc6f429faddbdaa6a2f6",
+          "src/platform/trs80m4/ccprload.mac": "b157f4ad35285115a37ad62ab577c415f88d0996440594cadea239c6cb833b43",
+          "src/platform/trs80m4/diskread.mac": "e97657a51b989f8381b370ad29f2a686cf8df9e1b698e74331bd16bf1ce1cb78",
+          "src/platform/trs80m4/diskwrit.mac": "3cbfda1fa7c24a90d1a2f1d868dbe5ceaaca6453bc417fe5c48b96477b480914",
+          "src/platform/trs80m4/hal.inc": "13850d1b483ac6e5981ac863413bc3d8f489f65d188dc15dbee958452c9c38c6",
+          "src/platform/trs80m4/hardware.inc": "239f8bef37ccee742447b843cc209e7104748f376cdc32a692dcad6ee6fac6e2",
+          "src/platform/trs80m4/m4cons.inc": "94ffbf2a69d5d02d79237bd16a73bf3cf603b80f4358909e8a9b5b95dd5e5bfb",
+          "src/platform/trs80m4/m4disk.inc": "1ab88296e2f87c2a6b87d877a836c461122884ac2a86c29a2a3e8c69b729e757",
+          "src/platform/trs80m4/m4scroll.inc": "1f03e03655cba9f600145380236134f157291b66fd5cf612bf4d7cbdbde3cfa3",
+          "src/platform/trs80m4/reload.inc": "f73d437fe4904d0e6e018bba4997025ebe31eeac04e3778512b6b682872ce30d",
+          "src/platform/trs80m4/rsxsel.mac": "c72f7b840b7e6be8acf09fa19d2af14adc4ca3d713845bde15fad3a83e12ae65",
+          "src/platform/trs80m4/stage1.mac": "44bca3fa8d96406e424b9a4cbdc9ab09a8f285aa305b8cc0d3fad0b69adeaf2f",
+          "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
+          "src/platform/z80pack/boot.mac": "f7f705b7c408f56b1ded7b891d95a73c88d149c8140912d86a6f1f455a15244b",
+          "src/platform/z80pack/chario.inc": "c3128d453c4becbe016953204ea35bcb585fa40d230f24f197d08e51808b9697",
+          "src/platform/z80pack/checked-crc.inc": "28fd3b618af70fbbcb198f1816dc42a4aeb453563639bddd80b4fda9c379bc1d",
+          "src/platform/z80pack/checked-identity.inc": "3c697ca7693e82a11eed0e74316832497406f23bc437864c21627b0d484e21f3",
+          "src/platform/z80pack/checked-load.inc": "7abf0e109dc7b9068a3f11c2adce7fa7c347b2be074247679ffb4020da6d9f0a",
+          "src/platform/z80pack/config.mac": "19c29863d3e8f5e5fdb03acbcf621c05f7c3865a8eb7ca9e25b3b65cbc6c8bd5",
+          "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59",
+          "src/platform/z80pack/recordio.inc": "dd86c89dcf3402c0b4ca49862267a4282a0c342a298103392e127c7e0a47bf77",
+          "src/platform/z80pack/romboot.mac": "67e2b0594a2e99d877de7d5257ac17ea041c31794ebaa9a15f6fc0f0883a35b8",
+          "src/platform/z80pack/rominit.mac": "6942e3fcc099f973f2154adc865c9af28f6bf385f01f971cde3be7173b1e6bc2",
+          "src/platform/z80pack/rsxsel.mac": "19c93d7a44dd2e75b6937d21ad57bd2aab83313e9b6418574c9de3e733918ff8",
+          "src/system/checked-stage-unpack.mac": "c41e1baed7e4f3ba7cd1046b299483d6c275c095048968f84f301978c078ae0b",
+          "src/system/command-record.inc": "51b311e5744e59c371aa1c6dc5c1d482c873e03d7ab2809f934d93f48d43913b",
+          "src/system/command-stage1.mac": "79963e1405f1a960efc3e05ef16bcd3294c03e51a8dcfb4c5732b91c03993c1e",
+          "src/system/command-stage2.mac": "97eb7f66fe621c4904336f0adffe1b60e1666cb9b07cf957f841d1afed196f22",
+          "src/system/extens.mac": "5316e9ba881a081122f6cf83ea47d06d2161f32d7e606b297c93765dfa9d1cc5",
+          "src/system/fileload.mac": "72940951733677d36189c4a1730c4e57d0d1fc4b429efd504379936ff321b888",
+          "src/system/gateway.mac": "60d6ff48eed84407c22989d952c2fb8b43312f1dda9c2dece136fef915ad2ae3",
+          "src/system/layout.inc": "911e99bae31d0536fdf15e150bd8d9f671ca7704ff93e2249bb2f73e67f27cc7",
+          "src/system/mcl-worker.inc": "1b17589feb51a1dbc8d706cf16f604b20325d6bd15f294a9dc6eea2c7ed6c568",
+          "src/system/part10-stream-load.inc": "1e9dab767d451f6dc0c9d555bf205805a11ac26e379ea7c50182a6c68ed1a493",
+          "src/system/part8-binding.inc": "0517ddd6b753e814309594c1a8cec9b7432cc8bddf4328affc8b7fb750ac0b46",
+          "src/system/part8-record-gate.mac": "e28ea614e80dbbb91917ba470049379107630329f28c20b687cf95dc0c988feb",
+          "src/system/part9-stage-load.inc": "2943a71fcb6bbbc18e85916d7377e0967ada91ee8cc0822536f8a9cc398d6eb3",
+          "src/system/part9-stage1.mac": "8f3d13527dbc6cc9263ad9acdf167aed8ca482869990ed762b4105af8e33a953",
+          "src/system/pds-directory.inc": "2ca4b51fbf2a1429b00f55297f1406cd38f2c1e672326cd41923f1844eba0fbc",
+          "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
+          "src/system/r3cache.mac": "8e5693f469c8efa7e5bcb51117bd2e72cb56048dd1bff32e572160120f96fc87",
+          "src/system/r3carr.mac": "e2263db4958384597eaff1d3eb0074136ab788f8450dafcabc43c9e73b2b1e8a",
+          "src/system/r3comit.mac": "f3d4ee3dbea7f7455ee9f6aa1e1c8881b5be97c799dfec31e9a35b553f61d46a",
+          "src/system/r3coord.mac": "c4241f21ccc03ba23a36398a4bc2ad51b25017df161c1ceefde895e5df97cb90",
+          "src/system/r3drop.mac": "2a4b7c9f763b394bdf3dcea034ee3596e7de5a03e2738eac810e46b6e3132dcd",
+          "src/system/r3entry.mac": "c9b4989c9cf0f5344decc44ff7be20be1d6e97e15508a3de0d11a7f8c97f53ae",
+          "src/system/r3final.mac": "c5153218292afdd59dccd2b1e92df03e0ca3212dfea1e4cae61e8d2d7ffcaaec",
+          "src/system/r3kctx.mac": "f4c92fc729393fd119bcf93d5577ced93670575adcaecef13e9d6229eb623536",
+          "src/system/r3keep.mac": "a11aa633c937b6eef82e4dc99c6403500b3846e0825ba295b4500933d7e3f4f8",
+          "src/system/r3kpre.mac": "6b3278027a12833fc58beb5745a5333ddb91cf0816e265f661d66b31fd62ea0e",
+          "src/system/r3meta.mac": "b5e39fa87f763c928afd933174ffb33b2c4616fa5020e0a0f1f440d8e2aa336a",
+          "src/system/r3ovload.mac": "7796fc16cc8317a1b8cca37a9215f7e8be36f615f67fad853eb0a7ff31ae6d1c",
+          "src/system/r3prep.mac": "f7d15e7e57034730736c27e299c361d026570c3d6a96be968d8560326c54fc17",
+          "src/system/r3prof.mac": "66446b98f75857e8f0fa9c99bcb11cbe68b5f9e59a97376911994b081754773f",
+          "src/system/r3pst.mac": "8b13d1e80fe584db4632f8bb80515c6ec7c438cd9cba3c7799e604c858f3b692",
+          "src/system/r3snap.mac": "715e01a62166b663add68e005011206895f340b45e20526d2576c8a95af11cc8",
+          "src/system/rsxmover.mac": "cecba03c3f44562ce2d698ddc7b4cf821ee886af4b68912d09e7b2c66500924b",
+          "src/system/rsxplan.mac": "8fe731955ace136182b9ff5d5d1e802e41c46b1135e91e01d601894150df3402",
+          "src/system/rsxresol.mac": "fa28d6ffe610566bbb09660ba2da5572c67233a330e18bfa0bd6fba832346357",
+          "src/system/rsxsched.mac": "46075e44f8c7bb26e06cac50de2ae909e296cf3870990a66e6cd53093fba6321",
+          "src/system/rsxslots.mac": "65f53879eb5cbdc6e7eeb93ee80dd2854189e748a1dc9d1665fedd6629de1464",
+          "tools/altair_media.py": "b9c96f3a7df4e5df165a36dd4ddfcbacd47bf6c5e8d0a4fb7ce20afc4b42e15a",
+          "tools/build_altair.py": "d295e78575cf87cac247564ef8bc5ec84873ba49c5221d9cf306667c59b30008",
+          "tools/build_bdos.py": "af1be4b95cd71a7117c6b8df8343ebff2fc15faa35dc66de89e284ca92f22e01",
+          "tools/build_bios.py": "5881b7b70ed403e327ebd371bf53c6719cadf16658c38d4e3f8cff54d9d106c9",
+          "tools/build_ccp.py": "b7d3135ab0e271d2d711bf10e73f694a35d4c621a09664ab776c33f293bd36c9",
+          "tools/build_ccpreload.py": "14ebd56a5b3405e843338157913018cf76da8d855498997d41f95d7a5a69dc36",
+          "tools/build_checked_command_loader.py": "daffaf2f743bc008ef67d8c36eb4320253456fe5a841d6166e296a0ca94a013f",
+          "tools/build_checked_resident_rsx.py": "4a748d1c50ea7007a519647931a8aefb4b34e3aa06b8a955392e29dff606340b",
+          "tools/build_cromemco.py": "576aab438962a191b21bc159ad83e7563f19c88eff0490c0b040c9de97f7e2e2",
+          "tools/build_imsai.py": "88e66ea51d912a6198889f4d879f3031ab5b693822bf34c15f4e7138c366bbc2",
+          "tools/build_imsai_media.py": "9647897d522aaa2cd2f0ae6152336e7f7a5d2d6f2439d6f7c5dbf4fdae0104d0",
+          "tools/build_kaypro.py": "4501137662871682ef0814988c0c519250695267e8f312e0700ccab03dcc7dfe",
+          "tools/build_kaypro_config.py": "198c744240e28889ebc5c4df4b6060268ac9d0010f2be56b98ac28241c0f4c71",
+          "tools/build_kaypro_dup.py": "7416c8e4514f2672615e91977e12c48768622e4c14de1929d76ecd38fa87f572",
+          "tools/build_kaypro_install.py": "60abb8a244abee557111ff83da3990b9fc165fabd365fd3c8df9325437d5e3e3",
+          "tools/build_kaypro_utilities.py": "aa206a68cff01e90be0d00c24439c58635a663b6b2da74e098c01400b412645b",
+          "tools/build_model2.py": "53c3b64637f6e74d6711f54da0a7ccd22fbe39007e081e36cb4cef965a9e0dd3",
+          "tools/build_pds_worker.py": "2aea1f303d1259bdc253514db041679438ed3423270691ce15a0e7da76687767",
+          "tools/build_profiles.py": "1e805cd22fccbed183d7607a41e65d0faebc1f0c2721254426653849253441c9",
+          "tools/build_romwbw.py": "ebec735a2fb66a83a402a5d5447cee8398c3e65ad21705cc975f05a2eda044ca",
+          "tools/build_romwbw_config.py": "88432c898c40ec84a4a838988b5f4fbf7567046b7f247d0e3da36d93d11fae66",
+          "tools/build_rsx_module.py": "995c069a5b8662d2e99a4a88e47425901c45064a5590397610e8de0cd9fcdb9e",
+          "tools/build_rsx_runtime_overlays.py": "4e341c3cb3f99a3ece11f7a78d2037c159dc66e2153946bcee841fab3c534237",
+          "tools/build_rsx_utilities.py": "0485c356df8fb5ffb85cde6f402f8f2f98f2eb59833f3fb4dc93a6b8eca3f175",
+          "tools/build_rsxcommit.py": "277c16dbecfff8de76af4bf0b413b28d7466e4216a1254a5a7c81a6e979c717f",
+          "tools/build_rsxloader.py": "2ec191da3c31d0a7f9645390489363103585a166cf66bb7da91714361780c6f2",
+          "tools/build_rsxmover.py": "bf968a47e1a4ee11dd2f699fbaee215d91265c8ae5e3b7b8f6ab67ab7fe3c090",
+          "tools/build_rsxplan.py": "8c78bd866add5250b7418bcc608661ee13c2d6f904c27faa20dc3f470086cecc",
+          "tools/build_rsxprepare.py": "141869ed1b993037d0852b591262f1d3ca589b145c226aeafaf054c37a3e6bf6",
+          "tools/build_rsxresolver.py": "403516c92b08cadbfb725820ce2bedfded40854c85154d4f9f0192200c37ea56",
+          "tools/build_rsxschedule.py": "981b0a8eb3edfc5827e89c7f14b773a5da9115fe42c8ed230cecbb87059d15d6",
+          "tools/build_rsxselect.py": "82c39eae8eb5b1fc5b010c2cc449e241f9a54bfee4a5719b5fdc1ce6a224a2b0",
+          "tools/build_rsxslots.py": "0c81b8931d5e8efcde1478099d5d28971cd2aeca0d44665f71c9b332d23a3154",
+          "tools/build_system.py": "4f031a9e13b1395e266a2c3cebbf0caead05a5e2913ddddc1916a8cf11e5ef42",
+          "tools/build_system_package.py": "b0c0b2c6c5334468fa5fd6f32f876f7b925c1ce867d0edd7ebd5d59784e8fef1",
+          "tools/build_z80pack_image.py": "3ad50698a7cd3687bb57e5cb54745e076069bbae70555428392406c3d3e06b60",
+          "tools/checked_build_contract.py": "63f1385d9abab70bbe8ad02b933f2d920d1c1fc7bc0d50ca938c9aabd6ff1359",
+          "tools/checked_carriers.py": "3607da0e9c0f9dab57dacb060a65b96883b5fda24f2c98ba60827db688e66e3c",
+          "tools/checked_rsx_pack.py": "1ae781547e7584dfdb5593778666f301f21131b6d72250ef475794c4abeaba26",
+          "tools/checked_rsx_reader_fixture.py": "d9b56ec7197915dd1e3103ed78e66b94dc49e1e1face38937d06e74816bb95a6",
+          "tools/checked_system_package.py": "3029b0ddf0c0d1c65b8ef710c43c419c655837fd83337b7ce39ec8ca027a9e68",
+          "tools/command_packing.py": "481bb916f5dc5f2873ddfd5a5a5b51f46267e004a61830448b65b0ade1dce667",
+          "tools/cromemco_media.py": "e9ef380ea50d49abeaacdf54aa7e13866acf48de24e961e9f8cc49f90bf3dcab",
+          "tools/imsai_media.py": "99ffb8872f48a913252f5b5b4da8969c647fde698456b63e723697e919e8eba6",
+          "tools/kaypro_media.py": "87234dc0a43c094660094979342df115cc33433e496aa2a9613ec9ea88e0ed21",
+          "tools/model2_media.py": "69bbadee86a76e6fba0bf3de84de373791a2b2741fbd32c8c704a81a6ffb9748",
+          "tools/pack_ccp.py": "c79d358a66ec42ed9e34eb665fa7936d8784f67900e23d1341a6de104275482b",
+          "tools/private_rsx_rebase.py": "ce6e19b0d107cec40e790beb7da8f655630930987bf2d96e01ed64f6a7a127b1",
+          "tools/romwbw_media.py": "4ac4f32a0dc7e18a5cc1d95cf25790ecfa67e17258689869058d326f7cd9053d",
+          "tools/rsx_container.py": "45808bb11a6f595c4ad10f3aec17dc1cb2e21bd5b81d19de1f7047746814f754",
+          "tools/rsx_disk_cache.py": "ddc9ce4f8d2710f72a1f25a6c356356d7ce4dc05b00cd1f1456ace9779fcb9dc",
+          "tools/system_layout.py": "1f138d39a669566989dfab930dc2732cfef4dbac6dc8c1473dd09fba6e1ba1fa"
+        },
+        "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc"
+      },
+      "compatibility_id": "5fb77f149a886a86be91369e7b11255f",
+      "source_revision": "c3a65c75f519da5b9e67deab3414a4bc981ed735",
+      "status": "checked RAM component contract"
+    },
+    "layout": {
+      "SYSTEM": 57813,
+      "BDOS": 58061,
+      "FILE": 63622,
+      "RSX": 56585,
+      "EXTENSIONS": 61503,
+      "TABLES": 63767,
+      "RELOADER": 256,
+      "RSX_STATE": 64343,
+      "STACK_LOW": 1216,
+      "STACK_TOP": 1280,
+      "DIRBUF": 64384,
+      "MODULEBUF": 64512,
+      "DISK": 61923,
+      "BIOS": 62865,
+      "CEILING": 65536,
+      "HISTORY": 57609,
+      "TPA": 57606,
+      "BOOT_SECTORS": 13,
+      "CONFIG": 64512,
+      "CPX_CONTROL": 64521,
+      "RAM_END": 65536,
+      "RELOADER_CAPACITY": 932,
+      "RSX_SELECTOR": 65444,
+      "PDS_DESCRIPTOR": 57941,
+      "PDS_DIRECTORY": 57801,
+      "PDS_TOP": 57813,
+      "PDS_LOW": 57609,
+      "PDS_SIZE": 204
+    },
+    "profile": {
+      "schema": 1,
+      "profile": "imsai-fullram",
+      "target": "imsai",
+      "memory_mode": "ram",
+      "checked": true,
+      "status": "engineering fixture",
+      "delta": 3072,
+      "gateway_bias": 5,
+      "ram_end": 65536,
+      "top_reserved": 0,
+      "format_epochs": {
+        "private": 2,
+        "carrier": 2,
+        "package": 2
+      },
+      "command_loader": "header-stream-v1",
+      "capacities": {
+        "rsx_scratch_bytes": 4096,
+        "maximum_com_bytes": 57344,
+        "bdos_bytes": 3442,
+        "module_buffer_bytes": 1024
+      },
+      "canonical_layout_sha256": "911e99bae31d0536fdf15e150bd8d9f671ca7704ff93e2249bb2f73e67f27cc7",
+      "layout_sha256": "d94a0f925a7029af7b374caf402c51291197fc98acb6664e1853410bbdacd057",
+      "flags_sha256": "96e33fb5fd0e4033fb9e116c19db1e1d8471f59124a7f2aec7eb3f47fca555ac",
+      "symbols": {
+        "LY_SYS": 57813,
+        "LY_BDOS": 58061,
+        "LY_EXT": 61503,
+        "LY_DISK": 61923,
+        "LY_BIOS": 62865,
+        "LY_FILE": 63622,
+        "LY_TAB": 63767,
+        "LY_RSTA": 64343,
+        "LY_DIR": 64384,
+        "LY_BUF": 64512,
+        "LY_RSX": 56585,
+        "LY_LOAD": 256,
+        "LY_CFG": 64512,
+        "LY_CPX": 64521,
+        "LY_RLCAP": 932,
+        "LY_RSSEL": 65444,
+        "LY_STKL": 1216,
+        "LY_STKT": 1280,
+        "LY_LIMIT": 65536,
+        "LY_TOPRSV": 0,
+        "LY_RAMEND": 65536,
+        "LY_HIST": 57609,
+        "LY_TPA": 57606,
+        "LY_SECTS": 13
+      }
+    },
+    "files": {
+      "RCP.CPX": {
+        "bytes": 9843,
+        "sha256": "7d98679aa88353885fdddc2670b9e03d4ae60dbea4ac07509cc17632b8c0a5d6",
+        "cpm_sha256": "ad010a44100e593ab700d124e435e42cfeb8bc0a9e492136b1325909ecb0fc26"
+      },
+      "R3PACK.RSX": {
+        "bytes": 15872,
+        "sha256": "ca7d5ae4ae7e76e92238913dfae5c0c6b8c17f656671001515efb825b52f7fe6",
+        "cpm_sha256": "ca7d5ae4ae7e76e92238913dfae5c0c6b8c17f656671001515efb825b52f7fe6"
+      },
+      "R3CACHE.RSX": {
+        "bytes": 4096,
+        "sha256": "184a172456cb188e788947856e00db9382c29130e85ae2f869a0cfd6e5301f12",
+        "cpm_sha256": "184a172456cb188e788947856e00db9382c29130e85ae2f869a0cfd6e5301f12"
+      },
+      "SYSTEM.SYS": {
+        "bytes": 20608,
+        "sha256": "09871b2b9ee0e4acc44c82bceb027c62aa14b0ca59cbd1f4ca990161ddbf97d7",
+        "cpm_sha256": "09871b2b9ee0e4acc44c82bceb027c62aa14b0ca59cbd1f4ca990161ddbf97d7"
+      },
+      "STARTUP.SUB": {
+        "bytes": 15,
+        "sha256": "0d4bbe35067aa74b4b677fc450c319b38587738b44de971984b018ad4c8e22cc",
+        "cpm_sha256": "6a4b47c83adf224de69bd84b39dbb51040253c5728aad1c018da41902524a42e"
+      },
+      "README.TXT": {
+        "bytes": 170,
+        "sha256": "332aac36ef97644bca340908430b2be1e8d430d79e806d4d3fcad8773138c4ce",
+        "cpm_sha256": "5154c18947bf3ffd4bf4e332ed7b9a57ab8040f3fa7f54a2991acdc1deab93ea"
+      },
+      "STAT.COM": {
+        "bytes": 8753,
+        "sha256": "3439d5739d0ba45de713dc3621967df58f7f5a58dbb9c48ad20a0b0aa7a2c3e8",
+        "cpm_sha256": "bfa52036062403a1a55893d4b496c64411a7eb84695c098d60be9f0c4a6cbbe2"
+      },
+      "RSX.COM": {
+        "bytes": 2287,
+        "sha256": "9edb73cd6ef3bc83109e995c4cb4ede78acb85df683f94b65319346f32e9e83d",
+        "cpm_sha256": "349428e214b5859275223c329b22d6da14861dedafb31bdba6ec853051be3f20"
+      },
+      "ECHO.RSX": {
+        "bytes": 601,
+        "sha256": "5b695c48ae0b8806577834c7640ee62f944abc3dd7b1cbe68e945f2a8293149d",
+        "cpm_sha256": "345b8c7004ada6a1064b1ff2b85bbab230b0fe088056f51bac48816476687ede"
+      },
+      "CONFIG.COM": {
+        "bytes": 17270,
+        "sha256": "7c39281abd808ce74df5668b5ea58125df74398c68285e94f5a9cff037b7119c",
+        "cpm_sha256": "2675ba2ed16efbfd822ef75f96cc8d7d1c1aaeadc065df1c90eb01a411b44ef1"
+      },
+      "PDSCONF.OVL": {
+        "bytes": 2048,
+        "sha256": "774930235f8000b042c9fd1b70fc8085535e434758f0efcf0c33df6bd88dd27e",
+        "cpm_sha256": "774930235f8000b042c9fd1b70fc8085535e434758f0efcf0c33df6bd88dd27e"
+      },
+      "SYSGEN.COM": {
+        "bytes": 7396,
+        "sha256": "2b78edd470cff3368aa52f37e58903c299695e02c2f574afa7208d940fa2ef4c",
+        "cpm_sha256": "976a40de677a5e17f9e9ae960294d981d07a913aa3e558c775fc67e50ed08a79"
+      },
+      "DUP.COM": {
+        "bytes": 9367,
+        "sha256": "ef4284e4245a191e76be1bbacb97fca8e70bea2675abf0dac0805acd0c6c3d65",
+        "cpm_sha256": "078361a1067ba3ee5723313f6b9d91d162202cc94169cb311f0a1e6216d7486f"
+      },
+      "PATH.COM": {
+        "bytes": 2654,
+        "sha256": "2beeb00ee5a0df810e7bf62b6b484256c94d607ed46fd113bb6b16c1d94ada09",
+        "cpm_sha256": "e67e20fa856decc87329ab51d68d68a72fd4345c36d05a1c54f485985f4c5662"
+      },
+      "NDR.COM": {
+        "bytes": 7249,
+        "sha256": "e32b6e2c90d7ed5b6d2987ac2f414551e6d9e383e8206d4b4782baee43ecf5f9",
+        "cpm_sha256": "a8c8096f7dce6f37c0b7a264cf6d8cc871d06be14118a677ab26fbd4d321cb24"
+      },
+      "SUBMIT.COM": {
+        "bytes": 3937,
+        "sha256": "7612a9ac607cef3a132e39e041c0139936cf636cfcb266794370d416f132de0c",
+        "cpm_sha256": "2aedbf34dc8fcf550504102b393e27a1cffc826a061a525a8a7ff5b1f81516d2"
+      },
+      "XSUB.COM": {
+        "bytes": 1001,
+        "sha256": "973d729e57cef314a6f5d5e0ce06232f8a11c7875d5672182675c439126713e1",
+        "cpm_sha256": "ac4d09b00b7a87de452767183f1d6a754abbeb1df67ecd906dbb9220c8f307be"
+      },
+      "VER.COM": {
+        "bytes": 7248,
+        "sha256": "e2becf0397d22f86608d86e95ac6777ad8f701d23cd852cc2a61b8eed74f2ba3",
+        "cpm_sha256": "5120c68ca4aa8734c5ee4d9e9937898b4560aec6524296bf876e449872c24a93"
+      },
+      "NDR.RSX": {
+        "bytes": 1034,
+        "sha256": "108f682f22e7fd1b93336bb76c07bda05b5449a77d6833aa2988d63ccfabc665",
+        "cpm_sha256": "620fcc3f03c9c2c541d459fb38ce298f7b4c1cb56e24decd2c4409a9f581bab3"
+      },
+      "BATCHIO.RSX": {
+        "bytes": 1049,
+        "sha256": "3aae8f8e3009751e952ad3a02f6b95980cfc6ed8005e3d6475833ba0929c695c",
+        "cpm_sha256": "1cb45c355679e1931843aaaea545304071aa59fd07910a0f4b90f756273ee501"
+      },
+      "DISK.FDB": {
+        "bytes": 512,
+        "sha256": "3f5c6ac973a875384c73449fd54903770a4a452ed80cce08304e6788327fdb07",
+        "cpm_sha256": "3f5c6ac973a875384c73449fd54903770a4a452ed80cce08304e6788327fdb07"
+      },
+      "AFILE.COM": {
+        "bytes": 357,
+        "sha256": "1ddd6012e7a9af6f19b01ab6f921c849a993af68d009cef4ed2c6ea7248a8a58",
+        "cpm_sha256": "0dc4aa33434fe22f7b44948fff730a9c4e77706b4a93f94077cd3a787aa9316c"
+      },
+      "ATPA.COM": {
+        "bytes": 117,
+        "sha256": "45abd2f360641b12449574ad76f248f94b40b757da72b7a54c2e803dbfe1f6ce",
+        "cpm_sha256": "4c082397e1454b339eb8476da01c76d4d483133661cf60ff71b428544dccbf3e"
+      },
+      "AAPI.COM": {
+        "bytes": 769,
+        "sha256": "03963f4f8eb3956ee0eca6f354e83b5c606ad2beb0844ec7b9508741d82062ec",
+        "cpm_sha256": "6d641274f7b25fb4de3c1ebbd91de7b8d55d47a315549a729889855cfb6b872a"
+      },
+      "IRUN.COM": {
+        "bytes": 669,
+        "sha256": "4fb506de9d4709f0a3a9ea908cc0dc635ca31bfaf4502f5dbc7c8a3460a6f25b",
+        "cpm_sha256": "50a1cbe3f5ec1c45037e0ed0f6cbfe4c6ec190387f2f721bf742c4437de08309"
+      },
+      "ITRAN.COM": {
+        "bytes": 630,
+        "sha256": "6653102d7a36b9d03d65568e28f1bada6de1869700b5e1ea024c4fc0296704e3",
+        "cpm_sha256": "cfb2d0d16e0161d89e4b39b02e763183471c791451e8bb44a781303cba1aa9d3"
+      },
+      "IFORM.COM": {
+        "bytes": 531,
+        "sha256": "96d5fcd309a81f31ebddd6174aa72e3ef6e74f23337e8aec51e2a9f0187edeb4",
+        "cpm_sha256": "9c4d5d0b00f788d2e285c9c002a942efd7d57509478808ff4fce572e6ed6d6e8"
+      },
+      "AECHO.COM": {
+        "bytes": 8,
+        "sha256": "8fcfc5fc8b43ac686fba9eabc37e73888f30110fb976f90c7f3147863138a589",
+        "cpm_sha256": "19550682590e340536a139637139ad4a5d9a57480d3792908f2721545a09a034"
+      },
+      "BYE.COM": {
+        "bytes": 9,
+        "sha256": "9b494cfd07b355bf1652590b47f20b05a6e18b40912653874a975080edc98ee6",
+        "cpm_sha256": "db445bc38b1d8c41ebaeddade767a75a15e4bc61fc745e09adb9e30e77614127"
+      }
+    },
+    "resident_parts": [
+      {
+        "address": 57813,
+        "bytes": 248,
+        "limit": 58061
+      },
+      {
+        "address": 58061,
+        "bytes": 3442,
+        "limit": 61503
+      },
+      {
+        "address": 61503,
+        "bytes": 420,
+        "limit": 61923
+      },
+      {
+        "address": 61923,
+        "bytes": 942,
+        "limit": 62865
+      },
+      {
+        "address": 62865,
+        "bytes": 757,
+        "limit": 63622
+      },
+      {
+        "address": 63622,
+        "bytes": 145,
+        "limit": 63767
+      },
+      {
+        "address": 63767,
+        "bytes": 352,
+        "limit": 64343
+      }
+    ],
+    "boot_bytes": 128,
+    "stage2_bytes": 205
+  },
+  "emulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+  "checks": [
+    "cold boot",
+    "shared version/directory commands",
+    "STAT MEM",
+    "B-D create/write/close/reopen/read/EOF across file extents",
+    "independent cpmtools extraction",
+    "56K TPA overwrite and warm boot",
+    "ECHO RSX load/call/unload",
+    "56K after RSX unload",
+    "warm boot preserves drive B",
+    "runtime format changes, assignment/disconnect and atomic validation",
+    "system tracks and active system files unchanged"
+  ],
+  "files": [
+    {
+      "drive": "b",
+      "records": 140,
+      "bytes": 17920,
+      "sha256": "bb888f573da02bd809299898f15eede53ed2de1343f7217994d922aa22f4521f"
+    },
+    {
+      "drive": "c",
+      "records": 140,
+      "bytes": 17920,
+      "sha256": "bb888f573da02bd809299898f15eede53ed2de1343f7217994d922aa22f4521f"
+    },
+    {
+      "drive": "d",
+      "records": 140,
+      "bytes": 17920,
+      "sha256": "bb888f573da02bd809299898f15eede53ed2de1343f7217994d922aa22f4521f"
+    }
+  ],
+  "system_files": [
+    {
+      "name": "aapi.com",
+      "sha256": "6d641274f7b25fb4de3c1ebbd91de7b8d55d47a315549a729889855cfb6b872a"
+    },
+    {
+      "name": "aecho.com",
+      "sha256": "19550682590e340536a139637139ad4a5d9a57480d3792908f2721545a09a034"
+    },
+    {
+      "name": "afile.com",
+      "sha256": "0dc4aa33434fe22f7b44948fff730a9c4e77706b4a93f94077cd3a787aa9316c"
+    },
+    {
+      "name": "atpa.com",
+      "sha256": "4c082397e1454b339eb8476da01c76d4d483133661cf60ff71b428544dccbf3e"
+    },
+    {
+      "name": "batchio.rsx",
+      "sha256": "1cb45c355679e1931843aaaea545304071aa59fd07910a0f4b90f756273ee501"
+    },
+    {
+      "name": "bye.com",
+      "sha256": "db445bc38b1d8c41ebaeddade767a75a15e4bc61fc745e09adb9e30e77614127"
+    },
+    {
+      "name": "config.com",
+      "sha256": "2675ba2ed16efbfd822ef75f96cc8d7d1c1aaeadc065df1c90eb01a411b44ef1"
+    },
+    {
+      "name": "disk.fdb",
+      "sha256": "3f5c6ac973a875384c73449fd54903770a4a452ed80cce08304e6788327fdb07"
+    },
+    {
+      "name": "dup.com",
+      "sha256": "078361a1067ba3ee5723313f6b9d91d162202cc94169cb311f0a1e6216d7486f"
+    },
+    {
+      "name": "echo.rsx",
+      "sha256": "345b8c7004ada6a1064b1ff2b85bbab230b0fe088056f51bac48816476687ede"
+    },
+    {
+      "name": "iform.com",
+      "sha256": "9c4d5d0b00f788d2e285c9c002a942efd7d57509478808ff4fce572e6ed6d6e8"
+    },
+    {
+      "name": "irun.com",
+      "sha256": "50a1cbe3f5ec1c45037e0ed0f6cbfe4c6ec190387f2f721bf742c4437de08309"
+    },
+    {
+      "name": "itran.com",
+      "sha256": "cfb2d0d16e0161d89e4b39b02e763183471c791451e8bb44a781303cba1aa9d3"
+    },
+    {
+      "name": "ndr.com",
+      "sha256": "a8c8096f7dce6f37c0b7a264cf6d8cc871d06be14118a677ab26fbd4d321cb24"
+    },
+    {
+      "name": "ndr.rsx",
+      "sha256": "620fcc3f03c9c2c541d459fb38ce298f7b4c1cb56e24decd2c4409a9f581bab3"
+    },
+    {
+      "name": "path.com",
+      "sha256": "e67e20fa856decc87329ab51d68d68a72fd4345c36d05a1c54f485985f4c5662"
+    },
+    {
+      "name": "pdsconf.ovl",
+      "sha256": "774930235f8000b042c9fd1b70fc8085535e434758f0efcf0c33df6bd88dd27e"
+    },
+    {
+      "name": "r3cache.rsx",
+      "sha256": "184a172456cb188e788947856e00db9382c29130e85ae2f869a0cfd6e5301f12"
+    },
+    {
+      "name": "r3pack.rsx",
+      "sha256": "ca7d5ae4ae7e76e92238913dfae5c0c6b8c17f656671001515efb825b52f7fe6"
+    },
+    {
+      "name": "rcp.cpx",
+      "sha256": "ad010a44100e593ab700d124e435e42cfeb8bc0a9e492136b1325909ecb0fc26"
+    },
+    {
+      "name": "readme.txt",
+      "sha256": "5154c18947bf3ffd4bf4e332ed7b9a57ab8040f3fa7f54a2991acdc1deab93ea"
+    },
+    {
+      "name": "rsx.com",
+      "sha256": "349428e214b5859275223c329b22d6da14861dedafb31bdba6ec853051be3f20"
+    },
+    {
+      "name": "startup.sub",
+      "sha256": "6a4b47c83adf224de69bd84b39dbb51040253c5728aad1c018da41902524a42e"
+    },
+    {
+      "name": "stat.com",
+      "sha256": "bfa52036062403a1a55893d4b496c64411a7eb84695c098d60be9f0c4a6cbbe2"
+    },
+    {
+      "name": "submit.com",
+      "sha256": "2aedbf34dc8fcf550504102b393e27a1cffc826a061a525a8a7ff5b1f81516d2"
+    },
+    {
+      "name": "sysgen.com",
+      "sha256": "976a40de677a5e17f9e9ae960294d981d07a913aa3e558c775fc67e50ed08a79"
+    },
+    {
+      "name": "system.sys",
+      "sha256": "09871b2b9ee0e4acc44c82bceb027c62aa14b0ca59cbd1f4ca990161ddbf97d7"
+    },
+    {
+      "name": "ver.com",
+      "sha256": "5120c68ca4aa8734c5ee4d9e9937898b4560aec6524296bf876e449872c24a93"
+    },
+    {
+      "name": "xsub.com",
+      "sha256": "ac4d09b00b7a87de452767183f1d6a754abbeb1df67ecd906dbb9220c8f307be"
+    }
+  ],
+  "guard_cases": [
+    {
+      "case": "stage1-corruption",
+      "entered_ccp": false,
+      "status": "PASS"
+    },
+    {
+      "case": "stage2-corruption",
+      "entered_ccp": false,
+      "status": "PASS"
+    },
+    {
+      "case": "foreign-stage1-identity",
+      "entered_ccp": false,
+      "status": "PASS"
+    }
+  ],
+  "transcript_sha256": "ad92f9becfc88ed6725898f55b0b908da9f171198e780959a41a08d0c42aa9bb",
+  "images": {
+    "disk.map": "a81faf6b3efd8a52474a088ec19ac4b05367ecd0dc41236b0d1e3553a2345f14",
+    "drivea.dsk": "1cb34735c470ede0fff320f3d81c6f9b9182fe0fadc12f120fc684940a0fbbf5",
+    "driveb.dsk": "52eb4085d64fbf940d5cd7d91ec4af6c2608ac17fe3365d0ef31cf598a6c0f9c",
+    "drivec.dsk": "52eb4085d64fbf940d5cd7d91ec4af6c2608ac17fe3365d0ef31cf598a6c0f9c",
+    "drived.dsk": "52eb4085d64fbf940d5cd7d91ec4af6c2608ac17fe3365d0ef31cf598a6c0f9c"
+  }
+}

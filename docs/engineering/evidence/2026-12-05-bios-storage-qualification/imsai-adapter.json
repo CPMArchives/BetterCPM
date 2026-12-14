@@ -1,0 +1,215 @@
+{
+  "status": "PASS",
+  "scope": "actual assembled resident transfer adapter",
+  "simulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+  "candidate_sha256": "5ba3ac436a275853faf6babc3c4eaf7205e11008569ca3d7382f8b7e290aec7b",
+  "fixture_sha256": "6653102d7a36b9d03d65568e28f1bada6de1869700b5e1ea024c4fc0296704e3",
+  "cases": [
+    {
+      "mode": "normal",
+      "passed": true,
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/normal/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/normal/disks"
+      ],
+      "transcript_sha256": "7690a83bd27b10c8fb3b42f60973058e161be593707f348c421e39bbbc116850",
+      "drives": [
+        {
+          "drive": "A",
+          "before_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "after_sha256": "8930c025dccf346212f11a215c2b69ef6b4ca8216482d8842b0eed7640622ea6",
+          "expected_sha256": "8930c025dccf346212f11a215c2b69ef6b4ca8216482d8842b0eed7640622ea6",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "B",
+          "before_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "after_sha256": "c6598508bc46d94d32eb62c9d89155d7f96b84aa9fa382dd827bd8a14473db6f",
+          "expected_sha256": "c6598508bc46d94d32eb62c9d89155d7f96b84aa9fa382dd827bd8a14473db6f",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "C",
+          "before_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "after_sha256": "c0f131c0d74f4a80a40ce721df1f610bdda05de3ae7cfdd312fef0deedfcb491",
+          "expected_sha256": "c0f131c0d74f4a80a40ce721df1f610bdda05de3ae7cfdd312fef0deedfcb491",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "D",
+          "before_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "after_sha256": "72b8f7ebbb513e08c9398664367b89416b6270a7eff0ab71b675ed4520a3f819",
+          "expected_sha256": "72b8f7ebbb513e08c9398664367b89416b6270a7eff0ab71b675ed4520a3f819",
+          "whole_image_matches": true
+        }
+      ]
+    },
+    {
+      "mode": "missing",
+      "passed": true,
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/missing/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/missing/disks"
+      ],
+      "transcript_sha256": "c671cb27a1ec52bd48ebba70e4007d9dae87a46a80cc54d016cb0aae4548fd48",
+      "drives": [
+        {
+          "drive": "A",
+          "before_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "after_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "expected_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "B",
+          "before_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "after_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "expected_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "C",
+          "before_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "after_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "expected_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "D",
+          "before_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "after_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "expected_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "whole_image_matches": true
+        }
+      ]
+    },
+    {
+      "mode": "wrongsize",
+      "passed": true,
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/wrongsize/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/wrongsize/disks"
+      ],
+      "transcript_sha256": "11fe8475634ce2f816cfc3c7d57c5fdbfea9020334ac9617272de7d5eff73e86",
+      "drives": [
+        {
+          "drive": "A",
+          "before_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "after_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "expected_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "B",
+          "before_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "after_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "expected_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "C",
+          "before_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "after_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "expected_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "D",
+          "before_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "after_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "expected_sha256": "f86e60d017bb3d766afbec53fdccf7ba57630cf9293b052712e3f610ef287cce",
+          "whole_image_matches": true
+        }
+      ]
+    },
+    {
+      "mode": "readonly",
+      "passed": true,
+      "command": [
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/imsaisim",
+        "-z",
+        "-R",
+        "-M1",
+        "-f0",
+        "-r",
+        "/Users/nathanael/Documents/ChatGPT/M 2/docs/engineering/evidence/imsai-6-fixed/simulator-build/imsaisim/roms",
+        "-c",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/readonly/system.conf",
+        "-d",
+        "/Users/nathanael/Documents/ChatGPT/M 2/BetterCPM-storage-audit/build/storage-imsai-adapter/readonly/disks"
+      ],
+      "transcript_sha256": "8bc36a47ae26e7f17241dd2413a7976dad48a19017cb085291574de8014ee38c",
+      "drives": [
+        {
+          "drive": "A",
+          "before_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "after_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "expected_sha256": "5ed9d83bb6440745ce8d692f1592c3554932725d3541e5078eff2d280e81b1db",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "B",
+          "before_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "after_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "expected_sha256": "a16a119cced1ab3e768a5cecc12138672769f209c4dca6116126e301386c984a",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "C",
+          "before_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "after_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "expected_sha256": "8391ccebf5c4f19e6bec953a2799717805002add438b2ae12ebe8e3fe7452ab1",
+          "whole_image_matches": true
+        },
+        {
+          "drive": "D",
+          "before_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "after_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "expected_sha256": "06ea1090406c910a0be8368d3a72efbde1895b3bda8a9afe47c18d521ea3a66e",
+          "whole_image_matches": true
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "A-D read/write/clear/readback",
+    "IDs 0 and 27 rejected for read/write",
+    "track 77 and drive 4 rejected",
+    "DMA FFF0, FF81, FFFF rejected for read/write",
+    "DMA FF80 accepted without wrap",
+    "page-zero and top-of-memory canaries preserved",
+    "multi-record bootstrap DMA and record span rejected before partial read",
+    "staged public read rejects wrapping DMA",
+    "missing and wrong-size A1 on A-D",
+    "read-only read succeeds and write returns A2 on A-D",
+    "failed staged reads preserve complete caller buffer",
+    "whole-image host comparison on every drive"
+  ]
+}

@@ -152,11 +152,17 @@ IO_READY:
         RET
 BIOCONIN:
         CALL IO_CON
+        IF PL_IMSAI EQ 1
         JR Z,IO_INPUT
         DEC A                           ; only BAT: delegates to the selected reader
         JR Z,BIOREADR
         LD A,01AH
         RET
+        ELSE
+        ; No separate reader provider: every non-CRT route returns EOF.
+        ; Keep the six-byte BAT/TTY dispatch local to the IMSAI reader port.
+        JR NZ,BIOREADR
+        ENDIF
 IO_INPUT:
         LD A,2
         CALL MC_CALL

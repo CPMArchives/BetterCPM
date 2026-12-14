@@ -6,6 +6,10 @@ Audit plus shared requirements only; no executable source or shipped image chang
 The [shared contract and SQ-01–SQ-16 cases](Storage-Correctness.md) are the
 acceptance authority for subsequent storage changes.
 
+Follow-up: the [BIOS overflow correction and storage qualification](BIOS-Overflow-and-Storage-Qualification.md)
+fixes the five-byte standalone blocker and records new runtime evidence. This
+audit's original source identity and execution limits remain unchanged.
+
 ## Findings
 
 No instance of the specific DRI HOME early-return defect was found in the

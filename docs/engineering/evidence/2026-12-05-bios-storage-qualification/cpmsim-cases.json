@@ -1,0 +1,102 @@
+{
+  "boundary": {
+    "fit_bytes": 57344,
+    "rejected_bytes": 57472,
+    "returns": [
+      "RET",
+      "JP 0",
+      "BDOS 0",
+      "BIOS WBOOT"
+    ],
+    "maps": [
+      57344,
+      57344,
+      57344,
+      57344
+    ]
+  },
+  "stateful": {
+    "checks": 5,
+    "public_cpx": true,
+    "missing_rejected": true,
+    "unloaded_tpa": 57344
+  },
+  "monitor": {
+    "screen_pair_tpa": 53504,
+    "unloaded_tpa": 57344
+  },
+  "cpx-payload": {
+    "rejected": true,
+    "state_checks": 2,
+    "recovered": true
+  },
+  "cpx-public-id": {
+    "rejected": true,
+    "state_checks": 2,
+    "recovered": true
+  },
+  "cpx-old-format": {
+    "rejected": true,
+    "state_checks": 2,
+    "recovered": true
+  },
+  "cpx-truncated": {
+    "rejected": true,
+    "state_checks": 2,
+    "recovered": true
+  },
+  "cpx-late-crc": {
+    "rejected": true,
+    "state_checks": 2,
+    "recovered": true
+  },
+  "halt-stage2-code": {
+    "halt_before_prompt": true
+  },
+  "halt-stage2-id": {
+    "halt_before_prompt": true
+  },
+  "halt-ccp": {
+    "halt_before_prompt": true
+  },
+  "install-package": {
+    "filesystem_unchanged": true,
+    "cold_boot": true,
+    "tpa": 57344
+  },
+  "install-disk": {
+    "filesystem_unchanged": true,
+    "cold_boot": true,
+    "tpa": 57344
+  },
+  "export": {
+    "exact_host_package": true
+  },
+  "reject-package-identity": {
+    "target_unchanged": true
+  },
+  "reject-package-old-format": {
+    "target_unchanged": true
+  },
+  "reject-package-truncated": {
+    "target_unchanged": true
+  },
+  "reject-package-binding": {
+    "target_unchanged": true
+  },
+  "reject-package-stage2": {
+    "target_unchanged": true
+  },
+  "missing-rcp": {
+    "target_unchanged": true
+  },
+  "changed-pack": {
+    "target_unchanged": true
+  },
+  "missing-cache": {
+    "target_unchanged": true
+  },
+  "decline": {
+    "target_unchanged": true
+  }
+}

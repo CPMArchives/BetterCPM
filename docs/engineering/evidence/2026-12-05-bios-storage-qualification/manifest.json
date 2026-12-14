@@ -1,0 +1,129 @@
+{
+  "scope": "focused shared BIOS tests and selected native emulator qualification; not release publication sign-off",
+  "base_commit": "c3a65c75f519da5b9e67deab3414a4bc981ed735",
+  "before": {
+    "bios_bytes": 762,
+    "limit": 757,
+    "overflow_bytes": 5
+  },
+  "after": {
+    "bios_bytes": 756,
+    "limit": 757,
+    "bios_sha256": "fa2ec6039a6b865b4edd7363d5c09ef472eefcc9c66b4f693d7103c20ff44b13",
+    "monitor_binding": "EC83h..EC84h",
+    "layout_changed": false
+  },
+  "observed_checks": {
+    "test_bios.py": "PASS: 17 vectors, 80 reads/writes, failures",
+    "test_bios_retry.py": "PASS: 112 cases",
+    "test_bios_build.py": "PASS: overrun, stale BIOS, stale disk and rebuild checks"
+  },
+  "code_inputs": [
+    {
+      "path": "src/bios/bios.mac",
+      "sha256": "f666136e01c5fa6b5e0b4ae72ced5b156a62d3a1c112083b727cadb52ddab2ad"
+    },
+    {
+      "path": "src/bios/biosplat.inc",
+      "sha256": "58b1aa618335220ff7b858720c01d6149de67da4383ff3184e03ead6e49083a5"
+    },
+    {
+      "path": "src/bios/disk.mac",
+      "sha256": "7420081d3bab27b125c35e5a6dcab3a7cc9c7b9a42991c309c969901acbd2f90"
+    },
+    {
+      "path": "src/bios/tables.mac",
+      "sha256": "9b98eaa3cfed208133d24acb2bde4103b2fed4b448a317b29e1cef926b8925e9"
+    },
+    {
+      "path": "src/system/layout.inc",
+      "sha256": "911e99bae31d0536fdf15e150bd8d9f671ca7704ff93e2249bb2f73e67f27cc7"
+    },
+    {
+      "path": "tools/build_bios.py",
+      "sha256": "5881b7b70ed403e327ebd371bf53c6719cadf16658c38d4e3f8cff54d9d106c9"
+    },
+    {
+      "path": "tools/build_system.py",
+      "sha256": "4f031a9e13b1395e266a2c3cebbf0caead05a5e2913ddddc1916a8cf11e5ef42"
+    },
+    {
+      "path": "tools/test_bios.py",
+      "sha256": "abaa6cf531a08458b9058d83edf0f32a38c6444db81984f8ee7b7225b9307e54"
+    },
+    {
+      "path": "tools/test_bios_build.py",
+      "sha256": "844bc6da196053420fc648ca54d13ab8fa3f080b990ab36e1a4b75ae5549863f"
+    },
+    {
+      "path": "tools/test_bios_retry.py",
+      "sha256": "e2a6eb7037bf4e78ed5ac85d9c3bd3f1112761641f9f7de5b64af6a7eefa61d1"
+    },
+    {
+      "path": "tools/test_storage_correctness.py",
+      "sha256": "9686cef1f6e6f50f8d4e8287314fdb93bfa83f47c91bda106949cf848e2dd1d4"
+    },
+    {
+      "path": "tools/test_bios_routing_profiles.py",
+      "sha256": "3da5eac98a126c4beb8ad12ac73ebc151871b5304f07e5e40756f15ccaf130ba"
+    },
+    {
+      "path": "tools/build_distribution.py",
+      "sha256": "e3c50868ced49773e7a6397d73fcd468d56ad67e5d59f2cc72f918314d2c085c"
+    },
+    {
+      "path": "tools/qualify_checked_distribution.py",
+      "sha256": "6626ed61db02693e6fd9ec69bf9a5ccba1018d5f31fd291af344677628c3344f"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "shared-storage.json",
+      "sha256": "d68c87ca1fb1c324580eb021686032ab337b6484f8791ac72020f3c0a85853bf"
+    },
+    {
+      "path": "routing-profiles.json",
+      "sha256": "36201c556c881fc1bcfb626f1e76859efac5e72de644fd4c822ee18e85d507a2"
+    },
+    {
+      "path": "romwbw-system.json",
+      "sha256": "6ca8fa542372ef56a2dc0059415b59e3edc1538594c59f484ed2a4111492152d"
+    },
+    {
+      "path": "romwbw-four-drives.json",
+      "sha256": "da646e6a9e8bc34e4b9096856de3b5e80951fe234e2d238efa7d8fa14680e9d1"
+    },
+    {
+      "path": "imsai-system.json",
+      "sha256": "1c2737affdc053f6a27747fe7f5c5d624bc8588aff78b79c9496ff41867e8c75"
+    },
+    {
+      "path": "imsai-adapter.json",
+      "sha256": "8dcbbb5aa08ffdb6e1fd942b242a6ed906f46453c0232c91058b937b462f3321"
+    },
+    {
+      "path": "imsai-format.json",
+      "sha256": "126cc566d972724da904c7ad96df5cbf69594367ee013e99c5a05f5991039298"
+    },
+    {
+      "path": "cpmsim-acceptance.json",
+      "sha256": "a2563c3500c2c76d5de5fab6e5aec21a05e56489fd66f4346c24afcd0e40e583"
+    },
+    {
+      "path": "cpmsim-cases.json",
+      "sha256": "b983323f3ab9b83a4bc559e476b4064b4863a8848c4fd4a454748ac1ef850582"
+    },
+    {
+      "path": "model4-complete-build.log.json",
+      "sha256": "58b8a6eda27ad5ea5f4786d81f4fc0741da63e2d0992ecd5b80fe491589f1ddc"
+    },
+    {
+      "path": "model4-disk-config.json",
+      "sha256": "4bbd071d44bd04a15be2840e2770c925ce3e6995435e4aaf8c0c0e4faf243dd7"
+    },
+    {
+      "path": "cpmsim-packaging.log.json",
+      "sha256": "9ec4897a0eef19aa124ea83bf63938bfc2ec6a4c0866104882df2dc3b72f5833"
+    }
+  ]
+}
