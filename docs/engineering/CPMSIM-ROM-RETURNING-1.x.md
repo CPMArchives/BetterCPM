@@ -6,8 +6,9 @@ completed 11 groups on each of the three development images from
 focused disk and both 692 KiB disks gave **273 distinct required passes
 per disk set** with zero reported failures or errors. The [controlled disk table checks](#controlled-disk-tables)
 and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
-covered nine more requirements, bringing the total to **282 of 430**.
-Release scope is unchanged.
+covered nine more requirements. The [track and sector translation campaign](#track-offset-and-sector-translation)
+repeated all of those checks and added two more, bringing the total to
+**284 of 430**. Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -230,10 +231,98 @@ sample contains the BIOS vector offset, a little-endian argument word
 (data seed for transfers), controller status, physical drive, physical
 track and little-endian SELDSK result (zero for other calls).
 
+## Track offset and sector translation
+
+On 15 December 2026 the [positioning tests](../../tools/run_validation_rom_translation.py)
+at `fa35b280` passed 0453 and 0454 on all three rebuilt sets. The
+[run record](evidence/2026-12-15-cpmsim-rom/rom-translation.json) covers
+the corrected guest. Each returning ledger matched its earlier SHA-256
+after all 11 groups ran again. All nine prior controlled cases passed.
+The combined ledger has 273 returning and 11 controlled passes, 84 skips
+and 62 required cases without rows. All 28 profile requirements remain open.
+
+### Shared BDOS correction
+
+The original [BDOS positioning routine](../../src/bdos/unified.mac)
+always passed DE=0 to SECTRAN. On each original ROM, the guest read
+the identity fixture on B and failed on the translated fixture on C.
+The instruction trace showed the first translated record reaching
+SECTRAN with BC=0 and DE=0 despite a nonzero XLT pointer. SETSEC
+received 0 where the fixture required 5.
+
+UB_POSITION now reads the first word of the selected drive's disk
+parameter header (DPH) into DE for SECTRAN. The track counter starts at
+the reserved-track count (OFF), then advances once per full track. This
+frees enough bytes for the pointer lookup. A null table still selects
+identity translation. No shipped disk format or physical sector map changed.
+
+The assembled BDOS remains 3,447 bytes. In each 8,448-byte ROM only the
+24 bytes at EB9Dh–EBB4h changed. The [relocation inventory](159%20ROM-RAM%20Ownership%20Inventory.md)
+accounts for one additional reference to the existing live DPH pointer.
+The 448-byte ROM reserve and stack reservations are unchanged.
+BetterCP/M Banked should check visibility of both the DPH and the table
+it references across the BDOS and BIOS call boundary before adopting this fix.
+
+### Evidence for 0453 and 0454
+
+The instruction model executed the rebuilt protected ROM's positioning
+routine and BIOS vectors. It checked each allocatable record twice,
+once with a null table and once with an XLT that rotates the 36 logical
+records by five positions. For every record it checked the order of
+SETTRK, SECTRAN and SETSEC, track BC including OFF=6, zero-based BC
+and table DE at SECTRAN, and translated HL copied into BC at SETSEC.
+The model also verified the final BIOS track and sector words and a
+balanced stack. An isolated OFF=255 check crossed from track 255 to 256
+without attempting a physical transfer.
+
+| Set | Last relative record | Last track | Position traces |
+| --- | ---: | ---: | ---: |
+| 332 KiB focused | 2,655 | 79 | 5,312 |
+| 692 KiB focused | 5,535 | 159 | 11,072 |
+| 692 KiB development | 5,535 | 159 | 11,072 |
+
+Boundary rows give the relative record, track, logical record within the
+track, XLT pointer and translated sector in decimal. The trace includes
+the transition from record 143 to 144, where the test file crosses from
+track 9 to 10.
+
+The [live guest](../../tests/fixtures/conformance/rom-translation.mac)
+opened POSITION.DAT through BDOS on private B and C, checked 64 records
+of 128 bytes per drive and required EOF. Both files span blocks 8, 9, 10
+and the last legal block. The host placed C's directory and data using the
+rotation before applying physical sector skew. The guest temporarily
+installed the table in C's RAM DPH, restored the original null pointer
+and queried it again. All four private disk hashes stayed unchanged.
+Loader, system and BDOS stack reserves were 44, 20 and 12 bytes.
+
+The protected execution, identity and ordinary RAM boot regressions
+passed on all three sets. The shared BDOS instruction tests include the
+page-zero WBOOT jump required for error recovery. The separate Model 4
+operator-recovery run aborted in trs80gp before capture and provides no
+new Model 4 runtime result.
+
+### Repeat the translation campaign
+
+Build all three sets from `fa35b280` using the [development build procedure](CPMSIM-ROM-COVERAGE-1.x.md#reproduction).
+Run the protected execution test for each set first. Use the pinned suite
+and simulator from the [returning campaign](#reproduction) and a new output
+directory. The earlier seven- and nine-case commands remain bound to their
+original images.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"; do
+  python3 -B tools/test_z80pack_rom_xip.py --image-dir "$IMAGE" \
+    --simulator "$GUARD/z80pack/cpmsim/cpmsim" || exit 1
+done
+python3 -B tools/run_validation_rom_translation.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
 ## Next evidence
 
-Trace track boundaries and the reserved track offset for 0453, then test
-the SECTRAN to SETSEC sequence with a controlled nonidentity translation
-table for 0454. Physical sector skew alone does not establish that sequence.
-Keep console input, command launch, termination, error and media-change
-evidence separate.
+For 0456 trace the application DMA address and BDOS directory buffer
+through a file operation. Then exercise successful and failed transfers
+for 0457 and the three BIOS WRITE type codes for 0458. Keep command,
+console, termination and media-change witnesses separate.
