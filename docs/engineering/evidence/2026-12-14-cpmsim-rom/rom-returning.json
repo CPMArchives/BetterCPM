@@ -1,0 +1,1079 @@
+{
+  "date": "2026-12-14",
+  "guest_revision": "fe8224cd8858ac27d66411340cc49f572c64422b",
+  "runner_revision": "de17e4ab28d2c7e546a5bb0e80911e44c02c2014",
+  "previous_image_revision": "257b0bd6ba8362884bfe3f87c5288c93d2a4b908",
+  "z80pack": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "patch_set_sha256": "5f61b0da2cd2ce49893bb9bdc0f89dbdf9c58ed03dcfa11b1f28e399c568dafc",
+  "runs": {
+    "332-focused": {
+      "scope": "protected returning groups only",
+      "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+      "catalog_sha256": "361d04e8455f282f673ab15f0d7563a0c6874355dac93b0862bdac1f00606028",
+      "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+      "boundary": 57088,
+      "entry": 65054,
+      "image_sha256": "42d25e9d5a39b7576adc5b90a1a9a6a0d407030884847d818b4158f81c7c66ff",
+      "hex_sha256": "daeae40fd55922e76bc8acdca67e5b0c63da138a24db3fd75b90bf6277b5cc10",
+      "source_disks": {
+        "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "runs": {
+        "ENTRYTST": {
+          "command": "ENTRYTST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+          "transcript_sha256": "7eb4e922ff6a39a51dc27eb1c96199431538dcb4588cec5cfc6819758a6f3d02",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "ce1d8802e45e25f6457351436c8ace762ab99a92a9ebfb4d1df291225f6f2b12",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "036ebb39b5d98d78fbd805a7d903d36c00c515f1c6c814978799f52bc9483e1a",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 25,
+            "-": 13
+          }
+        },
+        "BDOSTEST": {
+          "command": "BDOSTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+          "transcript_sha256": "bc3e1da448983df855aeec0395257267b03a1438354b83656e1445d897ee209d",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "b900e8c4162e1723fc44388366ff7fec84aa21b10c4ca7e733badd6411a9d573",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "6d8ebde6455b46907bb57a9699e233af1facbb0d1a3d5ca93664172eb2212ff8",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 56,
+            "-": 3
+          }
+        },
+        "BIOSTEST": {
+          "command": "BIOSTEST /SAFE",
+          "drive": "A",
+          "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+          "transcript_sha256": "c4de96fa69cfbcdf857b05f5bf412e6ead3ca458a1ecf8616b0d0027bad80f9e",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "33168c6162d9b197219bc32384d4812798f3d1aebafca6e608d0d2d154ab92fa",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "33168c6162d9b197219bc32384d4812798f3d1aebafca6e608d0d2d154ab92fa",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "-": 30,
+            "O": 11,
+            "P": 5
+          }
+        },
+        "DIRTEST": {
+          "command": "DIRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+          "transcript_sha256": "e536e61b7112455f958c5962cf8a3ad22ea5eb8672329cc9c8ded3009c8ae5c8",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "3300393f439350f7837bbc183140b560c91e055fec9f604745384bfc3face7b6",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "91bb34fc442d1f1a8e11db562c5454d31fbc6a85f583dad4b6440303df1c2dd0",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 49
+          }
+        },
+        "FILETEST": {
+          "command": "FILETEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+          "transcript_sha256": "d68ac0bcab31a058588eeaae3948f320cebce2cd37a7414820abf3777e31acf8",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "74ea0c2e29b4d09bb559885c848ba760133eaeee89a0282270ad02590e65b1ef",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "e79473ed361d98273fc369775b1cfcc65017e02716ad1c603de64ec0528bbbca"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "ac4445d09ddc96110c3a06887f9572733e79fdc838fd0e698e3721d932276953",
+            "drivec.dsk": "3d33be81b8beceb5af11cb4b16c7b309b0c80b2516d6e43d8ae4cc207c477f55",
+            "drived.dsk": "e79473ed361d98273fc369775b1cfcc65017e02716ad1c603de64ec0528bbbca"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 8
+          },
+          "counts": {
+            "P": 68,
+            "-": 2
+          }
+        },
+        "RANDTEST": {
+          "command": "RANDTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+          "transcript_sha256": "eaf16ba34e8f391fd54a1fd86f2887d36124a0c7acea12072e0b9602b31688be",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "19dabf9057db788e093a45c3a823f3af23c65b589b8e13ac2d6ede0ed6dd1064",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "e79473ed361d98273fc369775b1cfcc65017e02716ad1c603de64ec0528bbbca"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "df1a6ef02290b4bb84cc029b98d2fed13217d17348421a25f211855f9ca9bd8a",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "e79473ed361d98273fc369775b1cfcc65017e02716ad1c603de64ec0528bbbca"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 39,
+            "-": 2
+          }
+        },
+        "DISKTEST": {
+          "command": "DISKTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+          "transcript_sha256": "9d239c10423f162bffd2925b570b66e6e8629e9fd3d25c478d445ee132552374",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "184804b97a7a7367038e94261d3d2f01d21d8bde988dcc458c936c00438328af",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "c871d4c157db03280eb6b8d6e1c23f05223a3ad45c3df996feb7bad59649b4ad"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "184804b97a7a7367038e94261d3d2f01d21d8bde988dcc458c936c00438328af",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "e6c9ecc4273f9e9ce4e82d09b8bb4628b1eeeaf0d5f7b5b22a7e3887aad84302"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 11,
+            "-": 6
+          },
+          "scratch_selection": "D"
+        },
+        "CCPTEST": {
+          "command": "CCPTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+          "transcript_sha256": "cf4c92340ab9249ed8d6654ef5861fbc54404ba9b21c9bde151070c92630cae5",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "46bfe553a12c634cbba9deaa3697654148b1aeb630869b655caf8b600c930591",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "46bfe553a12c634cbba9deaa3697654148b1aeb630869b655caf8b600c930591",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 12,
+            "-": 29
+          }
+        },
+        "CPUTEST": {
+          "command": "CPUTEST /ALL",
+          "drive": "A",
+          "program_sha256": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+          "transcript_sha256": "a770190e9844187340697c7fde1a27a90d3bfdd7655737c65a8bf49f226c333a",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "8eed3762c4f458d270b7720d04b1467ee0be9cf03666d5b6fc078ce581fdff14",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "8eed3762c4f458d270b7720d04b1467ee0be9cf03666d5b6fc078ce581fdff14",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 2,
+            "O": 1,
+            "-": 2
+          }
+        },
+        "ECOTEST": {
+          "command": "ECOTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+          "transcript_sha256": "8633b25523773d9ee0efde17816719b36cdf24d8c3b99e81fed21d5481b48d62",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "e758bd84cd560ac2aab646f3298303f160a60fc8d8b5c6c9773a2545a1d461a3",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "e758bd84cd560ac2aab646f3298303f160a60fc8d8b5c6c9773a2545a1d461a3",
+            "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 1,
+            "-": 4
+          }
+        },
+        "ERRTEST": {
+          "command": "ERRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+          "transcript_sha256": "fa179f47235e7bd9438a24355519c57fc97b044b29f7fe089ea2db21d1cd8298",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "39151f3019a7204b564057b2487bd8ff8b78d6416d791a2c97652b6c24245f14",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "3ae6f48853ca28c1547a6e7de78d0e9cfe4a85f3aa05e296a7e595533cb90edf",
+            "driveb.dsk": "9ebdce94bcc7b7ce68b693518ad6afe49d2466f04477781762b26ad8ba69338c",
+            "drivec.dsk": "de1d88bab29eab34b58aa751672524768b9fdef1201c4daf1239abdca452b199",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 5,
+            "-": 26,
+            "O": 12
+          }
+        }
+      },
+      "cards_sha256": "5676e287af79a4493515e5502f20ddc5a637baaa405e08dc8b8cf4258254f6c6",
+      "counts": {
+        "P": 273,
+        "NOT_CAPTURED": 215,
+        "-": 115,
+        "O": 24
+      },
+      "xip_report_sha256": "0ed4a2269abdd85173e08ebda88e4cac096a46330e0379c045a216979d9ee25d",
+      "previous_image_sha256": "99aa83354cd1710617336e7e003eecc1eb7961a7f50b9e0611f764cd1599bdf0",
+      "before": {
+        "DIRTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "a3f03f4a15f70ab42286b3965955b52e4c1958afe08bc387efc2ea020a53e4ec"
+        },
+        "FILETEST": {
+          "bdos_free": 4,
+          "transcript_sha256": "7591be51d50792e4eecd28b5a48ab83beb8cdc6cdbb9cd951c49205287d49588"
+        },
+        "RANDTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "5e76a4caa4481f43753c19438323638ebf2dce60e2f04ac78111700baf4a8409"
+        },
+        "DISKTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "b6d9aa8afbd9849c6d4fdd36fd5bee472f692ac32d330e5f560b835c2d578853"
+        }
+      }
+    },
+    "692-focused": {
+      "scope": "protected returning groups only",
+      "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+      "catalog_sha256": "361d04e8455f282f673ab15f0d7563a0c6874355dac93b0862bdac1f00606028",
+      "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+      "boundary": 57088,
+      "entry": 65054,
+      "image_sha256": "44666bd68f98424bbc152f1f97cde9fca860f963edf92fe651356446329d66ab",
+      "hex_sha256": "4273d9fa83a2e93dcb8ef6ea3305981702d7bc566f39b66e0d0d76d7f0131d7f",
+      "source_disks": {
+        "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "runs": {
+        "ENTRYTST": {
+          "command": "ENTRYTST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+          "transcript_sha256": "87d37249b8951758042acbf2bb47aab8d1afefbf9ea5d1b7ae47a941a9356c6c",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "50c5317c0dd772e58ef0c1f818cee197f0e69a4194fbafbb118cea8bfb97d701",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "fc7728b9753518178d6464a8965d675b8cc6c0b3a4509bf33c64529a3bd53262",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 25,
+            "-": 13
+          }
+        },
+        "BDOSTEST": {
+          "command": "BDOSTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+          "transcript_sha256": "01e3e64a142394376a701a9dc8e922b0f921fcd603ef6f064b5769ce92dcf066",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "9c99ae196a68b04cda7e4c51ded9b8327c460ab9f39a8b53334c925f9157e173",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "d050affa37882ce9ee5b2f4cbb92e4aa1f119abb7826035bdc0e03fe376388ef",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 56,
+            "-": 3
+          }
+        },
+        "BIOSTEST": {
+          "command": "BIOSTEST /SAFE",
+          "drive": "A",
+          "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+          "transcript_sha256": "07f02be8ec523ebfe5265d16731c55ee86c6807327cdd4246eb42b8bb12ee324",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f4760909b40207b78697d0a9bfad5f5965970735a79b832f50e634bf5497c9df",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "f4760909b40207b78697d0a9bfad5f5965970735a79b832f50e634bf5497c9df",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "-": 30,
+            "O": 11,
+            "P": 5
+          }
+        },
+        "DIRTEST": {
+          "command": "DIRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+          "transcript_sha256": "35127cfab33f36e5fff158ffcf38f9ee80b0c2853b48d4cd8a08bf3524242f7f",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "d3b10761631fc08aaa551140f9304a2e54fa0e49d3095ab5d8d5aaabb0fdb6a8",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "58c183bd93304e565be70564ae069d194ca9f764c1234862700e21d17cee2431",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 49
+          }
+        },
+        "FILETEST": {
+          "command": "FILETEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+          "transcript_sha256": "2048dee05f3b65091236c351ee83d18405ca60c86b082ad2639f065ec24b8bf9",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "6748751a4cb6bf75ac40dcd5764b9b765f3910242c8b6c81d41072cfc975af40",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "b9da9b67a620525b97f50ae64c5feeed8ae9be7c6e2b4e74ebefa64484a7cdef",
+            "drivec.dsk": "fdb0ff9a2ebb30e23d2ea7da944fa8be76d0606fa028e715911f64b5eab93eda",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 8
+          },
+          "counts": {
+            "P": 68,
+            "-": 2
+          }
+        },
+        "RANDTEST": {
+          "command": "RANDTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+          "transcript_sha256": "ab7480cd9b7d70e4a6b321220ff89a8bb9136bb85d50cbee253a11c5a6104f5d",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "ee7d764431d2bdd361f46cd9bda15788ab90ed9969ce538ae34282d31cba310b",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "6d70c0759a09e9dbed5712dc5b7c9b935312285a534b97ae2188e1b974af3403",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 39,
+            "-": 2
+          }
+        },
+        "DISKTEST": {
+          "command": "DISKTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+          "transcript_sha256": "c4cef388db88296cef03935a64f8b8913e0a3d38ee94f385d8a3f36c7776fda8",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "be4acd7bb6d44639ea11414d9bd5f09cf4aa2bd66ae6b4f05bddc8e597a43ad4",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "c18468e9881e5a9e79d8bbc53cfd8eec1df50f0080b1963f5391b2e205f95a1b"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "be4acd7bb6d44639ea11414d9bd5f09cf4aa2bd66ae6b4f05bddc8e597a43ad4",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "18f898d52d7d560fd13e2f900dc82c6f0f3daef166b495a367a53309051cfd7e"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 8
+          },
+          "counts": {
+            "P": 11,
+            "-": 6
+          },
+          "scratch_selection": "D"
+        },
+        "CCPTEST": {
+          "command": "CCPTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+          "transcript_sha256": "0766c894eb7342224ef4807907652d36c3946aac4bf120592b89778f4af9d357",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "e0178748b8695593d1b9a7b802aa0c2d80d02c177991dbf875b49c66aa599491",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "e0178748b8695593d1b9a7b802aa0c2d80d02c177991dbf875b49c66aa599491",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 12,
+            "-": 29
+          }
+        },
+        "CPUTEST": {
+          "command": "CPUTEST /ALL",
+          "drive": "A",
+          "program_sha256": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+          "transcript_sha256": "cb5c9d46d7523e358166513dcf5eeab6488710a992f34828007e30e4711ecb1b",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "c5218a469684121dd49948bb932fa48772c73efc7be0db38ceb6855a6f488ea7",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "c5218a469684121dd49948bb932fa48772c73efc7be0db38ceb6855a6f488ea7",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 2,
+            "O": 1,
+            "-": 2
+          }
+        },
+        "ECOTEST": {
+          "command": "ECOTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+          "transcript_sha256": "242b6437aad0263973f5f8aab7a244acc93af815573a9fb589db8c90f9a0ac7e",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "bca3ac6226aac3e8a07961662974b5c7a5c21c4ef6461a98ba9c38a3f4242d53",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "bca3ac6226aac3e8a07961662974b5c7a5c21c4ef6461a98ba9c38a3f4242d53",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 1,
+            "-": 4
+          }
+        },
+        "ERRTEST": {
+          "command": "ERRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+          "transcript_sha256": "2c6e06e3fb02e956c7362f08239b408fec18f22f8f366e121f65df24296dafe2",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "dbfcc37c0ff734116b3e92c6a9418c8f052db531e064a71e449b3998519d57e1",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "f40e8b7b238e19b21182932fdb3e36c70566a670b812313fec83cee42f9dbf3d",
+            "driveb.dsk": "5a3b53a404a73a098b5bcb2f43967bdf0833011b4d4f202b5a1c50f47f56f70e",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 5,
+            "-": 26,
+            "O": 12
+          }
+        }
+      },
+      "cards_sha256": "2dfd282fd4907e1cdc10eda2e526b04ea6c23570821cd5f6faed7c3e145437db",
+      "counts": {
+        "P": 273,
+        "NOT_CAPTURED": 215,
+        "-": 115,
+        "O": 24
+      },
+      "xip_report_sha256": "88761214d338c5340a5630242c5e92a4ee28ad2702a1df22ec224b02cfe97960",
+      "previous_image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "before": {
+        "DIRTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "f36d00dcce9251bdac3541fa92909d835994c1eb8e52c582054fae9c002ad5d6"
+        },
+        "FILETEST": {
+          "bdos_free": 4,
+          "transcript_sha256": "8716e75c564a302451792e16e017ced14e1b1884f2315d21abf1ee512cbca5c6"
+        },
+        "RANDTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "fb7c166c2e86d4b3eb6b828aca5e05066789defbbf3aa7c8e025376716e64966"
+        },
+        "DISKTEST": {
+          "bdos_free": 4,
+          "transcript_sha256": "8363a7b30687992ff0035aec900bf210051665af0988bdbf43a15bcc8726086b"
+        }
+      }
+    },
+    "692-development": {
+      "scope": "protected returning groups only",
+      "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+      "catalog_sha256": "361d04e8455f282f673ab15f0d7563a0c6874355dac93b0862bdac1f00606028",
+      "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+      "boundary": 57088,
+      "entry": 65054,
+      "image_sha256": "44666bd68f98424bbc152f1f97cde9fca860f963edf92fe651356446329d66ab",
+      "hex_sha256": "4273d9fa83a2e93dcb8ef6ea3305981702d7bc566f39b66e0d0d76d7f0131d7f",
+      "source_disks": {
+        "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "runs": {
+        "ENTRYTST": {
+          "command": "ENTRYTST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+          "transcript_sha256": "c33fbdd44964bb31b86aa97a5eb45dcc030f264e305b0321ee8ea2323a5d2f83",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "63afcb4327ac12916dfc89545d2eeef9d2e1f469bfd080b1aebfd0c96aef6290",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "c8038654013a709d723388819444b6242a6401175e1e015118e0579082783348",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 25,
+            "-": 13
+          }
+        },
+        "BDOSTEST": {
+          "command": "BDOSTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+          "transcript_sha256": "1493d719cd39c78eca679c953c046db7b8f5b7106361bff18d45b93f138daef6",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "9c99ae196a68b04cda7e4c51ded9b8327c460ab9f39a8b53334c925f9157e173",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "d050affa37882ce9ee5b2f4cbb92e4aa1f119abb7826035bdc0e03fe376388ef",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 56,
+            "-": 3
+          }
+        },
+        "BIOSTEST": {
+          "command": "BIOSTEST /SAFE",
+          "drive": "A",
+          "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+          "transcript_sha256": "e2577b8eaaaf20f7a6b427d7a762bd1287c5e3b2c3a2dd97cf3c81c2ec7c71a6",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "fb71f9f9145b3c9f28846af6bfe00e2ed966f84a527a01f3efae32bd59866499",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "fb71f9f9145b3c9f28846af6bfe00e2ed966f84a527a01f3efae32bd59866499",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "-": 30,
+            "O": 11,
+            "P": 5
+          }
+        },
+        "DIRTEST": {
+          "command": "DIRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+          "transcript_sha256": "47d9784ab3526eaeafc6d2a98fb325c03217f0e40f0675e838950629ae32c842",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "d3b10761631fc08aaa551140f9304a2e54fa0e49d3095ab5d8d5aaabb0fdb6a8",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "58c183bd93304e565be70564ae069d194ca9f764c1234862700e21d17cee2431",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 49
+          }
+        },
+        "FILETEST": {
+          "command": "FILETEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+          "transcript_sha256": "a5fbdeb7bdd6bd35dfdd4a112dff4286f2100f83ae4927e59d1980831cef7073",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "6748751a4cb6bf75ac40dcd5764b9b765f3910242c8b6c81d41072cfc975af40",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "b9da9b67a620525b97f50ae64c5feeed8ae9be7c6e2b4e74ebefa64484a7cdef",
+            "drivec.dsk": "fdb0ff9a2ebb30e23d2ea7da944fa8be76d0606fa028e715911f64b5eab93eda",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 8
+          },
+          "counts": {
+            "P": 68,
+            "-": 2
+          }
+        },
+        "RANDTEST": {
+          "command": "RANDTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+          "transcript_sha256": "ce170538f9e2cd629687e6292aa995156ee781a5c58701e8a78f7ab6b059693d",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "ee7d764431d2bdd361f46cd9bda15788ab90ed9969ce538ae34282d31cba310b",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "6d70c0759a09e9dbed5712dc5b7c9b935312285a534b97ae2188e1b974af3403",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "1e7155e8f6dacb7d74945eb69e206b43c35f3fb61714ab07a37c7a0cf632dae3"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 10
+          },
+          "counts": {
+            "P": 39,
+            "-": 2
+          }
+        },
+        "DISKTEST": {
+          "command": "DISKTEST /GROUP:REQUIRED",
+          "drive": "B",
+          "program_sha256": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+          "transcript_sha256": "b30e8a8e40d720794503bf65fbe05fb6fb63dd94f758eb3777a9b1c944eca993",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "be4acd7bb6d44639ea11414d9bd5f09cf4aa2bd66ae6b4f05bddc8e597a43ad4",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "c18468e9881e5a9e79d8bbc53cfd8eec1df50f0080b1963f5391b2e205f95a1b"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "be4acd7bb6d44639ea11414d9bd5f09cf4aa2bd66ae6b4f05bddc8e597a43ad4",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "18f898d52d7d560fd13e2f900dc82c6f0f3daef166b495a367a53309051cfd7e"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 8
+          },
+          "counts": {
+            "P": 11,
+            "-": 6
+          },
+          "scratch_selection": "D"
+        },
+        "CCPTEST": {
+          "command": "CCPTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+          "transcript_sha256": "a0c652f39c08a409816db158663097f517a5301f01bdb243860f153d3a9c9d9f",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "d14bcd832edeb04248b83063e237afc57ebcff125abd44feeeb8b34dc0be970c",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "d14bcd832edeb04248b83063e237afc57ebcff125abd44feeeb8b34dc0be970c",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 12,
+            "-": 29
+          }
+        },
+        "CPUTEST": {
+          "command": "CPUTEST /ALL",
+          "drive": "A",
+          "program_sha256": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+          "transcript_sha256": "5e3fb20cfc0f542534d9a71ed23dc5ade079687f55ca8ffa6b6e00af9c279fc2",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "9f8e7132a81b5718e03a8170d9a292ea0a9e58c51f017020bd1dc5274cd40ea6",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "9f8e7132a81b5718e03a8170d9a292ea0a9e58c51f017020bd1dc5274cd40ea6",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 2,
+            "O": 1,
+            "-": 2
+          }
+        },
+        "ECOTEST": {
+          "command": "ECOTEST /GROUP:REQUIRED",
+          "drive": "A",
+          "program_sha256": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+          "transcript_sha256": "a1c5b6c169cab79c65eb28894a10ae8c7bccc1ea1c6b7f368ea1baeee5088f0c",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "c0afd406733f167bbfaefa99e8491bc16973d54bbaba6817c4db2bb1b075523e",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "c0afd406733f167bbfaefa99e8491bc16973d54bbaba6817c4db2bb1b075523e",
+            "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 16
+          },
+          "counts": {
+            "P": 1,
+            "-": 4
+          }
+        },
+        "ERRTEST": {
+          "command": "ERRTEST /SAFE",
+          "drive": "B",
+          "program_sha256": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+          "transcript_sha256": "3d09bb84069baea43313195bd96cd3572dcd61a6b188042d167c3fcce03e7ddb",
+          "exit_status": 0,
+          "initial": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "dbfcc37c0ff734116b3e92c6a9418c8f052db531e064a71e449b3998519d57e1",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "b70616631489a7c47da66be9d065b84b76ff566909e80512b5d7b86707e94792",
+            "driveb.dsk": "5a3b53a404a73a098b5bcb2f43967bdf0833011b4d4f202b5a1c50f47f56f70e",
+            "drivec.dsk": "e61fb5d0cd873124d5d5e553b99f3874ea96b5758b40e790e8eaa99a16565989",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "counts": {
+            "P": 5,
+            "-": 26,
+            "O": 12
+          }
+        }
+      },
+      "cards_sha256": "2dfd282fd4907e1cdc10eda2e526b04ea6c23570821cd5f6faed7c3e145437db",
+      "counts": {
+        "P": 273,
+        "NOT_CAPTURED": 215,
+        "-": 115,
+        "O": 24
+      },
+      "xip_report_sha256": "b85d4fdfc7ca9315882ef43983ac593189699fc56ee53b90b2bbd30748c1435d",
+      "previous_image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "before": {
+        "DIRTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "50c8862d47a4d312b7255aa5cf832973b4eb1dd3222e9e3b5012e3ec0f97cf15"
+        },
+        "FILETEST": {
+          "bdos_free": 4,
+          "transcript_sha256": "e4d80b87569f50e2b87afed0d1e9df94aa38abe495652031d634c570a64fc4fc"
+        },
+        "RANDTEST": {
+          "bdos_free": 6,
+          "transcript_sha256": "92b8585441828c2ca90b3b35cf28c27243ffd6c6a46c4b91c86093eb2e80af8a"
+        },
+        "DISKTEST": {
+          "bdos_free": 4,
+          "transcript_sha256": "33cdaf0c965745962e4d93d55bef9beca22a8fa0e8850db91ff72f427bd97cc9"
+        }
+      }
+    }
+  },
+  "combined_cards_sha256": "3d9cb1dc11cc271aea0d90ca66874da23f9d1accc588c368d25499e88d2bb446"
+}

@@ -420,44 +420,44 @@ Z_ONOADD:                               ; finish sector-offset accumulation
 ; -------------------------------------------------------------------------------
 
 ZP_BYTES:                               ; return physical slot byte size
-        PUSH HL
-        PUSH BC
-        LD C,A
+  ; Keep BC and HL intact. Uniform media need no stack workspace. On
+  ; mixed media, transfer IX before saving HL so only one word is live.
+        LD E,A
         LD A,(IX+52)
         OR A
         LD A,(IX+18)
-        JR Z,ZP_BCODE
-        LD A,C
-        SRL A
-        SRL A
-        LD E,A
-        LD D,0
+        JP Z,ZP_CODEBYTES
+        LD A,E
         PUSH IX
-        POP HL
+        POP DE
+        PUSH HL
+        LD L,A
+        LD H,0
+        SRL L
+        SRL L
         ADD HL,DE
         LD DE,53
         ADD HL,DE
-        LD B,(HL)
-        LD A,C
+        LD D,(HL)
+        POP HL
         AND 3
-        LD C,A
         JR Z,ZP_PAIRREADY
 
 ZP_PAIR:                                ; read packed size-code pair
-        SRL B
-        SRL B
-        DEC C
+        SRL D
+        SRL D
+        DEC A
         JR NZ,ZP_PAIR
 
 ZP_PAIRREADY:                           ; select packed size code
-        LD A,B
+        LD A,D
         AND 3
+        JR ZP_CODEBYTES
 
-ZP_BCODE:                               ; convert size code to bytes
-        CALL ZP_CODEBYTES
-        POP BC
-        POP HL
-        RET
+  ; Keep the existing packed ROM and RAM disk-service addresses.
+        REPT 51-($-ZP_BYTES)
+        DB 0
+        ENDM
 
   ; A=size code -> DE=byte count.
 

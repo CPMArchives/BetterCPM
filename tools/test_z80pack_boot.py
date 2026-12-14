@@ -126,15 +126,16 @@ BUFFER: DS 128
   script='''set timeout 25
 set send_slow {1 .02}
 log_file -noappend [lindex $argv 2]
-expect_before timeout {puts "TEST TIMEOUT"; exit 1}
 proc prompt {} {
  expect {
   -exact {A0>_ } {}
+  -exact {A0> _ } {}
   timeout { puts "PROMPT TIMEOUT"; exit 1 }
   eof { puts "UNEXPECTED EXIT"; exit 1 }
  }
 }
 spawn [lindex $argv 0] -z -d [lindex $argv 1]
+expect_before timeout {exit 1} eof {exit 1}
 expect -exact "Booting..."
 prompt
 send -s -- "DIR\\r"
@@ -163,8 +164,15 @@ prompt
 send -s -- "RSX LIST\\r"
 expect -exact "TPA available: 53K"
 prompt
+expect_before
 send -s -- "BYE /Y\\r"
-expect eof
+expect {
+ eof {}
+ timeout {exit 1}
+}
+set result [wait]
+if {[llength $result] != 4 || [lindex $result 2] != 0} {exit 1}
+exit [lindex $result 3]
 '''
   (w/'test.exp').write_text(script)
   env=dict(os.environ);env['PATH']=str(simulator.parent/'srctools')+os.pathsep+env['PATH']

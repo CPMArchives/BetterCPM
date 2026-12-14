@@ -636,6 +636,11 @@ class Z80:
                 self.carry = bool(self.h & 1)
                 self.h >>= 1
                 self.z = self.h == 0
+            elif op == 0xCB and self.mem[self.pc] == 0x3D:  # SRL L
+                self.pc += 1
+                self.carry = bool(self.l & 1)
+                self.l >>= 1
+                self.z = self.l == 0
             elif op == 0xCB and self.mem[self.pc] == 0x3E:  # SRL (HL)
                 self.pc += 1
                 self.carry = bool(self.mem[self.hl] & 1)
