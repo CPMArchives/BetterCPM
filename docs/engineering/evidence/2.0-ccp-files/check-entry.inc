@@ -1,0 +1,40 @@
+; Exercise the inherited entry stack before adopting private COM space.
+        LD HL,0
+        ADD HL,SP
+        LD DE,INITSP-2
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        POP HL
+        PUSH HL
+        LD DE,(1)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(4)
+        CP 0F1H
+        JP NZ,FAIL
+        LD HL,005CH
+        LD DE,ARGS
+        LD B,164
+ARGTEST:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ ARGTEST
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,FAIL
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        CP 31
+        JP NZ,FAIL
+        LD HL,0FFFFH
+        LD (004DH),HL
+        LD E,0                       ; remaining test files live in B0
+        LD C,32
+        CALL 5

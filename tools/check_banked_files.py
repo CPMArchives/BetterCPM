@@ -45,7 +45,7 @@ def replace(source, start, end, body):
     return source[:i]+body+'\n'+source[source.index(end, i):]
 
 
-def build(work, args, name, origin, mutation=None, **params):
+def fixture_source(name, mutation, params):
     # Reuse the qualified Stage 4 clients, recovery and CRC sweep. Replace
     # only their disk-facing operations. No raw COM slots remain on A.
     source = (proto.DATA/(name+'.mac')).read_text()
@@ -74,6 +74,11 @@ FINISH:''')
             source = source.replace('        CALL FILETEST', '        CALL MSTART\n        CALL FILETEST')
             source = source.replace('        CALL AFTER', '        CALL AFTER\n        CALL MRETURN')
             source = source.replace('REGCHECK:', extra+'REGCHECK:')
+    return source
+
+
+def build(work, args, name, origin, mutation=None, **params):
+    source = fixture_source(name, mutation, params)
     return assemble(work, args.assembler, name, equates(**params)+source, origin)
 
 
@@ -94,8 +99,9 @@ def unified(work, args, base, bios, system, stack=STOCK_STACK):
     return assemble(work, args.assembler, 'unified', source, base)
 
 
-def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False):
-    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer)
+def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
+            stage=STAGE, sector=0x2400):
+    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
     good = 1+CORELEN//RECORD
@@ -127,7 +133,7 @@ def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False):
                      ('WINDOW', 'GATE', 'GET', 'PUT', 'RECORDS')})
     files, fs = assemble(work, args.assembler, 'files', prefix+(DATA/'files.mac').read_text(), 0x4600)
     params.update(UB_STACK=ub['UB_STACK'], **{k: fs[k] for k in ('FILESIZE', 'LOADFILE', 'FSBDOS', 'RESETDMA')})
-    links = equates(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=tables, LY_BUF=0x2400,
+    links = equates(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=tables, LY_BUF=sector,
                     LY_TPA=ORIGIN, LY_CFG=0xc00, STOPIO=fs['STOPIO'])
     bios = BIOS.read_text()
     setters = bios[bios.index('BIOHOME:'):bios.index('  ; Patch 2026-09-01', bios.index('BIOHOME:'))]
@@ -153,7 +159,7 @@ def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False):
     return disk, params, sizes, end
 
 
-def media(work, fmt, com, fault, mutation):
+def media(work, fmt, com, fault, mutation, *, warm=None):
     """CCS 2.2, 2 KiB blocks, EXM 1. Fragment PROBE across alternating
     blocks and place its later directory entry before the first one."""
     check((fmt.block_bytes, fmt.drm, fmt.off, fmt.sector_bytes, fmt.raw_tracks) ==
@@ -178,6 +184,9 @@ def media(work, fmt, com, fault, mutation):
             raw[pos:pos+RECORD] = chunk[i*RECORD:(i+1)*RECORD]
 
     entry(0, b'TEST    DAT', 1, TEST)
+    if warm is not None:
+        check(0 < len(warm) <= fmt.block_bytes and len(warm)%RECORD == 0, 'return command size')
+        entry(2, b'RETURN  COM', 3, warm)
     if fault != 'missing':
         for i in range(0, len(com), 256*RECORD):
             group = i//(256*RECORD)
@@ -192,34 +201,22 @@ def media(work, fmt, com, fault, mutation):
     return path, raw
 
 
-def trial(work, args, layout, template, split, records, viazero, fault, expected):
-    original, constants, sizes, end = template
-    disk = original.copy()
-    params = dict(constants, SPLIT=split)
-    loaded = fault != 'empty'
-    candidate = end-params['PROVCOUNT']
-    bad = position(DISKSIZE//RECORD-1 if fault == 'short-read' else candidate)
-    damage = {'code': 1, 'directory': 2, 'pointer': 3}.get(fault, 0)
-    if not loaded:
-        disk[(candidate-params['PROVCOUNT'])*RECORD:end*RECORD] = bytes(2*sizes['provider'])
-    # Assemble real COM code at 0100h and extend it with deterministic data.
-    mutation = None
-    if fault in mutations.CASES:
-        check(records == MAXREC == 496, 'mutation fixture requires 62 KiB')
-        mutation = mutations.Mutation(args.fmt, fault, layout.sym['TABLES']+320)
-    clients = []
-    for second in (0, 1):
-        code, _ = build(work, args, 'transient', 0x100, mutation=mutation, SECONDCLIENT=second, SPLIT=split,
-                        LAST=0x100+records*RECORD-1, CEILING=ORIGIN, SAVED=SAVED,
-                        VIAZERO=int(viazero), LOADED=int(loaded))
-        clients.append(code)
-    body, warm = clients
-    # RELOAD embeds the record count. Keep the same kernel for every case.
-    check(len(warm) <= 1024, 'return client exceeds fixed slot')
-    warm = warm.ljust(1024, b'\0')
-    check(0x100+len(warm) < SAVED and RETURNCOM+len(warm) <= STAGE, 'warm client overlap')
-    disk[RETURNCOM-RECORD:RETURNCOM-RECORD+len(warm)] = warm
-    params['NUMWARM'] = len(warm)//RECORD
+def diskdefs(fmt):
+    skew = ','.join(str(i-1) for i in fmt.sector_ids)
+    return f'''diskdef banked
+ seclen 256
+ tracks 80
+ sectrk 18
+ blocksize 2048
+ maxdir 64
+ skewtab {skew}
+ boottrk 6
+ os 2.2
+end
+'''
+
+
+def program(body, records, split):
     com = bytearray(bytes(range(128))*records)
     check(0x100+len(body) < SAVED and len(body) < len(com), 'COM size')
     for i in range(records):
@@ -228,25 +225,10 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
     com[-4:] = bytes((0x3e, 0xa7, 0xc9, 0x5a))  # LD A,A7h / RET / end marker
     com[split-0x101:split-0xff] = b'\x3c\xc3'
     com[0x6f00-0x100:0x7000-0x100] = bytes([0x5a])*256
-    # Runtime boot descriptor. The kernel is identical across all test
-    # lengths and failure cases at a given split.
-    struct.pack_into('<HHHBB', disk, params['RECORDS']-RECORD, 0, crc(com),
-                     bad, damage, int(loaded))
-    check(len(com) == records*RECORD, 'COM length changed')
-    if fault == 'com':
-        com[-2] ^= 1
-    driveb, before = media(work, args.fmt, com, fault, mutation)
-    kernel, labels = build(work, args, 'system', 0x100, **params)
-    check(0x100+len(kernel) <= 0x600, 'kernel overlap')
-    disk[RECORD:RECORD+len(kernel)] = kernel
-    for dst, name in [('DOCOLD','START'), ('DOWARM','RESTART'), ('OSDISP','DISPATCH')]:
-        struct.pack_into('<BH', disk, layout.sym[dst]-RECORD, 0xc3, labels[name])
-    first, bootlabels = boot.build(work, args, 'first.mac', 0, CORELEN=CORELEN,
-                                   CORECRC=crc(disk[RECORD:RECORD+CORELEN]))
-    check(bootlabels['READ'] == params['READ'] and bootlabels['CRC16'] == params['CRC16']
-          and len(first) == sizes['first'], 'reader changed')
-    disk[:len(first)] = first
-    check(len(disk) == DISKSIZE and body not in disk, 'unexpected A payload')
+    return com
+
+
+def run_disks(work, args, disk, driveb, before, split, fault, expected, loaded, params, mutation):
     path = work/'disks/drivea.dsk'
     path.write_bytes(disk)
     run = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks'],
@@ -277,6 +259,59 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
     if after != target:
         changes = [(i, x, y) for i, (x, y) in enumerate(zip(target, after)) if x != y]
         raise ValueError(f'{fault} unexpected disk changes (offset, expected, actual): {changes[:8]}')
+    return traces, water, after
+
+
+def trial(work, args, layout, template, split, records, viazero, fault, expected):
+    original, constants, sizes, end = template
+    disk = original.copy()
+    params = dict(constants, SPLIT=split)
+    loaded = fault != 'empty'
+    candidate = end-params['PROVCOUNT']
+    bad = position(DISKSIZE//RECORD-1 if fault == 'short-read' else candidate)
+    damage = {'code': 1, 'directory': 2, 'pointer': 3}.get(fault, 0)
+    if not loaded:
+        disk[(candidate-params['PROVCOUNT'])*RECORD:end*RECORD] = bytes(2*sizes['provider'])
+    # Assemble real COM code at 0100h and extend it with deterministic data.
+    mutation = None
+    if fault in mutations.CASES:
+        check(records == MAXREC == 496, 'mutation fixture requires 62 KiB')
+        mutation = mutations.Mutation(args.fmt, fault, layout.sym['TABLES']+320)
+    clients = []
+    for second in (0, 1):
+        code, _ = build(work, args, 'transient', 0x100, mutation=mutation, SECONDCLIENT=second, SPLIT=split,
+                        LAST=0x100+records*RECORD-1, CEILING=ORIGIN, SAVED=SAVED,
+                        VIAZERO=int(viazero), LOADED=int(loaded))
+        clients.append(code)
+    body, warm = clients
+    # RELOAD embeds the record count. Keep the same kernel for every case.
+    check(len(warm) <= 1024, 'return client exceeds fixed slot')
+    warm = warm.ljust(1024, b'\0')
+    check(0x100+len(warm) < SAVED and RETURNCOM+len(warm) <= STAGE, 'warm client overlap')
+    disk[RETURNCOM-RECORD:RETURNCOM-RECORD+len(warm)] = warm
+    params['NUMWARM'] = len(warm)//RECORD
+    com = program(body, records, split)
+    # Runtime boot descriptor. The kernel is identical across all test
+    # lengths and failure cases at a given split.
+    struct.pack_into('<HHHBB', disk, params['RECORDS']-RECORD, 0, crc(com),
+                     bad, damage, int(loaded))
+    check(len(com) == records*RECORD, 'COM length changed')
+    if fault == 'com':
+        com[-2] ^= 1
+    driveb, before = media(work, args.fmt, com, fault, mutation)
+    kernel, labels = build(work, args, 'system', 0x100, **params)
+    check(0x100+len(kernel) <= 0x600, 'kernel overlap')
+    disk[RECORD:RECORD+len(kernel)] = kernel
+    for dst, name in [('DOCOLD','START'), ('DOWARM','RESTART'), ('OSDISP','DISPATCH')]:
+        struct.pack_into('<BH', disk, layout.sym[dst]-RECORD, 0xc3, labels[name])
+    first, bootlabels = boot.build(work, args, 'first.mac', 0, CORELEN=CORELEN,
+                                   CORECRC=crc(disk[RECORD:RECORD+CORELEN]))
+    check(bootlabels['READ'] == params['READ'] and bootlabels['CRC16'] == params['CRC16']
+          and len(first) == sizes['first'], 'reader changed')
+    disk[:len(first)] = first
+    check(len(disk) == DISKSIZE and body not in disk, 'unexpected A payload')
+    traces, water, after = run_disks(work, args, disk, driveb, before, split, fault,
+                                    expected, loaded, params, mutation)
     if (args.export and params['STACKLEN'] == BANKED_STACK and records == MAXREC
             and (fault == 'initializer' or mutation)):
         suffix = '-'+fault if mutation else ''
@@ -284,18 +319,7 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
         folder.mkdir(parents=True, exist_ok=False)
         (folder/'drivea.dsk').write_bytes(disk)
         (folder/'driveb.dsk').write_bytes(before)
-        skew = ','.join(str(i-1) for i in args.fmt.sector_ids)
-        (folder/'diskdefs').write_text(f'''diskdef banked
- seclen 256
- tracks 80
- sectrk 18
- blocksize 2048
- maxdir 64
- skewtab {skew}
- boottrk 6
- os 2.2
-end
-''')
+        (folder/'diskdefs').write_text(diskdefs(args.fmt))
         (folder/'PROBE.COM').write_bytes(com)
         (folder/'RETURN.COM').write_bytes(warm)
     return dict(split=f'{split:04X}', records=records, module='STATEFUL' if loaded else None,

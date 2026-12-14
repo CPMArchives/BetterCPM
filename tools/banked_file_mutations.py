@@ -20,7 +20,7 @@ def directives(data):
 class Mutation:
     """Predict the complete disk and live ALV independently of guest output."""
 
-    def __init__(self, fmt, case, alv):
+    def __init__(self, fmt, case, alv, *, return_file=False):
         check(fmt.dsm == 165 and fmt.block_bytes == 2048, 'unexpected CCS allocation geometry')
         self.fmt = fmt
         self.case = case
@@ -28,6 +28,10 @@ class Mutation:
         self.count = 0 if case == 'make-full' else (256 if self.full else 257)
         # The 496-record COM takes 31 even blocks. TEST.DAT uses block 1.
         self.initial = {0, 1, *range(2, 63, 2)}
+        self.occupied = {0, 4, 10}
+        if return_file:
+            self.occupied.add(2)
+            self.initial.add(3)
         free = sorted(set(range(fmt.dsm+1))-self.initial)
         self.filler = free[16:] if case == 'blocks-full' else []
         self.initial.update(self.filler)
@@ -55,7 +59,7 @@ class Mutation:
     def seed(self, image):
         # Slot 1 and slot 5 force the two entries into distinct directory
         # records. Fill every other free slot for a directory limit.
-        slots = [i for i in range(64) if i not in (0, 4, 10)]
+        slots = [i for i in range(64) if i not in self.occupied]
         if self.count:
             slots.remove(1)
         if self.case not in ('directory-full', 'make-full'):

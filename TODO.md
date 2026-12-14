@@ -1044,9 +1044,10 @@ reconciliation gate precede the corresponding implementation program.
   Review the [bounded prototype and 62 KiB raw-record results](docs/engineering/2.0-BOUNDED-PROTOTYPE.md).
   Review the [banked unified BDOS and 62 KiB filesystem results](docs/engineering/2.0-BANKED-FILES.md).
   Review the [shared CCP launch and warm return trial](docs/engineering/2.0-CCP-LAUNCH.md).
-  Resolve bank 0 overlaps and connect CCP launch to the fragmented file
-  on drive B. Carry forward the allocation, stack, launch and recovery
-  checks. Run a second command after warm return. Keep the production
+  Review the [combined two-command disk trial](docs/engineering/2.0-CCP-FILES.md).
+  Trace CCP_ENTRY, resolve the PDS worker and resolver overlap, and
+  connect console input, dispatch and prompt redisplay. Preserve the
+  62 KiB file, allocation and recovery checks. Keep the production
   TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR

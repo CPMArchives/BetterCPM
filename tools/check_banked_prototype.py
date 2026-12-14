@@ -31,7 +31,7 @@ def build(work, args, name, origin, **params):
     return assemble(work, args.assembler, name, prefix+(DATA/(name+'.mac')).read_text(), origin)
 
 
-def prepare(work, args, layout, item, corrupt_pointer=False):
+def prepare(work, args, layout, item, corrupt_pointer=False, *, stage=STAGE):
     s = layout.sym
     roots = [recipes.catalog({'STATEFUL': item}, high) for high in (False, True)]
     primary, pool, slots = roots[0]
@@ -46,7 +46,7 @@ def prepare(work, args, layout, item, corrupt_pointer=False):
     manager, _ = recipes.build(work, args, 'manager.mac', MANAGER, PRIMARY=DIRECTORY,
                                SECOND=SECOND, DIRLEN=len(primary), POOL=POOL, SLOTS=POOL,
                                POOLSIZE=len(pool), POOLCRC=crc(pool), NSLOTS=1,
-                               PLAN=PLAN, STAGE=STAGE, **shared)
+                               PLAN=PLAN, STAGE=stage, **shared)
     sha, symbols = recipes.build(work, args, 'sha256.mac', SHA)
     worker, _ = assemble(work, args.assembler, 'verify',
                          (integrity.DATA/'verify.mac').read_text(), WORKER)
@@ -90,7 +90,7 @@ PAINT:  LD (HL),05AH
     disk[candidate*RECORD:test*RECORD] = item.raw
     disk[candidate*RECORD+item.writable] ^= 1
     disk[test*RECORD:(test+1)*RECORD] = bytes(range(RECORD))
-    params = dict(READ=reader['READ'], CRC16=reader['CRC16'], STAGE=STAGE, MANAGE=MANAGER,
+    params = dict(READ=reader['READ'], CRC16=reader['CRC16'], STAGE=stage, MANAGE=MANAGER,
                   PRIMARY=DIRECTORY, SECOND=SECOND, GOODDISK=position(good),
                   TESTDISK=position(test), COMDISK=position(test+1),
                   RECORDS=0x1100, COMCRC=0x1102, BADDISK=0x1104, DAMAGE=0x1106, PROFILE=0x1107,

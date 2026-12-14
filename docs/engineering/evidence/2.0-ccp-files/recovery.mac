@@ -1,0 +1,37 @@
+; RETURN.COM on first-command failure disks. The failed PROBE must never
+; have written TEST.DAT. Check its original first record via default DMA.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,FAIL
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD HL,0080H
+        LD B,128
+        XOR A
+CHECK:  CP (HL)
+        JR NZ,FAIL
+        INC A
+        INC HL
+        DJNZ CHECK
+        LD A,'K'
+        OUT (1),A
+        LD A,']'
+        JR STOP
+FAIL:   LD A,'!'
+STOP:   OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+FCB:    DB 2,'TEST    DAT'
+        DS 24,0
+        END
