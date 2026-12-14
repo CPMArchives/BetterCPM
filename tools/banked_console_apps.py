@@ -91,9 +91,9 @@ def listing(diagnostic):
                 b'---- 10 FILES, 152K TOTAL, 178K FREE ----\r\n')
     return (b'\r\nB0:\r\n'
             b'BIG      COM  62K : COPY     COM  16K : DIR      COM  12K : DUMP     COM   2K\r\n'
-            b'EXIT     COM   2K : HELLO    COM   2K : KEYS     COM   2K : TEST     DAT   2K\r\n'
-            b'XL       COM  64K\r\n'
-            b'---- 9 FILES, 164K TOTAL, 166K FREE ----\r\n')
+            b'EXIT     COM   2K : HELLO    COM   2K : KEYS     COM   2K : MOVE     COM   8K\r\n'
+            b'TEST     DAT   2K : XL       COM  64K\r\n'
+            b'---- 10 FILES, 172K TOTAL, 158K FREE ----\r\n')
 
 
 def dump_rows(data):

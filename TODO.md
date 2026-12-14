@@ -1049,8 +1049,9 @@ reconciliation gate precede the corresponding implementation program.
   Review the [application input and DRI DUMP tests](docs/engineering/2.0-CONSOLE.md#application-input-and-compatibility).
   Review the [directory search and DIR tests](docs/engineering/2.0-CONSOLE.md#directory-search-and-dir).
   Review the [COPY and Function 30 tests](docs/engineering/2.0-CONSOLE.md#copy-and-file-attributes).
-  Run Standard's MOVE.COM across user areas. Check source deletion after
-  success and preservation on refusal or a full disk. Preserve the directory,
+  Review the [MOVE and source preservation checks](docs/engineering/2.0-CONSOLE.md#move-and-source-preservation).
+  Run Standard's STAT.COM and check geometry, allocation, file sizes and
+  attributes against independently decoded disk data. Preserve the directory,
   62 KiB, console and history checks. Keep the production TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR

@@ -1,0 +1,31 @@
+; Private test boot only. IX points to the FCB at UB_TABLE dispatch.
+; CFAIL and AFAIL force errors on Close and Set Attributes respectively.
+; Trace successful MOVE TEST.DAT B31:DONE.DAT as 1 (close destination),
+; 2 (apply attributes), 3 (erase source). Leave the original calls intact.
+        ASEG
+        ORG 048A0H
+CLOSE:  LD A,(IX+1)
+        CP 'C'
+        JR Z,REJECT
+        CP 'D'
+        JP NZ,UB_CLOSE
+        LD A,'1'
+        OUT (1),A
+        JP UB_CLOSE
+ATTR:   LD A,(IX+1)
+        CP 'A'
+        JR Z,REJECT
+        CP 'D'
+        JP NZ,UB_ATTR
+        LD A,'2'
+        OUT (1),A
+        JP UB_ATTR
+DELETE: LD A,(IX+1)
+        CP 'T'
+        JP NZ,UB_DELETE
+        LD A,'3'
+        OUT (1),A
+        JP UB_DELETE
+REJECT: OUT (1),A
+        JP UB_BAD
+        END
