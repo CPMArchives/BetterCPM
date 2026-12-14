@@ -93,7 +93,9 @@ Physical settings: drive size in inches (5), cylinder count, side count,
 WD step-rate code (0=6ms, 1=12ms, 2=20ms, 3=30ms), motor spin-up in quarter
 seconds (0–16), head-settle milliseconds (0–255). The last two fields are the
 recovered timing concepts; their exact missing BetterCP/M menu wording is unknown.
-Reducing hardware capabilities beneath an attached format is rejected.
+For current Model 4 profile changes, see [Function 181](BETTERCPM-API.md#function-181).
+CONFIG protects A: and detaches incompatible non-system bindings. A direct
+physical-profile setter call leaves this work to its caller.
 
 ## Logical binding layout
 

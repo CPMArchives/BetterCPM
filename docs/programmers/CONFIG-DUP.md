@@ -93,7 +93,8 @@ F displays physical drives 0–3. Each drive has six settings:
 - Head settling time in milliseconds, 0–255.
 
 Enter keeps the current setting; Ctrl-C returns without applying an edit.
-Hardware reductions which would invalidate an attached format are rejected.
+CONFIG rejects a reduction that would invalidate A:. After a successful change,
+it detaches incompatible B:–D: bindings and resets their BDOS login state.
 The drive count is currently fixed at four by the BIOS ABI; it is displayed,
 not editable.
 

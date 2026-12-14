@@ -26,6 +26,14 @@ def main():
         code.extend([f'        LD A,{number}', '        LD (STAGE),A', instructions])
     def api(op, pointer='REQ', status=0):
         step(f'        LD B,{op}\n        LD C,181\n        LD DE,{pointer}\n        CALL 5\n        LD A,L\n        CP {status}\n        JP NZ,FAIL')
+    def readback(op, expected, size):
+        # Poison the result so a stale buffer cannot prove preservation.
+        code.extend(['        LD HL,OUTREQ+1','        LD DE,OUTREQ+2',
+                     '        LD (HL),0FFH',f'        LD BC,{size-1}','        LDIR',
+                     f'        LD A,({expected})','        LD (OUTREQ),A'])
+        api(op,'OUTREQ')
+        loop = f'CMP{number}'
+        step(f'        LD HL,{expected}+1\n        LD DE,OUTREQ+1\n        LD B,{size}\n{loop}:\n        LD A,(DE)\n        CP (HL)\n        JP NZ,FAIL\n        INC HL\n        INC DE\n        DJNZ {loop}')
     step('        LD B,0\n        LD C,181\n        CALL 5\n        LD A,(HL)\n        CP 66\n        JP NZ,FAIL')
     api(1, '0FFF0H',1)  # pointer wrap must never reach protected memory
     code += ['        LD A,1','        LD (REQ),A']
@@ -33,16 +41,23 @@ def main():
     step('        LD A,(REQ+1)\n        CP 5\n        JP NZ,FAIL')
     code += ['        LD HL,PROFILE','        LD DE,REQ+1','        LD BC,64','        LDIR']
     api(4)
-    api(3,'OUTREQ')
-    step('        LD HL,REQ+1\n        LD DE,OUTREQ+1\n        LD B,64\nCMPLOOP:\n        LD A,(DE)\n        CP (HL)\n        JP NZ,FAIL\n        INC HL\n        INC DE\n        DJNZ CMPLOOP')
+    readback(3,'REQ',64)
     # Second logical drive, same physical drive, a distinct format (OFF=0).
     code += ['        LD A,2','        LD (REQ),A','        XOR A','        LD (REQ+15),A']
     api(4)
     # Invalid duplicate sector IDs must leave existing definition intact.
     code += ['        LD A,1','        LD (REQ+22),A']
     api(4,status=1)
-    # Hardware capability reduction must not invalidate attached formats.
-    api(2,'PHREQ',2)
+    code += [f'        LD A,{PROFILE[21]}','        LD (REQ+22),A']
+    readback(3,'REQ',64)
+    # CONFIG owns dependency cleanup. Set a physical limit that fits both
+    # aliases, then try to publish a logical binding one cylinder too large.
+    api(2,'PHREQ')
+    readback(1,'PHREQ',6)
+    code += ['        LD A,41','        LD (REQ+17),A']
+    api(4,status=2)
+    code += ['        LD A,40','        LD (REQ+17),A']
+    readback(3,'REQ',64)
     # Format last cylinder on disposable physical 1, then verify BIOS I/O.
     api(5,'FMTREQ')
     step('        LD C,1\n        CALL 0EF1BH\n        LD A,H\n        OR L\n        JP Z,FAIL\n        LD BC,39\n        CALL 0EF1EH\n        LD BC,0\n        CALL 0EF21H\n        LD BC,BUFFER\n        CALL 0EF24H\n        CALL 0EF27H\n        OR A\n        JP NZ,FAIL\n        LD HL,BUFFER\n        LD B,128\nERASED:\n        LD A,(HL)\n        CP 0E5H\n        JP NZ,FAIL\n        LD (HL),05AH\n        INC HL\n        DJNZ ERASED')
@@ -53,7 +68,7 @@ def main():
              '        LD DE,FAILMSG','        LD C,9','        CALL 5','        JP 0',
              "PASSMSG: DB 13,10,'DISK ABI PASS',13,10,'$'", "FAILMSG: DB ' DISK ABI FAIL',13,10,'$'",
              'STAGE: DB 0','REQ: DB 1','        DS 79','OUTREQ: DB 1','        DS 79',
-             'PHREQ: DB 1,5,35,1,0,2,15','        DS 73','PROFILE:',db(PROFILE),
+             'PHREQ: DB 1,5,40,1,0,2,15','        DS 73','PROFILE:',db(PROFILE),
              'FMTREQ: DB 1,39,0','        DW STREAMEND-STREAM,STREAM','        DS 73',
              'BUFFER: DS 128','STREAM:']
     stream = bytearray([0x4e]*80+[0]*12+[0xf6]*3+[0xfc]+[0x4e]*50)
@@ -74,7 +89,7 @@ def main():
         # Seed writable media; write-track replaces its final SS track.
         (work/'b.dmk').write_bytes(disk)
         args=[str(DEFAULT_EMULATOR),'-m4','-batch','-turbo','-d0',str(work/'a.dmk'),'-d1',str(work/'b.dmk'),'-id','3000']
-        args+=key_args('PROBE\r')+['-id','4000','-it','-ix']
+        args+=key_args('PROBE\r')+['-id','9000','-it','-ix']
         subprocess.run(args,cwd=work,check=True,timeout=90)
         screen=(work/'trs80-text-0.bin').read_bytes()[:1920]
         visible='\n'.join(screen[i:i+80].decode('ascii',errors='replace').rstrip() for i in range(0,1920,80))
