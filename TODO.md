@@ -1034,7 +1034,9 @@ reconciliation gate precede the corresponding implementation program.
   storage tradeoffs before selecting a design.
 - [ ] **2.0 architecture workstream** — Review the
   [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
-  and TPA budgets. Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
+  and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
+  Trace ECHO and FDF across banks and size the common code and stacks.
+  Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.
 - [ ] Before full 2.0 design, use the 1.0 retrospective and experience from
