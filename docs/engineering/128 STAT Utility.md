@@ -52,13 +52,41 @@ The maximum loadable whole-record COM size follows the map. It may include the
 currently loaded CCP and CPXs because those components are reclaimable; it is
 therefore a capability of the mapped layout rather than another memory region.
 
-The TPA boundary comes from the conventional word at `0006h`; the COM ceiling
-is rounded down to a complete 128-byte load record. Movable command
-environment values come from the ECB. Fixed protected boundaries are expanded
-from the canonical `layout.inc` at build time, keeping the report synchronized
-with the exact system image at no resident-memory cost.
+The TPA boundary comes from the conventional word at `0006h`. STAT rounds
+the COM ceiling down to a complete 128-byte load record. The ECB supplies
+the movable command environment values. The standalone RAM utility uses
+the canonical `layout.inc` for fixed protected boundaries.
+
+### Paired cpmsim development disks
+
+The cpmsim builder installs the same transient on the RAM and ROM
+development disks. It reads the WBOOT vector operand at `0001h` after
+validating the ECB and the PDS directory. The BDOS jump at `0006h` moves
+when an RSX loads, so it cannot identify the fixed layout.
+
+| Boot path | WBOOT | BIOS start | Fixed rows |
+| --- | --- | --- | ---: |
+| Conventional RAM | E994h | E991h | 11 |
+| Protected ROM | F1ACh | F1A9h | 27 |
+
+An unknown WBOOT address produces a diagnostic without a map. The paired
+utility belongs with its matching build. The standalone STAT on the
+RAM-only build does not carry the ROM table.
+
+The ROM rows come from the generated pack, cold entry and writable RAM
+placement. They split code from live data and distinguish the unused RAM
+below DF00h from spare ROM. Below D5D0h both paths use the same live PDS,
+extension, gateway, CCP and transient accounting. The extra 815 bytes
+belong to the transient. The resident footprint and COM ceiling stay fixed.
 
 ## Verification
+
+`tools/test_z80pack_rom_xip.py` runs `tools/test_cpmsim_stat_maps.py`
+against private copies of both boot disks. It checks that the disks carry
+the same STAT binary, that every map covers exactly 65,536 bytes in the
+expected order, and that STAT MEM leaves drive A unchanged. The
+[ownership inventory](159%20ROM-RAM%20Ownership%20Inventory.md) records
+the profiles and extension states tested.
 
 `tools/test_stat.py` builds a disposable physical-format disk and exercises
 the memory report, multi-extent aggregation, numeric-user selection and state

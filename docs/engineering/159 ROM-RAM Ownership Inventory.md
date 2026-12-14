@@ -261,9 +261,57 @@ All 11 cpmsim RAM-only binaries and the four RAM-only system-track disks
 matched clean builds of `a07af9ae` byte for byte. The complete Model 4 build
 also passed. These are engineering checks. Release contents are unchanged.
 
-Known limits include the capacity of the 332 KiB disk, which cannot hold
-the full development utility set. Also, STAT MEM still uses conventional
-RAM addresses for some upper-memory rows on ROM. The tests check its live
-PDS sizes and maximum COM value. The ROM map is authoritative for the
-relocated addresses. Review these private selector, worker and gateway
-assumptions separately during any future 2.0 integration.
+The 332 KiB disk cannot hold the full development utility set. At the
+time of the relocation fix, STAT MEM still used conventional addresses
+for some upper-memory rows on ROM. The original tests covered live PDS
+sizes and maximum COM values. Review the private selector, worker and
+gateway assumptions separately during any future 2.0 integration.
+
+## cpmsim STAT MEM verification — 2026-12-14
+
+The [STAT utility](128%20STAT%20Utility.md) now selects the fixed map
+using the running BIOS on the paired 1.x development disks. The upper
+map spans D5D0h–FFFFh. The 27 ROM-mode rows cover 15 writable groups,
+131 bytes of unused RAM, six packed code components, the initialization
+template, cold initializer, three trampolines in one row, boot entry and
+448 bytes of unused ROM. The conventional RAM map retains its 11 rows.
+
+The test checks five complete maps per boot. It starts with RCP loaded,
+loads TEST.RSX, warm boots with TEST installed, unloads TEST, then
+unloads RCP. Each row is checked against an independent expectation for
+its owner, endpoints and byte count. The test also checks the PDS owner
+sizes and the following whole-record COM limits.
+
+| PDS profile | Initial | With TEST, before and after WARM | After TEST unload | After RCP unload |
+| --- | ---: | ---: | ---: | ---: |
+| Minimum | 54,400 | 52,864 | 54,400 | 54,400 |
+| Default | 54,272 | 52,736 | 54,272 | 54,272 |
+| Maximum | 53,376 | 51,840 | 53,376 | 53,376 |
+
+Both RAM and protected ROM boots passed on the 332 KiB and 692 KiB
+development disks, for 60 maps in total. The protected execution commands
+above now include these checks. Their reports record the STAT and disk
+hashes under `stat_maps`. An independent negative test redirected only
+the transient's WBOOT reads on disposable media. Both boots rejected the
+unknown layout without printing a map.
+
+Compared with `14c364fa`, both boot ROMs, the standalone STAT.COM, all 11
+RAM-only system binaries and all four RAM-only system-track disks matched
+byte for byte. The paired transient grew from 8,666 to 9,481 bytes. The
+RAM-only release profile and 1.x resident code are unchanged.
+
+### System stack investigation
+
+A diagnostic cpmsim trace reached D62Ch on the 32-byte system stack
+during the shared command-tail help scan, before STAT switched to its
+private stack. That leaves eight bytes. The scanner saved BC and HL to
+rescan a failed token. An isolated experiment continued from the first
+unmatched byte instead, checking the remaining length before reading.
+This saved four stack bytes on the tested normal command paths. The
+standalone version-query test peaked at 22 bytes, leaving ten free.
+
+The shared parser remains unchanged. Its consumers include other utilities
+and resident commands. A separate change would need to verify token
+matching, register preservation, help and version dispatch, component
+identities and stack use across those consumers. The accepted reserve
+for the present build remains eight bytes.
