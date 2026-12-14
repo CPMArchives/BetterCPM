@@ -5,7 +5,7 @@ pds-directory	object	pds-directory	D5C4	D5CF	12	runtime	none	PD ABI 2 fixed owne
 gateway-entry-reserve	reserved	none	D5D0	D623	84	zero	none	stable system entry and future ROM trampolines
 system-stack	object	system-stack	D624	D643	32	zero	none	system reconstruction stack
 gateway-handoff-reserve	reserved	none	D644	D64F	12	zero	none	stable COM handoff and descriptor alignment
-descriptor-header	reserved	none	D650	D652	3	copy	D644	live descriptor magic and version copied from ROM template
+descriptor-header	reserved	none	D650	D652	3	copy	D650	live descriptor magic and version copied from ROM template
 extension-control-live	object	extension-control-live	D653	D663	17	copy	D653	live extension-control descriptor fields
 cpx-profile	object	cpx-profile	D664	D68C	41	copy	D664	persistent CPX reconstruction profile
 monitor-binding	object	z80pack-monitor-binding	D68D	D68E	2	zero	none	BIOS-owned monitor target initialized by cold BOOT

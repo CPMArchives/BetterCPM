@@ -40,6 +40,12 @@ def main() -> None:
         extra = sorted(mapped - set(required))
         raise AssertionError(f"RAM-map ownership mismatch: missing={missing}, extra={extra}")
 
+    # The reserved descriptor header has no ownership row to check its source.
+    header = next(row for row in placement if row["entry"] == "descriptor-header")
+    if (header["init_policy"], header["template_start"], header["ram_start"],
+            header["bytes"]) != ("copy", f"{LAYOUT['PDS_DESCRIPTOR']:04X}", "D650", "3"):
+        raise AssertionError("descriptor header must copy the BM1 signature and version")
+
     ranges = []
     object_bytes = 0
     reserved_bytes = 0

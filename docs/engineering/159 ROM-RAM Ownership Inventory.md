@@ -136,3 +136,45 @@ size, entry-address and operand-coverage guards are retained and refreshed from
 generated artifacts. This records source/address upkeep, not transfer of an
 older protected-XIP execution receipt to the changed core.
 See [toolchain qualification](Utilities%20Toolchain%20Qualification.md).
+
+## 1.x ownership audit — 2026-12-14
+
+At 1.x commit `5cb74dd2`, fresh Model 4 and cpmsim ROM-compatible builds
+exercised all 32 ownership rows. The targets share 21 rows. The audit compared
+listing symbols and fixed layout reservations, including the operand words
+following `EX_MSP`, `EX_MCALL` and `EX_SCALL`. Four ranges needed correction.
+All endpoints below are inclusive.
+
+| Owner | Recorded | Assembled | Bytes |
+| --- | --- | --- | ---: |
+| Shared BDOS live state | E3C6h–E408h | E3BFh–E401h | 67 |
+| Shared BDOS private stack | E409h–E430h | E402h–E429h | 40 |
+| cpmsim BIOS disk state | EB64h–EB6Fh | EB63h–EB6Eh | 12 |
+| cpmsim monitor binding | EBFEh–EBFFh | EBFDh–EBFEh | 2 |
+
+The BDOS emits seven zero bytes at E42Ah–E430h before `COM_ERR`. Command
+state and the numeric path stay fixed. No regions overlap. Model 4 has 27
+objects with 2,286 bytes to relocate and 2,289 bytes of ROM-profile RAM.
+cpmsim has 26 objects with 2,283 and 2,286 bytes respectively. The ownership
+check now reports every range mismatch in one run per target.
+
+The cpmsim template copies the BDOS and BIOS defaults from their corrected
+sources. Its reserved BM1 header comes from `ECB_MAGIC` at D650h. D644h is
+the first instruction of `SYS_COMSTART`. The four live DPHs start at D794h
+and point at the directory buffer at D9FDh. The former D9EDh pointer fell
+inside the RSX profile. The template uses the same ownership ranges as the
+packer to count the mutable bytes in each resident binary.
+
+The complete Model 4 build and the cpmsim RAM system-track build passed.
+The ROM checks verified 16 DPH pointers, the header, cold initialization for
+two BDOS targets and byte-exact unrelocated packing. The pack contains 5,488
+immutable source bytes, a 2,428-byte template and a 25-byte initializer,
+leaving 507 bytes before relocation. The 886 mutable bytes excluded from
+the binaries include the three boot-written RSX operands.
+
+The ROM reference inventory stops at D104h (`RSXCONTROL`, the default
+helper window). Its two CALL operands are writable in 1.x. Removing them
+from the immutable fragments does not provide executable ROM calls. The
+[RSX window design](1.3-RSX-WINDOW.md) leaves ROM trampolines for future
+work. The packed artifact is non-executable and this audit establishes no
+ROM boot or XIP qualification.

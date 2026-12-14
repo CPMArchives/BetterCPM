@@ -53,8 +53,13 @@ def main() -> None:
             covered += count
     if covered != manifest["immutable_source_bytes"]:
         raise AssertionError("immutable fragment coverage is incomplete")
-    if sum(component["mutable_bytes"] for component in manifest["components"]) != 882:
-        raise AssertionError("mutable complement is not the accepted 882 source bytes")
+    if sum(component["mutable_bytes"] for component in manifest["components"]) != 886:
+        raise AssertionError("mutable complement is not the accepted 886 source bytes")
+
+    mutable = {c["name"]: c["mutable_bytes"] for c in manifest["components"]}
+    if mutable != {"gateway": 90, "bdos": 121, "extensions": 11, "disk": 38,
+                   "bios": 14, "fileloader": 36, "tables": 576}:
+        raise AssertionError(f"mutable ownership changed by component: {mutable}")
 
     for segment, filename in zip(manifest["segments"], ("ram-init.bin", "cold-init.bin")):
         data = (args.artifacts.resolve() / filename).read_bytes()
@@ -64,13 +69,13 @@ def main() -> None:
     used = manifest["used_bytes"]
     if image[used:] != b"\xFF" * manifest["spare_bytes"]:
         raise AssertionError("ROM packing padding is not erased-state FFh")
-    if manifest["used_bytes"] != 7938 or manifest["spare_bytes"] != 510:
+    if manifest["used_bytes"] != 7941 or manifest["spare_bytes"] != 507:
         raise AssertionError("accepted ROM packing budget changed")
     if manifest["candidate_entry_inputs"] != {
-            "template": 0xF47D, "cold_initializer": 0xFDE9, "bdos": 0xDF9E}:
+            "template": 0xF470, "cold_initializer": 0xFDEC, "bdos": 0xDF9E}:
         raise AssertionError("accepted candidate entry addresses changed")
-    print("ROM packing verified: 5501 immutable-source + 2412 template + "
-          "25 initializer bytes; 510 spare; relocation still required")
+    print("ROM packing verified: 5488 immutable-source + 2428 template + "
+          "25 initializer bytes; 507 spare; relocation still required")
 
 
 if __name__ == "__main__":
