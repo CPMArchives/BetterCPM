@@ -178,3 +178,92 @@ from the immutable fragments does not provide executable ROM calls. The
 [RSX window design](1.3-RSX-WINDOW.md) leaves ROM trampolines for future
 work. The packed artifact is non-executable and this audit establishes no
 ROM boot or XIP qualification.
+
+## 1.x cpmsim ROM relocation — 2026-12-14
+
+The follow-up to the ownership audit on `1.x` at `a07af9ae` resolves the
+D104h stop. D104h is the default helper window. Cold boot computes the
+actual window from the saved HISTORY, MCL and VAR sizes. The two calls and
+the stack load in the RAM extensions therefore have writable operands.
+Dropping those six bytes during packing also shortens three instructions
+and breaks relative branches across them.
+
+The packer checks the listing symbols, ownership, opcodes and initial
+values. It retains six link bytes at the original instruction widths.
+The linker redirects only the three verified sites. Other references to
+the same numeric addresses still require independent resolution.
+
+| RAM operand | Default | Live RAM word | ROM instruction | Trampoline |
+| --- | --- | --- | --- | --- |
+| RX_STACK E4A4h | D501h | D73Ch | ED00h JP FE0Bh | Load SP from (D73Ch), jump to ED03h |
+| RX_CALL E4AAh | D104h | D738h | ED06h CALL FE12h | Call the selected helper |
+| RX_BASE E4E2h | D104h | D73Ah | ED3Eh CALL FE18h | Call the service resolver |
+
+The stack switch uses a jump so it leaves no return address on the old
+stack. Each call trampoline saves HL, loads the target word into HL,
+exchanges HL with the saved value on the stack and executes RET. This
+consumes two temporary stack bytes and restores HL before the helper
+runs. Flags and the original CALL return address survive.
+
+The 1.x ROM profile uses existing RAM reservations for all three words.
+The 8,448-byte DF00h–FFFFh image uses 5,488 immutable source bytes, six
+link bytes, a 2,428-byte RAM template, 25 initializer bytes, 19 trampoline
+bytes and a 34-byte boot entry at FE1Eh. This leaves **448 bytes free**.
+The inventory resolves 789 packed words (467 ROM and 322 RAM), 16 DPH
+fixups and three stable descriptor words. All 808 are accounted for.
+The inverse test restores the original pack including the LD SP opcode.
+
+The cpmsim reloader reads the cold PDS worker from records 84–99. It
+checks the full module buffer end address because the relocated buffer
+starts within a page. The ROM build independently checks the uncompressed
+CCP against the shifted assemblies, then rebuilds its compressed carrier
+and worker with the ROM links. The selector reads the live window.
+The build renews all 15 helper CRCs after relocation. Checks cover 110
+CONFIG words, 47 reloader references, 89 external CCP references and
+863 references in 19 RSX components.
+
+### Protected execution
+
+From a clean 1.x checkout with the platform prerequisites installed, use
+a fresh output directory for each build. The complete system build
+provides the resident and listing inputs required by the utility builders.
+
+```sh
+python3 -B tools/build_complete_system.py
+python3 -B tools/build_z80pack_image.py --rom-qualification --output build/rom-332
+python3 -B tools/test_z80pack_rom_xip.py --image-dir build/rom-332
+python3 -B tools/build_z80pack_image.py --output build/rom-692 \
+  --format 'Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)'
+python3 -B tools/test_z80pack_rom_xip.py --image-dir build/rom-692
+```
+
+The focused 332 KiB disk and the full 692 KiB development disk passed
+with CPU and DMA writes blocked from DF00h through FFFFh. The test works
+on private disk copies and checks the guard, cold boot, transient execution,
+CPX reconstruction, ECHO load and unload, and the following PDS profiles.
+For each profile Function 182 found TEST and the service returned 5253h
+before and after WARM. Unloading TEST restored the original COM limit.
+
+| Profile | HISTORY / MCL / VAR bytes | Helper base | Initial helper SP | Maximum COM bytes |
+| --- | --- | --- | --- | ---: |
+| Minimum | 0 / 0 / 0 | D1C4h | D5C1h | 54,400 |
+| Default | 192 / 0 / 0 | D104h | D501h | 54,272 |
+| Maximum | 384 / 128 / 512 | CDC4h | D1C1h | 53,376 |
+
+Measured minimum free stack space was 42 bytes for the loader, **8 bytes
+for the system** and 10 bytes for BDOS. The system stack meets the
+acceptance threshold exactly. Repeat the measurements after stack changes.
+The test records the ROM and disk hashes, profiles and stack measurements
+in `rom/rom-xip-qualification.json`. The standalone boot manifest records
+only the build stage.
+
+All 11 cpmsim RAM-only binaries and the four RAM-only system-track disks
+matched clean builds of `a07af9ae` byte for byte. The complete Model 4 build
+also passed. These are engineering checks. Release contents are unchanged.
+
+Known limits include the capacity of the 332 KiB disk, which cannot hold
+the full development utility set. Also, STAT MEM still uses conventional
+RAM addresses for some upper-memory rows on ROM. The tests check its live
+PDS sizes and maximum COM value. The ROM map is authoritative for the
+relocated addresses. Review these private selector, worker and gateway
+assumptions separately during any future 2.0 integration.
