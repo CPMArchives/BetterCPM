@@ -91,7 +91,14 @@ FSBDOS: LD (FUNC),A
         LD C,36
         CP 35
         JR Z,FETCH
+        LD C,32
+        CP 19
+        JR Z,FETCH
+        CP 23
+        JR Z,FETCH
         LD C,33
+        CP 22
+        JR Z,FETCH
         CP 15
         JR Z,FETCH
         CP 16

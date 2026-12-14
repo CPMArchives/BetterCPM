@@ -1,0 +1,261 @@
+; Additional 62 KiB cases. Put the FCB on both sides of the split.
+; The ALV address is a fixture observation, never a private BDOS pointer.
+MFCB    EQU SPLIT-16
+MDMA    EQU 00800H
+
+        IF SECONDCLIENT EQ 0
+MSTART: LD HL,MBEFORE
+        CALL MALV
+        LD HL,MOLD
+        CALL MINIT
+        ; A valid name with only 32 bytes available cannot hold the
+        ; 33-byte Make frame. Reject before allocating a slot.
+        LD HL,MFCB
+        LD DE,CEILING-32
+        LD BC,32
+        LDIR
+        LD DE,CEILING-32
+        LD C,22
+        CALL REJECT
+        LD C,22
+        CALL MCALL
+        IF NOENTRY EQ 1
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,MBEFORE
+        CALL MALV
+        ELSE
+        CP 4
+        JP NC,FAIL
+        LD HL,MBEFORE
+        CALL MALV
+        ; A duplicate Make of the same physical extent must fail.
+        LD HL,MOLD
+        CALL MINIT
+        LD C,22
+        CALL MREJECT
+        LD HL,MOLD
+        CALL MINIT
+        LD C,15
+        CALL MOK
+        LD DE,MDMA
+        CALL DMA
+        LD HL,0
+        LD (MREC),HL
+MWRITE: LD HL,(MREC)
+        LD (MDMA),HL
+        LD A,L
+        XOR H
+        LD HL,MDMA+2
+        LD B,126
+MFILL:  LD (HL),A
+        INC HL
+        INC A
+        DJNZ MFILL
+        LD C,21
+        CALL MCALL
+        OR A
+        JP NZ,FAIL
+        CALL MNEXT
+        JR NZ,MWRITE
+        IF FULLCODE EQ 0
+        LD A,(MFCB+12)
+        CP 2
+        JP NZ,FAIL
+        LD A,(MFCB+32)
+        CP 1
+        JP NZ,FAIL
+        ELSE
+        ; Record 255 succeeded. A rejected rollover must preserve
+        ; EX, S2, CR and the allocation map on the next write too.
+        LD A,(MFCB+12)
+        CP 1
+        JP NZ,FAIL
+        LD A,(MFCB+32)
+        CP 128
+        JP NZ,FAIL
+        LD HL,MFCB
+        LD DE,MDMA+128
+        LD BC,33
+        LDIR
+        LD C,21
+        CALL MCALL
+        CP FULLCODE
+        JP NZ,FAIL
+        LD HL,MFCB
+        LD DE,MDMA+128
+        LD B,33
+        CALL MSAME
+        ENDIF
+        LD C,16
+        CALL MOK
+        LD HL,MAFTER
+        CALL MALV
+        LD HL,MOLD
+        CALL MSIZE
+        ; A cross-drive target and an existing target must both fail.
+        LD HL,MCOLL
+        CALL MTARGET
+        LD C,23
+        CALL MREJECT
+        LD HL,MNEW
+        CALL MTARGET
+        LD A,1
+        LD (MFCB+16),A
+        LD C,23
+        CALL MREJECT
+        LD HL,MNEW
+        CALL MTARGET
+        LD C,23
+        CALL MZERO
+        LD HL,MOLD
+        CALL MINIT
+        LD C,15
+        CALL MREJECT
+        LD HL,MNEW
+        CALL MSIZE
+        LD HL,MAFTER
+        CALL MALV
+        ENDIF
+        LD A,'G'
+        JP PRINT
+MTARGET:
+        LD DE,MFCB+16
+        LD BC,12
+        LDIR
+        RET
+
+        ELSE
+; After warm boot, verify every record from the renamed file using
+; the default DMA. Then optionally erase both physical extents.
+MRETURN:
+        LD HL,MAFTER
+        CALL MALV
+        IF NOENTRY EQ 1
+        LD HL,MOLD
+        CALL MINIT
+        LD C,15
+        CALL MREJECT
+        ELSE
+        LD HL,MNEW
+        CALL MSIZE
+        LD C,15
+        CALL MOK
+        LD HL,0
+        LD (MREC),HL
+MREAD:  LD C,20
+        CALL MCALL
+        OR A
+        JP NZ,FAIL
+        LD HL,(MREC)
+        LD DE,(0080H)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,E
+        XOR D
+        LD HL,0082H
+        LD B,126
+MCHECK: CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC A
+        DJNZ MCHECK
+        CALL MNEXT
+        JR NZ,MREAD
+        LD C,20
+        CALL MCALL
+        CP 1
+        JP NZ,FAIL
+        LD C,16
+        CALL MOK
+        IF ERASE EQ 1
+        LD HL,MNEW
+        CALL MINIT
+        LD C,19
+        CALL MZERO
+        LD HL,MBEFORE
+        CALL MALV
+        LD C,19
+        CALL MREJECT
+        LD C,35
+        CALL MREJECT
+        LD C,15
+        CALL MREJECT
+        LD HL,MBEFORE
+        CALL MALV
+        ENDIF
+        ENDIF
+        LD A,'Y'
+        JP PRINT
+        ENDIF
+
+MSIZE:  CALL MINIT
+        LD C,35
+        CALL MCALL
+        OR A
+        JP NZ,FAIL
+        LD HL,(MFCB+33)
+        LD DE,NREC
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(MFCB+35)
+        OR A
+        JP NZ,FAIL
+        RET
+MINIT:  LD DE,MFCB
+        LD BC,12
+        LDIR
+        XOR A
+        LD B,24
+MCLEAR: LD (DE),A
+        INC DE
+        DJNZ MCLEAR
+        RET
+MNEXT:  LD HL,(MREC)
+        INC HL
+        LD (MREC),HL
+        LD DE,NREC
+        OR A
+        SBC HL,DE
+        RET
+MALV:   LD DE,ALV
+        LD B,21
+MSAME:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ MSAME
+        RET
+MZERO:  CALL MCALL
+        OR A
+        JP NZ,FAIL
+        RET
+MOK:    CALL MCALL
+        CP 4
+        JP NC,FAIL
+        RET
+MREJECT:
+        CALL MCALL
+        CP 0FFH
+        JP NZ,FAIL
+        RET
+MCALL:  LD DE,MFCB
+        CALL 5
+        CP L
+        JP NZ,FAIL
+        LD A,H
+        OR B
+        JP NZ,FAIL
+        LD A,L
+        RET
+MREC:   DW 0
+MOLD:   DB 2,'GROW    DAT'
+MNEW:   DB 2,'RENAMED DAT'
+MCOLL:  DB 2,'TEST    DAT'
+MBEFORE:
+        INCLUDE before.inc
+MAFTER:
+        INCLUDE after.inc

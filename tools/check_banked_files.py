@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 
+import banked_file_mutations as mutations
 import check_banked_calls as calls
 import check_banked_common as common
 import check_banked_prototype as proto
@@ -28,6 +29,9 @@ BDOS = ROOT/'src/bdos/unified.mac'
 BIOS = ROOT/'src/bios/bios.mac'
 CATALOG = ROOT/'metadata/DISK.FDF'
 CORELEN = 0x6d00
+STOCK_STACK = 40
+BANKED_STACK = 64
+STOCK_BYTES = 3447
 TEST = bytes(range(128))+bytes(range(254,126,-1))
 
 
@@ -41,7 +45,7 @@ def replace(source, start, end, body):
     return source[:i]+body+'\n'+source[source.index(end, i):]
 
 
-def build(work, args, name, origin, **params):
+def build(work, args, name, origin, mutation=None, **params):
     # Reuse the qualified Stage 4 clients, recovery and CRC sweep. Replace
     # only their disk-facing operations. No raw COM slots remain on A.
     source = (proto.DATA/(name+'.mac')).read_text()
@@ -54,7 +58,7 @@ def build(work, args, name, origin, **params):
                          '        CP 0F2H\n        JP Z,DONE\n        JP FSBDOS')
         source = replace(source, 'DISK:   PUSH DE', '; A damaged candidate', '')
         source = source.replace("        LD A,'P'\nFINISH:", '''        LD HL,UB_STACK
-        LD B,40
+        LD B,STACKLEN
         CALL DEPTH
         LD A,'P'
 FINISH:''')
@@ -64,20 +68,33 @@ FINISH:''')
         source = source.replace('        ELSE\n        IF LOADED EQ 1',
                                 '        ELSE\n        CALL AFTER\n        IF LOADED EQ 1')
         source = replace(source, 'DISK:   PUSH DE', 'REGCHECK:', (DATA/'client.mac').read_text())
+        if mutation:
+            params.update(mutation.params)
+            extra = mutation.client((DATA/'mutate.mac').read_text())
+            source = source.replace('        CALL FILETEST', '        CALL MSTART\n        CALL FILETEST')
+            source = source.replace('        CALL AFTER', '        CALL AFTER\n        CALL MRETURN')
+            source = source.replace('REGCHECK:', extra+'REGCHECK:')
     return assemble(work, args.assembler, name, equates(**params)+source, origin)
 
 
-def unified(work, args, base, bios, system):
-    # Same instructions and data, absolute assembly with new link addresses.
-    prefix = equates(LY_BDOS=base, LY_BIOS=bios, LY_SYS=system, LY_EXT=base+3447,
-                     LY_LERR=base+3447-14, PATHMAX=6)
+def unified(work, args, base, bios, system, stack=STOCK_STACK):
+    # Keep the production source unchanged. Only the banked link can
+    # spend more private space on the stack and shift the command state.
+    end = base+STOCK_BYTES+stack-STOCK_STACK
+    prefix = equates(LY_BDOS=base, LY_BIOS=bios, LY_SYS=system, LY_EXT=end,
+                     LY_LERR=end-14, PATHMAX=6)
     source = BDOS.read_text().replace('        INCLUDE layout.inc', prefix)
+    if stack != STOCK_STACK:
+        line = '        REPT    40'
+        check(source.count(line) == 1 and source.index('UB_STACK:') < source.index(line) <
+              source.index('UB_STKTOP:'), 'unexpected BDOS stack declaration')
+        source = source.replace(line, f'        REPT    {stack}')
     source = source.replace('        CSEG', '        ASEG').replace(
         '        .PHASE  UB_BASE', '        ORG UB_BASE').replace('        .DEPHASE', '')
     return assemble(work, args.assembler, 'unified', source, base)
 
 
-def prepare(work, args, layout, item, fmt, corrupt_pointer=False):
+def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False):
     old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
@@ -100,10 +117,12 @@ def prepare(work, args, layout, item, fmt, corrupt_pointer=False):
 
     stock, _ = unified(work, args, 0xe2c8, 0xf591, 0xe1d0)
     check(stock == (args.workspace/'build/bdos/bdos.bin').read_bytes(), 'stock BDOS mismatch')
-    bdos, ub = unified(work, args, 0x6000, 0x600, 0x1800)
-    check(len(bdos) == 3447 and ub['UB_STKTOP']-ub['UB_STACK'] == 40, 'BDOS layout')
+    bdos, ub = unified(work, args, 0x6000, 0x600, 0x1800, stack)
+    check(len(bdos) == STOCK_BYTES+stack-STOCK_STACK and ub['UB_STKTOP']-ub['UB_STACK'] == stack
+          and ub['UB_STKTOP'] <= ub['COM_ERR'] == 0x6000+len(bdos)-14, 'BDOS layout')
+    params['STACKLEN'] = stack
     private = bytearray(bdos)
-    private[ub['UB_STACK']-0x6000:ub['UB_STKTOP']-0x6000] = b'\x5a'*40
+    private[ub['UB_STACK']-0x6000:ub['UB_STKTOP']-0x6000] = b'\x5a'*stack
     prefix = equates(UB_ENTRY=ub['UB_ENTRY'], **{k: params[k] for k in
                      ('WINDOW', 'GATE', 'GET', 'PUT', 'RECORDS')})
     files, fs = assemble(work, args.assembler, 'files', prefix+(DATA/'files.mac').read_text(), 0x4600)
@@ -134,7 +153,7 @@ def prepare(work, args, layout, item, fmt, corrupt_pointer=False):
     return disk, params, sizes, end
 
 
-def media(work, fmt, com, fault):
+def media(work, fmt, com, fault, mutation):
     """CCS 2.2, 2 KiB blocks, EXM 1. Fragment PROBE across alternating
     blocks and place its later directory entry before the first one."""
     check((fmt.block_bytes, fmt.drm, fmt.off, fmt.sector_bytes, fmt.raw_tracks) ==
@@ -167,6 +186,8 @@ def media(work, fmt, com, fault):
         # Drop record 255 from EX=1. EX=3 still advertises 496 records.
         raw[offset(2)+2*32+15] = 127
     check(raw.count(TEST) == 1 and raw.index(TEST)%256 == 0, 'test sector placement')
+    if mutation:
+        mutation.seed(raw)
     path.write_bytes(raw)
     return path, raw
 
@@ -182,14 +203,20 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
     if not loaded:
         disk[(candidate-params['PROVCOUNT'])*RECORD:end*RECORD] = bytes(2*sizes['provider'])
     # Assemble real COM code at 0100h and extend it with deterministic data.
+    mutation = None
+    if fault in mutations.CASES:
+        check(records == MAXREC == 496, 'mutation fixture requires 62 KiB')
+        mutation = mutations.Mutation(args.fmt, fault, layout.sym['TABLES']+320)
     clients = []
     for second in (0, 1):
-        code, _ = build(work, args, 'transient', 0x100, SECONDCLIENT=second, SPLIT=split,
+        code, _ = build(work, args, 'transient', 0x100, mutation=mutation, SECONDCLIENT=second, SPLIT=split,
                         LAST=0x100+records*RECORD-1, CEILING=ORIGIN, SAVED=SAVED,
                         VIAZERO=int(viazero), LOADED=int(loaded))
         clients.append(code)
     body, warm = clients
-    warm = warm.ljust((len(warm)+127)//128*128, b'\0')
+    # RELOAD embeds the record count. Keep the same kernel for every case.
+    check(len(warm) <= 1024, 'return client exceeds fixed slot')
+    warm = warm.ljust(1024, b'\0')
     check(0x100+len(warm) < SAVED and RETURNCOM+len(warm) <= STAGE, 'warm client overlap')
     disk[RETURNCOM-RECORD:RETURNCOM-RECORD+len(warm)] = warm
     params['NUMWARM'] = len(warm)//RECORD
@@ -208,7 +235,7 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
     check(len(com) == records*RECORD, 'COM length changed')
     if fault == 'com':
         com[-2] ^= 1
-    driveb, before = media(work, args.fmt, com, fault)
+    driveb, before = media(work, args.fmt, com, fault, mutation)
     kernel, labels = build(work, args, 'system', 0x100, **params)
     check(0x100+len(kernel) <= 0x600, 'kernel overlap')
     disk[RECORD:RECORD+len(kernel)] = kernel
@@ -233,7 +260,7 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
         keys = ('leaf', 'os', 'boot', 'exchange', 'client', 'bdos')
         water = dict(zip(keys, bytes.fromhex(tail.decode())))
         check((loaded or water['leaf'] == 0) and
-              all(0 < water[k] < n for k, n in zip(keys, (256, 256, 256, 8, 128, 40))
+              all(0 < water[k] < n for k, n in zip(keys, (256, 256, 256, 8, 128, params['STACKLEN']))
                   if loaded or k != 'leaf'),
               'stack guard reached')
         traces[0] = traces[0][:-14]+b'P]'
@@ -244,9 +271,16 @@ def trial(work, args, layout, template, split, records, viazero, fault, expected
     target = bytearray(before)
     if 'D' in expected:
         target[offset:offset+128] = bytes(range(255,127,-1))
-    check(after == target, 'unexpected disk changes')
-    if args.export and records == MAXREC and fault == 'initializer':
-        folder = args.export/f'{split:04X}'
+    if mutation:
+        mutation.apply(target)
+    check(len(after) == len(target), 'B image size changed')
+    if after != target:
+        changes = [(i, x, y) for i, (x, y) in enumerate(zip(target, after)) if x != y]
+        raise ValueError(f'{fault} unexpected disk changes (offset, expected, actual): {changes[:8]}')
+    if (args.export and params['STACKLEN'] == BANKED_STACK and records == MAXREC
+            and (fault == 'initializer' or mutation)):
+        suffix = '-'+fault if mutation else ''
+        folder = args.export/f'{split:04X}{suffix}'
         folder.mkdir(parents=True, exist_ok=False)
         (folder/'drivea.dsk').write_bytes(disk)
         (folder/'driveb.dsk').write_bytes(before)
@@ -270,7 +304,8 @@ end
                 stacks=water, kernel_bytes=len(kernel), client_bytes=len(body),
                 warm_bytes=len(warm), com_sha256=digest(com), disk_sha256=digest(disk),
                 drive_b_before=digest(before), drive_b_after=digest(after),
-                changed_bytes=sum(a != b for a, b in zip(before, after)), status='PASS')
+                changed_bytes=sum(a != b for a, b in zip(before, after)), status='PASS',
+                **({'mutation': mutation.report()} if mutation else {}))
 
 
 def main():
@@ -298,8 +333,6 @@ def main():
         layout = common.Layout(work, args, False)
         check(digest(layout.common) == previous['runs'][0]['sha256'], 'gateway drift')
         item = recipes.compile_item(work, args, modules['STATEFUL'], pinned['modules']['STATEFUL'])
-        template = prepare(work, args, layout, item, args.fmt)
-        damaged = prepare(work, args, layout, item, args.fmt, corrupt_pointer=True)
         success = '[CITDL1HR2WAVL3P]'
         cases = [(496, True, 'empty', '[UITDMWAMP]'),
                  (480, True, 'initializer', success), (488, True, 'initializer', success),
@@ -308,13 +341,36 @@ def main():
                  (497, True, 'size', '[CO]'), (496, True, 'com', '[CB]'),
                  (496, True, 'pointer', '[CITDL1HR2WX]'),
                  (496, True, 'code', '[CITDL1HR2WX]'), (496, False, 'directory', '[CITDL1HR2WX]')]
-        runs = [trial(work, args, layout, damaged if case[2] == 'pointer' else template, split, *case)
-                for split in (0xc000, 0x8000) for case in cases]
-    for split in ('C000', '8000'):
-        check(len({r['kernel_sha256'] for r in runs if r['split'] == split}) == 1,
-              'kernel changed between test cases')
+        cases.extend((496, case in ('rename', 'directory-full'), case, '[CITGDL1HR2WAYVL3P]')
+                     for case in mutations.CASES)
+
+        def suite(stack):
+            template = prepare(work, args, layout, item, args.fmt, stack)
+            damaged = prepare(work, args, layout, item, args.fmt, stack, corrupt_pointer=True)
+            runs = [trial(work, args, layout, damaged if case[2] == 'pointer' else template, split, *case)
+                    for split in (0xc000, 0x8000) for case in cases]
+            for split in ('C000', '8000'):
+                check(len({r['kernel_sha256'] for r in runs if r['split'] == split}) == 1,
+                      'kernel changed between test cases')
+            return template, runs
+
+        control, baseline = suite(STOCK_STACK)
+        template, runs = suite(BANKED_STACK)
+        # Only the kernel depth counter and the private BDOS layout change.
+        fields = ('kernel_sha256', 'disk_sha256')
+        check(len(runs) == len(baseline) == 2*len(cases), 'missing stack comparison')
+        for old, new in zip(baseline, runs):
+            check(old.keys() == new.keys() and all(old[k] == new[k] for k in old if k not in fields),
+                  f"stack comparison failed: {new['split']} {new['fault']}")
+            new['control'] = dict(disk_sha256=old['disk_sha256'], kernel_sha256=old['kernel_sha256'],
+                                  bdos_used=old['stacks'].get('bdos'))
+
+    def private_hash(image):
+        start = 0x6000-RECORD
+        return digest(image[0][start:start+image[2]['bdos']])
+
     files = [Path(__file__).resolve(), *(Path(t.__file__) for t in
-             (calls, common, integrity, recipes, boot, model, proto, fdf_format)), proto.RESOLVER,
+             (calls, common, integrity, recipes, boot, model, proto, fdf_format, mutations)), proto.RESOLVER,
              BDOS, BIOS, PLATFORM/'disk.mac', PLATFORM/'recordio.inc', CATALOG,
              *sorted(proto.DATA.glob('*.mac')),
              integrity.SOURCE/'stateful.mac', integrity.COMMON, integrity.DATA/'results.json',
@@ -329,7 +385,8 @@ def main():
                           gateway_template_sha256=digest(layout.common),
                           gateway_sha256=digest(template[0][0x2800-RECORD:0x2800-RECORD+len(layout.common)]),
                           stock_bdos_sha256=digest((args.workspace/'build/bdos/bdos.bin').read_bytes()),
-                          private_bdos_sha256=digest(template[0][0x6000-RECORD:0x6000-RECORD+3447]),
+                          control_bdos_sha256=private_hash(control), private_bdos_sha256=private_hash(template),
+                          control_stack=STOCK_STACK, banked_stack=BANKED_STACK,
                           ceiling=f'{ORIGIN:04X}', free_common=65536-ORIGIN-len(layout.common),
                           maximum_records=MAXREC, filesystem=boot.CCS,
                           sizes=template[2], runs=runs), indent=2))
