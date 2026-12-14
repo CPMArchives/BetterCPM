@@ -63,8 +63,7 @@ def screen(path):
     return '\n'.join(rows).strip()
 
 
-# Every post-run result must include a new command echo, its own witness
-# and a returned prompt. A stale/cached screen cannot satisfy a later case.
+# Each command must have its own echo, witnesses and return to the prompt.
 STEPS=[('', ['A0>']), ('B:STATE',['STATE D=00 U=00 TOP=E101']),
        ('B:ERET',['FULL-TPA RET ENTERED']), ('B:EJUMP',['FULL-TPA JUMP ENTERED']),
        ('B:EFN0',['FULL-TPA FN0 ENTERED']), ('B:OVER',[]),
@@ -76,6 +75,14 @@ STEPS=[('', ['A0>']), ('B:STATE',['STATE D=00 U=00 TOP=E101']),
        ('B:RSXTEST',['function 198 unsupported']), ('B:STATE',['STATE D=00 U=00 TOP=E101'])]
 
 
+def after_echo(rows, echo):
+    """Select only the latest invocation, even when an earlier one is still visible."""
+    for i in range(len(rows)-1,-1,-1):
+        if rows[i]==echo:
+            return rows[i+1:]
+    raise ValueError(f'missing command echo: {echo}')
+
+
 def audit_captures(work,report):
     # Older captures predate the spaced prompt and qualified execution
     # drive. B:STATE now queries B during execution and returns to A0.
@@ -84,25 +91,31 @@ def audit_captures(work,report):
     state = 'STATE D=01' if current else 'STATE D=00'
     for i,(command,witnesses) in enumerate(STEPS):
         witnesses = [w.replace('STATE D=00', state) for w in witnesses]
+        if current and command=='B:OVER':
+            witnesses=['FILE WILL NOT FIT']
         text=screen(work/f'trs80-text-{i}.bin')
         (work/f'screen-{i:02}.txt').write_text(text+'\n')
-        window=text
+        rows=text.splitlines()
         if command:
             echo=prompt+command
-            if echo not in text:raise ValueError(f'missing command echo: {command}')
-            window=text.rsplit(echo,1)[1]
-        returned=window.rstrip().endswith('A0>')
+            rows=after_echo(rows,echo)
+        returned=rows[-1:] == ['A0>']
         source='same capture'
-        if not returned and command in ('RSX LOAD B:HELLO','RSX UNLOAD HELLO'):
-            # A capture can land during floppy I/O. The following fresh service probe
-            # must then prove the return, the state transition and its own return.
-            next_command,next_witnesses=STEPS[i+1]
-            following=screen(work/f'trs80-text-{i+1}.bin')
-            after=following.rpartition(prompt+command)
-            later=after[2].partition(prompt+next_command)
-            returned=bool(after[1] and later[1] and all(w in later[2] for w in next_witnesses)
-                          and later[2].rstrip().endswith('A0>'))
-            source='next command echo and service result'
+        # Full-size loads and RSX changes can still be returning during
+        # floppy I/O. Bound each response by two exact command rows. The
+        # subsequent command must independently pass its own checks.
+        if not returned and (command in ('RSX LOAD B:HELLO','RSX UNLOAD HELLO')
+                             or current and command in ('B:ERET','B:EJUMP','B:EFN0','B:OVER')):
+            following=screen(work/f'trs80-text-{i+1}.bin').splitlines()
+            next_echo=prompt+STEPS[i+1][0]
+            tail=after_echo(following,echo)
+            if next_echo in tail:
+                complete=tail[:tail.index(next_echo)]
+                if complete[:len(rows)]==rows and not any(r.startswith('A0>') for r in complete):
+                    rows=complete
+                    returned=True
+                    source='next capture through following command echo'
+        window='\n'.join(rows)
         ok=returned and all(w in window for w in witnesses)
         if command=='B:OVER':
             ok=ok and 'OVERSIZE PROGRAM ENTERED' not in window
