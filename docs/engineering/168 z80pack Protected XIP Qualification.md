@@ -79,6 +79,11 @@ It records the image identity and results in
 `rom/rom-xip-qualification.json`. The independently generated build manifest
 continues to avoid claiming qualification before this test runs.
 
+The [1.x storage campaign](CPMSIM-ROM-COVERAGE-1.x.md#protected-guest-storage)
+adds guarded guest file creation, random writes, warm and cold readback,
+full and read-only media checks and explicit drive reset. Its whole-image
+comparisons and stack checks must pass before the driver publishes the report.
+
 The same build also passes the ordinary z80pack disk-boot regression, including
 file creation/readback, cpmtools interoperability, RSX load/unload and the 53 KiB
 TPA gate.

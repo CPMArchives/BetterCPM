@@ -3,8 +3,9 @@
 **Audit of `c9431da8` on 14 December 2026.** The integrated execute-in-place
 (XIP) tests passed. The audit found that a different HEX file could receive
 the same success report. The [identity correction](#identity-correction)
-in `05f602a9` closes that gap. Live disk writes, CONFIG saves and CP/M 2.2
-conformance under protection still need separate evidence.
+in `05f602a9` closes that gap. [Protected guest storage](#protected-guest-storage)
+passed on three development disk sets at `ce7d4719`. Guest CONFIG saves,
+capacity and recovery checks and CP/M 2.2 accounting remain open.
 
 [Architecture 27 §§7–10](../architecture/27%20ROM%20and%20RAM%20Ownership.txt)
 defines the ownership, reset, immutability and capacity requirements.
@@ -38,7 +39,7 @@ Each profile checks five maps, including TEST loaded across WARM, TEST
 removed and RCP removed. The RAM comparisons boot the paired development
 disks. They do not exercise the published flat-RAM distribution.
 
-## What the integrated run establishes
+## Coverage at the original audit revision
 
 | Area | Evidence at this revision | Limit of the result |
 | --- | --- | --- |
@@ -109,24 +110,82 @@ run, replacing the source HEX after the first boot profile let the remaining
 guests finish on the original snapshot. Final verification refused to
 publish a receipt.
 
+## Protected guest storage
+
+At `ce7d4719` the [XIP driver](../../tools/test_z80pack_rom_xip.py) runs
+the [storage test](../../tools/test_z80pack_rom_storage.py) with the same
+verified HEX bytes and guarded cpmsim as the boot and STAT checks. All
+28 sessions passed on the original audit media. The
+[storage record](evidence/2026-12-14-cpmsim-rom/guest-storage.json) retains
+the report hashes, input identities, guest results, stack reserves and
+changed raw 128-byte record indices. Both 692 KiB runs produced identical
+workload results on B. Their A disk hashes are recorded separately.
+
+| Development disk | Physical sector | Sessions | Raw B records overwritten individually |
+| --- | ---: | ---: | --- |
+| Focused CCS 332 KiB | 256 bytes | 8 | 238, 239 |
+| Focused Dictaphone 692 KiB | 512 bytes | 10 | 296, 297, 298, 299 |
+| Full Dictaphone 692 KiB | 512 bytes | 10 | 296, 297, 298, 299 |
+
+Each session starts a new emulator, checks the DF00h protection banner
+and requires a clean exit. The [guest probe](../../tests/fixtures/conformance/rom-file-io.mac)
+runs from C and uses BDOS on B. The host compares the entire B image
+with an independent expectation after exit. A, the prepared C and D must
+remain byte-identical throughout the campaign.
+
+- **Sequential writes.** The guest creates PROBE.DAT, writes 19 distinct
+  records across two allocation blocks, closes it, then reopens it after
+  WARM and checks all 2,432 bytes and EOF. The host constructs the expected
+  image with cpmtools, preserving the erased allocation tail and GUARD.DAT.
+- **Random writes.** Each new boot verifies the previous state before
+  Function 34 updates one 128-byte record. After close and WARM the guest
+  checks the whole file again. Only the targeted record changes. A final
+  cold boot and independent host extraction confirm the saved contents.
+- **Refusals.** A random write to a read-only file reports `File R/O`.
+  With every allocation block occupied, the first sequential write to an
+  existing empty file returns 02h. Both images stay unchanged.
+- **Media replacement.** The [media witness](../../tests/fixtures/conformance/media-change-probe.mac)
+  uses A:STAT.COM as its directory lookup anchor. While the guest waits
+  for input, the host replaces the private B image in place. The guest
+  finds the replacement file and observes write protection. An attempted
+  create reports `Disk R/O`. A separate run uses Function 37 to reset B,
+  then creates and closes CREATED.TXT. Only its empty directory entry
+  changes. These comparisons use the replacement as their baseline.
+
+Minimum free stack space was 42 bytes for the loader, 12 for the system
+and **8 for BDOS**. The BDOS reserve meets the existing threshold exactly.
+In separate negative checks on the 332 KiB fixture, changing a sibling
+byte at offset 30,592 or changing A after guest exit caused the host
+comparison to fail.
+
+This covers the tested warm-boot persistence path and selected record
+preservation and media-change cases under the [storage contract](Storage-Correctness.md).
+It leaves other surfaces, physical removal, power loss, write-back caches
+and injected controller errors outside the evidence. Future ports must
+recheck geometry, media-change policy and stack limits on their own builds.
+
+The integrated driver writes the measurements under `guest_storage` in
+`rom/rom-xip-qualification.json`. To rerun just the guest storage cases,
+use the same image and qualification simulator with Expect, cpmtools and
+the cross assembler at `~/bin/z80asm`.
+
+```sh
+python3 -B tools/test_z80pack_rom_storage.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
 ## Recommended protected test sequence
 
-1. **Guest file round trip.** Adapt the [disk boot test](../../tools/test_z80pack_boot.py)
-   to the guarded session. Use a disposable data disk. Create and close a
-   file spanning a physical sector, reopen and compare it after WARM, then
-   verify its contents and adjacent records from the host. Exercise random
-   overwrite, read-only refusal, full media and media reset with separate
-   fixtures. Check that A stays unchanged.
-2. **CONFIG and reset.** Change owner settings through CONFIG F on a private
+1. **CONFIG and reset.** Change owner settings through CONFIG F on a private
    A disk. Check that WARM retains the active layout and that the next
    protected cold boot adopts the saved layout. Inspect the saved records,
    unrelated disk bytes, invalid settings, write refusal and recovery.
    Exercise Function 181 on a non-boot drive and verify the live DPHs.
-3. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
+2. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
    fixtures with intact boundary markers, with and without TEST. Exercise
    HISTORY preservation and malformed-state recovery, failed CPX and RSX
    changes, then verify the previous profile and service results.
-4. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
+3. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
    invokes the ordinary disk session. The [historical ledger](../releases/SYSTEM-VALIDATION-FINAL-V052-CARDS.tsv)
    has 627 cards including 430 required and 28 profile-required. Reconcile
    applicability for the ROM profile before assigning results. Begin with
