@@ -135,6 +135,8 @@ def qualify(image: Path, simulator: Path):
         if not stat or logical[geometry.reserved_records*128:].count(stat) != 1:
             raise AssertionError(f"{mode} disk does not contain the paired STAT.COM")
         env = dict(os.environ)
+        # Use the cpmrecv built with this simulator, as in the ROM boot probe.
+        env["PATH"] = str(simulator.parent / "srctools") + os.pathsep + env["PATH"]
         env.pop("CPMSIM_ROM_START", None)
         entry = ""
         if mode == "rom":
