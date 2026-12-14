@@ -1036,8 +1036,9 @@ reconciliation gate precede the corresponding implementation program.
   [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
   and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
   Review [monitor, Function 182 and interrupt decisions](docs/engineering/2.0-BANK-SERVICES.md).
-  Measure integrated private stack use and specify banked module
-  admission, service binding, publication and rollback.
+  Review the [banked RSX lifecycle and measurements](docs/engineering/2.0-RSX-LIFECYCLE.md).
+  Resolve guest image identity, private recipe placement and boot policy.
+  Measure integrated private stacks and scratch space.
   Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.

@@ -1,0 +1,431 @@
+{
+  "bank0_metadata_budget": 4096,
+  "bank2_region": [
+    12288,
+    24576
+  ],
+  "model_sha256": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
+  "modules": {
+    "ADM3A": {
+      "bank2_bytes": 1024,
+      "exports": [
+        "MCON",
+        "TCAP"
+      ],
+      "hooks": [],
+      "input_bytes": 1320,
+      "input_sha256": "cdf0147ef93cec369288655665ef409877d52efbe9b086ab6737032aaab9c0ac",
+      "live": 0,
+      "logical_bytes": 1066,
+      "payload": 752,
+      "recipe": 314,
+      "records": 9,
+      "static": 115,
+      "workspace_targets": 0
+    },
+    "ANSI": {
+      "bank2_bytes": 1536,
+      "exports": [
+        "MCON",
+        "TCAP"
+      ],
+      "hooks": [],
+      "input_bytes": 2073,
+      "input_sha256": "1ac1c8686f33c3db4f44292349a8cc95904d62e092d2ecd320626325efb3aa4f",
+      "live": 0,
+      "logical_bytes": 2035,
+      "payload": 1505,
+      "recipe": 530,
+      "records": 16,
+      "static": 223,
+      "workspace_targets": 0
+    },
+    "ANSISCRN": {
+      "bank2_bytes": 1536,
+      "exports": [
+        "SCRN"
+      ],
+      "hooks": [],
+      "input_bytes": 1921,
+      "input_sha256": "08a9df936743a51a5d610ea9e85a04b5e4176d373671ea93b636dd5e8a1a4eb5",
+      "live": 0,
+      "logical_bytes": 1903,
+      "payload": 1365,
+      "recipe": 538,
+      "records": 15,
+      "static": 232,
+      "workspace_targets": 0
+    },
+    "BATCHIO": {
+      "bank2_bytes": 512,
+      "exports": [],
+      "hooks": [
+        10
+      ],
+      "input_bytes": 1049,
+      "input_sha256": "19995d85e28995bf78351456064f198e4dc623c9139e132a4e86e60d14d5c506",
+      "live": 0,
+      "logical_bytes": 672,
+      "payload": 502,
+      "recipe": 170,
+      "records": 6,
+      "static": 52,
+      "workspace_targets": 0
+    },
+    "ECHO": {
+      "bank2_bytes": 256,
+      "exports": [],
+      "hooks": [
+        199
+      ],
+      "input_bytes": 601,
+      "input_sha256": "5b695c48ae0b8806577834c7640ee62f944abc3dd7b1cbe68e945f2a8293149d",
+      "live": 0,
+      "logical_bytes": 126,
+      "payload": 54,
+      "recipe": 72,
+      "records": 1,
+      "static": 3,
+      "workspace_targets": 0
+    },
+    "FDF": {
+      "bank2_bytes": 768,
+      "exports": [],
+      "hooks": [
+        183
+      ],
+      "input_bytes": 1242,
+      "input_sha256": "22bb0e002152f2a19512b314924a61bfe4729aaa1683287243f4ebf2e0872eae",
+      "live": 0,
+      "logical_bytes": 861,
+      "payload": 695,
+      "recipe": 166,
+      "records": 7,
+      "static": 50,
+      "workspace_targets": 1
+    },
+    "HELLO": {
+      "bank2_bytes": 1024,
+      "exports": [],
+      "hooks": [
+        198
+      ],
+      "input_bytes": 602,
+      "input_sha256": "25e685c6b27d121f1cc46f5f92d2187dfa93f9f7f2f8c16849ffdac053fdbed9",
+      "live": 0,
+      "logical_bytes": 127,
+      "payload": 55,
+      "recipe": 72,
+      "records": 1,
+      "static": 3,
+      "workspace_targets": 0
+    },
+    "NDR": {
+      "bank2_bytes": 512,
+      "exports": [
+        "NDR "
+      ],
+      "hooks": [],
+      "input_bytes": 1034,
+      "input_sha256": "108f682f22e7fd1b93336bb76c07bda05b5449a77d6833aa2988d63ccfabc665",
+      "live": 0,
+      "logical_bytes": 564,
+      "payload": 478,
+      "recipe": 86,
+      "records": 5,
+      "static": 6,
+      "workspace_targets": 0
+    },
+    "P2DOS": {
+      "bank2_bytes": 256,
+      "exports": [],
+      "hooks": [
+        200,
+        201
+      ],
+      "input_bytes": 688,
+      "input_sha256": "6fc0b4f9dca4ece8e7bf1f0cb4c0d21e8c12d7143ab2e581533b703ac1af44d5",
+      "live": 0,
+      "logical_bytes": 232,
+      "payload": 140,
+      "recipe": 92,
+      "records": 2,
+      "static": 12,
+      "workspace_targets": 0
+    },
+    "STATEFUL": {
+      "bank2_bytes": 256,
+      "exports": [
+        "STAT"
+      ],
+      "hooks": [],
+      "input_bytes": 698,
+      "input_sha256": "156e8fd71d21ac0963872ba23c4b4583058b9187d35f1512535e4651be3ac878",
+      "live": 1,
+      "logical_bytes": 248,
+      "payload": 138,
+      "recipe": 110,
+      "records": 2,
+      "static": 17,
+      "workspace_targets": 0
+    },
+    "TEST": {
+      "bank2_bytes": 256,
+      "exports": [
+        "TEST"
+      ],
+      "hooks": [],
+      "input_bytes": 573,
+      "input_sha256": "42ffce1e312fbc73425f5661f06d5f924a7f34b8331044fb98931e397d7f01de",
+      "live": 0,
+      "logical_bytes": 95,
+      "payload": 17,
+      "recipe": 78,
+      "records": 1,
+      "static": 2,
+      "workspace_targets": 0
+    },
+    "VT52": {
+      "bank2_bytes": 1024,
+      "exports": [
+        "MCON",
+        "TCAP"
+      ],
+      "hooks": [],
+      "input_bytes": 1315,
+      "input_sha256": "559a153bb34a4e4c4d9935d1442f85d015a76807dfb4175fd4794788f40d41f0",
+      "live": 0,
+      "logical_bytes": 1051,
+      "payload": 747,
+      "recipe": 304,
+      "records": 9,
+      "static": 110,
+      "workspace_targets": 0
+    },
+    "ZPRTC": {
+      "bank2_bytes": 512,
+      "exports": [
+        "TIME"
+      ],
+      "hooks": [],
+      "input_bytes": 827,
+      "input_sha256": "c6cacdd826fcb14b53e8bf3c91fb5be233cab289f0ff0355f6bbc1ff60bca420",
+      "live": 0,
+      "logical_bytes": 393,
+      "payload": 271,
+      "recipe": 122,
+      "records": 4,
+      "static": 24,
+      "workspace_targets": 0
+    }
+  },
+  "profile": "cpmsim-fullram",
+  "rejected": {
+    "allocation": "allocation",
+    "bank 0 pressure": "bank 0 full",
+    "binding": "binding",
+    "caps": "incompatible",
+    "changed static": "damaged static",
+    "corrupt directory": "damaged directory",
+    "count": "length",
+    "crc": "crc",
+    "cycle": "cycle",
+    "detached monitor": "absent",
+    "different state image": "state mismatch",
+    "duplicate export": "duplicate",
+    "duplicate monitor": "service conflict",
+    "end word": "fixup overlap or range",
+    "entry": "entry",
+    "export range": "export bounds",
+    "extent overflow": "damaged map",
+    "fifth provider": "provider limit",
+    "foreign live": "foreign pointer",
+    "fragmentation": "no contiguous extent",
+    "hot cold-only": "cold only",
+    "implicit update": "explicit replacement required",
+    "inside call": "busy",
+    "legacy checked": "format",
+    "live overlap": "fixup overlap or range",
+    "lost required hook": "required contract",
+    "major": "incompatible",
+    "minor": "incompatible",
+    "missing": "missing dependency",
+    "move aborted": "prepublication failure",
+    "needed provider": "missing dependency",
+    "no required": "required missing",
+    "numeric conflict": "numeric conflict",
+    "old grant": "revoked",
+    "order": "order",
+    "policy": "flags",
+    "prepare": "prepare failed",
+    "publish": "prepublication failure",
+    "remove cold-only": "cold only",
+    "required uses default": "missing dependency",
+    "reserved": "flags",
+    "route": "route",
+    "split personality": "terminal pairing",
+    "stack": "capacity",
+    "static outside": "static target",
+    "truncated": "length",
+    "unload required": "required or absent",
+    "warm grant": "revoked",
+    "wrong backend": "monitor platform",
+    "wrong required": "manifest mismatch"
+  },
+  "scenarios": {
+    "cold": {
+      "bank0_directory": 108,
+      "bank0_peak": 804,
+      "bank0_recipes": 696,
+      "bank2_bytes": 2304,
+      "bank2_peak": 2304,
+      "bases": {
+        "ANSI": "3300",
+        "FDF": "3000"
+      },
+      "prepare_order": [
+        "ANSI",
+        "FDF"
+      ],
+      "services": 2
+    },
+    "dependency": {
+      "bank0_directory": 104,
+      "bank0_peak": 278,
+      "bank0_recipes": 158,
+      "bank2_bytes": 512,
+      "bank2_peak": 512,
+      "bases": {
+        "ECHO": "3000",
+        "TEST": "3100"
+      },
+      "prepare_order": [
+        "TEST",
+        "ECHO"
+      ],
+      "services": 1
+    },
+    "detach": {
+      "bank0_directory": 132,
+      "bank0_peak": 940,
+      "bank0_recipes": 316,
+      "bank2_bytes": 1280,
+      "bank2_peak": 2304,
+      "bases": {
+        "ECHO": "3900",
+        "FDF": "3000",
+        "TEST": "3A00"
+      },
+      "prepare_order": [
+        "ECHO",
+        "FDF",
+        "TEST"
+      ],
+      "services": 1
+    },
+    "fallback": {
+      "bank0_directory": 52,
+      "bank0_peak": 218,
+      "bank0_recipes": 166,
+      "bank2_bytes": 768,
+      "bank2_peak": 768,
+      "bases": {
+        "FDF": "3000"
+      },
+      "defaults_rejected": "crc",
+      "prepare_order": [
+        "FDF"
+      ],
+      "services": 0
+    },
+    "optional": {
+      "bank0_directory": 188,
+      "bank0_peak": 1142,
+      "bank0_recipes": 846,
+      "bank2_bytes": 2816,
+      "bank2_peak": 2816,
+      "bases": {
+        "ANSI": "3300",
+        "ECHO": "3900",
+        "FDF": "3000",
+        "TEST": "3A00"
+      },
+      "prepare_order": [
+        "ANSI",
+        "ECHO",
+        "FDF",
+        "TEST"
+      ],
+      "services": 3
+    },
+    "replace": {
+      "bank0_directory": 188,
+      "bank0_peak": 1526,
+      "bank0_recipes": 620,
+      "bank2_bytes": 2304,
+      "bank2_peak": 3840,
+      "bases": {
+        "ECHO": "3900",
+        "FDF": "3000",
+        "TEST": "3A00",
+        "VT52": "3B00"
+      },
+      "prepare_order": [
+        "ECHO",
+        "FDF",
+        "TEST",
+        "VT52"
+      ],
+      "services": 3
+    },
+    "state_initial": {
+      "bank0_directory": 60,
+      "bank0_peak": 186,
+      "bank0_recipes": 110,
+      "bank2_bytes": 256,
+      "bank2_peak": 256,
+      "bases": {
+        "STATEFUL": "3000"
+      },
+      "prepare_order": [
+        "STATEFUL"
+      ],
+      "services": 1
+    },
+    "state_move": {
+      "bank0_directory": 60,
+      "bank0_peak": 340,
+      "bank0_recipes": 110,
+      "bank2_bytes": 256,
+      "bank2_peak": 512,
+      "bases": {
+        "STATEFUL": "3100"
+      },
+      "prepare_order": [
+        "STATEFUL"
+      ],
+      "services": 1
+    },
+    "warm": {
+      "bank0_directory": 188,
+      "bank0_peak": 996,
+      "bank0_recipes": 620,
+      "bank2_bytes": 2304,
+      "bank2_peak": 2304,
+      "bases": {
+        "ECHO": "3900",
+        "FDF": "3000",
+        "TEST": "3A00",
+        "VT52": "3B00"
+      },
+      "prepare_order": [
+        "ECHO",
+        "FDF",
+        "TEST",
+        "VT52"
+      ],
+      "services": 3
+    }
+  },
+  "source_revision": "a0cca10d9681474ef542009f1b3505be620f3b49"
+}
