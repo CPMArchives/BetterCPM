@@ -1037,7 +1037,9 @@ reconciliation gate precede the corresponding implementation program.
   and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
   Review [monitor, Function 182 and interrupt decisions](docs/engineering/2.0-BANK-SERVICES.md).
   Review the [banked RSX lifecycle and measurements](docs/engineering/2.0-RSX-LIFECYCLE.md).
-  Resolve guest image identity, private recipe placement and boot policy.
+  Generalize the [banked NDR integrity check](docs/engineering/2.0-BANKED-NDR.md)
+  to modules with interleaved state. Resolve guest image identity, private
+  recipe placement and boot policy.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.

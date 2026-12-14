@@ -1,0 +1,429 @@
+; User, OS dispatch and bank 2 setup for the isolated NDR study.
+        ASEG
+        ORG 0
+        JP SETUP
+        DS 0100H-$
+USER:   LD SP,07000H
+        LD IX,01234H
+        LD IY,05678H
+        LD A,05AH
+        LD (GATE-1),A
+        LD (CEILING),A
+        CALL S0
+        CP 255
+        JP NZ,FAIL
+        LD A,3-ABI
+        LD (CN_REQUEST+8),A
+        CALL CN_LOOK
+        CP 2
+        JP NZ,FAIL
+        LD A,ABI
+        LD (CN_REQUEST+8),A
+        CALL CN_LOOK
+        JP NZ,FAIL
+        LD DE,S0
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+
+        ; Stage an entire table whose middle crosses the MMU split.
+        LD HL,DATASET
+        LD DE,SPLIT-159
+        LD BC,320
+        LDIR
+        LD HL,SPLIT-159
+        LD A,3
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        CALL CN_PROMPT
+
+        ; Keep 32 simultaneous service results across subsequent calls.
+        LD A,0
+        LD HL,NAMES
+REPEATNAME:
+        LD (INDEXNO),A
+        LD (DEST),HL
+        LD E,A
+        LD D,1
+        LD A,1
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        LD DE,(DEST)
+        IF ABI EQ 2
+        PUSH HL
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        POP HL
+        ENDIF
+        LD A,(INDEXNO)
+        LD C,A
+        LD B,0
+        EX DE,HL
+        PUSH HL
+        LD HL,PTRS
+        ADD HL,BC
+        ADD HL,BC
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        POP HL
+        LD DE,8
+        ADD HL,DE
+        INC A
+        CP 32
+        JR NZ,REPEATNAME
+
+        LD HL,LOWER
+        LD B,8
+        XOR A
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        LD HL,011FH
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,LOWER
+        LD B,9
+        XOR A
+        CALL BAD
+        LD B,0
+        XOR A
+        CALL BAD
+        LD HL,GATE-4
+        LD B,8
+        XOR A
+        CALL BAD
+        LD DE,0
+        LD A,1
+        CALL BAD
+        LD DE,0120H
+        LD A,1
+        CALL BAD
+        LD DE,0200H
+        LD HL,SPLIT-4
+        LD A,1
+        CALL BAD
+        LD A,5
+        CALL BAD
+        LD A,4
+        CALL BAD
+        IF ABI EQ 2
+        LD DE,0101H
+        LD HL,GATE-7
+        LD A,1
+        CALL BAD
+        LD HL,SPLIT-4
+        LD DE,0101H
+        LD A,1
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        LD DE,DATASET+10
+        LD BC,8
+        CALL VERIFY
+        ENDIF
+
+        ; Late invalid spans must fail before changing any caller bytes.
+        LD A,055H
+        LD (GATE-319),A
+        LD HL,GATE-319
+        LD A,2
+        CALL BAD
+        LD A,(GATE-319)
+        CP 055H
+        JP NZ,FAIL
+        LD HL,0FF80H
+        LD A,3
+        CALL BAD
+        LD HL,GATE-319
+        LD A,3
+        CALL BAD
+        ; A simulated failure on the final chunk must leave the live table intact.
+        LD HL,05000H
+        LD DE,05001H
+        LD BC,319
+        LD (HL),0
+        LDIR
+        LD HL,05000H
+        LD A,3
+        CALL BAD
+        LD HL,SPLIT-71
+        LD A,2
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        LD HL,SPLIT-71
+        LD DE,DATASET
+        LD BC,320
+        CALL VERIFY
+        CALL CHECKALL
+        ; Confirm behavior after legitimate replacement of the entire table.
+        LD A,'X'
+        LD (DATASET),A
+        LD HL,DATASET
+        LD A,3
+        CALL CN_CALL
+        OR A
+        JP NZ,FAIL
+        IF ABI EQ 1
+        CALL CHECKALL
+        ELSE
+        LD A,(NAMES)
+        CP 'D'
+        JP NZ,FAIL
+        ENDIF
+        CALL CN_PROMPT
+        LD C,177
+        CALL 5
+        LD A,1
+        CALL CN_CALL
+        CP 255
+        JP NZ,FAIL
+        LD A,(GATE-1)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(CEILING)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        JP CHECKCODE
+BAD:    CALL CN_CALL
+        CP 255
+        JP NZ,FAIL
+        RET
+CHECKALL:
+        LD HL,PTRS
+        LD DE,DATASET
+        LD B,32
+CHECKONE:
+        PUSH BC
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        PUSH HL
+        LD H,B
+        LD L,C
+        LD BC,8
+        CALL VERIFY
+        INC DE
+        INC DE
+        POP HL
+        POP BC
+        DJNZ CHECKONE
+        RET
+VERIFY: LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,VERIFY
+        RET
+INDEXNO: DB 0
+DEST:   DW 0
+LOWER:  DB 'dir00031'
+PTRS:   DS 64
+NAMES:  DS 256
+        INCLUDE client.inc
+        INCLUDE prompt.inc
+DATASET: DS 320
+USEREND:
+        DS OSDISP-$
+        PUSH AF
+        LD A,(VECTOR)
+        CP 128
+        JR Z,SERVICE
+        CP 255
+        JP NZ,FAIL
+        POP AF
+        LD A,C
+        CP 182
+        JR Z,LOOKUP
+        CP 177
+        JR Z,REVOKE
+        CP 2
+        JR Z,OUTPUT
+        CP 25
+        JR Z,ZERO
+        CP 32
+        JP NZ,FAIL
+ZERO:   XOR A
+        RET
+OUTPUT: LD A,E
+        OUT (1),A
+        ; Clobber the transfer window on every simulated BDOS output call.
+        LD HL,WINDOW
+        LD B,128
+CLOBBER:
+        LD (HL),0A7H
+        INC HL
+        DJNZ CLOBBER
+        RET
+REVOKE: XOR A
+        LD (GRANT),A
+        RET
+SERVICE:
+        LD A,(GRANT)
+        OR A
+        JR Z,DENY
+        POP AF
+        JP NDRCALL
+DENY:   POP AF
+        LD A,255
+        LD HL,0
+        RET
+LOOKUP: PUSH DE
+        EX DE,HL
+        LD C,20
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD DE,WINDOW
+        CALL RR_ENTRY
+        POP DE
+        PUSH DE
+        PUSH AF
+        PUSH HL
+        EX DE,HL
+        LD C,20
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP HL
+        POP AF
+        POP DE
+        OR A
+        RET NZ
+        LD A,1
+        LD (GRANT),A
+        XOR A
+        RET
+; This source address is used only by the deliberately failing request.
+GET:
+        LD A,H
+        CP 051H
+        JP NZ,REALGET
+        LD A,L
+        OR A
+        JP NZ,REALGET
+        LD A,255
+        RET
+GRANT:  DB 0
+PROV:   DW 5,PROV+8
+        DB 1,0
+        DW 8
+        DB 'NDR ',ABI,0
+        DW S0-PROV,0
+        DS 01500H-$
+        INCLUDE adapter.mac
+        DS DOLEAF-$
+        INCLUDE leaf.mac
+        DS 0C100H-$
+SETUP:  DI
+        LD SP,07400H
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD HL,PROV
+        LD (03884H),HL
+        LD HL,0
+        LD DE,0C800H
+        LD BC,USEREND
+        LDIR
+        LD HL,DOLEAF
+        LD DE,0D800H
+        LD BC,WORKEND-DOLEAF
+        LDIR
+        LD A,2
+        OUT (21),A
+        LD HL,0D800H
+        LD DE,DOLEAF
+        LD BC,WORKEND-DOLEAF
+        LDIR
+        LD HL,0E000H
+        LD DE,NR_BASE
+        LD BC,NR_SIZE
+        LDIR
+        LD HL,0F000H
+        LD DE,PROVBASE
+        LD BC,PROVSIZE
+        LDIR
+        IF ABI EQ 1
+        CALL PROJECT
+        ENDIF
+        LD A,1
+        OUT (21),A
+        LD HL,0C800H
+        LD DE,0
+        LD BC,USEREND
+        LDIR
+        LD A,0C3H
+        LD (5),A
+        LD HL,GATE
+        LD (6),HL
+        JP USER
+; Test-only final inspection after abandoning the application stack.
+CHECKCODE:
+        LD SP,0F800H
+        LD A,2
+        OUT (21),A
+        LD HL,NR_BASE
+        LD DE,0E000H
+        LD BC,NR_TABLE-NR_BASE
+COMPARECODE:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,COMPARECODE
+        LD A,(HL)
+        CP 'X'
+        JP NZ,FAIL
+        LD A,(NR_TABLE+319)
+        CP 31
+        JP NZ,FAIL
+        LD A,'K'
+        OUT (1),A
+        JP STOP
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
