@@ -1,0 +1,282 @@
+# cpmsim protected ROM coverage on 1.x
+
+**Audit of `c9431da8` on 14 December 2026.** The integrated execute-in-place
+(XIP) tests passed. The audit found that a different HEX file could receive
+the same success report. The [identity correction](#identity-correction)
+in `05f602a9` closes that gap. [Protected guest storage](#protected-guest-storage)
+passed on three development disk sets at `ce7d4719`. [Protected CONFIG and reset](#protected-config-and-reset)
+passed on the rebuilt disks at `86100204`. Exact capacity, runtime recovery
+and CP/M 2.2 accounting remain open.
+
+[Architecture 27 §§7–10](../architecture/27%20ROM%20and%20RAM%20Ownership.txt)
+defines the ownership, reset, immutability and capacity requirements.
+The [implementation contracts](../releases/1.0-IMPLEMENTATION-CONTRACTS.md)
+distinguish focused XIP checks from release evidence. The [original assessment](CPMSIM-ROM-QUALIFICATION-ASSESSMENT.md#remaining-integration-and-acceptance-work)
+supplies the broader checklist. Its E300h estimate preceded the measured
+DF00h layout. [Specification 168](168%20z80pack%20Protected%20XIP%20Qualification.md)
+records the earlier implementation closure.
+
+This audit covers paired development media. The [released 1.3 cpmsim
+configuration](../platform/SUPPORT-1.3.md) uses flat RAM. Its 57,344-byte
+default COM limit and its release evidence remain unchanged. The
+[roadmap](../releases/1.0-ROADMAP.md) assigns no new release scope here.
+
+## Results on clean builds
+
+A newly reconstructed qualification simulator ran the integrated driver on
+three disk sets. Each uses private copies. The [audit record](evidence/2026-12-14-cpmsim-rom/coverage.json)
+identifies the simulator, inputs, measurements and negative control. All
+four runs printed the same [driver output](evidence/2026-12-14-cpmsim-rom/driver-output.txt).
+
+| Build | Protected boot profiles | Protected STAT maps | RAM comparison maps | Independent HEX check |
+| --- | ---: | ---: | ---: | --- |
+| CCS 332 KiB, focused | 3 | 15 | 15 | Match |
+| Dictaphone 692 KiB, focused | 3 | 15 | 15 | Match |
+| Dictaphone 692 KiB, development | 3 | 15 | 15 | Match |
+
+The two Dictaphone builds use the same ROM with different disk contents.
+The counts represent executions across three builds and two geometries.
+Each profile checks five maps, including TEST loaded across WARM, TEST
+removed and RCP removed. The RAM comparisons boot the paired development
+disks. They do not exercise the published flat-RAM distribution.
+
+## Coverage at the original audit revision
+
+| Area | Evidence at this revision | Limit of the result |
+| --- | --- | --- |
+| Placement and initialization | [Builder](../../tools/build_z80pack_image.py) runs the inventory, RAM map, template, cold initializer, packing, reference and relocation checks. All 26 cpmsim owners and 16 DPH pointer fields are checked. The template is 2,428 bytes. The ROM has 448 spare bytes. | Disk pointers in the initialized template are checked statically. Compare live pointers after disk changes and recovery. |
+| Locked ROM | [Guard probes](../../tools/test_cpmsim_rom_guard.py) reject CPU and DMA writes at E000h, guest unlock and boundary changes. Reset reinstates protection. An unguarded control permits the same CPU write. The integrated boot starts at FE1Eh with DF00h–FFFFh protected. | The standalone probe named `execute-in-place` starts at D600h, below DF00h. The integrated cold entry supplies the protected execution evidence. Probe the first protected byte and the last writable byte separately. |
+| Boot, command return and extensions | [Boot test](../../tools/test_z80pack_rom_boot.py) exercises DIR, HELLO, CPX shadowing, reconstruction across WARM, unload and transient fallback on the default profile. ECHO unload restores 53 KiB. TEST returns 5253h via Function 182 before and after WARM on all profiles. The [XIP driver](../../tools/test_z80pack_rom_xip.py) checks 19 overlay artifacts and 863 relocated references. | Successful transactions leave failure rollback, stateful reconstruction and malformed inputs untested here. |
+| Stacks and workspace | Loader, system and BDOS retain 42, 12 and 10 bytes respectively in all nine boot runs. The [workspace test](../../tools/test_rom_workspace_lifetimes.py) checks two 512-byte halves, relocation targets and source invariants for three uses including the 943-byte CONFIG overlay. | Stack figures apply to the boot workload. [Help and version queries](Utility%20Version%20Qualification.md) previously left 10 system bytes. The workspace checks do not execute every overlap or I/O failure path. |
+| PDS and capacity | [Map checks](../../tools/test_cpmsim_stat_maps.py) verify owner ranges, costs and restoration. The minimum, default and maximum owner configurations report 54,400, 54,272 and 53,376 COM bytes. STAT MEM leaves the A image unchanged. | A reported limit does not prove an exact-size load, entry and return or rejection one record beyond it. The default meets the 53 KiB target. Optional allocations reduce the limit. |
+| Disk and CONFIG | Protected runs read directories, transients and modules. The boot test reproduces the 110 CONFIG relocation words and selects startup settings by writing two BCST records **on the host** before boot. | The guest never performs a CONFIG save in this run. The DMA violation test targets memory. Neither verifies a successful guest file write or persistence. |
+
+## Reproduced gap in image identity
+
+At `c9431da8` the driver hashed `rom-boot.bin` against `rom-boot.json`. Both
+guest runners loaded `rom-boot.hex`. The report omitted the HEX digest and
+simulator identity.
+The audit independently checked record lengths and checksums, contiguous
+coverage of DF00h–FFFFh, equality of all 8,448 bytes with the BIN and the
+FE1Eh start address in the final record. All original files matched.
+
+On a private copy of the focused 332 KiB build, keep the BIN, manifest and
+disks intact. In the HEX data record at FFF0h change the last padding byte
+at FFFFh from FFh to FEh and correct the checksum from 11h to 12h. Leave
+the start record unchanged. Remove the copy's old qualification report and
+rerun the driver. It returned success and wrote a **byte-identical report**.
+The unchanged behavior is expected for unused padding. The unchanged
+identity is the defect.
+
+## Identity correction
+
+The [boot verifier](../../tools/test_z80pack_rom_boot.py) checks the BIN
+hash, DF00h–FFFFh extent and accepted FE1Eh entry, then compares the entire
+HEX file against the [builder’s deterministic encoding](../../tools/build_z80pack_rom_boot.py).
+This requires the exact build output, including record order, checksums,
+line endings and the start record. Both protected guest runners launch
+private copies of the verified bytes.
+
+The XIP driver removes the previous combined receipt before validation.
+It rechecks the simulator and boot inputs before publishing the new report
+by atomic replacement. The report retains `image_sha256` for the BIN and
+adds `hex_sha256`, `entry` and `simulator_sha256`. The original audit record
+above preserves the pre-fix evidence.
+
+Run the [identity regression](../../tools/test_z80pack_rom_identity.py)
+after a successful XIP run using the same image and simulator.
+
+```sh
+python3 -B tools/test_z80pack_rom_identity.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
+At `05f602a9` all three original disk sets passed again, with 45 protected
+maps and 45 RAM comparisons. Removing the three added fields and serializing
+with the original formatting reproduced each prior report hash. The HEX and
+simulator hashes matched the independent audit. The complete new reports
+had these SHA-256 digests.
+
+| Build | Updated XIP report SHA-256 |
+| --- | --- |
+| CCS 332 KiB, focused | `7934d8720bd165dd800aedef180f4efc5cd2be14453fa8f824f8c1227045f7f5` |
+| Dictaphone 692 KiB, focused | `e4ec20d41e6890b68da31efdda9666bcff9d1c469f1e6c199471e10754b0975d` |
+| Dictaphone 692 KiB, development | `a82ebd850dd6a36de81fefbe254033ea46cad64fee08a9fa277af4d788e0f104` |
+
+The integrated, standalone boot and standalone STAT drivers each rejected
+the corrected-checksum padding change, a changed entry with a valid
+checksum, a missing start record and an extra record. Each integrated
+failure removed the seeded success report. In a separate disposable 332 KiB
+run, replacing the source HEX after the first boot profile let the remaining
+guests finish on the original snapshot. Final verification refused to
+publish a receipt.
+
+## Protected guest storage
+
+At `ce7d4719` the [XIP driver](../../tools/test_z80pack_rom_xip.py) runs
+the [storage test](../../tools/test_z80pack_rom_storage.py) with the same
+verified HEX bytes and guarded cpmsim as the boot and STAT checks. All
+28 sessions passed on the original audit media. The
+[storage record](evidence/2026-12-14-cpmsim-rom/guest-storage.json) retains
+the report hashes, input identities, guest results, stack reserves and
+changed raw 128-byte record indices. Both 692 KiB runs produced identical
+workload results on B. Their A disk hashes are recorded separately.
+
+| Development disk | Physical sector | Sessions | Raw B records overwritten individually |
+| --- | ---: | ---: | --- |
+| Focused CCS 332 KiB | 256 bytes | 8 | 238, 239 |
+| Focused Dictaphone 692 KiB | 512 bytes | 10 | 296, 297, 298, 299 |
+| Full Dictaphone 692 KiB | 512 bytes | 10 | 296, 297, 298, 299 |
+
+Each session starts a new emulator, checks the DF00h protection banner
+and requires a clean exit. The [guest probe](../../tests/fixtures/conformance/rom-file-io.mac)
+runs from C and uses BDOS on B. The host compares the entire B image
+with an independent expectation after exit. A, the prepared C and D must
+remain byte-identical throughout the campaign.
+
+- **Sequential writes.** The guest creates PROBE.DAT, writes 19 distinct
+  records across two allocation blocks, closes it, then reopens it after
+  WARM and checks all 2,432 bytes and EOF. The host constructs the expected
+  image with cpmtools, preserving the erased allocation tail and GUARD.DAT.
+- **Random writes.** Each new boot verifies the previous state before
+  Function 34 updates one 128-byte record. After close and WARM the guest
+  checks the whole file again. Only the targeted record changes. A final
+  cold boot and independent host extraction confirm the saved contents.
+- **Refusals.** A random write to a read-only file reports `File R/O`.
+  With every allocation block occupied, the first sequential write to an
+  existing empty file returns 02h. Both images stay unchanged.
+- **Media replacement.** The [media witness](../../tests/fixtures/conformance/media-change-probe.mac)
+  uses A:STAT.COM as its directory lookup anchor. While the guest waits
+  for input, the host replaces the private B image in place. The guest
+  finds the replacement file and observes write protection. An attempted
+  create reports `Disk R/O`. A separate run uses Function 37 to reset B,
+  then creates and closes CREATED.TXT. Only its empty directory entry
+  changes. These comparisons use the replacement as their baseline.
+
+Minimum free stack space was 42 bytes for the loader, 12 for the system
+and **8 for BDOS**. The BDOS reserve meets the existing threshold exactly.
+In separate negative checks on the 332 KiB fixture, changing a sibling
+byte at offset 30,592 or changing A after guest exit caused the host
+comparison to fail.
+
+This covers the tested warm-boot persistence path and selected record
+preservation and media-change cases under the [storage contract](Storage-Correctness.md).
+It leaves other surfaces, physical removal, power loss, write-back caches
+and injected controller errors outside the evidence. Future ports must
+recheck geometry, media-change policy and stack limits on their own builds.
+
+The integrated driver writes the measurements under `guest_storage` in
+`rom/rom-xip-qualification.json`. To rerun just the guest storage cases,
+use the same image and qualification simulator with Expect, cpmtools and
+the cross assembler at `~/bin/z80asm`.
+
+```sh
+python3 -B tools/test_z80pack_rom_storage.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
+## Protected CONFIG and reset
+
+The paired development disks contained CONFIG.COM but omitted PDSCONF.OVL.
+Selecting F on the original focused 332 KiB disk requested the missing file.
+The [builder](../../tools/build_z80pack_image.py) at `257b0bd6` includes the
+matching 2,048-byte overlay on both RAM and ROM development disks. The
+manifest-driven distribution uses a separate path. Each disk retained its
+previous CONFIG.COM records. The ROM BIN and HEX matched the earlier
+builds byte for byte.
+
+The [CONFIG test](../../tools/test_z80pack_rom_config.py) at `86100204`
+passed all 15 protected sessions. The [run record](evidence/2026-12-14-cpmsim-rom/guest-config.json)
+retains image identities, commands, guest messages, changed byte offsets,
+exit status and stack margins. The integrated rerun also passed all 28
+storage sessions, 45 protected and 45 RAM comparison maps and the boot
+identity regressions.
+
+| Development disk | CONFIG sessions | Raw A byte offsets changed by the successful save |
+| --- | ---: | --- |
+| Focused CCS 332 KiB | 5 | 140–141, 1041–1043 |
+| Focused Dictaphone 692 KiB | 5 | 140–141, 273–275 |
+| Full Dictaphone 692 KiB | 5 | 140–141, 273–275 |
+
+Each run starts with private copies. The host places a valid two-record
+BCST with startup command VER on A. CONFIG F selects 384 HISTORY, 128 MCL
+and 512 VAR bytes. The save menu writes the pending cold-boot settings.
+
+- **Write refusal and retry.** With A read-only, CONFIG reported both
+  the failed save and the failed restoration. Reopening F showed the old
+  saved choices and the new pending choices. The entire disk was unchanged.
+  After restoring write permission, a fresh guest saved and verified the
+  new choices on that same disk. Only the checksum and the three choices
+  changed. The host checked every byte against an independent BCST image.
+- **Reset.** Reopening F after success showed the saved choices while the
+  active sizes remained 192, 0 and 0. STAT MEM reported 54,272 COM bytes
+  before and after WARM. The next cold boot executed VER and activated the
+  expanded layout. Its 53,376-byte limit survived WARM.
+- **Invalid settings.** Separate cold boots exercised a bad checksum and
+  an out-of-range HISTORY choice with a valid checksum. Both suppressed
+  VER, reported the fallback, retained defaults across WARM and rejected
+  the record in CONFIG F. Neither repaired the disk silently.
+- **Live disk tables.** The [Function 181 probe](../../tests/fixtures/conformance/rom-config-dph.mac)
+  ran from C after the expanded boot and WARM. It checked ABI 5, compared
+  the B binding with the FDF, rejected physical selector 4, detached B
+  and restored its full binding. It checked all 16 live DPH pointers at
+  each stage. A separate probe expecting the D checksum vector one byte
+  too high failed as intended. B, the prepared C and D remained unchanged.
+
+The minimum free stack space was 42 loader, 12 system and 8 BDOS bytes.
+BDOS reached the acceptance floor. The protected refusal test blocks
+every write. A separate [assembled CONFIG test](../../tools/test_config_startup_save.py)
+passed first- and second-write rollback and failed restoration with simulated
+I/O. Recovery from a partial write in live cpmsim remains unverified.
+
+The integrated report includes `guest_config`. Rebuild older development
+disks before using this driver. Run under an account subject to file write
+permissions so that the private read-only copy rejects writes. To rerun
+only these sessions with the same prerequisites as the storage test, use
+
+```sh
+python3 -B tools/test_z80pack_rom_config.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
+## Recommended protected test sequence
+
+1. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
+   fixtures with intact boundary markers, with and without TEST. Exercise
+   HISTORY preservation and malformed-state recovery, failed CPX and RSX
+   changes, then verify the previous profile and service results.
+2. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
+   invokes the ordinary disk session. The [historical ledger](../releases/SYSTEM-VALIDATION-FINAL-V052-CARDS.tsv)
+   has 627 cards including 430 required and 28 profile-required. Reconcile
+   applicability for the ROM profile before assigning results. Begin with
+   ENTRYTST, BDOSTEST and BIOSTEST, then DIRTEST, FILETEST, RANDTEST and
+   DISKTEST with their prepared media. Account separately for command,
+   CPU, console, error and environment cases and external witnesses.
+   Carry forward no pass solely from a RAM run.
+
+For each campaign retain the exact loaded artifacts, disk identities before
+and after each run, activation banner, commands, guest results, exit status
+and stack observations. The current driver uses temporary transcripts.
+Separate monitor qualification scripts support ROM runs but were outside
+this rerun. Model 4 runtime verification remains independent. Future 2.0
+integration must reassess private addresses, caller stacks and test fixtures.
+
+## Reproduction
+
+Use a clean export of the corresponding image revision for each campaign. Follow the
+[protected execution procedure](159%20ROM-RAM%20Ownership%20Inventory.md#protected-execution).
+For the development inventory in this audit, after the complete system build
+also run `tools/build_search.py` and `tools/build_ted.py` with Python 3 and
+copy TED.COM from `build/ted-development`, HELP.COM from `build/help` and
+FDB.COM from `build/fdb` into `build/utilities`. Build the 692 KiB format
+again in a separate directory with `--rom-qualification` for the focused
+variant. Use the same qualification simulator for all runs. From the Git
+checkout, with the pinned z80pack source available, build it once and run
+the driver for each fresh image directory.
+
+```sh
+python3 -B tools/build_qualified_cpmsim.py --profile qualification \
+  --source "$HOME/projects/git/z80pack" --output "$GUARD"
+python3 -B tools/test_z80pack_rom_xip.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```

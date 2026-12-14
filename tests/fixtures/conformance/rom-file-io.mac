@@ -1,0 +1,130 @@
+; Disposable cpmsim B: only. Run from C: so the boot disk stays untouched.
+; W creates 19 records and V checks the initial contents and EOF.
+; Rn overwrites record n, Pn checks records 0 through n are updated,
+; the remaining records are untouched, and the original EOF is intact.
+; F expects an existing empty file and no free allocation blocks.
+        ORG 100H
+        LD SP,4000H
+        LD DE,BUFFER
+        LD C,26
+        CALL 5
+        LD A,(83H)
+        SUB '0'
+        LD (SLOT),A
+        LD A,(82H)
+        LD (MODE),A
+        CP 'W'
+        JR Z,CREATE
+        LD C,15
+        CALL DIRECTORY
+        LD A,(MODE)
+        CP 'F'
+        JP Z,FULL
+        CP 'R'
+        JR Z,RANDOM
+        CP 'V'
+        JR Z,READ
+        CP 'P'
+        JP NZ,BAD
+READ:   LD HL,BUFFER
+        LD B,128
+CLEAR:  LD (HL),0
+        INC HL
+        DJNZ CLEAR
+        LD C,20
+        CALL RECORD
+        OR A
+        JP NZ,BAD
+        LD A,(MODE)
+        CP 'P'
+        LD A,(INDEX)
+        JR NZ,CHECK
+        LD B,A
+        LD A,(SLOT)
+        CP B
+        LD A,B
+        JR C,CHECK
+        XOR 80H
+CHECK:  LD HL,BUFFER
+        LD B,128
+VERIFY: CP (HL)
+        JP NZ,BAD
+        INC A
+        INC HL
+        DJNZ VERIFY
+        CALL ADVANCE
+        JR NZ,READ
+        LD C,20
+        CALL RECORD
+        CP 1
+        JP NZ,BAD
+        JR CLOSE
+CREATE: LD C,22
+        CALL DIRECTORY
+WRITE:  LD A,(INDEX)
+        CALL FILL
+        LD C,21
+        CALL RECORD
+        OR A
+        JP NZ,BAD
+        CALL ADVANCE
+        JR NZ,WRITE
+        JR CLOSE
+RANDOM: LD A,(SLOT)
+        CP 4
+        JP NC,BAD
+        LD (FCB+33),A
+        XOR 80H
+        CALL FILL
+        LD C,34
+        CALL RECORD
+        OR A
+        JP NZ,BAD
+        JR CLOSE
+FULL:   LD A,55H
+        CALL FILL
+        LD C,21
+        CALL RECORD
+        CP 2
+        JP NZ,BAD
+CLOSE:  LD C,16
+        CALL DIRECTORY
+        LD A,(MODE)
+        LD (RESULT),A
+        LD DE,OK
+        JR PRINT
+BAD:    LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+DIRECTORY:
+        CALL RECORD
+        CP 4
+        JP NC,BAD
+        RET
+RECORD: LD DE,FCB
+        JP 5
+ADVANCE:
+        LD HL,INDEX
+        INC (HL)
+        LD A,(HL)
+        CP 19
+        RET
+FILL:   LD HL,BUFFER
+        LD B,128
+BYTE:   LD (HL),A
+        INC A
+        INC HL
+        DJNZ BYTE
+        RET
+OK:     DB 'ROM FILE PASS '
+RESULT: DB ' ',13,10,'$'
+ERROR:  DB 'ROM FILE FAILED',13,10,'$'
+MODE:   DB 0
+INDEX:  DB 0
+SLOT:   DB 0
+FCB:    DB 2,'PROBE   DAT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0
+        DB 0,0,0,0,0,0,0,0,0,0,0,0
+BUFFER: DS 128
+        END

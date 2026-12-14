@@ -1,7 +1,7 @@
 # 159 — ROM/RAM Ownership Inventory
 
 Date: 2026-09-27  
-Status: implemented inventory baseline; relocation remains pending
+The 1.x cpmsim relocation is complete. See the [protected-ROM coverage audit](CPMSIM-ROM-COVERAGE-1.x.md) for the current test results and open checks.
 
 ## Purpose
 
@@ -257,7 +257,7 @@ increased the system reserve to **12 bytes on this boot test** and
 **10 bytes on the tested help and version paths**. Loader and BDOS
 reserves on the boot test stayed unchanged. The eight-byte acceptance
 threshold still applies. Repeat the measurements after stack changes.
-The test records the ROM and disk hashes, profiles and stack measurements
+The test records the ROM binary and disk hashes, profiles and stack measurements
 in `rom/rom-xip-qualification.json`. The standalone boot manifest records
 only the build stage.
 
@@ -314,8 +314,9 @@ unmatched byte instead, checking the remaining length before reading.
 This saved four stack bytes on the tested normal command paths. The
 standalone version-query test peaked at 22 bytes, leaving ten free.
 
-The shared parser remains unchanged. Its consumers include other utilities
-and resident commands. A separate change would need to verify token
-matching, register preservation, help and version dispatch, component
-identities and stack use across those consumers. The accepted reserve
-for the present build remains eight bytes.
+PR #717 subsequently applied this change to the shared parser. The
+[query qualification](Utility%20Version%20Qualification.md#2026-12-14-shared-query-stack-on-1x)
+covers token matching, register preservation, utility identities and
+resident dispatch. The merged boot workload leaves 12 system-stack bytes
+free. The measured help and version paths leave 10. The acceptance
+threshold remains eight bytes.

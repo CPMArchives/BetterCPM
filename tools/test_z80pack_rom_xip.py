@@ -11,6 +11,9 @@ import tempfile
 from pathlib import Path
 
 from test_cpmsim_stat_maps import qualify as qualify_stat_maps
+from test_z80pack_rom_boot import qualify as qualify_boot, verified_boot
+from test_z80pack_rom_config import qualify as qualify_config
+from test_z80pack_rom_storage import qualify as qualify_storage
 from test_cpmsim_rom_guard import (
     ROM_START, build_guarded_simulator, prove_guard_primitives,
 )
@@ -28,13 +31,10 @@ def main() -> None:
     args = parser.parse_args()
     image = args.image_dir.resolve()
     source = args.z80pack_source.expanduser().resolve()
-    manifest_path = image / "rom/rom-boot.json"
-    manifest = json.loads(manifest_path.read_text(encoding="ascii"))
-    payload = (image / "rom/rom-boot.bin").read_bytes()
-    if hashlib.sha256(payload).hexdigest() != manifest["sha256"]:
-        raise AssertionError("ROM boot payload does not match its manifest")
-    if manifest["base"] != int(ROM_START, 16):
-        raise AssertionError("guard boundary does not match the ROM image base")
+    receipt = image / "rom/rom-xip-qualification.json"
+    # A failed rerun must never leave an earlier PASS for the current inputs.
+    receipt.unlink(missing_ok=True)
+    manifest, boot_hex = verified_boot(image)
     overlays_path = image / "rom/rsx-overlays/rom-rsx-overlays.json"
     overlays = json.loads(overlays_path.read_text(encoding="ascii"))
     if (overlays["file_count"] != 19 or overlays["reference_count"] != 863 or
@@ -56,25 +56,37 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="bettercpm-rom-xip-") as temporary:
         work = Path(temporary)
         simulator = args.simulator.resolve() if args.simulator else build_guarded_simulator(source, work)
+        simulator_sha256 = hashlib.sha256(simulator.read_bytes()).hexdigest()
         prove_guard_primitives(simulator, work)
         stack_report = image / "rom/rom-stack-qualification.json"
-        subprocess.run([
-            sys.executable, str(ROOT / "tools/test_z80pack_rom_boot.py"),
-            "--image-dir", str(image), "--simulator", str(simulator),
-            "--rom-start", ROM_START, "--stack-report", str(stack_report),
-        ], cwd=ROOT, check=True)
-        stat_maps = qualify_stat_maps(image, simulator)
+        qualify_boot(image, simulator, boot_hex, ROM_START, stack_report)
+        stat_maps = qualify_stat_maps(image, simulator, boot_hex)
+        storage_dir = work / "storage"
+        storage_dir.mkdir()
+        storage = qualify_storage(image, simulator, boot_hex, storage_dir)
+        if storage["unchanged_sha256"]["drivea.dsk"] != stat_maps["rom"]["disk_sha256"]:
+            raise AssertionError("storage and STAT checks used different ROM disks")
+        config_dir = work / "config"
+        config_dir.mkdir()
+        config = qualify_config(image, simulator, boot_hex, config_dir)
+        if config["input_sha256"] != stat_maps["rom"]["disk_sha256"]:
+            raise AssertionError("CONFIG and STAT checks used different ROM disks")
         workspace_report = image / "rom/rom-workspace-lifetimes.json"
         subprocess.run([
             sys.executable, str(ROOT / "tools/test_rom_workspace_lifetimes.py"),
             "--image-dir", str(image), "--report", str(workspace_report),
         ], cwd=ROOT, check=True)
+        if hashlib.sha256(simulator.read_bytes()).hexdigest() != simulator_sha256:
+            raise AssertionError("cpmsim changed during ROM qualification")
     measurements = json.loads(stack_report.read_text(encoding="ascii"))
     workspace = json.loads(workspace_report.read_text(encoding="ascii"))
 
     report = {
         "boundary": int(ROM_START, 16),
         "image_sha256": manifest["sha256"],
+        "hex_sha256": hashlib.sha256(boot_hex).hexdigest(),
+        "entry": manifest["entry"],
+        "simulator_sha256": simulator_sha256,
         "boot_integrated": True,
         "system_disk_sha256": hashlib.sha256(
             (image / "rom-disks/drivea.dsk").read_bytes()).hexdigest(),
@@ -92,10 +104,16 @@ def main() -> None:
         "stacks": measurements["stacks"],
         "pds_profiles": measurements["profiles"],
         "stat_maps": stat_maps,
+        "guest_storage": storage,
+        "guest_config": config,
         "workspace": workspace,
     }
-    (image / "rom/rom-xip-qualification.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    if verified_boot(image) != (manifest, boot_hex):
+        raise AssertionError("ROM boot inputs changed during qualification")
+    with tempfile.TemporaryDirectory(dir=receipt.parent) as staging:
+        pending = Path(staging) / receipt.name
+        pending.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="ascii")
+        pending.replace(receipt)
     print("PASS: BetterCP/M executes in place at DF00h with locked CPU and DMA "
           "write protection")
 

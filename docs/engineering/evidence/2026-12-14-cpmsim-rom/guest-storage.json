@@ -1,0 +1,496 @@
+{
+  "date": "2026-12-14",
+  "test_revision": "ce7d4719008a0b9b35785acd05f1561d4cce1513",
+  "image_revision": "c9431da8fa9a2eab6f38060337b83e6cf576bff3",
+  "z80pack": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "patch_set_sha256": "5f61b0da2cd2ce49893bb9bdc0f89dbdf9c58ed03dcfa11b1f28e399c568dafc",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "boundary": 57088,
+  "entry": 65054,
+  "runs": {
+    "332-focused": {
+      "report_sha256": "be1638666159b429e5fdc7737612e4225f47321e223e23944f77e3e751cdc4a7",
+      "hex_sha256": "897ce8e3b2850d57f7993582ab55e1be7b877a2a898da9e391c960f52ce7b37a",
+      "image_sha256": "99aa83354cd1710617336e7e003eecc1eb7961a7f50b9e0611f764cd1599bdf0",
+      "unchanged_sha256": {
+        "drivea.dsk": "91a9eb6ad646913034d58ad242ed74cc09752051fb5c863fef1c1c7974c42187",
+        "drivec.dsk": "e51d21904791b35569860fa0c0871882624383187cd8c0490b03260b240d4145",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "sector_bytes": 256,
+      "sessions": 8
+    },
+    "692-focused": {
+      "report_sha256": "78046ec690770dbed6cd101f1ca0d02e7959abbd5e0f2fa98715be272f671f06",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "unchanged_sha256": {
+        "drivea.dsk": "024dc7f0069e4c4e98c47b2a175c299de3a1fb8b8361cd182dfcee7b3c4ad76e",
+        "drivec.dsk": "6b8eab247f63594b110ba685ed52b69f6f44ca0a1256da971af307c4a292050c",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "sector_bytes": 512,
+      "sessions": 10
+    },
+    "692-development": {
+      "report_sha256": "3a70c69404c2436da59acf92e73dcf10ac8bcd337d8ea8e58e9309361f6fd5ac",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "unchanged_sha256": {
+        "drivea.dsk": "f1133cb9206322a663d18604dc24dfc6aaca5efea07f40b6581c6788336c03c0",
+        "drivec.dsk": "6b8eab247f63594b110ba685ed52b69f6f44ca0a1256da971af307c4a292050c",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "sector_bytes": 512,
+      "sessions": 10
+    }
+  },
+  "workloads_by_sector_bytes": {
+    "256": {
+      "MEDIA": {
+        "com_sha256": "bf1e2567f4f8c71c4f83416b97149e5523da40cfc4094b3319123138f9f1e08c",
+        "source_sha256": "549bee25ac157177b53411a16a6cae407727a8bf694777d2744a931f0a61c8ef"
+      },
+      "ROMIO": {
+        "com_sha256": "7795396d34ae80158c5ebfa59ef1be5161dedc00936d1075447f6a9acfebd35a",
+        "source_sha256": "8a41ab1815d08d0d13d814e86c09ab31abf8b0f8417738109aba890653e43322"
+      },
+      "cases": {
+        "cold": {
+          "after_sha256": "66fbeaa773f42991da4087cc78d7cbb8ebcff12beeec1f3d7e7583c91556e736",
+          "before_sha256": "66fbeaa773f42991da4087cc78d7cbb8ebcff12beeec1f3d7e7583c91556e736",
+          "commands": [
+            "P1"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "create": {
+          "after_sha256": "5b6cac1fd1cdeaf24e4d412f6e32a1658e2a4701f0a2df0f1b4faac291333c5d",
+          "before_sha256": "0e8412c6a85dd82fc513c751e04fdff62ef466d3d234b7345ba2d471af412e04",
+          "commands": [
+            "W",
+            "WARM",
+            "V"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            216,
+            238,
+            239,
+            246,
+            247,
+            252,
+            253,
+            256,
+            257,
+            260,
+            261,
+            264,
+            265,
+            268,
+            269,
+            272,
+            276,
+            277,
+            284,
+            285
+          ],
+          "messages": [
+            "ROM FILE PASS W",
+            "ROM FILE PASS V"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "full": {
+          "after_sha256": "1ff719459a4fa65a223433c7c83f355e3008c3ab1c929f0419b30bd60ce564e2",
+          "before_sha256": "1ff719459a4fa65a223433c7c83f355e3008c3ab1c929f0419b30bd60ce564e2",
+          "commands": [
+            "F"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "ROM FILE PASS F"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "overwrite_0": {
+          "after_sha256": "bc39ecc313ea3b5acb06292cc0361e6bf1443ef95a8fd0767fd44d136167d121",
+          "before_sha256": "5b6cac1fd1cdeaf24e4d412f6e32a1658e2a4701f0a2df0f1b4faac291333c5d",
+          "commands": [
+            "V",
+            "R0",
+            "WARM",
+            "P0"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            238
+          ],
+          "messages": [
+            "ROM FILE PASS V",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "overwrite_1": {
+          "after_sha256": "66fbeaa773f42991da4087cc78d7cbb8ebcff12beeec1f3d7e7583c91556e736",
+          "before_sha256": "bc39ecc313ea3b5acb06292cc0361e6bf1443ef95a8fd0767fd44d136167d121",
+          "commands": [
+            "P0",
+            "R1",
+            "WARM",
+            "P1"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            239
+          ],
+          "messages": [
+            "ROM FILE PASS P",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "readonly": {
+          "after_sha256": "2f7153d4aa3713ea6625a24d7d1b48fb5a8e8f87690506ccf152d3a0ada8cac3",
+          "before_sha256": "2f7153d4aa3713ea6625a24d7d1b48fb5a8e8f87690506ccf152d3a0ada8cac3",
+          "commands": [
+            "readonly"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "File R/O"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "reset": {
+          "after_sha256": "96a78370068a99b3a06098126d04bab3d909275f4a14e5dfcc531821fe1c1ab3",
+          "before_sha256": "4a12ad3c8a32d316c507e58b29047942163c75f221b7020443160275764088b7",
+          "commands": [
+            "reset"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            216
+          ],
+          "messages": [
+            "OR-0143 SWAP LOGGED B NOW",
+            "OR-0143 REPLACEMENT READ AND PROTECTED",
+            "OR-0143 RESET AND CREATE PASS"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "swap": {
+          "after_sha256": "9798d4b64a14ed529a0c4ead542205a2c95a8664f5eff917a81b077f94fc9065",
+          "before_sha256": "4a12ad3c8a32d316c507e58b29047942163c75f221b7020443160275764088b7",
+          "commands": [
+            "swap"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "OR-0143 SWAP LOGGED B NOW",
+            "OR-0143 REPLACEMENT READ AND PROTECTED",
+            "Disk R/O"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        }
+      },
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "recovered_file_sha256": "85c1c67aac296bb9983d6afbf432a0388514845900859678b9309ee696001dfb",
+      "replacement_sha256": "9798d4b64a14ed529a0c4ead542205a2c95a8664f5eff917a81b077f94fc9065",
+      "sector_bytes": 256,
+      "status": "PASS"
+    },
+    "512": {
+      "MEDIA": {
+        "com_sha256": "bf1e2567f4f8c71c4f83416b97149e5523da40cfc4094b3319123138f9f1e08c",
+        "source_sha256": "549bee25ac157177b53411a16a6cae407727a8bf694777d2744a931f0a61c8ef"
+      },
+      "ROMIO": {
+        "com_sha256": "7795396d34ae80158c5ebfa59ef1be5161dedc00936d1075447f6a9acfebd35a",
+        "source_sha256": "8a41ab1815d08d0d13d814e86c09ab31abf8b0f8417738109aba890653e43322"
+      },
+      "cases": {
+        "cold": {
+          "after_sha256": "2025021c34d5bea64eef5af95335eb17eaeaa286d7dff3ef046f72a2d0d7fa46",
+          "before_sha256": "2025021c34d5bea64eef5af95335eb17eaeaa286d7dff3ef046f72a2d0d7fa46",
+          "commands": [
+            "P3"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "create": {
+          "after_sha256": "43139271ea469e2349d006f732028d560f6c273b093b118aed02d1ac7622774b",
+          "before_sha256": "cd3550d89b9286d546ae3a5a8c20e41611d2bbf47ff19757ecd549786ca0c4f4",
+          "commands": [
+            "W",
+            "WARM",
+            "V"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            216,
+            296,
+            297,
+            298,
+            299,
+            308,
+            309,
+            310,
+            311,
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            336,
+            337,
+            338
+          ],
+          "messages": [
+            "ROM FILE PASS W",
+            "ROM FILE PASS V"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "full": {
+          "after_sha256": "6a4d94707494cd66076169727a0fdfc0c0a8e5e51f4f87a5a4768f8855f82ae1",
+          "before_sha256": "6a4d94707494cd66076169727a0fdfc0c0a8e5e51f4f87a5a4768f8855f82ae1",
+          "commands": [
+            "F"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "ROM FILE PASS F"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "overwrite_0": {
+          "after_sha256": "3a85eaa0888b64d8d2373afcc5eadc0a84e1ab364e7ccd03bab653eb61d1367b",
+          "before_sha256": "43139271ea469e2349d006f732028d560f6c273b093b118aed02d1ac7622774b",
+          "commands": [
+            "V",
+            "R0",
+            "WARM",
+            "P0"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            296
+          ],
+          "messages": [
+            "ROM FILE PASS V",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "overwrite_1": {
+          "after_sha256": "0b64abd256c5748229e9e1d972a02a0d9269e5e2ab53d4a156850c74f85194e6",
+          "before_sha256": "3a85eaa0888b64d8d2373afcc5eadc0a84e1ab364e7ccd03bab653eb61d1367b",
+          "commands": [
+            "P0",
+            "R1",
+            "WARM",
+            "P1"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            297
+          ],
+          "messages": [
+            "ROM FILE PASS P",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "overwrite_2": {
+          "after_sha256": "9f7cfd6eec3b0c15ed4a463b9ebe0557e07e97d8b8b66648be210cb115a09a0b",
+          "before_sha256": "0b64abd256c5748229e9e1d972a02a0d9269e5e2ab53d4a156850c74f85194e6",
+          "commands": [
+            "P1",
+            "R2",
+            "WARM",
+            "P2"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            298
+          ],
+          "messages": [
+            "ROM FILE PASS P",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "overwrite_3": {
+          "after_sha256": "2025021c34d5bea64eef5af95335eb17eaeaa286d7dff3ef046f72a2d0d7fa46",
+          "before_sha256": "9f7cfd6eec3b0c15ed4a463b9ebe0557e07e97d8b8b66648be210cb115a09a0b",
+          "commands": [
+            "P2",
+            "R3",
+            "WARM",
+            "P3"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            299
+          ],
+          "messages": [
+            "ROM FILE PASS P",
+            "ROM FILE PASS R",
+            "ROM FILE PASS P"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 12
+          }
+        },
+        "readonly": {
+          "after_sha256": "b945804bc2c0a38f0152d280bc8b3d0f87f9895ab97c2da9d60ce2d75ae8d3d7",
+          "before_sha256": "b945804bc2c0a38f0152d280bc8b3d0f87f9895ab97c2da9d60ce2d75ae8d3d7",
+          "commands": [
+            "readonly"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "File R/O"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "reset": {
+          "after_sha256": "7e28b1cdaa036d6ab76d04fa32cfbb8d1f4a4fe1ee8f78a913e8281fa72a84f0",
+          "before_sha256": "8ba09e75091239629fe2edb7cf29f58dcd92078098e41a5e710ee485a03c4dd5",
+          "commands": [
+            "reset"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [
+            216
+          ],
+          "messages": [
+            "OR-0143 SWAP LOGGED B NOW",
+            "OR-0143 REPLACEMENT READ AND PROTECTED",
+            "OR-0143 RESET AND CREATE PASS"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        },
+        "swap": {
+          "after_sha256": "3c72657b6d349238ee9f1ec37e1f6e01a099f63f1ba7853d8412dbbe6fe408ff",
+          "before_sha256": "8ba09e75091239629fe2edb7cf29f58dcd92078098e41a5e710ee485a03c4dd5",
+          "commands": [
+            "swap"
+          ],
+          "exit_status": 0,
+          "guest_changed_records": [],
+          "messages": [
+            "OR-0143 SWAP LOGGED B NOW",
+            "OR-0143 REPLACEMENT READ AND PROTECTED",
+            "Disk R/O"
+          ],
+          "stack_free": {
+            "bdos": 8,
+            "loader": 42,
+            "system": 20
+          }
+        }
+      },
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "recovered_file_sha256": "3f1607c6e5c082dfed5d669cb311ab41572f4cd80d5e9933ed305836947f23d6",
+      "replacement_sha256": "3c72657b6d349238ee9f1ec37e1f6e01a099f63f1ba7853d8412dbbe6fe408ff",
+      "sector_bytes": 512,
+      "status": "PASS"
+    }
+  },
+  "negative_checks": {
+    "post_exit_sibling_byte_change": "rejected at offset 30592 after overwrite_0 on 332-focused",
+    "post_exit_A_byte_change": "rejected after create on 332-focused"
+  }
+}

@@ -56,9 +56,12 @@ earlier planning address.
 
 ## BetterCP/M qualification
 
-`tools/test_z80pack_rom_xip.py` verifies the ROM-image hash and boundary, builds
-the guarded simulator, reruns every guard primitive, and boots the actual
-BetterCP/M `rom-boot.hex` artifact with `CPMSIM_ROM_START=DF00`.
+`tools/test_z80pack_rom_xip.py` checks the ROM binary hash, protected extent
+and cold entry. It verifies the exact HEX encoding before launching cpmsim
+and uses private copies of those bytes for boot and STAT checks. It builds
+or accepts a guarded simulator, runs the guard probes and boots with
+`CPMSIM_ROM_START=DF00`. The [1.x identity regression](CPMSIM-ROM-COVERAGE-1.x.md#identity-correction)
+covers altered data and entry records and the removal of stale results.
 
 The protected run proves:
 
@@ -75,6 +78,16 @@ The protected run proves:
 It records the image identity and results in
 `rom/rom-xip-qualification.json`. The independently generated build manifest
 continues to avoid claiming qualification before this test runs.
+
+The [1.x storage campaign](CPMSIM-ROM-COVERAGE-1.x.md#protected-guest-storage)
+adds guarded guest file creation, random writes, warm and cold readback,
+full and read-only media checks and explicit drive reset. Its whole-image
+comparisons and stack checks must pass before the driver publishes the report.
+
+The [1.x CONFIG campaign](CPMSIM-ROM-COVERAGE-1.x.md#protected-config-and-reset)
+requires the matching PDSCONF.OVL on the development disks. The driver
+checks guest saves, write refusal and retry, invalid records, warm and cold
+activation and live Function 181 disk pointers before publishing the report.
 
 The same build also passes the ordinary z80pack disk-boot regression, including
 file creation/readback, cpmtools interoperability, RSX load/unload and the 53 KiB
