@@ -12,6 +12,7 @@ from pathlib import Path
 
 from test_cpmsim_stat_maps import qualify as qualify_stat_maps
 from test_z80pack_rom_boot import qualify as qualify_boot, verified_boot
+from test_z80pack_rom_config import qualify as qualify_config
 from test_z80pack_rom_storage import qualify as qualify_storage
 from test_cpmsim_rom_guard import (
     ROM_START, build_guarded_simulator, prove_guard_primitives,
@@ -65,6 +66,11 @@ def main() -> None:
         storage = qualify_storage(image, simulator, boot_hex, storage_dir)
         if storage["unchanged_sha256"]["drivea.dsk"] != stat_maps["rom"]["disk_sha256"]:
             raise AssertionError("storage and STAT checks used different ROM disks")
+        config_dir = work / "config"
+        config_dir.mkdir()
+        config = qualify_config(image, simulator, boot_hex, config_dir)
+        if config["input_sha256"] != stat_maps["rom"]["disk_sha256"]:
+            raise AssertionError("CONFIG and STAT checks used different ROM disks")
         workspace_report = image / "rom/rom-workspace-lifetimes.json"
         subprocess.run([
             sys.executable, str(ROOT / "tools/test_rom_workspace_lifetimes.py"),
@@ -99,6 +105,7 @@ def main() -> None:
         "pds_profiles": measurements["profiles"],
         "stat_maps": stat_maps,
         "guest_storage": storage,
+        "guest_config": config,
         "workspace": workspace,
     }
     if verified_boot(image) != (manifest, boot_hex):

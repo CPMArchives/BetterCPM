@@ -1,0 +1,116 @@
+; Protected cpmsim profile. Run from C: with a disposable, idle B:.
+; The host supplies B:'s 64 expected FDF bytes at EXPECTED.
+        ORG 100H
+        LD SP,4000H
+        LD BC,181
+        CALL 5
+        LD DE,MAGIC
+        LD B,8
+        CALL MATCH
+        INC HL
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD HL,0D794H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        CALL CHECK
+        LD A,4                          ; invalid physical selector
+        LD (REQ+1),A
+        CALL SETLOG
+        DEC HL
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        CALL CHECK                      ; rejected update left B: intact
+        LD A,0FFH
+        LD (REQ+1),A
+        CALL SETLOG
+        CALL SUCCESS
+        CALL READLOG
+        CALL SUCCESS
+        LD A,(REQ+1)
+        INC A
+        JP NZ,FAIL
+        LD A,(0D794H+80+16)
+        INC A
+        JP NZ,FAIL
+        CALL POINTERS
+        LD HL,EXPECTED
+        LD DE,REQ+1
+        LD BC,64
+        LDIR
+        CALL SETLOG
+        CALL SUCCESS
+        CALL CHECK
+        LD DE,GOOD
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+
+SETLOG: LD B,4
+        JR API
+READLOG:LD HL,REQ+1                     ; poison the caller's copy
+        LD DE,REQ+2
+        LD BC,63
+        LD (HL),0A5H
+        LDIR
+        LD B,3
+API:    LD DE,REQ
+        LD C,181
+        CALL 5
+        CP L
+        JP NZ,FAIL
+        RET
+SUCCESS:LD A,H
+        OR L
+        JP NZ,FAIL
+        RET
+CHECK:  CALL READLOG
+        CALL SUCCESS
+        LD HL,REQ+1
+        LD DE,EXPECTED
+        LD B,64
+        CALL MATCH
+        LD HL,0D794H+80+16              ; inspect the live binding too
+        LD DE,EXPECTED
+        LD B,64
+        CALL MATCH
+POINTERS:
+        LD HL,0D794H+8
+        LD DE,WORDS
+        LD C,4
+NEXT:   LD B,8
+        CALL MATCH
+        PUSH DE
+        LD DE,72
+        ADD HL,DE
+        POP DE
+        DEC C
+        JR NZ,NEXT
+        RET
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+
+MAGIC:  DB 'BDCF',5,4,4,64
+; DIR, DPB, CSV, ALV for A through D in the fixed ROM profile.
+WORDS:  DW 0D9FDH,0D7A5H,0D954H,0D8D4H
+        DW 0D9FDH,0D7F5H,0D974H,0D8D4H
+        DW 0D9FDH,0D845H,0D994H,0D8D4H
+        DW 0D9FDH,0D895H,0D9B4H,0D8D4H
+GOOD:   DB 'ROM CONFIG 181 PASS',13,10,'$'
+BAD:    DB 'ROM CONFIG 181 FAIL',13,10,'$'
+REQ:    DB 1
+        DS 79
+EXPECTED:
+        ; FDF_BINDING
+        END
