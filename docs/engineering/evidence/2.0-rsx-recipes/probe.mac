@@ -1,0 +1,305 @@
+; Disposable scaffolding. The harness in common RAM installs bank 2 code,
+; injects faults and compares memory only between guest calls.
+        ASEG
+        ORG 0
+        JP SETUP
+        DS 01000H-$
+; Bank 0 test dispatcher. Only the harness chooses this fixed private slot.
+DISPATCH:
+        LD IY,SLOT
+        LD A,(FAULT)
+        CP 1
+        JR NZ,GOODPTR
+        INC IY
+GOODPTR:
+        LD A,C
+        JP MANAGE
+        DS 0C100H-$
+SETUP:  DI
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD A,05AH
+        LD HL,06F00H
+        LD B,0
+FILL0:  LD (HL),A
+        INC HL
+        DJNZ FILL0
+        LD A,2
+        OUT (21),A
+        LD HL,0D000H
+        LD DE,02400H
+        LD BC,RECLEN+256
+        LDIR
+        LD HL,0D400H
+        LD DE,06000H
+        LD BC,0500H
+        LDIR
+        LD HL,0DA00H
+        LD DE,06500H
+        LD BC,SHALEN
+        LDIR
+        LD A,05AH
+        LD (BASE-1),A
+        LD A,(BASE+SPAN)
+        LD (BEYOND),A
+        LD A,05AH
+        LD (PLAN-1),A
+        LD (PLAN+PACKLEN),A
+        LD HL,07300H
+        LD B,0
+FILL2:  LD (HL),A
+        INC HL
+        DJNZ FILL2
+        LD A,1
+        OUT (21),A
+        LD SP,07000H
+        LD A,0C3H
+        LD (5),A
+        LD HL,GATE
+        LD (6),HL
+        LD A,05AH
+        LD (BASE),A
+        LD (PLAN),A
+        LD (0F8FFH),A
+        LD (BOUND),A
+        LD IX,01234H
+        LD IY,05678H
+        LD A,'>'
+        OUT (1),A
+        ; Bad slot, damaged directory, damaged recipe. No transfer allowed.
+        LD A,1
+        LD (FAULT),A
+        CALL REJECTNEW
+        XOR A
+        LD (FAULT),A
+        LD HL,DIRBASE+4
+        CALL DAMAGED
+        LD HL,RECIPE+12
+        CALL DAMAGED
+        LD A,2
+        OUT (21),A
+        LD A,(PLAN-1)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(PLAN+1)
+        OR A
+        JP NZ,FAIL
+        LD A,1
+        OUT (21),A
+        ; Flip only a writable initializer, invisible to the running CRC.
+        LD HL,STAGE+WRITABLE
+        CALL DAMAGED
+        LD C,1
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,'I'
+        OUT (1),A
+        LD A,2
+        OUT (21),A
+        LD HL,BASE
+        LD DE,0E000H
+        LD BC,SPAN
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,MATCH
+        LD A,0A9H
+        LD (BASE+WRITABLE),A
+        ; Destroy the source and previous plan. Retention must use only
+        ; the approved bank 0 catalog and existing live allocation.
+        LD HL,PLAN
+        LD (HL),0
+        LD DE,PLAN+1
+        LD BC,PACKLEN-1
+        LDIR
+        XOR A
+        OUT (21),A
+        LD HL,STAGE
+        LD (HL),0
+        LD DE,STAGE+1
+        LD BC,SPAN-1
+        LDIR
+        LD A,1
+        OUT (21),A
+        LD C,0
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,'W'
+        OUT (1),A
+        ; Damage the final byte in transit, then supply a malformed but
+        ; checksummed event, then shorten the reported length.
+        LD A,2
+FAULTS: LD (FAULT),A
+        CALL REJECTLIVE
+        LD A,(FAULT)
+        INC A
+        CP 5
+        JR C,FAULTS
+        XOR A
+        LD (FAULT),A
+        LD A,2
+        OUT (21),A
+        LD HL,BASE+8
+        INC (HL)
+        DEC A
+        OUT (21),A
+        CALL REJECTLIVE
+        LD A,2
+        OUT (21),A
+        LD HL,BASE+8
+        DEC (HL)
+        DEC A
+        OUT (21),A
+        LD C,0
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(BASE)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(PLAN)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(BOUND)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(0F8FFH)
+        CP 05AH
+        JP NZ,FAIL
+        XOR A
+        OUT (21),A
+        LD HL,06F00H
+        LD DE,USED0
+        JP MEASURE
+STACK2: LD A,2
+        OUT (21),A
+        LD HL,07300H
+        LD DE,USED2
+        JP MEASURE
+STACKOK:
+        LD A,(BASE+WRITABLE)
+        CP 0A9H
+        JP NZ,FAIL
+        LD A,(BASE-1)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(BASE+SPAN)
+        LD HL,BEYOND
+        CP (HL)
+        JP NZ,FAIL
+        LD A,(PLAN-1)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(PLAN+PACKLEN)
+        CP 05AH
+        JP NZ,FAIL
+        LD SP,07200H
+        LD A,(USED0)
+        CALL NUMBER
+        LD A,(USED2)
+        CALL NUMBER
+        LD A,'<'
+        OUT (1),A
+        JR STOP
+; Stack pages start filled with 5Ah. Report the deepest changed byte.
+MEASURE:
+        LD A,(HL)
+        CP 05AH
+        JR NZ,DEPTH
+        INC L
+        JR NZ,MEASURE
+        JP FAIL
+DEPTH:  LD A,L
+        OR A
+        JP Z,FAIL
+        NEG
+        LD (DE),A
+        LD A,H
+        CP 06FH
+        JP Z,STACK2
+        JP STACKOK
+NUMBER: PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        POP AF
+HEX:    AND 15
+        ADD A,'0'
+        CP 58
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+DAMAGED:
+        XOR A
+        OUT (21),A
+        INC (HL)
+        INC A
+        OUT (21),A
+        PUSH HL
+        CALL REJECTNEW
+        POP HL
+        XOR A
+        OUT (21),A
+        DEC (HL)
+        INC A
+        OUT (21),A
+        RET
+REJECTNEW:
+        LD C,1
+        JR REJ
+REJECTLIVE:
+        LD C,0
+REJ:    CALL 5
+        CP 0FFH
+        JR NZ,FAIL
+        LD A,'R'
+        OUT (1),A
+        RET
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+BEYOND: DB 0
+USED0:  DB 0
+USED2:  DB 0
+FAULT:  DB 0
+        END

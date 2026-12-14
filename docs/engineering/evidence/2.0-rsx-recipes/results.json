@@ -1,0 +1,245 @@
+{
+  "scope": "Isolated prelinked catalog, polling, disposable private staging",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "common_bytes": 1456,
+  "common_sha256": "4d5eb09c173002f7e30a5e98f7d2bd05ca31e5a511f5fb5841eb466d8f2ae3fc",
+  "worker_bytes": 168,
+  "sha_code_and_constants": 821,
+  "sha_scratch": 328,
+  "directory_bytes_each": 160,
+  "pool_bytes": 722,
+  "pool_sha256": "9d9ee116e6ef3f711c73a5983ef85e4ae79a27595315fd155983e3539480ca9e",
+  "records": {
+    "NDR": {
+      "recipe_bytes": 78,
+      "packet_bytes": 56,
+      "packet_chunks": 1,
+      "fresh_chunks": 4,
+      "allocation_sha256": "acbad3f1e59600ae846be79f8f902659f3b0d022d1e015ca9cc7ad34a1e7ce95"
+    },
+    "STATEFUL": {
+      "recipe_bytes": 102,
+      "packet_bytes": 80,
+      "packet_chunks": 1,
+      "fresh_chunks": 2,
+      "allocation_sha256": "69647179f134b87247fd711e9322bb8deca2705876ba9fb15f5cbe50e0fcc658"
+    },
+    "ANSI": {
+      "recipe_bytes": 530,
+      "packet_bytes": 498,
+      "packet_chunks": 4,
+      "fresh_chunks": 12,
+      "allocation_sha256": "61a4f36b153b858c2efeac160e911cc51f2235b143d9e1a76f87be1ac37d54ea"
+    }
+  },
+  "hash_t_states_above_ret": {
+    "NDR": 11747957,
+    "STATEFUL": 6526973,
+    "ANSI": 32631893,
+    "full_arena_pattern": 251913221
+  },
+  "sources": {
+    "tools/check_banked_rsx_recipes.py": "e5441a44686cbaa1613f9cbb6eb6c2c0f497d0d5844f5a36d6ffeca18e9655bf",
+    "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
+    "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
+    "tools/check_banked_common.py": "007fb3714c2616176235bad5587b0713e55d5449f5f8f63701e71e4394e0b01f",
+    "tools/check_banked_rsx_integrity.py": "20cbe872bac827f53d8c4274071cb559ff11417f77bea7c3def8f24e1901fe99",
+    "docs/engineering/evidence/2.0-rsx-integrity/results.json": "979a349ee67531f4c579dc89a5262b4f7d00511ffa422ef0cbe41c7681169db0",
+    "docs/engineering/evidence/2.0-common-review/results.json": "1ff46161977fb50578df22e75538cf109dd4660891431689861aafda4bf50a4d",
+    "docs/engineering/evidence/2.0-rsx-integrity/verify.mac": "729ba0b2ef99d7ad3157684798345a79686c0fc62d0cf7551edf90165a8acf1f",
+    "docs/engineering/evidence/2.0-common-review/gates.mac": "da142be09bbd4f44506c86212955735d2634e36460b6858fc895761172b7dca3",
+    "docs/engineering/evidence/2.0-rsx-recipes/inject.mac": "c26fecfc582979967f243fdd9d6691177c014f0718b297bc23dcf1ef5d301d2c",
+    "docs/engineering/evidence/2.0-rsx-recipes/manager.mac": "30d997964000fc97ec6e5366608abdd82d140141d9eacce4365d430ff186fcb8",
+    "docs/engineering/evidence/2.0-rsx-recipes/probe.mac": "e951d831e2c218303b4cf4b69973c3d081debd8e5a220477baaa1af737b8a333",
+    "docs/engineering/evidence/2.0-rsx-recipes/receiver.mac": "03b7640b4eb57640f255f5f6d204f2555d38dae2ced900ed65fceb692353a01d",
+    "docs/engineering/evidence/2.0-rsx-recipes/sha256.mac": "438a6fec5a0941ee2c1334bb86c8ad73e8733c4ff1e6d8a852707564b9ec5265",
+    "docs/engineering/evidence/2.0-rsx-recipes/crc.inc": "b6e9266f027d87ce34195dadd2235f733b757727d40aaca3f58ecd641f8c868e",
+    "src/rsx/ndr.mac": "64c864f5d086ed367e4f17b1c70332ac1e93b7109f20190f1f5996aaaef0fca1",
+    "src/rsx/stateful.mac": "33e90e9c92ce7ba198b69c208520d0e64c97a7887574741223d96156ad9f3459",
+    "src/rsx/compact/ansi.mac": "9287c55d5e96ef873b67ece4e42b7ddcb9b563ce7fef3af31b91c88974f0476a",
+    "src/rsx/compact/ansi-host.inc": "6f382a62a4170b5e0fa4f95b64e3622f4175fb527094a9751be4b9524469c077"
+  },
+  "runs": [
+    {
+      "module": "NDR",
+      "split": "C000",
+      "directory": "5000",
+      "base": "3000",
+      "image_sha256": "a5d52bdd8d573d8d7c66074c7e3681331eb79496be0c0245b0e820117d01abc6",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "STATEFUL",
+      "split": "C000",
+      "directory": "5000",
+      "base": "3200",
+      "image_sha256": "697bed40ab3bcdd2052fa459ef04bfedbb7859495eeb5c263ece5a31c6ed104e",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "ANSI",
+      "split": "C000",
+      "directory": "5000",
+      "base": "3300",
+      "image_sha256": "6b0ffd0190c63815750714fa6ca215c1ba6330a10bee69b29c085e41e3ea1439",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "NDR",
+      "split": "C000",
+      "directory": "5280",
+      "base": "5E00",
+      "image_sha256": "0a1226d1829dd7928b3ddd987f322e8600899cc946b390e2cb839b7911071ed1",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "STATEFUL",
+      "split": "C000",
+      "directory": "5280",
+      "base": "5D00",
+      "image_sha256": "06700d387d71302a942d818ff490fc309df2b5a137630ec251e704d83ec61551",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "ANSI",
+      "split": "C000",
+      "directory": "5280",
+      "base": "5700",
+      "image_sha256": "b78ffa438590afa1d0ac04c7008ce8d75ffb053ad7d5fe62eb40a3cfcf4924a0",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "NDR",
+      "split": "8000",
+      "directory": "5000",
+      "base": "3000",
+      "image_sha256": "4f918ae9e2e0aa0cf4930d47acc7d9b594250463df4af0d21bfa69965a193205",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "STATEFUL",
+      "split": "8000",
+      "directory": "5000",
+      "base": "3200",
+      "image_sha256": "9568ef3638ef48b8c69d5a1e28553b658389c6b35b0241d774bd2d1db81b9fe6",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "ANSI",
+      "split": "8000",
+      "directory": "5000",
+      "base": "3300",
+      "image_sha256": "d2ac9504448f07f73fb3c7b2dd83ab64cc142acd894aacf9ceb0db0d315cc3b3",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "NDR",
+      "split": "8000",
+      "directory": "5280",
+      "base": "5E00",
+      "image_sha256": "0f8bf30c7fd8f40dd808e821722d3a8c7c40b8664b38db791bb204f61fa14867",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "STATEFUL",
+      "split": "8000",
+      "directory": "5280",
+      "base": "5D00",
+      "image_sha256": "508f91b8f1d3b8f05db30383c8f089ee1dc94f477724abb56a2baa3d947cf827",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    },
+    {
+      "module": "ANSI",
+      "split": "8000",
+      "directory": "5280",
+      "base": "5700",
+      "image_sha256": "16f9becf37ab3d7347f1f3d3e0b5ade8eecf687f713b15efb52827a4e573c137",
+      "observed_stack_bytes": [
+        14,
+        24
+      ],
+      "manager_sha256": "7dae6e8c77b84ae44b206a95973c847d854182ca99995c0868aa846904dda43e",
+      "status": "PASS",
+      "manager_bytes": 519,
+      "receiver_bytes": 351
+    }
+  ]
+}
