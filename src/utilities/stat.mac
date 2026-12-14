@@ -2297,6 +2297,7 @@ USNEXT: LD      HL,USERNO               ; usnext
 ; ECB Validation and Map
 ; -------------------------------------------------------------------------------
 
+SM_DUAL EQU 0                           ; cpmsim paired disks supply the ROM map
 MEMREPORT:                              ; report BetterCP/M memory map
         IF BP_CHECKED EQ 1
         CALL P12CHECK
@@ -2316,6 +2317,20 @@ MEMREPORT:                              ; report BetterCP/M memory map
         CALL PH_VALIDATE
         JP NZ,MEMBAD
         LD (PM_LOW),HL
+        IF SM_DUAL EQ 1
+  ; The gateway installs the BIOS WBOOT vector in page zero. Address 0006h
+  ; moves when RSXs load, so it cannot identify the fixed memory layout.
+        LD      HL,(0001H)
+        LD      DE,SM_WBOOT
+        OR      A
+        SBC     HL,DE
+        JP      Z,SM_ROM
+        LD      HL,(0001H)
+        LD      DE,LY_BIOS+3
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        ENDIF
         LD      DE,MMEMHEAD
         CALL    PRINT
         IF LY_TOPRSV NE 0
@@ -2364,6 +2379,7 @@ MEMREPORT:                              ; report BetterCP/M memory map
         LD      BC,LY_BDOS-1
         LD      DE,MSYSGATE
         CALL    MAPLINE
+SM_LIVE:
         LD      HL,(PM_LOW)
         LD      BC,LY_SYS-1
         LD      DE,MPDS
@@ -2447,6 +2463,43 @@ MRTPA: LD      HL,(ECB+12)              ; mrtpa
         LD      DE,MBYTESUNIT
         CALL    PRINT
         JP      FINISH
+
+        IF SM_DUAL EQ 1
+SM_UNKNOWN:
+        LD      DE,SM_BAD
+        CALL    PRINT
+        JP      FINISH
+SM_BAD: DB 13,10,'STAT MEM cannot identify the BIOS layout',13,10,'$'
+
+SM_ROM:
+        LD      DE,MMEMHEAD
+        CALL    PRINT
+        LD      HL,SM_ROWS
+        LD      BC,0                    ; exclusive upper bound wraps at 64 KiB
+        LD      A,SM_COUNT
+SM_NEXT:
+        PUSH    AF
+        DEC     BC                      ; inclusive high address
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    DE                      ; row low address
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        EX      (SP),HL                 ; save cursor, recover low address
+        PUSH    HL
+        CALL    MAPLINE
+        POP     BC                      ; next exclusive upper bound
+        POP     HL
+        POP     AF
+        DEC     A
+        JR      NZ,SM_NEXT
+        JP      SM_LIVE
+; @cpmsim-stat-rows@
+        ENDIF
 
 MEMBAD: LD      DE,MMEMBAD              ; membad
         CALL    PRINT
