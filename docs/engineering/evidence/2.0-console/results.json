@@ -1,11 +1,12 @@
 {
   "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
   "sources": {
-    "tools/check_banked_console.py": "894d2385058c234eac85b1b3e87874956b4383af092f9dc91354b13d640010b2",
-    "docs/engineering/evidence/2.0-banked-files/results.json": "dfa7530d58d6240a7a76071f1fad84bbb74bd89a2550efcbb4ce6bc3e04a2e4e",
+    "tools/check_banked_console.py": "6a114b88daaba574d758bb22bc8b3d49ac7da3924e61a21ee6752890d436c83f",
+    "tools/banked_console_copy.py": "0f893391ccf4e3e3056ff2017c17b186202443f51b3209a66de6dad6bd6748ab",
+    "docs/engineering/evidence/2.0-banked-files/results.json": "0ecddcf1710d7f6d821a5b6ea87b3931f86a3011a3c74ca0ca8c1f27f31f41b4",
     "docs/engineering/evidence/2.0-ccp-launch/results.json": "eec279a766b51849ac3c9d3ee7eb0f2b89ead938ec81daaa46a168bbb87d0a03",
-    "docs/engineering/evidence/2.0-ccp-files/results.json": "368719d6585f88ee0ee45c8efbc7921196a17d45e2b9193075d2024ab1b1b9ef",
-    "tools/banked_console_apps.py": "82ee0e5580865c9de5b788955b811845b2516545e98ca77db75c0752d898e643",
+    "docs/engineering/evidence/2.0-ccp-files/results.json": "7a22ab171457b79c463807a4eda40e0c4867e666ee9c79a8c27349e3a11d55bf",
+    "tools/banked_console_apps.py": "5a592754bb10e2669d8a9bf2fcd6b6962fd5cbabbb814357376e30e6563282d6",
     "docs/engineering/evidence/2.0-console/keys.mac": "1c95f840791a736b2bfb2513c0c4b5d3ce8530e343464a329b5cf908ad225b77",
     "docs/engineering/evidence/2.0-console/lines.mac": "33de916c1a20602069143869492d91f158207ce40582fd0c4f112573ae481926",
     "docs/engineering/evidence/2.0-console/scan.mac": "b66bf2d008cad0f0766120af2f495f062ab58b739979c00a643bad1767e0da18",
@@ -13,9 +14,10 @@
     "third_party/dri-dump/provenance.json": "08863d058b4fd5971f3dc6e8d705b409da50e8f5cd0d0fb55d16118d07f580c5",
     "tools/build_checked_package.py": "2c5db80d3e7ccae3a71fcc82520928c9c0b50c6806d12836f33e392213c821cf",
     "tools/build_rcp_transients.py": "02ba753a667e88103ad81860997d1e57094933774cac1b81c43b2d4b812ae404",
-    "docs/engineering/evidence/2.0-console/console.mac": "15b2e23dd7da103b1bb651e6ac878b0f040b89b64ce237c3733085d5046220ec",
+    "docs/engineering/evidence/2.0-console/console.mac": "155d77c09a9372b8e7dc182a0d21d558b1f9c0af4c396090793b21529ac64617",
     "docs/engineering/evidence/2.0-console/big.mac": "0112f835dc791da36c10d23562fe79aa201896440bba2fa3d619ba3eda304ddc",
     "docs/engineering/evidence/2.0-console/hello.mac": "700ab17c997d4789c12d6c3b9a8b3c2da5c729612a91dd9a0e0fc1162146f0b1",
+    "docs/engineering/evidence/2.0-console/attr.mac": "ff425300ee3637243b23fd7133b2c8708292d3491f367e99125ae68faef5b8b5",
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "src/bios/bios.mac": "a3cd0a7d3b4460021284370bd1398ecf3811aea6c2d0fa219c156cc2d5dd605c",
     "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
@@ -25,6 +27,7 @@
   },
   "ccp_sha256": "b3d83f94e3b1a20f8346c54ffa781d727f54eac91e7e782533db066d77e7a1eb",
   "dir_sha256": "a5be1cc0e714dce3ca29db4e29254c131b3fe2b6715b16d763f8f4e8a9296ea5",
+  "copy_sha256": "5183ef5b4fa2aa9c984c3836a1d1ed1b24f21844b96b2a70221d94eddabd94d6",
   "sizes": {
     "first": 121,
     "bridge": 42,
@@ -43,14 +46,14 @@
     "common": 1456,
     "bios": 417,
     "mapper": 916,
-    "files": 602,
+    "files": 613,
     "bdos": 3471,
     "raw_reader": 67,
     "kernel": 1051,
     "launch": 470,
     "ccp": 8598,
     "ccp_padded": 8704,
-    "console": 511,
+    "console": 504,
     "input_buffer": 257,
     "pds": 1588,
     "calls": 21
@@ -101,6 +104,74 @@
     "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
     "changed_bytes": 0
   },
+  "copy_control": {
+    "split": "Standard",
+    "case": "copy",
+    "keys": [
+      "B0:\r",
+      "copy test.dat saved.dat /v\r",
+      "copy hello.com saved.dat\r",
+      "n",
+      "copy hello.com saved.dat /o /v\r",
+      "copy big.com lock.com[$ro,$arc] /v\r",
+      "copy test.dat lock.com /o\r",
+      "copy lock.com b31: /v\r",
+      "dir b31:\r",
+      "copy big.com gamma.com /v\r",
+      "dir gamma.com\r",
+      "copy test.dat again.dat /v\r",
+      "dir *.dat\r",
+      "exit\r"
+    ],
+    "transcript_sha256": "f936573a761940684e4b4fd4d16272b086606781782c3e4042edbdb7324d89fa",
+    "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+    "checkpoints": [
+      {
+        "action": "create",
+        "free_kib": 164,
+        "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+      },
+      {
+        "action": "decline",
+        "free_kib": 164,
+        "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+      },
+      {
+        "action": "replace with shorter file",
+        "free_kib": 164,
+        "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+      },
+      {
+        "action": "set read-only and archive",
+        "free_kib": 102,
+        "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+      },
+      {
+        "action": "protect read-only file",
+        "free_kib": 102,
+        "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+      },
+      {
+        "action": "inherit attributes in user 31",
+        "free_kib": 40,
+        "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+      },
+      {
+        "action": "reclaim incomplete copy",
+        "free_kib": 40,
+        "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+      },
+      {
+        "action": "copy after exhaustion",
+        "free_kib": 38,
+        "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+      }
+    ],
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+    "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+    "changed_bytes": 168413
+  },
   "runs": [
     {
       "split": "C000",
@@ -112,8 +183,8 @@
         "b0:return\r",
         "exit\r"
       ],
-      "transcript_sha256": "5991784ca1f42d52082d97d152a27f1b3bd789384aac532a342af81579b65bc9",
-      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
+      "transcript_sha256": "477ec1dda4d37ddc94fef3195d8e71e074721de0601f572a4eb10cd289ebca0a",
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
       "before_sha256": "cc9a82d659d6ac379bd5b144c46f2df2ddaf3f034b3012beff96934828b00d06",
       "after_sha256": "14628d4259b50f966fd131f4acc20f2b8f994bb50eb30c5a654e4be456cc9ee5",
       "changed_bytes": 128
@@ -126,8 +197,8 @@
         "hello\r",
         "exit\r"
       ],
-      "transcript_sha256": "bcddd90031865b15389c07d039f7a0ddff677a0e6611e70fd1974346dc335c8b",
-      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
+      "transcript_sha256": "2943e8a1e332c8e35ae6f8ef9dd1ccce5824799869d9c6f553c6c0640fc02448",
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
       "before_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
       "after_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
       "changed_bytes": 0
@@ -151,10 +222,10 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "a29999106adff7226174a2706b42eaf3a0445d5ded570156b0636c03fabf662c",
-      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
-      "before_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
-      "after_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
+      "transcript_sha256": "dd06df02ea5bb96870ade3b75577c2d988e711fe1aecd4a50bdc6980b8eec7eb",
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
       "changed_bytes": 0
     },
     {
@@ -194,12 +265,96 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "54e793b2395a962cd9faa8a2d5d8b478ca14cafcae1646f511106ede02c88e7d",
+      "transcript_sha256": "d2360d37f42a2baf84130ab766f9ffaf37fad507154a6c7d7d2d29f029b44534",
       "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
-      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
       "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "copy",
+      "keys": [
+        "B0:\r",
+        "copy test.dat saved.dat /v\r",
+        "copy hello.com saved.dat\r",
+        "n",
+        "copy hello.com saved.dat /o /v\r",
+        "copy big.com lock.com[$ro,$arc] /v\r",
+        "copy test.dat lock.com /o\r",
+        "copy lock.com b31: /v\r",
+        "dir b31:\r",
+        "copy big.com gamma.com /v\r",
+        "dir gamma.com\r",
+        "copy test.dat again.dat /v\r",
+        "dir *.dat\r",
+        "b31:lock\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "1caf4d28213cd772cd51b1cfa03243fc4868ee05b8015a881811c035980998a2",
+      "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+      "checkpoints": [
+        {
+          "action": "create",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "decline",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "replace with shorter file",
+          "free_kib": 164,
+          "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+        },
+        {
+          "action": "set read-only and archive",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "protect read-only file",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "inherit attributes in user 31",
+          "free_kib": 40,
+          "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+        },
+        {
+          "action": "reclaim incomplete copy",
+          "free_kib": 40,
+          "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+        },
+        {
+          "action": "copy after exhaustion",
+          "free_kib": 38,
+          "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+        }
+      ],
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+      "changed_bytes": 168413
+    },
+    {
+      "split": "C000",
+      "case": "attributes",
+      "keys": [
+        "B0:\r",
+        "attr\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "1ccc447f5b8c8c7bdb19f3ffbfa5798ada12d6486e5e4859e79646c3b2d85da1",
+      "boot_sha256": "33df949ee80590cf276056326a2936bac688b2be825aec956b48ba4959430bb3",
+      "before_sha256": "7b1b4585e415185efde2b8295025a584ef780120857cd6cf43969cebb9693c92",
+      "after_sha256": "59f0f8844512a015f98d39355a6e7445a83d9cb339a12d71b093cefa4ab0ce48",
+      "changed_bytes": 6
     },
     {
       "split": "8000",
@@ -211,8 +366,8 @@
         "b0:return\r",
         "exit\r"
       ],
-      "transcript_sha256": "5991784ca1f42d52082d97d152a27f1b3bd789384aac532a342af81579b65bc9",
-      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
+      "transcript_sha256": "477ec1dda4d37ddc94fef3195d8e71e074721de0601f572a4eb10cd289ebca0a",
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
       "before_sha256": "ad4484c47945ae47c723337c1a78725abfcb0100b47e48eb35bd9f01206f9606",
       "after_sha256": "1a093f3a3ecc4ac872a0e45972db310eaedb819629208188aded15df7cef2cd3",
       "changed_bytes": 128
@@ -225,8 +380,8 @@
         "hello\r",
         "exit\r"
       ],
-      "transcript_sha256": "bcddd90031865b15389c07d039f7a0ddff677a0e6611e70fd1974346dc335c8b",
-      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
+      "transcript_sha256": "2943e8a1e332c8e35ae6f8ef9dd1ccce5824799869d9c6f553c6c0640fc02448",
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
       "before_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
       "after_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
       "changed_bytes": 0
@@ -250,10 +405,10 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "a29999106adff7226174a2706b42eaf3a0445d5ded570156b0636c03fabf662c",
-      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
-      "before_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
-      "after_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
+      "transcript_sha256": "dd06df02ea5bb96870ade3b75577c2d988e711fe1aecd4a50bdc6980b8eec7eb",
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
       "changed_bytes": 0
     },
     {
@@ -293,12 +448,96 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "54e793b2395a962cd9faa8a2d5d8b478ca14cafcae1646f511106ede02c88e7d",
+      "transcript_sha256": "d2360d37f42a2baf84130ab766f9ffaf37fad507154a6c7d7d2d29f029b44534",
       "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
-      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
       "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "copy",
+      "keys": [
+        "B0:\r",
+        "copy test.dat saved.dat /v\r",
+        "copy hello.com saved.dat\r",
+        "n",
+        "copy hello.com saved.dat /o /v\r",
+        "copy big.com lock.com[$ro,$arc] /v\r",
+        "copy test.dat lock.com /o\r",
+        "copy lock.com b31: /v\r",
+        "dir b31:\r",
+        "copy big.com gamma.com /v\r",
+        "dir gamma.com\r",
+        "copy test.dat again.dat /v\r",
+        "dir *.dat\r",
+        "b31:lock\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "1caf4d28213cd772cd51b1cfa03243fc4868ee05b8015a881811c035980998a2",
+      "comparison_sha256": "9eb48cd2a79906ab3eee62b4793d9a8e309e55c4b681a24be97bf78862be8cf2",
+      "checkpoints": [
+        {
+          "action": "create",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "decline",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "replace with shorter file",
+          "free_kib": 164,
+          "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+        },
+        {
+          "action": "set read-only and archive",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "protect read-only file",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "inherit attributes in user 31",
+          "free_kib": 40,
+          "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+        },
+        {
+          "action": "reclaim incomplete copy",
+          "free_kib": 40,
+          "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+        },
+        {
+          "action": "copy after exhaustion",
+          "free_kib": 38,
+          "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+        }
+      ],
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+      "changed_bytes": 168413
+    },
+    {
+      "split": "8000",
+      "case": "attributes",
+      "keys": [
+        "B0:\r",
+        "attr\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "1ccc447f5b8c8c7bdb19f3ffbfa5798ada12d6486e5e4859e79646c3b2d85da1",
+      "boot_sha256": "3bc36da07d36c2c72f10a37e261313a9adaa161808d626a3e8bb44dfd2e38f28",
+      "before_sha256": "7b1b4585e415185efde2b8295025a584ef780120857cd6cf43969cebb9693c92",
+      "after_sha256": "59f0f8844512a015f98d39355a6e7445a83d9cb339a12d71b093cefa4ab0ce48",
+      "changed_bytes": 6
     }
   ]
 }

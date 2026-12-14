@@ -15,6 +15,7 @@ import time
 import tty
 
 import banked_console_apps as apps
+import banked_console_copy as copies
 import check_banked_ccp as launch
 import check_banked_ccp_files as commands
 import check_banked_files as fs
@@ -215,7 +216,12 @@ def media(work, args, split, case):
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),
              (7, b'XL      COM', 65, big+bytes(RECORD))]
-    if case in ('demo', 'applications'):
+    if case == 'attributes':
+        code, _ = assemble(work, args.assembler, 'attr', (DATA/'attr.mac').read_text(), 256)
+        extra.append((2, b'ATTR    COM', 3, code.ljust(2*RECORD, b'\0')))
+    if case in ('demo', 'copy'):
+        extra.append((15, b'COPY    COM', 29, copies.program(work)))
+    if case in ('demo', 'copy', 'applications'):
         extra.extend(apps.programs(work, args, case == 'applications'))
     if case == 'applications':
         extra.append(apps.scan_program(work, args, extra))
@@ -240,7 +246,7 @@ def prompt(user=31):
     return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
 
 
-def exercise(proc, master, case, banked):
+def exercise(proc, master, case, banked, copying=None):
     """Wait for the editor's complete redraw before sending the next keys."""
     transcript = bytearray()
     steps = []
@@ -276,12 +282,18 @@ def exercise(proc, master, case, banked):
 
     if banked:
         exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
-                      b'Try DIR B0:, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.\r\n'+prompt())
+                      b'Try DIR B0:, BIG, KEYS or EXIT. Enter B0: for COPY and DUMP.\r\n'+prompt())
     else:
         exchange(b'', b'\r\nA0> \rA0> _ \rA0> ')
     comparison = None
-    if case == 'applications':
+    if case == 'copy':
+        comparison = copying.exercise(exchange, prompt(0), banked)
+    elif case == 'applications':
         comparison = apps.exercise(exchange, prompt(0), banked)
+    elif case == 'attributes':
+        line(b'B0:', user=0)
+        line(b'attr', b'Attributes OK\r\n', user=0)
+        line(b'big', b'62 KiB COM passed\r\n', user=0)
     elif case == 'service':
         first = b'b0:probe b:one.txt two.dat'
         line(first, b'TDL1HR2')
@@ -316,13 +328,14 @@ def trial(work, args, disk, split, case):
     driveb = work/'disks/driveb.dsk'
     drivea.write_bytes(disk)
     before = media(work, args, split, case)
+    copying = copies.CopyTrial(driveb, args.fmt) if case == 'copy' else None
     master, slave = pty.openpty()
     try:
         tty.setraw(slave)
         with subprocess.Popen([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
                               stdin=slave, stdout=slave, stderr=slave) as proc:
             try:
-                keys, trace, comparison = exercise(proc, master, case, bool(split))
+                keys, trace, comparison = exercise(proc, master, case, bool(split), copying)
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -333,16 +346,34 @@ def trial(work, args, disk, split, case):
     if case == 'service':
         offset = before.index(fs.TEST)
         target[offset:offset+RECORD] = bytes(range(255, 127, -1))
+    if case == 'attributes':
+        # Each XL extent must change exactly three high bits and nothing else.
+        for slot in (7, 8):
+            track, logical = divmod(args.fmt.reserved_records+slot//4, args.fmt.spt)
+            pos = track*args.fmt.raw_track_bytes+args.fmt.raw_record_map()[logical]*RECORD+(slot%4)*32
+            check(target[pos+1:pos+12] == b'XL      COM', 'XL directory placement')
+            for i in (9, 10, 11):
+                target[pos+i] |= 0x80
+    if copying:
+        target = copying.image
     after = driveb.read_bytes()
     check(drivea.read_bytes() == disk and after == target, 'unexpected disk changes')
-    if args.export and case == 'demo':
-        out = args.export/f'{split:04X}'
-        out.mkdir()
-        (out/'diskdefs').write_text(fs.diskdefs(args.fmt))
-        (out/'drivea.dsk').write_bytes(disk)
-        (out/'driveb.dsk').write_bytes(before)
+    if args.export and (case == 'demo' or copying):
+        out = args.export/(f'{split:04X}' if split else 'Standard')
+        out.mkdir(exist_ok=True)
+        # fsck.cpm's 2.2 profile rejects user 31. Offer the same geometry
+        # with a 32-user directory policy for the cross-user COPY result.
+        base = fs.diskdefs(args.fmt)
+        extended = base.replace('diskdef banked\n', 'diskdef banked32\n').replace('os 2.2', 'os p2dos')
+        (out/'diskdefs').write_text(base+'\n'+extended)
+        if copying:
+            (out/'copy-result.dsk').write_bytes(after)
+        else:
+            (out/'drivea.dsk').write_bytes(disk)
+            (out/'driveb.dsk').write_bytes(before)
     return dict(split=f'{split:04X}' if split else 'Standard', case=case, keys=keys,
                 transcript_sha256=trace, **({'comparison_sha256': comparison} if comparison else {}),
+                **({'checkpoints': copying.steps} if copying else {}),
                 boot_sha256=digest(disk), before_sha256=digest(before), after_sha256=digest(after),
                 changed_bytes=sum(x != y for x, y in zip(before, after)))
 
@@ -392,33 +423,37 @@ def main():
         check(digest(layout.common) == filesystem['gateway_template_sha256'],
               'gateway drift')
         check(digest(linked[1]) == baseline['ccp_sha256'], 'CCP drift')
-        control = trial(work, args, apps.standard(work, args), 0, 'applications')
+        standard = apps.standard(work, args)
+        controls = {case: trial(work, args, standard, 0, case) for case in ('applications', 'copy')}
         runs = []
-        cases = ('service', 'gap', 'demo', 'applications')
+        cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes')
         for split in (0xc000, 0x8000):
             disk, sizes = build(work, args, layout, item, linked, split)
             for case in cases:
                 result = trial(work, args, disk, split, case)
-                if case == 'applications':
-                    check(control['before_sha256'] == result['before_sha256'], 'different application disks')
-                    check(control['comparison_sha256'] == result['comparison_sha256'],
-                          'application output differs from Standard')
+                if case in controls:
+                    for field in ('before_sha256', 'comparison_sha256', 'after_sha256', 'checkpoints'):
+                        check(result.get(field) == controls[case].get(field),
+                              f'{split:04X} {case}: {field} differs from Standard')
                 runs.append(result)
     for left, right in zip(runs[:len(cases)], runs[len(cases):]):
         check(left['case'] == right['case'] and left['transcript_sha256'] == right['transcript_sha256'],
               'console behavior differs between splits')
     if args.export:
         launcher(args)
-    paths = [Path(__file__).resolve(), *proofs, *apps.SOURCES, DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac',
+    paths = [Path(__file__).resolve(), Path(copies.__file__).resolve(), *proofs, *apps.SOURCES,
+             DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac',
              fs.PLATFORM/'biosplat.inc', fs.BIOS, SYSTEM/'pds-worker.mac', SYSTEM/'mcl-worker.inc',
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
     print(json.dumps(dict(scope='Interactive CCP, history and CCS commands, cpmsim polling',
                           sources={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in paths},
-                          ccp_sha256=digest(linked[1]), dir_sha256=apps.DIR_SHA256, sizes=sizes,
+                          ccp_sha256=digest(linked[1]), dir_sha256=apps.DIR_SHA256,
+                          copy_sha256=copies.COPY_SHA256, sizes=sizes,
                           common_bytes=len(layout.common)+launch.STACK,
                           free_common=65536-layout.sym['BOUND']-launch.STACK,
                           simulator_sha256=baseline['simulator_sha256'],
-                          assembler_sha256=baseline['assembler_sha256'], control=control, runs=runs), indent=2))
+                          assembler_sha256=baseline['assembler_sha256'], control=controls['applications'],
+                          copy_control=controls['copy'], runs=runs), indent=2))
 
 
 if __name__ == '__main__':

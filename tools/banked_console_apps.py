@@ -83,17 +83,17 @@ def standard(work, args):
 
 
 def listing(diagnostic):
-    # Each disk has 165 usable 2 KiB blocks. The diagnostic disk uses
-    # two additional blocks for LINES and SCAN.
-    header = (b'\r\nB0:\r\n'
-              b'BIG      COM  62K : DIR      COM  12K : DUMP     COM   2K : EXIT     COM   2K\r\n'
-              b'HELLO    COM   2K : KEYS     COM   2K : ')
     if diagnostic:
-        return (header+b'LINES    COM   2K : SCAN     COM   2K\r\n'
+        return (b'\r\nB0:\r\n'
+                b'BIG      COM  62K : DIR      COM  12K : DUMP     COM   2K : EXIT     COM   2K\r\n'
+                b'HELLO    COM   2K : KEYS     COM   2K : LINES    COM   2K : SCAN     COM   2K\r\n'
                 b'TEST     DAT   2K : XL       COM  64K\r\n'
                 b'---- 10 FILES, 152K TOTAL, 178K FREE ----\r\n')
-    return (header+b'TEST     DAT   2K : XL       COM  64K\r\n'
-            b'---- 8 FILES, 148K TOTAL, 182K FREE ----\r\n')
+    return (b'\r\nB0:\r\n'
+            b'BIG      COM  62K : COPY     COM  16K : DIR      COM  12K : DUMP     COM   2K\r\n'
+            b'EXIT     COM   2K : HELLO    COM   2K : KEYS     COM   2K : TEST     DAT   2K\r\n'
+            b'XL       COM  64K\r\n'
+            b'---- 9 FILES, 164K TOTAL, 166K FREE ----\r\n')
 
 
 def exercise(exchange, prompt, banked):

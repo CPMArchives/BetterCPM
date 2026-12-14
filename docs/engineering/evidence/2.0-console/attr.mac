@@ -1,0 +1,67 @@
+; Banked-only Function 30 boundary probe. The host checks that just the
+; three attribute bits in each of XL.COM's two directory entries changed.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD DE,07FFAH
+        CALL MARK
+        LD DE,0BFFAH
+        CALL CLEAR
+        LD DE,0F8F4H              ; drive and 11 bytes through F8FFh
+        CALL MARK
+
+        LD DE,0F8F5H              ; 11 bytes left
+        CALL REJECT
+        LD DE,0FFFFH
+        CALL REJECT
+        LD DE,OTHER
+        CALL REJECT
+        LD DE,MISSING
+        CALL REJECT
+        LD DE,OK
+        JR PRINT
+MARK:   LD HL,FLAGS
+        JR APPLY
+CLEAR:  LD HL,PLAIN
+APPLY:  PUSH HL
+        PUSH DE
+        LD BC,12
+        LDIR
+        POP DE
+        PUSH DE
+        LD C,30
+        CALL 5
+        OR H
+        OR L
+        OR B
+        JR NZ,BAD
+        POP DE
+        POP HL
+        LD B,12
+CHECK:  LD A,(DE)
+        CP (HL)
+        JR NZ,BAD
+        INC DE
+        INC HL
+        DJNZ CHECK
+        RET
+REJECT: LD C,30
+        CALL 5
+        CP 0FFH
+        JR NZ,BAD
+        CP L
+        JR NZ,BAD
+        LD A,B
+        OR H
+        RET Z
+BAD:    LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+FLAGS:  DB 0,'XL      ',0C3H,0CFH,0CDH
+PLAIN:  DB 2,'XL      COM'
+OTHER:  DB 1,'XL      COM'
+MISSING: DB 0,'MISSING COM'
+OK:     DB 'Attributes OK',13,10,'$'
+ERROR:  DB 'BAD ATTRIBUTES',13,10,'$'
+        END
