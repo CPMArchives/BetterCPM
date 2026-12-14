@@ -1,0 +1,252 @@
+; D:TRANSFER on disposable guarded cpmsim media. B is blank. The host
+; exchanges only its private C image while this probe waits for input.
+        ORG 100H
+        LD SP,3800H
+        LD E,1
+        LD C,14
+        CALL 5
+        LD A,1
+        LD (PHASE),A
+        LD A,0A9H
+        LD (ACTIVE),A
+        CALL INIT
+        LD C,22
+        CALL FILE
+        LD A,2                          ; new allocation
+        LD (PHASE),A
+        CALL FIRST
+        LD A,11H
+        CALL STORE
+        LD A,3                          ; next record, same allocation
+        LD (PHASE),A
+        CALL SECOND
+        LD A,21H
+        CALL STORE
+        LD A,4
+        LD (PHASE),A
+        CALL CLOSE
+        LD A,5                          ; reopen and overwrite an allocated record
+        LD (PHASE),A
+        CALL OPEN
+        CALL FIRST
+        LD A,31H
+        CALL STORE
+        CALL CLOSE
+        LD A,6
+        LD (PHASE),A
+        CALL OPEN
+        CALL SECOND
+        LD A,31H
+        CALL FETCH
+        LD A,7
+        LD (PHASE),A
+        CALL FIRST
+        LD A,21H
+        CALL FETCH
+        LD C,20
+        CALL FILE
+        CP 1
+        JP NZ,FAIL
+        CALL CLOSE
+
+; Direct BIOS calls use one persistent setup. A protected write must
+; reach WRITE after the adapter's successful read of the physical sector.
+        LD A,8
+        LD (PHASE),A
+        LD BC,2
+        LD A,27
+        CALL VECTOR
+        LD A,H
+        OR L
+        JP Z,FAIL
+        LD BC,10
+        LD A,30
+        CALL VECTOR
+        LD BC,7
+        LD A,33
+        CALL VECTOR
+        LD BC,DMA2
+        LD (DEST),BC
+        LD A,36
+        CALL VECTOR
+        LD A,41H
+        CALL DIRECTREAD
+
+        LD DE,SHORT
+        CALL GATE
+        LD A,9
+        LD (PHASE),A
+        CALL CLEAR
+        CALL READ
+        LD B,5
+        CALL STATUS
+        LD HL,ZONE
+        LD DE,ZEND
+        CALL GUARD                      ; failed read delivered no data
+
+        LD DE,LOCK
+        CALL GATE
+        LD A,10
+        LD (PHASE),A
+        LD A,51H
+        CALL FILL
+        CALL WRITE
+        LD B,6
+        CALL STATUS
+        CALL CHECK
+
+        LD DE,UNLOCK
+        CALL GATE
+        LD A,11
+        LD (PHASE),A
+        LD A,41H
+        CALL DIRECTREAD                 ; failed write left original intact
+        LD A,12
+        LD (PHASE),A
+        LD A,61H
+        CALL FILL
+        CALL WRITE
+        LD B,0
+        CALL STATUS
+        CALL CHECK
+        LD A,13
+        LD (PHASE),A
+        LD A,61H
+        CALL DIRECTREAD
+        XOR A
+        LD (ACTIVE),A
+        LD BC,0
+        LD A,27
+        CALL VECTOR
+        LD BC,80H
+        LD A,36
+        CALL VECTOR
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+
+GATE:   LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP 'Y'
+        JR NZ,FAIL
+        RET
+READ:   LD A,39
+        JR VECTOR
+WRITE:  LD A,42
+        LD BC,0
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        LD DE,0
+        JP (HL)
+STATUS: CP B
+        JP NZ,FAIL
+        IN A,(14)
+        CP B
+        JP NZ,FAIL
+        RET
+
+OPEN:   CALL INIT
+        LD C,15
+        JR FILE
+CLOSE:  LD C,16
+FILE:   LD DE,FCB
+        CALL 5
+        CP 0FFH
+        JP Z,FAIL
+        RET
+INIT:   LD HL,FCB+12
+        LD DE,FCB+13
+        LD BC,23
+        LD (HL),0
+        LDIR
+        RET
+FIRST:  LD DE,DMA1
+        JR SET
+SECOND: LD DE,DMA2
+SET:    LD (DEST),DE
+        LD C,26
+        JP 5
+STORE:  CALL FILL
+        LD C,21
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        JR CHECK
+FETCH:  LD (SEED),A
+        CALL CLEAR
+        LD C,20
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        JR CHECK
+DIRECTREAD:
+        LD (SEED),A
+        CALL CLEAR
+        CALL READ
+        LD B,0
+        CALL STATUS
+        JR CHECK
+
+CLEAR:  LD HL,ZONE
+        LD DE,ZONE+1
+        LD BC,ZEND-ZONE-1
+        LD (HL),0A5H
+        LDIR
+        RET
+FILL:   LD (SEED),A
+        CALL CLEAR
+        LD A,(SEED)
+        LD HL,(DEST)
+        LD B,128
+LOAD:   LD (HL),A
+        INC A
+        INC HL
+        DJNZ LOAD
+        RET
+CHECK:  LD HL,ZONE
+        LD DE,(DEST)
+        CALL GUARD
+        LD B,128
+        LD A,(SEED)
+VERIFY: CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC A
+        DJNZ VERIFY
+        LD DE,ZEND
+GUARD:  LD A,H
+        CP D
+        JR NZ,TEST
+        LD A,L
+        CP E
+        RET Z
+TEST:   LD A,(HL)
+        CP 0A5H
+        JP NZ,FAIL
+        INC HL
+        JR GUARD
+
+GOOD:   DB 13,10,'TRANSFER COMPLETE',13,10,'$'
+BAD:    DB 13,10,'TRANSFER FAIL',13,10,'$'
+SHORT:  DB 13,10,'SHORTEN C',13,10,'$'
+LOCK:   DB 13,10,'READ 05 PROTECT C',13,10,'$'
+UNLOCK: DB 13,10,'WRITE 06 RESTORE C',13,10,'$'
+FCB:    DB 2,'TRANSFERDAT'
+        DS 24
+DEST:   DW 0
+SEED:   DB 0
+ACTIVE  EQU 3FFEH
+PHASE   EQU 3FFFH
+ZONE    EQU 4000H
+DMA1    EQU 4001H
+DMA2    EQU 4183H
+ZEND    EQU 4204H
+        END

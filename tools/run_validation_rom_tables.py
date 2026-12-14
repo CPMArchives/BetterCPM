@@ -150,7 +150,7 @@ def prepare_tables(g, disks):
     return source_text
 
 
-def session(image, simulator, work, baseline, command, prepare, writable):
+def session(image, simulator, work, baseline, command, prepare, writable, script=SCRIPT):
     manifest, boot = verified_boot(image)
     source = image / "rom-disks"
     original = disks_at(source)
@@ -176,7 +176,7 @@ def session(image, simulator, work, baseline, command, prepare, writable):
         raise AssertionError("incorrect installed probe")
     initial = disks_at(disks)
     (work / "rom-boot.hex").write_bytes(boot)
-    (work / "test.exp").write_text(SCRIPT)
+    (work / "test.exp").write_text(script)
     env = dict(os.environ, CPMSIM_ROM_START=ROM_START)
     env["PATH"] = str(simulator.parent / "srctools") + os.pathsep + env["PATH"]
     transcript = work / "transcript.bin"

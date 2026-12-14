@@ -335,8 +335,10 @@ The [Standard 1.x returning campaign](CPMSIM-ROM-RETURNING-1.x.md) records
 The [controlled disk table checks](CPMSIM-ROM-RETURNING-1.x.md#controlled-disk-tables)
 add seven distinct required cases. [Direct BIOS setup and drive selection](CPMSIM-ROM-RETURNING-1.x.md#direct-bios-setup-and-drive-selection)
 add two more on all three sets. The [track and sector translation campaign](CPMSIM-ROM-RETURNING-1.x.md#track-offset-and-sector-translation)
-reran these checks on the corrected BDOS and added two cases. Protected
-coverage stands at **284 of 430** required cases. Profile requirements remain open.
+reran these checks on the corrected BDOS and added two cases. The
+[DMA and transfer checks](CPMSIM-ROM-RETURNING-1.x.md#dma-transfers-and-write-types)
+added three more. Protected coverage stands at **287 of 430** required
+cases. Profile requirements remain open.
 
 ## Reproduction
 
