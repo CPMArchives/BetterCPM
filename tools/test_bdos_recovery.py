@@ -14,6 +14,9 @@ def wrapper_checks():
         for status in (0, 1, 2, 255):
             for key in (13, ord('I'), 3):
                 cpu = Z80(b'')
+                # BDOS aborts through the public page-zero WBOOT jump.
+                cpu.mem[0] = 0xC3
+                cpu.setword(1, BIOS + 3)
                 data = foundation.IMAGE.read_bytes()
                 cpu.mem[LAYOUT['BDOS']:LAYOUT['BDOS'] + len(data)] = data
                 # Both BIOS vectors report their final status without changing

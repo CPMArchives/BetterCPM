@@ -33,6 +33,9 @@ def main() -> None:
     cpu = Z80(BIOS.read_bytes())
     cpu.sp = 0xA800  # caller stack below the packed protected image
     install_drive_tables(cpu)
+    # BDOS aborts through the public page-zero WBOOT jump.
+    cpu.mem[0] = 0xC3
+    cpu.setword(1, BIOS_BASE + 3)
     image = IMAGE.read_bytes()
     cpu.mem[BASE:BASE + len(image)] = image
 
