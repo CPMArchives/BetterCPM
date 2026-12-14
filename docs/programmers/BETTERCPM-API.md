@@ -141,7 +141,9 @@ C=181, B=operation, DE=request except discovery. For operations requiring a requ
 
 Discovery is 16 bytes: `BDCF` at +0; ABI=5 at +4; logical count at +5; physical count at +6; binding length at +7; pointers at +8 physical table, +10 logical table, +12 last physical-read buffer, +14 optional cached-format entry. Locked counts are four/four and binding length 64. Do not use normal status interpretation on discovery's returned pointer.
 
-Physical-profile fields are size in inches, cylinders, sides, WD step-rate code, spin-up quarter-seconds, settle milliseconds. Proposed capabilities cannot be reduced below an attached format's requirements. Reject unsupported geometry rather than silently choosing another format. These are platform profiles, not universal controller timings.
+Physical-profile fields are size in inches, cylinders, sides, WD step-rate code, spin-up quarter-seconds, settle milliseconds. These are platform profiles with backend-specific timing.
+
+On Model 4, operation 2 updates the physical profile without checking existing logical bindings. Callers must protect the boot binding before the update and resolve incompatible aliases before further disk access. CONFIG rejects changes that would invalidate A: and detaches incompatible B:–D: bindings after a successful update. Operation 4 rejects a proposed logical binding that exceeds the active physical limits and preserves the previous binding.
 
 ### Normalized 64-byte binding
 
