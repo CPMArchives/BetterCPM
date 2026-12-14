@@ -1,0 +1,218 @@
+; Stage 2 sizing worksheet only. Private targets are unresolved stand-ins.
+; No boot sector, OS, RSX image, initialization or interrupt handler.
+        ASEG
+        ORG 0F900H
+MMU     EQU 21
+OSDISP  EQU 01000H
+DOPRINT EQU 01100H
+DOCOLD  EQU 01200H
+DOWARM  EQU 01300H
+DOECHO  EQU 02000H
+DOMAP   EQU 02100H
+OSSP    EQU 07000H
+CBSP    EQU 07200H
+BOOTSP  EQU 07400H
+SVSP    EQU 07000H
+
+; AF stays intact through the dispatch adapter. The selector is consumed
+; by bank 0 before it allows any nested call.
+SELECT MACRO NUMBER
+        LD (SAVEA),A
+        LD A,NUMBER
+        JP ROUTE
+        ENDM
+
+; The caller's original return PC stays on its own stack.
+; An edge has a fixed slot, source, destination, prior state and next state.
+; No service runs on the shared exchange stack.
+EDGE MACRO SRC,DST,OLD,NEW,SLOT,TOP,TARGET
+        LD (TRIAL),SP
+        LD SP,XTOP
+        PUSH AF
+        IN A,(MMU)
+        CP SRC
+        JP NZ,REJECT
+        LD A,(STATE)
+        CP OLD
+        JP NZ,REJECT
+        PUSH HL
+        LD HL,(TRIAL)
+        LD (SLOT),HL
+        POP HL
+        LD (SLOT+2),IX
+        LD (SLOT+4),IY
+        LD A,NEW
+        LD (STATE),A
+        LD A,DST
+        OUT (MMU),A
+        POP AF
+        LD SP,TOP
+        CALL TARGET
+        LD SP,XTOP
+        PUSH AF
+        LD A,SRC
+        OUT (MMU),A
+        LD A,OLD
+        LD (STATE),A
+        LD IX,(SLOT+2)
+        LD IY,(SLOT+4)
+        POP AF
+        LD SP,(SLOT)
+        RET
+        ENDM
+
+GATE:   JP BDOSIN
+BIOS:   JP COLD
+        JP WARM
+        JP V2
+        JP V3
+        JP V4
+        JP V5
+        JP V6
+        JP V7
+        JP V8
+        JP V9
+        JP V10
+        JP V11
+        JP V12
+        JP V13
+        JP V14
+        JP V15
+        JP V16
+        JP V17
+        JP V18
+        JP V19
+        JP V20
+        JP V21
+        JP V22
+        JP V23
+        JP V24
+TABLES: DS 576
+DIRBUF: DS 128
+BV:     DS 73
+BDCF:   DS 40
+
+ADAPTERS:
+BDOSIN: SELECT 255
+V2:    SELECT 2
+V3:    SELECT 3
+V4:    SELECT 4
+V5:    SELECT 5
+V6:    SELECT 6
+V7:    SELECT 7
+V8:    SELECT 8
+V9:    SELECT 9
+V10:    SELECT 10
+V11:    SELECT 11
+V12:    SELECT 12
+V13:    SELECT 13
+V14:    SELECT 14
+V15:    SELECT 15
+V16:    SELECT 16
+V17:    SELECT 17
+V18:    SELECT 18
+V19:    SELECT 19
+V20:    SELECT 20
+V21:    SELECT 21
+V22:    SELECT 22
+V23:    SELECT 23
+V24:    SELECT 24
+ROUTE:  LD (VECTOR),A
+        LD A,(SAVEA)
+OUTER:  EDGE 1,0,0,1,USERCTX,OSSP,OSDISP
+ECHO:   EDGE 0,2,1,2,RSXCTX,SVSP,DOECHO
+MAPPER: EDGE 0,2,1,4,RSXCTX,SVSP,DOMAP
+PRINT:  EDGE 2,0,2,3,CBCTX,CBSP,DOPRINT
+REJECT: POP AF
+        LD SP,(TRIAL)
+        LD B,0
+        LD HL,0FFFFH
+        LD A,0FFH
+        RET
+
+; Bank 0 private dispatcher authorizes each span. C=1..128, HL=foreign.
+; Never transfer into the protected top. On return A=0 or FF, HL/DE/BC
+; are scratch. The enclosing caller keeps its own persistent DMA owner.
+GET:    XOR A
+        JR COPY
+PUT:    LD A,1
+COPY:   LD (WRITING),A
+        IN A,(MMU)
+        OR A
+        JR NZ,BADCOPY
+        LD A,C
+        DEC A
+        CP 128
+        JR NC,BADCOPY
+        LD B,0
+        PUSH HL
+        DEC BC
+        ADD HL,BC
+        LD A,H
+        POP HL
+        JR C,BADCOPY
+        CP 0F9H
+        JR NC,BADCOPY
+        INC BC
+        LD DE,WINDOW
+        LD A,(WRITING)
+        OR A
+        JR Z,OWNER
+        EX DE,HL
+OWNER:  LD A,(STATE)
+        CP 1
+        JR Z,TRANSFER
+        CP 3
+        JR NZ,BADCOPY
+        DEC A
+TRANSFER:
+        LD (TRIAL),SP
+        LD SP,XTOP
+        OUT (MMU),A
+        LDIR
+        XOR A
+        OUT (MMU),A
+        LD SP,(TRIAL)
+        RET
+BADCOPY:
+        LD A,0FFH
+        RET
+
+; Nonreturning paths. Caller-specific cleanup belongs in private code.
+COLD:   LD SP,XTOP
+        XOR A
+        OUT (MMU),A
+        LD (STATE),A
+        LD SP,BOOTSP
+        JP DOCOLD
+WARM:   LD SP,XTOP
+        XOR A
+        OUT (MMU),A
+        LD (STATE),A
+        LD SP,BOOTSP
+        JP DOWARM
+; A validated transient abort honors the original bank 1 interception.
+ABORT:  LD SP,XTOP
+        XOR A
+        LD (STATE),A
+        INC A
+        OUT (MMU),A
+        LD IX,(USERCTX+2)
+        LD IY,(USERCTX+4)
+        LD SP,(USERCTX)
+        JP 0
+
+DATA0:
+STATE:  DB 0
+VECTOR: DB 0
+SAVEA:  DB 0
+WRITING: DB 0
+TRIAL:  DW 0
+USERCTX: DS 6
+RSXCTX: DS 6
+CBCTX:  DS 6
+XSTACK: DS 4
+XTOP:
+WINDOW: DS 128
+BOUND:
+        END

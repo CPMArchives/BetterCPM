@@ -1035,7 +1035,8 @@ reconciliation gate precede the corresponding implementation program.
 - [ ] **2.0 architecture workstream** — Review the
   [cpmsim reference profile](docs/engineering/2.0-CPMSIM-REFERENCE.md)
   and [first memory audit](docs/engineering/2.0-MEMORY-AUDIT.md).
-  Trace ECHO and FDF across banks and size the common code and stacks.
+  Review the [ECHO and FDF call design](docs/engineering/2.0-BANK-CALLS.md)
+  and size monitor callbacks, Function 182 and interrupt handling.
   Follow the [2.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded
   prototype. Continue 1.x development independently.
