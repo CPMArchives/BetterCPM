@@ -7,8 +7,8 @@ focused disk and both 692 KiB disks gave **273 distinct required passes
 per disk set** with zero reported failures or errors. The [controlled disk table checks](#controlled-disk-tables)
 and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
 covered nine more requirements. The [track and sector translation campaign](#track-offset-and-sector-translation)
-repeated all of those checks and added two more, bringing the total to
-**284 of 430**. Release scope is unchanged.
+repeated those checks and added two more. The [DMA and transfer checks](#dma-transfers-and-write-types)
+brought the total to **287 of 430**. Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -320,9 +320,67 @@ python3 -B tools/run_validation_rom_translation.py \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
 ```
 
+## DMA, transfers and WRITE types
+
+On 15 December 2026 the [guest probe](../../tests/fixtures/conformance/rom-transfers.mac)
+and [host verifier](../../tools/run_validation_rom_transfers.py) at
+`30f65965` passed 0456–0458 on the three protected images from the
+translation campaign. The [run record](evidence/2026-12-15-cpmsim-rom/rom-transfers.json)
+adds three controlled results. The repeated 33 returning groups and
+11 earlier controlled checks reproduced the prior ledger exactly.
+The 273 returning passes and 14 controlled passes leave **143 required
+cases open**, including 81 skips and 62 without rows. The 28 profile
+requirements remain unassessed.
+
+Each image ran twice on private disks, once on the pinned qualification
+simulator and once on a separate build with a [read-only observer](../../tools/cpmsim_bios_trace.h).
+The observer samples registers and memory at BIOS entry and the matching
+return. The ROM and public jump table stay intact. Both simulators passed
+the protection checks. For each pair the probe, initial and final disk
+hashes and stack margins matched. The loader, system and BDOS retained
+44, 20 and 12 bytes respectively.
+
+| Card | Observed behavior |
+| --- | --- |
+| 0456 | BDOS alternated application buffers 4001h and 4183h with the directory buffer D9FDh from B's DPH. The guest checked all 128 data bytes and the surrounding memory, including the inactive buffer. |
+| 0457 | Direct BIOS reads and writes on C used one SETDMA. An empty backing file forced read status 05h. A read-only image forced write status 06h. Both matched controller status. Restoring access gave a successful read of the original data, a write and a readback. |
+| 0458 | On B the first data write to a new block used C=2. The next record and an overwrite after reopening used C=0. Directory writes during creation, allocation and closing used C=1. |
+
+The host checked both complete scratch images, compared C immediately
+before and after the failed write, and extracted B's two-record file
+with cpmtools. It also verified A and D were unchanged. With either fault
+omitted, the probe failed on all three images.
+
+The trace covers SETDMA, READ and WRITE during the marked operations.
+The 332 KiB set recorded 69 calls and each 692 KiB set recorded 197.
+The larger directory required 64 additional SETDMA and READ pairs.
+In the record, application rows give phase, operation and hexadecimal
+DMA address. Write rows give phase, track, record, hexadecimal DMA
+address and C. The observed addresses describe this Standard ROM layout.
+A Banked port would need to identify the active memory bank as well.
+
+### Repeat the transfer checks
+
+Use the three image directories and pinned suite from the translation
+campaign. Keep the original qualification build's environment.json and
+z80pack source directory with its executable. Run as an unprivileged user
+on a filesystem that enforces Unix write permissions. The verifier builds
+the observer in the new output directory and changes permissions only on
+its own copy of C at the guest's input prompts.
+
+```sh
+python3 -B tools/run_validation_rom_transfers.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
+The runner checks the preceding ledger hash before adding the three cases.
+The output retains the private disks, transcripts, raw BIOS traces,
+combined cards.tsv and rom-transfers.json.
+
 ## Next evidence
 
-For 0456 trace the application DMA address and BDOS directory buffer
-through a file operation. Then exercise successful and failed transfers
-for 0457 and the three BIOS WRITE type codes for 0458. Keep command,
-console, termination and media-change witnesses separate.
+Check cold entry, programmed warm restart and gateway reconstruction
+(0464–0466). Capture the public state at CCP entry and verify both page-zero
+gateways on the next transient launch. Keep console and device cases separate.

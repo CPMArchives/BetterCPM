@@ -1,0 +1,196 @@
+{
+  "scope": "Protected disk DMA, logical transfers and WRITE types",
+  "baseline_sha256": "0aa0a6aaa5080a2634f775a5bd8e5af14e22fe033c64eced973f4fb3c9053b9d",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "776df66a8644754200222d9bc8a7a61b38decac17162b1eb9881cb90d66226aa",
+  "observer_header_sha256": "8cd386420d147fb9371c054367c8915974b4abe87faadf52411e0b1d8832a55a",
+  "observer_cpu_sha256": "e45a42532ac03d1901e4c2d3ec7dd23bcf35016f175d432efac4f3f6654e0367",
+  "bios_entry": 61865,
+  "disk_state": 55140,
+  "runner_sha256": "a2aa70ebcab7ae970ee39aac39ca65c2711b764eeae6538a4d5fc8d786e6e62f",
+  "probe_sha256": "5278aba2d7368972ae9d06aaec0d98701b3516d2517096784ca6c06034136321",
+  "cards_sha256": "1aad166fcdb61adb34a6e5b857cf6e4ebe3053c6a375a9aa370139e8a75579ff",
+  "required": {
+    "P": 273,
+    "-": 81,
+    "NOT_CAPTURED": 62,
+    "PASS_CONTROLLED": 14
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes"
+  },
+  "runs": {
+    "332-focused": {
+      "command": "D:TRANSFER",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "c9946ed9145a5430e31eb30b4a6713eb4d2a0f121f69d000a1c4220b2ee689cb",
+      "transcript_sha256": "52baae71eff9a84addef495ad2b5219526969e9f94cbb46843302bf105a630db",
+      "initial": {
+        "drivea.dsk": "0408f6a85385406c11517de2eda5c310cb3b4f9736ef36688290582283a7113b",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "4f8f0d97efd37fb6d18c556faca3fcbd71251efb4863b80c8f30543a345da2e1",
+        "drived.dsk": "f1032fc9cdb5c2b11e53fb119ed94c941c2e57d046a3b56457ad7f065aa40900"
+      },
+      "final": {
+        "drivea.dsk": "0408f6a85385406c11517de2eda5c310cb3b4f9736ef36688290582283a7113b",
+        "driveb.dsk": "ea0d2998a129c3e8e1cff9dc7a3803356ef5cfd76d1d3cc8c178203aa1f1abef",
+        "drivec.dsk": "1510223dcf9c9a02ac53d44039c4b6a0de33faac7593ea60734720a77f08bfc4",
+        "drived.dsk": "f1032fc9cdb5c2b11e53fb119ed94c941c2e57d046a3b56457ad7f065aa40900"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "observed_transcript_sha256": "1d558918ccd68472af693767c6d1186796b7c03d8967e234173ecad88fe7fe70",
+      "trace_sha256": "b793c3d9de46939f6cf179f88fb42526ecf71048173566b7b2e0ec52fff97f16",
+      "calls": 69,
+      "directory_dma": "D9FD",
+      "application_dma": [
+        "2 WRITE 4001",
+        "3 WRITE 4183",
+        "5 WRITE 4001",
+        "6 READ 4183",
+        "7 READ 4001"
+      ],
+      "writes": [
+        "1 6 0 D9FD 1",
+        "2 6 0 D9FD 1",
+        "2 6 16 4001 2",
+        "3 6 17 4183 0",
+        "4 6 0 D9FD 1",
+        "5 6 16 4001 0",
+        "5 6 0 D9FD 1"
+      ],
+      "faults": [
+        5,
+        6
+      ],
+      "recovery": [
+        0,
+        0,
+        0
+      ]
+    },
+    "692-focused": {
+      "command": "D:TRANSFER",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "c9946ed9145a5430e31eb30b4a6713eb4d2a0f121f69d000a1c4220b2ee689cb",
+      "transcript_sha256": "9cc7d9c08e57e63926ba834a56b4b31f13aec3a77095ef612eb67fbddb5f0d79",
+      "initial": {
+        "drivea.dsk": "42e34a4b17db5ae445adc29bbcf9dd180fb40ac4b7a21b41f02f3b6448a13f36",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "2c3d9b715d6b6478e790e3215db79f644dac66ddfe1d6accfc5379e039c93403",
+        "drived.dsk": "1171357c6734ead244b92b8bfc5d555554ddb3f278355039640d624b5d59f52e"
+      },
+      "final": {
+        "drivea.dsk": "42e34a4b17db5ae445adc29bbcf9dd180fb40ac4b7a21b41f02f3b6448a13f36",
+        "driveb.dsk": "1e93e4add175b1f53aa2e0af98bbd0eab7bf84a91e8a9d49a29040d2431fd0bb",
+        "drivec.dsk": "1a7a10f4f6df507ef642a148bc2825570a89cb2ec1358146f13dc20239091eda",
+        "drived.dsk": "1171357c6734ead244b92b8bfc5d555554ddb3f278355039640d624b5d59f52e"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "observed_transcript_sha256": "b777f7c34fbb883d615d64e0071a3eb21c7e1bba2f63161f3524e48f6876425c",
+      "trace_sha256": "478a288e042f41a0a52e292d02f09408e6e3771226066829734c04b29f6a8fa6",
+      "calls": 197,
+      "directory_dma": "D9FD",
+      "application_dma": [
+        "2 WRITE 4001",
+        "3 WRITE 4183",
+        "5 WRITE 4001",
+        "6 READ 4183",
+        "7 READ 4001"
+      ],
+      "writes": [
+        "1 6 0 D9FD 1",
+        "2 6 0 D9FD 1",
+        "2 8 8 4001 2",
+        "3 8 9 4183 0",
+        "4 6 0 D9FD 1",
+        "5 8 8 4001 0",
+        "5 6 0 D9FD 1"
+      ],
+      "faults": [
+        5,
+        6
+      ],
+      "recovery": [
+        0,
+        0,
+        0
+      ]
+    },
+    "692-development": {
+      "command": "D:TRANSFER",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "c9946ed9145a5430e31eb30b4a6713eb4d2a0f121f69d000a1c4220b2ee689cb",
+      "transcript_sha256": "2f5b11122f1266c820febc48ed64f2c74b75745fa79e3d82d58480e1b05a306c",
+      "initial": {
+        "drivea.dsk": "eca94d2da08a4ad46bbe1956fa1a48e88ad4d4bab3caefdff15a52c25e43d734",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "2c3d9b715d6b6478e790e3215db79f644dac66ddfe1d6accfc5379e039c93403",
+        "drived.dsk": "1171357c6734ead244b92b8bfc5d555554ddb3f278355039640d624b5d59f52e"
+      },
+      "final": {
+        "drivea.dsk": "eca94d2da08a4ad46bbe1956fa1a48e88ad4d4bab3caefdff15a52c25e43d734",
+        "driveb.dsk": "1e93e4add175b1f53aa2e0af98bbd0eab7bf84a91e8a9d49a29040d2431fd0bb",
+        "drivec.dsk": "1a7a10f4f6df507ef642a148bc2825570a89cb2ec1358146f13dc20239091eda",
+        "drived.dsk": "1171357c6734ead244b92b8bfc5d555554ddb3f278355039640d624b5d59f52e"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "observed_transcript_sha256": "74038c77d219d359240d18d74fdc97cb3968c144bb53e4aedf810c97071aa77b",
+      "trace_sha256": "478a288e042f41a0a52e292d02f09408e6e3771226066829734c04b29f6a8fa6",
+      "calls": 197,
+      "directory_dma": "D9FD",
+      "application_dma": [
+        "2 WRITE 4001",
+        "3 WRITE 4183",
+        "5 WRITE 4001",
+        "6 READ 4183",
+        "7 READ 4001"
+      ],
+      "writes": [
+        "1 6 0 D9FD 1",
+        "2 6 0 D9FD 1",
+        "2 8 8 4001 2",
+        "3 8 9 4183 0",
+        "4 6 0 D9FD 1",
+        "5 8 8 4001 0",
+        "5 6 0 D9FD 1"
+      ],
+      "faults": [
+        5,
+        6
+      ],
+      "recovery": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}
