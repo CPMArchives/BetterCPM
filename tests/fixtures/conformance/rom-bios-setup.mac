@@ -1,0 +1,223 @@
+; Guarded cpmsim only. Private scratch B/C. All calls use the public
+; jump table via WBOOT. No BDOS or console calls during the sequence.
+        ORG 100H
+        LD SP,3800H
+        LD HL,TRACE
+        LD (NEXT),HL
+        LD HL,STEPS
+STEP:   LD A,(HL)
+        OR A
+        JP Z,REPORT
+        LD (OP),A
+        INC HL
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        PUSH HL
+        LD (ARG),BC
+        CP 39
+        JR C,ARM
+; Poison both DMA destinations, their guards and the entire intervening
+; region. WRITE gets its source pattern only in the selected buffer.
+        LD HL,ZONE
+        LD DE,ZONE+1
+        LD BC,ZEND-ZONE-1
+        LD (HL),0A5H
+        LDIR
+        LD A,(OP)
+        CP 42
+        CALL Z,FILL
+ARM:    LD A,(OP)
+        CP 36
+        JR NZ,MARK
+        LD (DMA),BC
+MARK:   LD A,(ARG)
+        AND 1
+        XOR 1                           ; different from every selected drive
+        OUT (10),A
+        LD A,0FEH
+        OUT (11),A
+        LD A,2                          ; illegal command sets 7 before file I/O
+        OUT (13),A
+        IN A,(14)
+        CP 7
+        JP NZ,FAIL
+
+        LD BC,(ARG)
+        LD A,(OP)
+        CP 39
+        JR C,INVOKE
+        LD BC,0                         ; ordinary WRITE, no setup repeated
+INVOKE: CALL VECTOR
+        LD (RESULT),HL
+        LD (CODE),A
+        IN A,(14)
+        LD (STATUS),A
+        IN A,(10)
+        LD (DRIVE),A
+        IN A,(11)
+        LD (TRACK),A
+        LD A,(OP)
+        CP 27
+        JR Z,SELECT
+        LD HL,0                         ; ignore unspecified result registers
+        LD (RESULT),HL
+        CP 39
+        JR C,SAVE
+        LD A,(CODE)
+        OR A
+        JP NZ,FAIL
+        CALL CHECKDMA
+        JR SAVE
+
+; Require an accessible DPH with a matching configured DPB on A-D.
+; The host checks the actual HL results, including null E-P.
+SELECT: LD A,(ARG)
+        CP 4
+        JR NC,SAVE
+        LD A,H
+        OR L
+        JP Z,FAIL
+        LD DE,10
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD HL,EXPECTED
+        LD B,15
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ MATCH
+SAVE:   LD HL,OP
+        LD DE,(NEXT)
+        LD BC,8
+        LDIR
+        LD (NEXT),DE
+        POP HL
+        JP STEP
+
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        LD DE,0
+        JP (HL)
+
+FILL:   LD HL,(DMA)
+        LD A,(ARG)
+        LD B,128
+LOAD:   LD (HL),A
+        INC HL
+        INC A
+        DJNZ LOAD
+        RET
+CHECKDMA:
+        LD HL,ZONE
+        LD DE,(DMA)
+        CALL GUARD
+        LD A,(ARG)
+        LD B,128
+VERIFY: CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC A
+        DJNZ VERIFY
+        LD DE,ZEND
+GUARD:  LD A,H
+        CP D
+        JR NZ,TEST
+        LD A,L
+        CP E
+        RET Z
+TEST:   LD A,(HL)
+        CP 0A5H
+        JP NZ,FAIL
+        INC HL
+        JR GUARD
+
+REPORT: LD HL,TRACE
+ROW:    PUSH HL
+        LD DE,PREFIX
+        LD C,9
+        CALL 5
+        POP HL
+        LD B,8
+BYTE:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,(HL)
+        CALL DIGIT
+        INC HL
+        DJNZ BYTE
+        LD DE,(NEXT)
+        LD A,H
+        CP D
+        JR NZ,ROW
+        LD A,L
+        CP E
+        JR NZ,ROW
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,CHAR
+        ADD A,7
+CHAR:   PUSH BC
+        PUSH HL
+        LD E,A
+        LD C,2
+        CALL 5
+        POP HL
+        POP BC
+        RET
+
+PREFIX: DB 13,10,'BIOS $'
+GOOD:   DB 13,10,'SETUP COMPLETE',13,10,'$'
+BAD:    DB 13,10,'SETUP FAIL',13,10,'$'
+EXPECTED: DB @DPB@
+; Offset, BC (or data seed for transfers), status, controller drive/track,
+; SELDSK HL. Words in the trace are little endian.
+OP:     DB 0
+ARG:    DW 0
+STATUS: DB 0
+DRIVE:  DB 0
+TRACK:  DB 0
+RESULT: DW 0
+CODE:   DB 0
+DMA:    DW 0
+NEXT:   DW 0
+ZONE    EQU 4000H
+ZEND    EQU 4204H
+TRACE   EQU 2000H
+
+; (BIOS byte offset, argument low, argument high)
+STEPS:  DB 27,0,0, 27,1,0, 27,2,0, 27,3,0
+        DB 27,4,0, 27,5,0, 27,6,0, 27,7,0
+        DB 27,8,0, 27,9,0, 27,10,0, 27,11,0
+        DB 27,12,0, 27,13,0, 27,14,0, 27,15,0
+        DB 27,1,0, 30,9,0, 33,1,0, 36,1,40H
+        DB 39,10H,0
+        DB 30,10,0, 39,20H,0
+        DB 33,7,0, 39,30H,0
+        DB 36,83H,41H, 39,30H,0
+        DB 27,2,0, 39,40H,0
+        DB 42,51H,0, 39,51H,0
+        DB 27,1,0, 42,52H,0, 39,52H,0
+        DB 30,9,0, 42,53H,0, 39,53H,0
+        DB 33,1,0, 42,54H,0, 39,54H,0
+        DB 36,1,40H, 42,55H,0, 39,55H,0
+        DB 27,0,0, 36,80H,0, 0
+        END

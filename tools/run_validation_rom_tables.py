@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supplement the protected returning ledger with controlled Fn 27/31 observations."""
+"""Run controlled Fn 27/31 checks and optional direct BIOS checks on protected cpmsim."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+import rom_bios_setup as bios
 from build_ccp import assemble
 from fdf_format import select_fdf
 from run_validation_rom import (CATALOG, ROM_START, SUITE, catalog_for, disks_at,
@@ -32,11 +33,12 @@ CARDS = {
 SCRIPT = r'''set timeout 30
 set send_slow {1 .01}
 spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
-expect_before timeout {exit 1} eof {exit 1} -exact {TABLES FAIL} {exit 1}
+set name [lindex $argv 1]
+expect_before timeout {exit 1} eof {exit 1} -exact "$name FAIL" {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
 expect -exact {A0> _ }
-send -s -- "D:TABLES\r"
-expect -exact {TABLES COMPLETE}
+send -s -- "D:$name\r"
+expect -exact "$name COMPLETE"
 expect -exact {A0> _ }
 expect_before
 send -s -- "BYE /Y\r"
@@ -127,7 +129,28 @@ def observations(text, g, live):
     return result
 
 
-def run(image, simulator, work, baseline):
+def readback(disk, name):
+    work = disk.parent.parent
+    target = work / ("readback-" + name)
+    subprocess.run(["cpmcp", "-T", "raw", "-f", "bettercpm-default",
+                    str(disk), "0:" + name, str(target)], cwd=work, check=True)
+    return target.read_bytes()
+
+
+def prepare_tables(g, disks):
+    raw, data = seeded(g)
+    c = disks / "drivec.dsk"
+    c.write_bytes(raw)
+
+    if readback(c, "SEED.DAT") != data:
+        raise AssertionError("independent C extent readback failed")
+    size = (g.dsm + 8) // 8
+    source_text = PROBE.read_text().replace("@SIZE@", str(size))
+    source_text = source_text.replace("@DPB@", ",".join(map(str, g.binding(1)[1:16])))
+    return source_text
+
+
+def session(image, simulator, work, baseline, command, prepare, writable):
     manifest, boot = verified_boot(image)
     source = image / "rom-disks"
     original = disks_at(source)
@@ -144,25 +167,12 @@ def run(image, simulator, work, baseline):
     for name in original:
         shutil.copyfile(source / name, disks / name)
     shutil.copyfile(image / "diskdefs", work / "diskdefs")
-    raw, data = seeded(g)
-    c = disks / "drivec.dsk"
-    c.write_bytes(raw)
-
-    def readback(disk, name):
-        target = work / ("readback-" + name)
-        subprocess.run(["cpmcp", "-T", "raw", "-f", "bettercpm-default",
-                        str(disk), "0:" + name, str(target)], cwd=work, check=True)
-        return target.read_bytes()
-
-    if readback(c, "SEED.DAT") != data:
-        raise AssertionError("independent C extent readback failed")
-    size = (g.dsm + 8) // 8
-    source_text = PROBE.read_text().replace("@SIZE@", str(size))
-    source_text = source_text.replace("@DPB@", ",".join(map(str, g.binding(1)[1:16])))
-    program = assemble(Path.home() / "bin/z80asm", source_text, work / "TABLES.COM",
-                       work / "tables.lst", 0x100)
-    put(disks / "drived.dsk", "TABLES.COM", program)
-    if readback(disks / "drived.dsk", "TABLES.COM") != program:
+    source_text = prepare(g, disks)
+    name = command + ".COM"
+    program = assemble(Path.home() / "bin/z80asm", source_text, work / name,
+                       work / (command.lower() + ".lst"), 0x100)
+    put(disks / "drived.dsk", name, program)
+    if readback(disks / "drived.dsk", name) != program:
         raise AssertionError("incorrect installed probe")
     initial = disks_at(disks)
     (work / "rom-boot.hex").write_bytes(boot)
@@ -171,7 +181,7 @@ def run(image, simulator, work, baseline):
     env["PATH"] = str(simulator.parent / "srctools") + os.pathsep + env["PATH"]
     transcript = work / "transcript.bin"
     with transcript.open("wb") as stream:
-        subprocess.run(["expect", "test.exp", str(simulator)], cwd=work, env=env,
+        subprocess.run(["expect", "test.exp", str(simulator), command], cwd=work, env=env,
                        stdout=stream, stderr=subprocess.STDOUT, timeout=90, check=True)
     text = transcript.read_bytes().decode("ascii", errors="replace").replace("\r", "")
     final = disks_at(disks)
@@ -179,18 +189,24 @@ def run(image, simulator, work, baseline):
             or verified_boot(image) != (manifest, boot) or original != disks_at(source)
             or sha(simulator) != baseline["simulator_sha256"]):
         raise AssertionError("session exit or input integrity failure")
-    if any(final[k] != initial[k] for k in initial if k != "driveb.dsk"):
-        raise AssertionError("unexpected change outside B")
-    live = check_deleted(g, (disks / "driveb.dsk").read_bytes())
-    tables = observations(text, g, live)
-    return dict(command="D:TABLES", exit_status=0, format=g.name,
-                dsm=g.dsm, alv_bytes=size, live_block=live,
-                program_sha256=digest(program), transcript_sha256=sha(transcript),
-                initial=initial, final=final, tables=tables,
-                stack_free={k: v["margin"] for k, v in stack_measurements(text).items()})
+    if any(final[k] != initial[k] for k in initial if k not in writable):
+        raise AssertionError("unexpected change outside scratch media")
+    report = dict(command="D:" + command, exit_status=0, format=g.name,
+                  program_sha256=digest(program), transcript_sha256=sha(transcript),
+                  initial=initial, final=final,
+                  stack_free={k: v["margin"] for k, v in stack_measurements(text).items()})
+    return g, text, report
 
 
-def supplement(catalog, history, output):
+def run(image, simulator, work, baseline):
+    g, text, report = session(image, simulator, work, baseline, "TABLES", prepare_tables,
+                              {"driveb.dsk"})
+    live = check_deleted(g, (work / "disks/driveb.dsk").read_bytes())
+    return dict(report, dsm=g.dsm, alv_bytes=(g.dsm + 8) // 8, live_block=live,
+                tables=observations(text, g, live))
+
+
+def supplement(catalog, history, output, cards):
     ledger = BASE / "rom-returning-cards.tsv"
     if sha(ledger) != history["combined_cards_sha256"]:
         raise ValueError("returning ledger changed")
@@ -208,20 +224,22 @@ def supplement(catalog, history, output):
             if any(row[k] != catalog[card][k] for k in fields):
                 raise ValueError(f"catalog mismatch at {card}")
             status = row["status"]
-            if card in CARDS:
+            if card in cards:
                 if (row["executable"], row["classification"], status) != (
                         "BIOSTEST.COM", "REQUIRED", "-"):
                     raise ValueError(f"unexpected controlled card {card}")
                 status = "PASS_CONTROLLED"
             if row["classification"] == "REQUIRED":
                 counts[status] += 1
-            writer.writerow([row[k] for k in fields] + [row["status"], status, CARDS.get(card, "")])
-    if counts != {"P": 273, "PASS_CONTROLLED": 7, "-": 88, "NOT_CAPTURED": 62}:
+            writer.writerow([row[k] for k in fields] + [row["status"], status, cards.get(card, "")])
+    expected = {"P": 273, "PASS_CONTROLLED": len(cards), "-": 95 - len(cards),
+                "NOT_CAPTURED": 62}
+    if counts != expected:
         raise AssertionError(f"unexpected required coverage {counts}")
     return dict(counts)
 
 
-def qualify(images, simulator, suite, output):
+def qualify(images, simulator, suite, output, direct=False):
     record = BASE / "rom-returning.json"
     history = json.loads(record.read_text())
     catalog = catalog_for(suite)
@@ -239,12 +257,26 @@ def qualify(images, simulator, suite, output):
             raise ValueError("different suite or catalog")
         runs[name] = run(image, simulator, output / name, base)
         print(name, "PASS", runs[name]["stack_free"])
-    counts = supplement(catalog, history, output)
+    cards = dict(CARDS)
+    if direct:
+        for name, image in images.items():
+            work = output / name / "bios"
+            g, text, result = session(image, simulator, work, baselines[name], "SETUP",
+                                      bios.prepare, {"driveb.dsk", "drivec.dsk"})
+            result.update(bios.observations(text, g, work / "disks"))
+            runs[name]["bios"] = result
+            print(name, "BIOS PASS", result["stack_free"])
+        cards.update(bios.CARDS)
+    counts = supplement(catalog, history, output, cards)
     report = dict(scope="Controlled protected Fn 27/31 supplement", baseline_sha256=sha(record),
                   probe_sha256=sha(PROBE), runner_sha256=sha(Path(__file__)),
                   simulator_sha256=sha(simulator), cards_sha256=sha(output / "cards.tsv"),
-                  required=counts, controlled_phases=CARDS, runs=runs)
-    (output / "rom-tables.json").write_text(json.dumps(report, indent=2) + "\n")
+                  required=counts, controlled_phases=cards, runs=runs)
+    if direct:
+        report.update(scope="Controlled protected Fn 27/31 and BIOS disk setup",
+                      bios_probe_sha256=sha(bios.PROBE), bios_verifier_sha256=sha(Path(bios.__file__)))
+    path = output / ("rom-bios.json" if direct else "rom-tables.json")
+    path.write_text(json.dumps(report, indent=2) + "\n")
     print("Required cards", counts)
 
 
@@ -252,7 +284,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("focused-332", "focused-692", "development-692", "simulator", "suite", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
+    parser.add_argument("--bios", action="store_true", help="also run direct BIOS cases 0449 and 0450")
     args = parser.parse_args()
     qualify({"332-focused": args.focused_332.resolve(), "692-focused": args.focused_692.resolve(),
              "692-development": args.development_692.resolve()},
-            args.simulator.resolve(), args.suite.resolve(), args.output.resolve())
+            args.simulator.resolve(), args.suite.resolve(), args.output.resolve(), args.bios)
