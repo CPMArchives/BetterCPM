@@ -17,7 +17,10 @@ def main() -> None:
                               "        .DEPHASE\n", "")
     output = ROOT / "build/utilities/SVCTEST.COM"
     output.parent.mkdir(parents=True, exist_ok=True)
-    data = assemble(args.assembler, text, output, output.with_suffix(".lst"), 0x103)
+    # The linked body starts three bytes above the CP/M COM entry.
+    linked = assemble(args.assembler, text, output.with_suffix(".bin"), output.with_suffix(".lst"), 0x103)
+    data = b"\xc3\x03\x01" + linked
+    output.write_bytes(data)
     print(f"SVCTEST.COM bytes: {len(data)}")
 
 if __name__ == "__main__":
