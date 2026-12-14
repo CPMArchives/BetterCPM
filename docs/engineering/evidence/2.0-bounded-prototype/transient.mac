@@ -1,0 +1,256 @@
+; COM clients. Only page zero and the address returned by Function 182
+; enter system code. The second client deliberately tries a stale grant.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD IX,01234H
+        LD IY,05678H
+        IF SECONDCLIENT EQ 0
+        ; Run a three-byte routine in the final record before reusing it.
+        CALL LAST-3
+        CP 0A7H
+        JP NZ,FAIL
+        LD A,(LAST)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(SPLIT-1)
+        CP 03CH
+        JP NZ,FAIL
+        LD A,(SPLIT)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,'T'
+        CALL PRINT
+        ; Read the fixed test record into a split buffer, then the last
+        ; 128 bytes of the TPA. Reject a one-byte overrun before copying.
+        LD DE,SPLIT-64
+        CALL DISK
+        LD DE,CEILING-128
+        CALL DISK
+        LD DE,CEILING-127
+        LD C,0F1H
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,(CEILING-1)
+        CP 127
+        JP NZ,FAIL
+        LD A,'D'
+        CALL PRINT
+        ELSE
+        IF LOADED EQ 1
+        ; The stale slot address survives as a test sentinel at 0700h.
+        LD DE,REQUEST
+        CALL INVOKE
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD A,'V'
+        CALL PRINT
+        ENDIF
+        ENDIF
+        ; Cross the MMU split in both lookup and direct-call requests.
+        LD DE,CEILING-19
+        LD C,182
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,LOOKUP
+        LD DE,SPLIT-10
+        LD BC,20
+        LDIR
+        LD DE,SPLIT-10
+        LD C,182
+        CALL 5
+        IF LOADED EQ 0
+        CP 1
+        JP NZ,FAIL
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD A,'M'
+        CALL PRINT
+        CALL REGCHECK
+        IF SECONDCLIENT EQ 0
+        JP 0
+        ELSE
+        LD C,0F2H
+        CALL 5
+        JP FAIL
+        ENDIF
+        ENDIF
+        OR A
+        JP NZ,FAIL
+        LD (SAVED),HL
+        LD HL,SPLIT-10
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(SPLIT+2)
+        LD DE,(SAVED)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(SAVED)
+        LD DE,CEILING
+        OR A
+        SBC HL,DE
+        JP C,FAIL
+        LD A,(SPLIT+9)
+        OR A
+        JP NZ,FAIL
+        LD A,'L'
+        CALL PRINT
+        ; Refuse a wrapping address and the private initializer operation.
+        LD DE,0FFFEH
+        CALL INVOKE
+        CP 0FFH
+        JP NZ,FAIL
+        XOR A
+        CALL OP
+        CP 0FFH
+        JP NZ,FAIL
+        IF SECONDCLIENT EQ 0
+        LD A,1
+        CALL OP
+        OR A
+        JP NZ,FAIL
+        LD A,1
+        CALL REPORT
+        LD A,'1'
+        CALL PRINT
+        ; Trial manager instruction. No caller supplies an allocation.
+        LD C,0F0H
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        LD A,'R'
+        CALL PRINT
+        ; Same grant, same state. Then mutate using the live pointer.
+        LD A,1
+        CALL REPORT
+        LD A,1
+        CALL OP
+        OR A
+        JP NZ,FAIL
+        LD A,2
+        CALL REPORT
+        LD A,'2'
+        CALL PRINT
+        CALL REGCHECK
+        IF VIAZERO EQ 1
+        JP 0
+        ELSE
+        LD C,0
+        CALL 5
+        JP FAIL
+        ENDIF
+        ELSE
+        LD A,2
+        CALL REPORT
+        LD A,1
+        CALL OP
+        OR A
+        JP NZ,FAIL
+        LD A,3
+        CALL REPORT
+        LD A,'3'
+        CALL PRINT
+        CALL REGCHECK
+        LD C,0F2H
+        CALL 5
+        JP FAIL
+        ENDIF
+; The first byte is A1h after initialization and advances with the counter.
+REPORT: LD (EXPECTED),A
+        LD A,2
+        CALL OP
+        LD B,A
+        LD A,(EXPECTED)
+        ADD A,0A1H
+        CP B
+        JP NZ,FAIL
+        LD HL,(SPLIT+1)
+        LD A,H
+        OR A
+        JP NZ,FAIL
+        LD A,(EXPECTED)
+        CP L
+        JP NZ,FAIL
+        RET
+OP:     LD (REQUEST+2),A
+        LD HL,REQUEST
+        LD DE,SPLIT-3
+        LD BC,6
+        LDIR
+        LD DE,SPLIT-3
+        CALL INVOKE
+        PUSH AF
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD HL,SPLIT-3
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        POP AF
+        RET
+INVOKE: LD HL,(SAVED)
+        JP (HL)
+DISK:   PUSH DE
+        LD C,0F1H
+        CALL 5
+        POP HL
+        OR A
+        JP NZ,FAIL
+        LD B,128
+        XOR A
+BYTES:  CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC A
+        DJNZ BYTES
+        RET
+REGCHECK:
+        LD A,(CEILING-1)
+        CP 127
+        JP NZ,FAIL
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,06FFEH
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        RET
+PRINT:  LD E,A
+        LD C,2
+        JP 5
+FAIL:   LD A,'!'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+LOOKUP: DB 1,20,0,0,'STAT',2,0,0,0
+        DS 8,0
+REQUEST: DB 2,6,2,0,0,0
+EXPECTED: DB 0
+        END

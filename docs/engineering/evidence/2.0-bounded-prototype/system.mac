@@ -1,0 +1,600 @@
+; Bounded bank 0 prototype. This is a single-provider test dispatcher.
+; The raw disk reader and CRC routine stay in bank 0 page zero.
+        ASEG
+        ORG 0100H
+        XOR A
+        OUT (23),A
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        IN A,(22)
+        CP SPLIT/256
+        JP NZ,FAIL
+        IN A,(20)
+        CP 3
+        JP NZ,FAIL
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        IN A,(23)
+        OR A
+        JP NZ,FAIL
+        LD HL,03000H
+        LD DE,0C000H
+        LD BC,0E00H
+        LDIR
+        LD HL,02800H
+        LD DE,GATE
+        LD BC,GATELEN
+        LDIR
+        LD SP,0100H                ; keep the fill routine off both measured stacks
+        LD HL,06F00H
+        CALL FILL
+        LD HL,07300H
+        CALL FILL
+        LD HL,XSTACK
+        LD B,8
+        CALL PAINT
+        LD A,05AH
+        LD (BOUND),A
+        JP 0C000H
+FILL:   LD B,0
+PAINT:  LD (HL),05AH
+        INC HL
+        DJNZ PAINT
+        RET
+
+; COLD owns the outer state during private transfers. Initialize only
+; after the complete candidate has passed identity and relocation checks.
+START:  LD A,'['
+        OUT (1),A
+        LD A,1
+        LD (STATE),A
+        LD A,(PROFILE)
+        OR A
+        JR NZ,PROVIDER
+        ; Empty comparison profile. No provider image is present on disk.
+        LD HL,0
+        LD (HEAD),HL
+        INC A
+        LD (OPENED),A
+        LD A,'U'
+        JR READY
+PROVIDER:
+        LD IY,PRIMARY+16
+        LD DE,GOODDISK
+        CALL FRESH
+        JP NZ,FAIL
+        LD A,1
+        LD (KIND),A
+        CALL LEAF
+        OR A
+        JP NZ,FAIL
+        CALL VALIDATE
+        JP NZ,FAIL
+        LD IX,PRIMARY
+        CALL PUBLISH
+        LD A,'C'
+READY:  OUT (1),A
+        ; Test guard for the oversized-load refusal. Seed before entering
+        ; the loader. The caller bank must remain untouched on rejection.
+        LD A,0A5H
+        LD (WINDOW),A
+        LD (GATE-1),A
+        LD HL,0100H
+        LD C,1
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        LD HL,(RECORDS)
+        LD DE,MAXREC
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        JP C,OVERSIZE
+        LD A,D
+        OR E
+        JP Z,OVERSIZE
+
+; Load in 128-byte units from raw slots. Read back every destination
+; record through GET so the CRC covers the entire bank 1 view.
+        LD IX,0100H
+        LD IY,(RECORDS)
+        LD DE,COMDISK
+NEXT:   LD HL,WINDOW
+        LD B,1
+        CALL READ
+        JP NZ,FAIL
+        PUSH DE
+        PUSH IX
+        POP HL
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        LD BC,128
+        ADD IX,BC
+        POP DE
+        DEC IY
+        PUSH IY
+        POP HL
+        LD A,H
+        OR L
+        JR NZ,NEXT
+        ; Sweep after the last write. No previous DMA bytes may satisfy GET.
+        LD IX,0100H
+        LD IY,(RECORDS)
+SWEEP:  LD HL,WINDOW
+        LD B,128
+        CALL PAINT
+        PUSH IX
+        POP HL
+        LD C,128
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD HL,(RUNCRC)
+        LD DE,WINDOW
+        LD BC,128
+        CALL CRC16
+        LD (RUNCRC),HL
+        LD BC,128
+        ADD IX,BC
+        DEC IY
+        PUSH IY
+        POP HL
+        LD A,H
+        OR L
+        JR NZ,SWEEP
+        LD HL,(RUNCRC)
+        LD DE,(COMCRC)
+        OR A
+        SBC HL,DE
+        JP NZ,BADCOM
+        LD A,'I'
+        OUT (1),A
+        JP LAUNCH
+OVERSIZE:
+        LD HL,0100H
+        LD C,1
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD A,(WINDOW)
+        CP 0A5H
+        JP NZ,FAIL
+        LD A,(GATE-1)
+        CP 0A5H
+        JP NZ,FAIL
+        LD A,(GATE)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,'O'
+        JP FINISH
+BADCOM: LD A,'B'
+        JP FINISH
+
+; Install the page-zero jumps and a synthetic RET to 0100h. The transient
+; selects its own stack. No byte in the loaded COM is used for launch.
+LAUNCH: LD HL,VECTORS
+        LD DE,WINDOW
+        LD BC,8
+        LDIR
+        LD HL,0
+        LD C,8
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        LD HL,0100H
+        LD (WINDOW),HL
+        LD HL,0
+        LD (WINDOW+2),HL
+        LD HL,00FCH
+        LD (USERSP),HL
+        LD C,4
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        LD SP,XTOP
+        XOR A
+        LD (STATE),A
+        PUSH AF
+        INC A
+        JP TOUSER
+VECTORS: JP BIOS+3
+        DB 0,0
+        JP GATE
+
+; Close public dispatch and revoke grants before rebuilding. The warm
+; path never invokes READ. A private copy of the return client was in the
+; checked core. The directory and provider stay in their respective banks.
+RESTART:
+        XOR A
+        LD (OPENED),A
+        LD (GRANT),A
+        LD HL,0
+        LD (HEAD),HL
+        LD HL,PROJECTION
+        LD B,18
+CLEAR:  LD (HL),0
+        INC HL
+        DJNZ CLEAR
+        ; Test trap on the only raw reader. Any warm disk access fails.
+        LD A,0C3H
+        LD (READ),A
+        LD HL,FAIL
+        LD (READ+1),HL
+        LD A,'W'
+        OUT (1),A
+        LD A,1
+        LD (STATE),A
+        LD A,(PROFILE)
+        OR A
+        JR NZ,REBUILD
+        LD A,2
+        LD (OPENED),A
+        JP WARMCOM
+REBUILD:
+        LD A,(DAMAGE)
+        OR A
+        JR Z,RECHECK
+        CP 2
+        JR Z,BADDIR
+        LD A,3
+        LD (KIND),A
+        CALL LEAF
+        JR RECHECK
+BADDIR: LD HL,PRIMARY+4
+        INC (HL)
+RECHECK:
+        CALL VALIDATE
+        JP NZ,RECOVER
+        ; Reuse the discarded candidate directory for generation 2.
+        LD HL,PRIMARY
+        LD DE,SECOND
+        LD BC,DIRLEN
+        LDIR
+        LD A,2
+        LD (SECOND+4),A
+        LD HL,0
+        LD (SECOND+14),HL
+        DEC HL
+        LD DE,SECOND
+        LD BC,DIRLEN
+        CALL CRC16
+        LD (SECOND+14),HL
+        LD IY,SECOND+16
+        XOR A
+        LD (KIND),A
+        CALL MANAGE
+        OR A
+        JP NZ,RECOVER
+        LD IX,SECOND
+        CALL PUBLISH
+WARMCOM:
+        LD IX,RETURNCOM
+        LD IY,0100H
+        LD B,NUMWARM
+RELOAD: PUSH BC
+        PUSH IX
+        POP HL
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        PUSH HL
+        POP IX
+        PUSH IY
+        POP HL
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,RECOVER
+        LD BC,128
+        ADD IY,BC
+        POP BC
+        DJNZ RELOAD
+        JP LAUNCH
+
+FRESH:  LD HL,STAGE
+        LD B,PROVCOUNT
+        CALL READ
+        RET NZ
+        XOR A
+        LD (KIND),A
+        INC A
+        CALL MANAGE
+        OR A
+        RET
+VALIDATE:
+        LD IY,PRIMARY+16
+        XOR A
+        LD (KIND),A
+        CALL MANAGE
+        OR A
+        RET
+
+; The catalog admits exactly one STAT 1.0 export. Project its identity
+; to a pointer-free STAT 2.0 adapter and the existing public S0 stub.
+PUBLISH:
+        LD A,(IX+8)
+        CP 1
+        JP NZ,RECOVER
+        LD A,(IX+9)
+        CP 1
+        JP NZ,RECOVER
+        LD E,(IX+54)
+        LD D,(IX+55)
+        LD HL,STAT
+        OR A
+        SBC HL,DE
+        JP NZ,RECOVER
+        PUSH IX
+        POP HL
+        LD DE,48
+        ADD HL,DE
+        LD DE,CONTRACT
+        LD B,6
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,RECOVER
+        INC HL
+        INC DE
+        DJNZ MATCH
+        LD HL,DESCRIPTOR
+        LD DE,PROJECTION
+        LD BC,18
+        LDIR
+        LD HL,PROJECTION
+        LD (HEAD),HL
+        LD (ACTIVE),IX
+        LD A,(IX+4)
+        LD (OPENED),A
+        RET
+CONTRACT: DB 'STAT',1,0
+DESCRIPTOR:
+        DW 5,PROJECTION+8
+        DB 1,0
+        DW 8
+        DB 'STAT',2,0
+        DW S0-PROJECTION,0
+
+; Enter through CALL 5 or a common service slot. Only the lookup and
+; console paths use public BDOS numbers besides termination.
+DISPATCH:
+        LD A,(OPENED)
+        OR A
+        JP Z,REFUSE
+        LD A,(VECTOR)
+        CP 128
+        JP Z,DIRECT
+        CP 255
+        JP NZ,REFUSE
+        LD A,C
+        OR A
+        JP Z,ABORT
+        CP 2
+        JR Z,CONSOLE
+        CP 182
+        JP Z,RESOLVE
+        CP 0F0H
+        JR Z,REPLACE
+        CP 0F1H
+        JR Z,DISK
+        CP 0F2H
+        JP Z,DONE
+        JP REFUSE
+CONSOLE:
+        LD A,E
+        OUT (1),A
+        XOR A
+        RET
+DISK:   PUSH DE
+        LD DE,TESTDISK
+        LD HL,WINDOW
+        LD B,1
+        CALL READ
+        POP HL
+        JP NZ,REFUSE
+        LD C,128
+        JP PUT
+; A damaged candidate or failed read must leave the original directory,
+; service and existing grant usable. Never publish a valid fresh image
+; over stateful RAM in this experiment.
+REPLACE:
+        LD A,(PROFILE)
+        OR A
+        JP Z,REFUSE
+        LD A,(OPENED)
+        CP 1
+        JP NZ,REFUSE
+        LD IY,SECOND+16
+        LD DE,(BADDISK)
+        CALL FRESH
+        JP Z,FAIL
+        CP 0FFH
+        LD A,'H'
+        JR Z,REJECTED
+        LD A,'E'
+REJECTED:
+        OUT (1),A
+        CALL VALIDATE
+        JP NZ,RECOVER
+        LD IX,(ACTIVE)
+        PUSH IX
+        POP HL
+        LD DE,PRIMARY
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(GRANT)
+        CP 1
+        JP NZ,FAIL
+        JP REFUSE
+
+RESOLVE:
+        PUSH DE
+        EX DE,HL
+        LD C,20
+        CALL GET
+        POP DE
+        OR A
+        JP NZ,REFUSE
+        PUSH DE
+        LD DE,WINDOW
+        CALL RR_ENTRY
+        POP DE
+        PUSH DE
+        PUSH AF
+        PUSH HL
+        EX DE,HL
+        LD C,20
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP HL
+        POP AF
+        POP DE
+        OR A
+        RET NZ
+        LD A,(WINDOW+2)
+        CP 2
+        JR NC,NOACCESS
+        PUSH HL
+        LD HL,(WINDOW+12)
+        LD BC,S0
+        OR A
+        SBC HL,BC
+        POP HL
+        JP NZ,FAIL
+        LD A,(OPENED)
+        LD (GRANT),A
+NOACCESS:
+        XOR A
+        RET
+
+DIRECT: LD A,(OPENED)
+        LD HL,GRANT
+        CP (HL)
+        JR NZ,REFUSE
+        PUSH DE
+        EX DE,HL
+        LD C,6
+        CALL GET
+        POP DE
+        OR A
+        JR NZ,REFUSE
+        LD HL,(WINDOW)
+        LD BC,0602H
+        OR A
+        SBC HL,BC
+        JR NZ,REFUSE
+        LD A,(WINDOW+2)
+        DEC A
+        CP 2
+        JR NC,REFUSE
+        LD A,2
+        LD (KIND),A
+        PUSH DE
+        CALL LEAF
+        POP DE
+        PUSH DE
+        PUSH AF
+        EX DE,HL
+        LD C,6
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP AF
+        POP DE
+        LD BC,0
+        LD HL,0
+        RET
+REFUSE: LD A,0FFH
+        LD HL,0
+        RET
+
+RECOVER:
+        XOR A
+        LD (OPENED),A
+        LD (GRANT),A
+        LD HL,0
+        LD (HEAD),HL
+        LD A,'X'
+        JP FINISH
+FAIL:   LD A,'!'
+        JP FINISH
+DONE:   LD A,(OPENED)
+        CP 2
+        JR NZ,FAIL
+        LD A,(PROFILE)
+        ADD A,A
+        LD HL,GRANT
+        CP (HL)
+        JR NZ,FAIL
+        LD A,(BOUND)
+        CP 05AH
+        JR NZ,FAIL
+        ; Measure after the client checks. Use the small bank 0 startup
+        ; stack for diagnostic calls so they cannot change the OS watermark.
+        LD A,(PROFILE)
+        OR A
+        JR Z,DIAG
+        LD A,4
+        LD (KIND),A
+        CALL LEAF
+DIAG:   LD SP,0100H
+        CALL HEX
+        LD HL,06F00H
+        LD B,0
+        CALL DEPTH
+        LD HL,07300H
+        LD B,0
+        CALL DEPTH
+        LD HL,XSTACK
+        LD B,8
+        CALL DEPTH
+        LD HL,06F80H
+        LD C,128
+        CALL GET
+        OR A
+        JP NZ,FAIL
+        LD HL,WINDOW
+        LD B,128
+        CALL DEPTH
+        LD A,'P'
+FINISH: OUT (1),A
+        LD A,']'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+DEPTH:  LD A,(HL)
+        CP 05AH
+        JR NZ,USED
+        INC HL
+        DJNZ DEPTH
+        JP FAIL
+USED:   LD A,B
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+DIGIT:  AND 15
+        ADD A,'0'
+        CP 58
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+ACTIVE: DW 0
+OPENED: DB 0
+GRANT:  DB 0
+RUNCRC: DW 0FFFFH
+PROJECTION: DS 18,0
+        END
