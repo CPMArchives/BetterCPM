@@ -1,0 +1,20 @@
+        LD HL,NAMED
+        CALL ENTRY
+        LD HL,0203H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        CALL LOOKED
+        LD HL,DU
+        CALL SHTEXT
+        CALL LOOKED
+        LD HL,SHBUFFER
+        LD DE,EXPECTED
+        LD B,ENDTEXT-EXPECTED
+        CALL MATCH
+        JR PATHEND
+NAMED:  DB 'TOOLS:',0
+DU:     DB 2,3
+EXPECTED: DB 'B3:[TOOLS]',0
+ENDTEXT:
+PATHEND:

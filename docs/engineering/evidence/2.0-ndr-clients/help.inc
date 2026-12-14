@@ -1,0 +1,12 @@
+        LD HL,SPEC
+        CALL PARSE_SOURCE
+        JP C,FAIL
+        CALL LOOKED
+        LD HL,SOURCE_SPEC
+        LD DE,EXPECT
+        LD B,13
+        CALL MATCH
+        JR HELPEND
+SPEC:   DB 'TOOLS:TEST.HLP',0
+EXPECT: DB 2,3,'TEST    HLP'
+HELPEND:

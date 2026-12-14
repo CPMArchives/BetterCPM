@@ -1,0 +1,196 @@
+; Bank 1 runs the complete assembled client at 0100h, using selected labels.
+; This harness lives in disposable shared application space below F900h.
+        ASEG
+        ORG 0
+        JP SETUP
+        INCLUDE dispatch.inc
+        DS 0C100H-$
+SETUP:  DI
+        LD SP,0F800H
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        LD HL,PROV
+        LD (03884H),HL
+        LD HL,DOLEAF
+        LD DE,0D800H
+        LD BC,WORKEND-DOLEAF
+        LDIR
+        LD A,2
+        OUT (21),A
+        LD HL,0D800H
+        LD DE,DOLEAF
+        LD BC,WORKEND-DOLEAF
+        LDIR
+        LD HL,0E000H
+        LD DE,NR_BASE
+        LD BC,NR_SIZE
+        LDIR
+        LD HL,0F000H
+        LD DE,PROVBASE
+        LD BC,PROVSIZE
+        LDIR
+        IF ABI EQ 1
+        CALL PROJECT
+        ENDIF
+        ; Transfer 18 KiB in three slices. Initial zero padding covers BSS.
+        XOR A
+        OUT (21),A
+        LD HL,04800H
+        LD DE,00100H
+        LD BC,02000H
+        CALL LOADPART
+        LD HL,06800H
+        LD DE,02100H
+        LD BC,02000H
+        CALL LOADPART
+        LD HL,08800H
+        LD DE,04100H
+        LD BC,00800H
+        CALL LOADPART
+        LD A,1
+        OUT (21),A
+        LD A,0C3H
+        LD (5),A
+        LD HL,GATE
+        LD (6),HL
+        LD A,05AH
+        LD (GATE-1),A
+        LD (CEILING),A
+        LD A,'>'
+        OUT (1),A
+        JP USER
+LOADPART:
+        ; Use common SP while changing mappings. Interrupts are off.
+        PUSH BC
+        PUSH DE
+        LD DE,0C800H
+        LDIR
+        POP DE
+        POP BC
+        LD A,1
+        OUT (21),A
+        LD HL,0C800H
+        LDIR
+        XOR A
+        OUT (21),A
+        RET
+
+; Test-only recorder called by the resolver fixture in bank 0.
+OBSERVE:
+        PUSH DE
+        LD A,(WINDOW+8)
+        LD HL,LOGEND
+        LD E,(HL)
+        INC (HL)
+        LD D,0
+        LD HL,LOGDATA
+        ADD HL,DE
+        LD (HL),A
+        POP DE
+        RET
+LOGEND: DB 0
+LOGDATA: DS 32
+DETACH: XOR A
+        LD (GRANT),A
+        LD HL,0
+        LD (03884H),HL
+        RET
+; BDOS 9 for the manager's status line.
+PRINT9: EX DE,HL
+        LD C,64
+        CALL REALGET
+        OR A
+        JP NZ,FAIL
+        LD HL,WINDOW
+        LD B,64
+PRINTCH:
+        LD A,(HL)
+        CP '$'
+        RET Z
+        OUT (1),A
+        INC HL
+        DJNZ PRINTCH
+        JP FAIL
+
+USER:   LD SP,07000H
+        LD IX,01234H
+        LD IY,05678H
+        INCLUDE scenario.inc
+        ; Remove the provider, then require discovery to fail without a retry.
+        LD C,177
+        CALL 5
+        XOR A
+        LD (LOGEND),A
+        CALL CN_LOOK
+        CP 1
+        JP NZ,FAIL
+        LD A,(LOGEND)
+        CP 1
+        JP NZ,FAIL
+        LD A,(LOGDATA)
+        CP 2
+        JP NZ,FAIL
+        LD HL,(CN_CALL+1)
+        LD DE,CN_MISS
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        XOR A
+        CALL CN_CALL
+        CP 255
+        JP NZ,FAIL
+        INCLUDE absent.inc
+        LD A,(GATE-1)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(CEILING)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(STATE)
+        OR A
+        JP NZ,FAIL
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        LD HL,0
+        ADD HL,SP
+        LD DE,07000H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,'K'
+        OUT (1),A
+        JP STOP
+
+; Every fresh lookup starts with major 2, including after major 1 success.
+LOOKED: LD A,(LOGEND)
+        CP 3-ABI
+        JP NZ,FAIL
+        LD A,(LOGDATA)
+        CP 2
+        JP NZ,FAIL
+        IF ABI EQ 1
+        LD A,(LOGDATA+1)
+        CP 1
+        JP NZ,FAIL
+        ENDIF
+        XOR A
+        LD (LOGEND),A
+        RET
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+FAIL:   LD A,'!'
+        OUT (1),A
+STOP:   LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        END

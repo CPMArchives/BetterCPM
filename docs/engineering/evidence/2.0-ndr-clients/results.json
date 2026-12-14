@@ -1,0 +1,231 @@
+{
+  "scope": "Full client images, focused NDR entry points, isolated polling OS",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "sources": {
+    "tools/check_banked_common.py": "007fb3714c2616176235bad5587b0713e55d5449f5f8f63701e71e4394e0b01f",
+    "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
+    "docs/engineering/evidence/2.0-banked-ndr/results.json": "90d1ecfffc24a1625ed43842c7fbcd5a346b78bb6593a2b0da3cc3174e11d61c",
+    "tools/check_banked_ndr_clients.py": "151a9404bd7c2b001aeda9714f9333dba6d4ece607c66376ea31ec8c45b0a7d9",
+    "tools/test_ccp.py": "c547e46951be6f9639e8b9df17d6af912d1fde5d3a319056cff4dc0b055ac032",
+    "tools/test_ndr.py": "4b3d167710bbb4abbeaf215446a8928e369a8ccc310d953620db65908b4ca339",
+    "tools/check_banked_ndr.py": "1ba33740d7543b3feaed96877d6080e9607d4851b7ca7d60ac6fe3972e736337",
+    "docs/engineering/evidence/2.0-ndr-clients/ccp.inc": "dc0d949c63182de89bb176f6a3c0e18406871614da476bfb4f59cb350bb52877",
+    "docs/engineering/evidence/2.0-ndr-clients/client.inc": "b4f11cb64be23370f7b2ee9f6c97f29e727a10d47989e91ef436790bfd0f3be8",
+    "docs/engineering/evidence/2.0-ndr-clients/faults.inc": "ef09daf318162cb968dd0be69fe09baa46b332800ea978f980dfe60af137c3a5",
+    "docs/engineering/evidence/2.0-ndr-clients/help.inc": "3b445be93bf59a4e3b3fe96bdd673ad98cf126c40786f5d8ecca751d8d29fd9f",
+    "docs/engineering/evidence/2.0-ndr-clients/ndr.inc": "74c40a729a52e3340d8682b754bf5e14fda71be1085bc25af73522bb218e0177",
+    "docs/engineering/evidence/2.0-ndr-clients/path.inc": "ccc8d1d045cd7c1d58c4440c284ead639a7fac589bdf54cec1f28f02a98adfcc",
+    "docs/engineering/evidence/2.0-ndr-clients/probe.mac": "8c3bd8f095e60e7f6e511761b7bbc276f88ddecb69502f91ef8a50d09b250b7b",
+    "docs/engineering/evidence/2.0-banked-ndr/adapter.mac": "b749ee3a4259f180f9f958378623cac6c99ebbda7ad1cf3804c186f1d4380c38",
+    "docs/engineering/evidence/2.0-banked-ndr/leaf.mac": "8bca994b3e86142fb736150dfe52357cd9f0748be0255418c67d942be383ef92",
+    "docs/engineering/evidence/2.0-banked-ndr/probe.mac": "3f05e4138d4ed28c2b32ec2a189d47b029a945f878ecd9082c0796351cfef745",
+    "docs/engineering/evidence/2.0-common-review/gates.mac": "da142be09bbd4f44506c86212955735d2634e36460b6858fc895761172b7dca3",
+    "src/rsx/ndr.mac": "64c864f5d086ed367e4f17b1c70332ac1e93b7109f20190f1f5996aaaef0fca1",
+    "src/system/rsxresol.mac": "fa28d6ffe610566bbb09660ba2da5572c67233a330e18bfa0bd6fba832346357",
+    "src/ccp/ndr.inc": "ab52310a58d1d4d243d13ad082a75a57bfcaf79aa8a9cbb7c41f8b2d9da6fc4d",
+    "src/utilities/common/ndr-client.inc": "52a01671c0e0d162edfad893620f666eb01847a261a5e77595a6412b85933243",
+    "src/ccp/ccp.mac": "c02aac5b9cb6420732411a0e80ac21f1baf575b43e44a4479f9118f9c64b61d1",
+    "src/utilities/path.mac": "eab349985a2913f1b41f3d19ee93295fe7611c84ec7104e12c84679721300b2c",
+    "src/utilities/ndr.mac": "7575950372fb1d24422fa14a0b49331c3939392840d23d09b07d63a86356e500",
+    "src/utilities/help.mac": "20ed52faa92f92857625f04e95f95bfe0b62c60b9433db83b8940fe7010691a2",
+    "src/utilities/help/help-args.inc": "0e5615cf23032f0d3e4dc2bd403aa3b8ec37f18d857554fe4fe414249ed87507"
+  },
+  "candidate_inputs": {
+    "src/ccp/ndr.inc": "9098163b6160352fd2f8d5c6519fc0341e63d7d67b1d7ec80aee6847cdf280ae",
+    "src/utilities/common/ndr-client.inc": "c57bc836c753d92051d12a5bb5dd205fafcc5577cc14eb8940f016337cfa0555",
+    "src/utilities/path.mac": "9d38365b7da3bb435795b0d071e0895877f430429e591e53c172c51015cfd45c",
+    "src/utilities/ndr.mac": "5faf246b7c255143aaf9af7690969a59da7760acfaeaab22578355926cdd1c01"
+  },
+  "reference": {
+    "ccp/ccp.bin": {
+      "bytes": 8598,
+      "sha256": "0d8c50c383ca92a57548cff34343205f9da063dfbffe109d9751ec3502308e02"
+    },
+    "ccp/ccp.rlm": {
+      "bytes": 6612,
+      "sha256": "ff3304a24a578222b900bac320588ead7bc00e5e64d1c460ff0927acf6930485"
+    },
+    "utilities/PATH.COM": {
+      "bytes": 2654,
+      "sha256": "55ca0b39ffd83f7f9f4890147d467f526146866abfb58940fedd3a124782a37b"
+    },
+    "utilities/NDR.COM": {
+      "bytes": 7249,
+      "sha256": "e32b6e2c90d7ed5b6d2987ac2f414551e6d9e383e8206d4b4782baee43ecf5f9"
+    },
+    "help/HELP.COM": {
+      "bytes": 16804,
+      "sha256": "749216ec77b54292bf2c8ec52fadd1d31d46f580861ea8af88cdb5ee1694c743"
+    },
+    "rsx/NDR.RSX": {
+      "bytes": 1014,
+      "sha256": "0ca02a253c5d888d540e61a033940952c204ea43acaac9ca5a6fcdc5b966caf6"
+    }
+  },
+  "candidate": {
+    "ccp/ccp.bin": {
+      "bytes": 8622,
+      "sha256": "b54e86bf5265769866a6bbef28884229bc53683958c2bd0103ee6cd40954d97d"
+    },
+    "ccp/ccp.rlm": {
+      "bytes": 6632,
+      "sha256": "22ff12c56997d9395cdd77f5025fc42f65ddd3d19321e09c2ab902858a174552"
+    },
+    "utilities/PATH.COM": {
+      "bytes": 2678,
+      "sha256": "0ec44fdf9d6e432e80250229dfcf6af929a630d8a4edf7a780c86f5b548fe36a"
+    },
+    "utilities/NDR.COM": {
+      "bytes": 7326,
+      "sha256": "c65ce9758bf42a4de12df725441863ef1a7e6d07d55905fccd65bb8149b7b0cd"
+    },
+    "help/HELP.COM": {
+      "bytes": 16825,
+      "sha256": "9d741ba7f6c98ebfc5a0c5604c5390518b8331661788129846aa2ba41c15a2a8"
+    },
+    "rsx/NDR.RSX": {
+      "bytes": 1014,
+      "sha256": "0ca02a253c5d888d540e61a033940952c204ea43acaac9ca5a6fcdc5b966caf6"
+    }
+  },
+  "checked_ccp": {
+    "bytes": 6654,
+    "spare": 2,
+    "sha256": "bb4ab41e13d73fd7b54b2d61c6f38c3258a26cd63ce95752a8b1ac807dd4332d"
+  },
+  "regressions": {
+    "tools/test_ccp.py": "PASS",
+    "tools/test_ndr.py": "PASS"
+  },
+  "runs": [
+    {
+      "client": "ccp",
+      "abi": 1,
+      "split": "C000",
+      "observed": "> [ARCHIVES] [ARCHIVES]K",
+      "image_sha256": "7693679c88fbf191c9dfe06024ef214af14cc53eec0096af8ab578d9f689144d",
+      "status": "PASS"
+    },
+    {
+      "client": "ccp",
+      "abi": 1,
+      "split": "8000",
+      "observed": "> [ARCHIVES] [ARCHIVES]K",
+      "image_sha256": "5849ea87fd8eaf5ee8aa4a62c38b91d0d4908e10e2fe5307f329c26f14739f37",
+      "status": "PASS"
+    },
+    {
+      "client": "ccp",
+      "abi": 2,
+      "split": "C000",
+      "observed": "> [ARCHIVES] [ARCHIVES]K",
+      "image_sha256": "a3539a1ca437b052bf51d9c1ab2a6c9b9b9da275f04ee1e7d147fcf6670d4314",
+      "status": "PASS"
+    },
+    {
+      "client": "ccp",
+      "abi": 2,
+      "split": "8000",
+      "observed": "> [ARCHIVES] [ARCHIVES]K",
+      "image_sha256": "44755f47de39fa4e17f1c8a378788ccdb5189129e548593a1d8f034e56b089f9",
+      "status": "PASS"
+    },
+    {
+      "client": "path",
+      "abi": 1,
+      "split": "C000",
+      "observed": ">K",
+      "image_sha256": "49af3c1e352ee63abd98ed5330d47f61dc6b29fb69eb6c2613de86d514f71728",
+      "status": "PASS"
+    },
+    {
+      "client": "path",
+      "abi": 1,
+      "split": "8000",
+      "observed": ">K",
+      "image_sha256": "c8a3578b29a0b29d0ba96f4bc54d220de67713344850abe29461557460e5ad7e",
+      "status": "PASS"
+    },
+    {
+      "client": "path",
+      "abi": 2,
+      "split": "C000",
+      "observed": ">K",
+      "image_sha256": "35e076bcc45ebf8786a64313d0c3bda231a181d8e92b205e5eed6afc0953ba95",
+      "status": "PASS"
+    },
+    {
+      "client": "path",
+      "abi": 2,
+      "split": "8000",
+      "observed": ">K",
+      "image_sha256": "00756898044637cba4e15d5a11dbe2e7e4d0acdec1781c6824b9b95ca0200eec",
+      "status": "PASS"
+    },
+    {
+      "client": "help",
+      "abi": 1,
+      "split": "C000",
+      "observed": ">K",
+      "image_sha256": "2936ac0619e71eb1206f551fac68477479172f14e12577be89980aadae350ba7",
+      "status": "PASS"
+    },
+    {
+      "client": "help",
+      "abi": 1,
+      "split": "8000",
+      "observed": ">K",
+      "image_sha256": "0d009b40fd11549a92d0f490087a4dfe7ae1fff9ecc550085a255dc9d1e6a8c9",
+      "status": "PASS"
+    },
+    {
+      "client": "help",
+      "abi": 2,
+      "split": "C000",
+      "observed": ">K",
+      "image_sha256": "e6392018b72547354bf279cf859f333004bc29de8b560b2ec64f81f77a0364c0",
+      "status": "PASS"
+    },
+    {
+      "client": "help",
+      "abi": 2,
+      "split": "8000",
+      "observed": ">K",
+      "image_sha256": "ff10b679b458247d24944d5141736b3575e77a0f6d6c31069e342907d99c1eac",
+      "status": "PASS"
+    },
+    {
+      "client": "ndr",
+      "abi": 1,
+      "split": "C000",
+      "observed": ">NDR transfer failed. Live names unchanged.\nNDR transfer failed. Live names unchanged.\nNamed directories updated (not saved).\nK",
+      "image_sha256": "91e49ce00e4c622e2efd37435ebdd9c0663b257e1568aba31085524649c12f62",
+      "status": "PASS"
+    },
+    {
+      "client": "ndr",
+      "abi": 1,
+      "split": "8000",
+      "observed": ">NDR transfer failed. Live names unchanged.\nNDR transfer failed. Live names unchanged.\nNamed directories updated (not saved).\nK",
+      "image_sha256": "c41d3d4ad4ea6b06754a918d857b06e4f2e7d367a4044fc8d29c7c99eb9450b7",
+      "status": "PASS"
+    },
+    {
+      "client": "ndr",
+      "abi": 2,
+      "split": "C000",
+      "observed": ">NDR transfer failed. Live names unchanged.\nNDR transfer failed. Live names unchanged.\nNamed directories updated (not saved).\nK",
+      "image_sha256": "48be0986009aa4e2ed329f696e594e4e4d12963472f49402fbc884f5cbe1c41f",
+      "status": "PASS"
+    },
+    {
+      "client": "ndr",
+      "abi": 2,
+      "split": "8000",
+      "observed": ">NDR transfer failed. Live names unchanged.\nNDR transfer failed. Live names unchanged.\nNamed directories updated (not saved).\nK",
+      "image_sha256": "089f0c7c6ab8479348fba075ead4c347f76dc155c4a95b8a8011361f6c5eb9f8",
+      "status": "PASS"
+    }
+  ]
+}
