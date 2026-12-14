@@ -1047,9 +1047,10 @@ reconciliation gate precede the corresponding implementation program.
   Review the [combined two-command disk trial](docs/engineering/2.0-CCP-FILES.md).
   Review the [interactive console and history trial](docs/engineering/2.0-CONSOLE.md).
   Review the [application input and DRI DUMP tests](docs/engineering/2.0-CONSOLE.md#application-input-and-compatibility).
-  Compare directory search Functions 17 and 18 with Standard and run a
-  directory utility. Preserve the 62 KiB transfer, console, history,
-  allocation and recovery checks. Keep the production TPA gate open.
+  Review the [directory search and DIR tests](docs/engineering/2.0-CONSOLE.md#directory-search-and-dir).
+  Run Standard's COPY.COM on disposable disks and compare file data,
+  allocation, overwrite refusal and recovery. Preserve the directory,
+  62 KiB, console and history checks. Keep the production TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.

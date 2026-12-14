@@ -11,8 +11,37 @@ from check_banked_calls import ROOT, assemble, check, digest
 
 DATA = ROOT/'docs/engineering/evidence/2.0-console'
 DUMP = ROOT/'third_party/dri-dump'
-SOURCES = [Path(__file__).resolve(), DATA/'keys.mac', DATA/'lines.mac',
-           DUMP/'DUMP.COM', DUMP/'provenance.json', ROOT/'tools/build_checked_package.py']
+DIR_SHA256 = 'a5be1cc0e714dce3ca29db4e29254c131b3fe2b6715b16d763f8f4e8a9296ea5'
+SOURCES = [Path(__file__).resolve(), DATA/'keys.mac', DATA/'lines.mac', DATA/'scan.mac',
+           DUMP/'DUMP.COM', DUMP/'provenance.json', ROOT/'tools/build_checked_package.py',
+           ROOT/'tools/build_rcp_transients.py']
+
+
+def directory_program(work):
+    # Take the actual Standard transient, including its normal CCP wrapper.
+    # Pad only the final 128-byte logical record.
+    program = (work/'standard/build/utilities/DIR.COM').read_bytes()
+    check(digest(program) == DIR_SHA256,
+          'review changed Standard DIR.COM')
+    return program.ljust((len(program)+127)//128*128, b'\0')
+
+
+def scan_program(work, args, extra):
+    # Freeze the allocation and directory positions before embedding the
+    # four expected records in the last 512 bytes of the diagnostic file.
+    source = fs.equates(DPB=0xf9af, ALV=0xfa8e)+(DATA/'scan.mac').read_text()
+    code, _ = assemble(work, args.assembler, 'scan', source, 256)
+    check(len(code) <= 1024, 'SCAN overlaps expected records')
+    slot = (14, b'SCAN    COM', 27)
+    fmt = args.fmt
+    _, image = fs.media(work, fmt, b'', 'missing', None, extra=extra+[(*slot, bytes(1536))])
+    records = bytearray()
+    for i in range(4):
+        track, logical = divmod(fmt.reserved_records+i, fmt.spt)
+        off = track*fmt.raw_track_bytes+fmt.raw_record_map()[logical]*fs.RECORD
+        records.extend(image[off:off+fs.RECORD])
+    check(records[14*32+1:14*32+12] == slot[1], 'SCAN directory position')
+    return (*slot, code.ljust(1024, b'\0')+records)
 
 
 def programs(work, args, diagnostic):
@@ -23,7 +52,8 @@ def programs(work, args, diagnostic):
     original = (DUMP/'DUMP.COM').read_bytes()
     hashes = json.loads((DUMP/'provenance.json').read_text())['sha256']
     check(digest(original) == hashes['DUMP.COM'], 'DRI reference changed')
-    files = [(9, b'DUMP    COM', 9, original), (11, b'KEYS    COM', 11, client('keys'))]
+    files = [(9, b'DUMP    COM', 9, original), (11, b'KEYS    COM', 11, client('keys')),
+             (13, b'DIR     COM', 15, directory_program(work))]
     if diagnostic:
         files.append((12, b'LINES   COM', 13, client('lines')))
     return files
@@ -52,6 +82,20 @@ def standard(work, args):
     return raw
 
 
+def listing(diagnostic):
+    # Each disk has 165 usable 2 KiB blocks. The diagnostic disk uses
+    # two additional blocks for LINES and SCAN.
+    header = (b'\r\nB0:\r\n'
+              b'BIG      COM  62K : DIR      COM  12K : DUMP     COM   2K : EXIT     COM   2K\r\n'
+              b'HELLO    COM   2K : KEYS     COM   2K : ')
+    if diagnostic:
+        return (header+b'LINES    COM   2K : SCAN     COM   2K\r\n'
+                b'TEST     DAT   2K : XL       COM  64K\r\n'
+                b'---- 10 FILES, 152K TOTAL, 178K FREE ----\r\n')
+    return (header+b'TEST     DAT   2K : XL       COM  64K\r\n'
+            b'---- 8 FILES, 148K TOTAL, 182K FREE ----\r\n')
+
+
 def exercise(exchange, prompt, banked):
     """Keep a byte-exact comparison from the B0 prompt through the common tests."""
     exchange(b'B0:\r', b' \r\n'+prompt)
@@ -64,6 +108,15 @@ def exercise(exchange, prompt, banked):
 
     def run(name, reply):
         observed.extend(exchange(name+b'\r', b'\rB0> '+name+b' \r\n'+reply))
+
+    run(b'scan', b'Search OK\r\n'+prompt)
+    run(b'dir', listing(True)+prompt)
+    run(b'dir *.dat', b'\r\nB0:\r\nTEST     DAT  2K\r\n'
+                      b'---- 1 FILE, 2K TOTAL, 178K FREE ----\r\n'+prompt)
+    run(b'dir b0:d???.com', b'\r\nB0:\r\nDIR      COM  12K : DUMP     COM   2K\r\n'
+                            b'---- 2 FILES, 14K TOTAL, 178K FREE ----\r\n'+prompt)
+    run(b'dir *.zzz', b'\r\nB0: NO FILE\r\n---- 178K FREE ----\r\n'+prompt)
+    run(b'dir b31:', b'\r\nB31: NO FILE\r\n---- 178K FREE ----\r\n'+prompt)
 
     rows = b''.join(f'\r\n{i:04X} '.encode()+fs.TEST[i:i+16].hex(' ').upper().encode()
                     for i in range(0, len(fs.TEST), 16))

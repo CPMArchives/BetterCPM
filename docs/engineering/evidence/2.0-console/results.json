@@ -1,17 +1,19 @@
 {
   "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
   "sources": {
-    "tools/check_banked_console.py": "35cf892d427d522134541a264660e23b8e37fa7de2cfcac858c2ffc9d770d067",
-    "docs/engineering/evidence/2.0-banked-files/results.json": "75f585c1b43caa593ed58bb235277caeacecc9147b24bb1bb1f9ae2c2632a7f0",
-    "docs/engineering/evidence/2.0-ccp-launch/results.json": "7b971b8e1b965acd938c3e563ffb2e426869d984126b5de93e42c8432ee132be",
-    "docs/engineering/evidence/2.0-ccp-files/results.json": "c4a9ceb466b4fddeefdce5dfe9af05d49d23bb7cb96a1d1b141e0ae316976ee9",
-    "tools/banked_console_apps.py": "2b6c9d52e6b4fdf9db7081978bede579ada201feba2edfbc01a97b9011a16a96",
+    "tools/check_banked_console.py": "894d2385058c234eac85b1b3e87874956b4383af092f9dc91354b13d640010b2",
+    "docs/engineering/evidence/2.0-banked-files/results.json": "dfa7530d58d6240a7a76071f1fad84bbb74bd89a2550efcbb4ce6bc3e04a2e4e",
+    "docs/engineering/evidence/2.0-ccp-launch/results.json": "eec279a766b51849ac3c9d3ee7eb0f2b89ead938ec81daaa46a168bbb87d0a03",
+    "docs/engineering/evidence/2.0-ccp-files/results.json": "368719d6585f88ee0ee45c8efbc7921196a17d45e2b9193075d2024ab1b1b9ef",
+    "tools/banked_console_apps.py": "82ee0e5580865c9de5b788955b811845b2516545e98ca77db75c0752d898e643",
     "docs/engineering/evidence/2.0-console/keys.mac": "1c95f840791a736b2bfb2513c0c4b5d3ce8530e343464a329b5cf908ad225b77",
     "docs/engineering/evidence/2.0-console/lines.mac": "33de916c1a20602069143869492d91f158207ce40582fd0c4f112573ae481926",
+    "docs/engineering/evidence/2.0-console/scan.mac": "b66bf2d008cad0f0766120af2f495f062ab58b739979c00a643bad1767e0da18",
     "third_party/dri-dump/DUMP.COM": "f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044",
     "third_party/dri-dump/provenance.json": "08863d058b4fd5971f3dc6e8d705b409da50e8f5cd0d0fb55d16118d07f580c5",
     "tools/build_checked_package.py": "2c5db80d3e7ccae3a71fcc82520928c9c0b50c6806d12836f33e392213c821cf",
-    "docs/engineering/evidence/2.0-console/console.mac": "063a57a2ca21b2637c268d56089a2117d37e66ceb7d88d98a09c36ac658f0f39",
+    "tools/build_rcp_transients.py": "02ba753a667e88103ad81860997d1e57094933774cac1b81c43b2d4b812ae404",
+    "docs/engineering/evidence/2.0-console/console.mac": "15b2e23dd7da103b1bb651e6ac878b0f040b89b64ce237c3733085d5046220ec",
     "docs/engineering/evidence/2.0-console/big.mac": "0112f835dc791da36c10d23562fe79aa201896440bba2fa3d619ba3eda304ddc",
     "docs/engineering/evidence/2.0-console/hello.mac": "700ab17c997d4789c12d6c3b9a8b3c2da5c729612a91dd9a0e0fc1162146f0b1",
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
@@ -22,6 +24,7 @@
     "src/system/command-record.inc": "51b311e5744e59c371aa1c6dc5c1d482c873e03d7ab2809f934d93f48d43913b"
   },
   "ccp_sha256": "b3d83f94e3b1a20f8346c54ffa781d727f54eac91e7e782533db066d77e7a1eb",
+  "dir_sha256": "a5be1cc0e714dce3ca29db4e29254c131b3fe2b6715b16d763f8f4e8a9296ea5",
   "sizes": {
     "first": 121,
     "bridge": 42,
@@ -40,14 +43,14 @@
     "common": 1456,
     "bios": 417,
     "mapper": 916,
-    "files": 603,
+    "files": 602,
     "bdos": 3471,
     "raw_reader": 67,
-    "kernel": 1024,
+    "kernel": 1051,
     "launch": 470,
     "ccp": 8598,
     "ccp_padded": 8704,
-    "console": 509,
+    "console": 511,
     "input_buffer": 257,
     "pds": 1588,
     "calls": 21
@@ -61,6 +64,12 @@
     "case": "applications",
     "keys": [
       "B0:\r",
+      "scan\r",
+      "dir\r",
+      "dir *.dat\r",
+      "dir b0:d???.com\r",
+      "dir *.zzz\r",
+      "dir b31:\r",
       "dump test.dat\r",
       "dump b:test.dat\r",
       "dump a:test.dat\r",
@@ -85,11 +94,11 @@
       "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
       "exit\r"
     ],
-    "transcript_sha256": "8b82990d7cfd5182e9f0f1c4e6543d0355ee9afd6bf40c357b70a8ff06268a8d",
-    "comparison_sha256": "3c2d091825e05905cd521f147f8921658c1e571bf87ce47ea82c244b695ff380",
+    "transcript_sha256": "4a0f9c71fd02c7c70b360e359ced11d926819e53968e4d21e363633990185863",
+    "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
     "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
-    "before_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
-    "after_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
+    "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+    "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
     "changed_bytes": 0
   },
   "runs": [
@@ -103,8 +112,8 @@
         "b0:return\r",
         "exit\r"
       ],
-      "transcript_sha256": "cf3df07468802b06496b239f00b6ceab3aa3b73cfb86e14fce059bd5789260f1",
-      "boot_sha256": "e412b788e744042a7904f75cf6bf6443cc66904906fbd5741b1961b50c381d37",
+      "transcript_sha256": "5991784ca1f42d52082d97d152a27f1b3bd789384aac532a342af81579b65bc9",
+      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
       "before_sha256": "cc9a82d659d6ac379bd5b144c46f2df2ddaf3f034b3012beff96934828b00d06",
       "after_sha256": "14628d4259b50f966fd131f4acc20f2b8f994bb50eb30c5a654e4be456cc9ee5",
       "changed_bytes": 128
@@ -117,8 +126,8 @@
         "hello\r",
         "exit\r"
       ],
-      "transcript_sha256": "698bb4a4e77e6ade216d94222696bc4d7ee0d511b4870840562193c306d3a226",
-      "boot_sha256": "e412b788e744042a7904f75cf6bf6443cc66904906fbd5741b1961b50c381d37",
+      "transcript_sha256": "bcddd90031865b15389c07d039f7a0ddff677a0e6611e70fd1974346dc335c8b",
+      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
       "before_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
       "after_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
       "changed_bytes": 0
@@ -127,10 +136,12 @@
       "split": "C000",
       "case": "demo",
       "keys": [
+        "dir b0:\r",
         "hello demo.txt\r",
         "\u000b\r",
         "hellp\bo\r",
         "B0:\r",
+        "dir\r",
         "hello\r",
         "B31:\r",
         "missing\r",
@@ -140,10 +151,10 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "cd78235a8f8db0ec41f56393ebfb02d1eaf2c8e9d83abc0b502bde64e4d967e6",
-      "boot_sha256": "e412b788e744042a7904f75cf6bf6443cc66904906fbd5741b1961b50c381d37",
-      "before_sha256": "f3f52bb5797607b250fdb85836ad3da5501fc48a1d71bfbb36af796273e3dca0",
-      "after_sha256": "f3f52bb5797607b250fdb85836ad3da5501fc48a1d71bfbb36af796273e3dca0",
+      "transcript_sha256": "a29999106adff7226174a2706b42eaf3a0445d5ded570156b0636c03fabf662c",
+      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
+      "before_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
+      "after_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
       "changed_bytes": 0
     },
     {
@@ -151,6 +162,12 @@
       "case": "applications",
       "keys": [
         "B0:\r",
+        "scan\r",
+        "dir\r",
+        "dir *.dat\r",
+        "dir b0:d???.com\r",
+        "dir *.zzz\r",
+        "dir b31:\r",
         "dump test.dat\r",
         "dump b:test.dat\r",
         "dump a:test.dat\r",
@@ -177,11 +194,11 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "a7f1b7017551b3a6404e55f1b7ad1f971862815cc0e21f77c7e1e909185e724a",
-      "comparison_sha256": "3c2d091825e05905cd521f147f8921658c1e571bf87ce47ea82c244b695ff380",
-      "boot_sha256": "e412b788e744042a7904f75cf6bf6443cc66904906fbd5741b1961b50c381d37",
-      "before_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
-      "after_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
+      "transcript_sha256": "54e793b2395a962cd9faa8a2d5d8b478ca14cafcae1646f511106ede02c88e7d",
+      "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
+      "boot_sha256": "3aab97fd71294eec340d75faa51f0ff7fdcea6f304e5ca7f86129105392e3a71",
+      "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "changed_bytes": 0
     },
     {
@@ -194,8 +211,8 @@
         "b0:return\r",
         "exit\r"
       ],
-      "transcript_sha256": "cf3df07468802b06496b239f00b6ceab3aa3b73cfb86e14fce059bd5789260f1",
-      "boot_sha256": "fb640e6d157a9bda0363b9a512adbfd254420a06282d48d46c9992f6e508c857",
+      "transcript_sha256": "5991784ca1f42d52082d97d152a27f1b3bd789384aac532a342af81579b65bc9",
+      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
       "before_sha256": "ad4484c47945ae47c723337c1a78725abfcb0100b47e48eb35bd9f01206f9606",
       "after_sha256": "1a093f3a3ecc4ac872a0e45972db310eaedb819629208188aded15df7cef2cd3",
       "changed_bytes": 128
@@ -208,8 +225,8 @@
         "hello\r",
         "exit\r"
       ],
-      "transcript_sha256": "698bb4a4e77e6ade216d94222696bc4d7ee0d511b4870840562193c306d3a226",
-      "boot_sha256": "fb640e6d157a9bda0363b9a512adbfd254420a06282d48d46c9992f6e508c857",
+      "transcript_sha256": "bcddd90031865b15389c07d039f7a0ddff677a0e6611e70fd1974346dc335c8b",
+      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
       "before_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
       "after_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
       "changed_bytes": 0
@@ -218,10 +235,12 @@
       "split": "8000",
       "case": "demo",
       "keys": [
+        "dir b0:\r",
         "hello demo.txt\r",
         "\u000b\r",
         "hellp\bo\r",
         "B0:\r",
+        "dir\r",
         "hello\r",
         "B31:\r",
         "missing\r",
@@ -231,10 +250,10 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "cd78235a8f8db0ec41f56393ebfb02d1eaf2c8e9d83abc0b502bde64e4d967e6",
-      "boot_sha256": "fb640e6d157a9bda0363b9a512adbfd254420a06282d48d46c9992f6e508c857",
-      "before_sha256": "f3f52bb5797607b250fdb85836ad3da5501fc48a1d71bfbb36af796273e3dca0",
-      "after_sha256": "f3f52bb5797607b250fdb85836ad3da5501fc48a1d71bfbb36af796273e3dca0",
+      "transcript_sha256": "a29999106adff7226174a2706b42eaf3a0445d5ded570156b0636c03fabf662c",
+      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
+      "before_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
+      "after_sha256": "c83a7207c1e56fb0abe17b60fa118e88e6c0eedb565acdc043a4fedd1935a6d2",
       "changed_bytes": 0
     },
     {
@@ -242,6 +261,12 @@
       "case": "applications",
       "keys": [
         "B0:\r",
+        "scan\r",
+        "dir\r",
+        "dir *.dat\r",
+        "dir b0:d???.com\r",
+        "dir *.zzz\r",
+        "dir b31:\r",
         "dump test.dat\r",
         "dump b:test.dat\r",
         "dump a:test.dat\r",
@@ -268,11 +293,11 @@
         "big\r",
         "exit\r"
       ],
-      "transcript_sha256": "a7f1b7017551b3a6404e55f1b7ad1f971862815cc0e21f77c7e1e909185e724a",
-      "comparison_sha256": "3c2d091825e05905cd521f147f8921658c1e571bf87ce47ea82c244b695ff380",
-      "boot_sha256": "fb640e6d157a9bda0363b9a512adbfd254420a06282d48d46c9992f6e508c857",
-      "before_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
-      "after_sha256": "f2dd978f1f18866746fa3bcb100e05076a581002fa811e925d2f615d85d507ee",
+      "transcript_sha256": "54e793b2395a962cd9faa8a2d5d8b478ca14cafcae1646f511106ede02c88e7d",
+      "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
+      "boot_sha256": "8373d757a92b1ddf7f765dc6528efadd44684c1b7ee0013f79b2440427aa3be0",
+      "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
       "changed_bytes": 0
     }
   ]

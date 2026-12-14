@@ -45,7 +45,7 @@ STARTCCP:
         CALL UB_ENTRY
         JP CCP_ENTRY
 BANNER: DB 'BetterCP/M Banked 1.0   cpmsim console trial',13,10
-        DB 'Try HELLO, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.',13,10,'$'
+        DB 'Try DIR B0:, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.',13,10,'$'
 CANCEL: LD SP,07400H
         LD A,1
         LD (STATE),A

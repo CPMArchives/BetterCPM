@@ -81,9 +81,23 @@ class Interactive:
         JP Z,04C18H
         CP 11
         JP Z,UB_ENTRY
+        CP 14
+        JP Z,SELECTB
+        CP 27
+        JP Z,UB_ENTRY
+        CP 31
+        JP Z,UB_ENTRY
         CP 25
         JP Z,UB_ENTRY''')
-        src = replace(src, 'CONSOLE:', '; A damaged candidate', 'CONSOLE: JP UB_ENTRY')
+        src = replace(src, 'CONSOLE:', '; A damaged candidate', '''CONSOLE: JP UB_ENTRY
+SELECTB:
+        LD A,E
+        CP 1
+        JP Z,UB_ENTRY
+        LD HL,255
+        LD A,L
+        LD B,H
+        RET''')
         return src.replace('        JP Z,DONE', '        JP Z,WARM')
 
     @staticmethod
@@ -203,6 +217,8 @@ def media(work, args, split, case):
              (7, b'XL      COM', 65, big+bytes(RECORD))]
     if case in ('demo', 'applications'):
         extra.extend(apps.programs(work, args, case == 'applications'))
+    if case == 'applications':
+        extra.append(apps.scan_program(work, args, extra))
     _, raw = fs.media(work, args.fmt, com, fault, None, warm=warm, extra=extra)
     return raw
 
@@ -260,7 +276,7 @@ def exercise(proc, master, case, banked):
 
     if banked:
         exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
-                      b'Try HELLO, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.\r\n'+prompt())
+                      b'Try DIR B0:, BIG, KEYS or EXIT. For DUMP TEST.DAT, enter B0: first.\r\n'+prompt())
     else:
         exchange(b'', b'\r\nA0> \rA0> _ \rA0> ')
     comparison = None
@@ -276,11 +292,13 @@ def exercise(proc, master, case, banked):
         line(b'probe', b'\r\nREAD ERROR\r\n')
         line(b'hello', b'Hello from disk\r\n')
     else:
+        line(b'dir b0:', apps.listing(False))
         line(b'hello demo.txt', b'Hello DEMO.TXT\r\n')
         exchange(b'\x0b\r', b'\rB31> hello demo.txt_ \rB31> hello demo.txt'
                  b'\rB31> hello demo.txt \r\nHello DEMO.TXT\r\n'+prompt())
         line(b'hellp\x08o', b'Hello from disk\r\n')
         line(b'B0:', user=0)
+        line(b'dir', apps.listing(False), user=0)
         line(b'hello', b'Hello from disk\r\n', user=0)
         line(b'B31:')
         line(b'missing', b'\n?')
@@ -396,7 +414,7 @@ def main():
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
     print(json.dumps(dict(scope='Interactive CCP, history and CCS commands, cpmsim polling',
                           sources={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in paths},
-                          ccp_sha256=digest(linked[1]), sizes=sizes,
+                          ccp_sha256=digest(linked[1]), dir_sha256=apps.DIR_SHA256, sizes=sizes,
                           common_bytes=len(layout.common)+launch.STACK,
                           free_common=65536-layout.sym['BOUND']-launch.STACK,
                           simulator_sha256=baseline['simulator_sha256'],

@@ -3,12 +3,17 @@
         ASEG
         ORG 04600H
 RESETDMA:
+        IF INTERACTIVE EQ 1
+        XOR A
+        LD (DIRBANK),A           ; never continue a loader or prior COM scan
+        ENDIF
         LD HL,0080H
         LD (USERDMA),HL
         LD DE,DMAREC
         LD C,26
         JP UB_ENTRY
 
+        IF INTERACTIVE EQ 0
 FILESIZE:
         CALL RESETDMA
         LD DE,PROBE
@@ -25,6 +30,7 @@ FILESIZE:
 MISSING:
         LD A,'M'
         JR STOPIO
+        ENDIF
 BADFILE:
         LD A,'F'
 STOPIO: OUT (1),A
@@ -36,6 +42,7 @@ STOPIO: OUT (1),A
         OUT (160),A
         HALT
 
+        IF INTERACTIVE EQ 0
 LOADFILE:
         LD DE,PROBE
         LD C,15
@@ -82,12 +89,24 @@ MORE:   LD DE,PROBE
         JP NC,BADFILE
         RET
 
+        ENDIF
 ; Admit only B. The interactive shell also allows default B. Copy
 ; exactly the FCB span in use. Validate both spans before a mutation.
 FSBDOS: LD (FUNC),A
         CP 26
         JP Z,SETDMA
+        IF INTERACTIVE EQ 1
+        CP 18
+        JP Z,DIRNEXT
+        XOR A
+        LD (DIRBANK),A
+        LD A,(FUNC)
+        ENDIF
         LD (CALLFCB),DE
+        IF INTERACTIVE EQ 1
+        CP 17
+        JP Z,DIRFIRST
+        ENDIF
         LD C,36
         CP 35
         JR Z,FETCH
@@ -114,7 +133,7 @@ FETCH:  LD A,C
         OR A
         JP NZ,INVALID
         LD A,(WINDOW)
-        IF DEFAULT_B EQ 1
+        IF INTERACTIVE EQ 1
         OR A
         JR NZ,EXPLICIT
         LD A,(UB_DRIVE)
@@ -151,6 +170,11 @@ INVOKE: LD A,(FUNC)
         LD A,(FUNC)
         CP 20
         JR NZ,FCBOUT
+        IF INTERACTIVE EQ 1
+        CALL PUTDMA
+        JR FCBOUT
+PUTDMA:
+        ENDIF
         LD HL,DMAREC
         LD DE,WINDOW
         LD BC,128
@@ -160,6 +184,9 @@ INVOKE: LD A,(FUNC)
         CALL PUT
         OR A
         JP NZ,BADFILE
+        IF INTERACTIVE EQ 1
+        RET
+        ENDIF
 FCBOUT: LD HL,FCB
         LD DE,WINDOW
         LD A,(SPAN)
@@ -189,14 +216,92 @@ RESULT: LD L,A
         LD H,0
         LD B,0
         RET
+        IF INTERACTIVE EQ 1
+; Search First keeps the original caller address. Search Next ignores its
+; own DE but the iterator still consults the caller's live 12-byte pattern.
+DIRNEXT:
+        LD A,(DIRBANK)
+        CP 1                       ; only bank 1 can initiate public searches
+        JR NZ,INVALID
+        CALL PATTERN
+        JP NZ,DIREND
+        LD C,18
+        CALL UB_ENTRY
+        JR DIRRESULT
+DIRFIRST:
+        CALL PATTERN
+        JP NZ,INVALID
+        LD A,(UB_DRIVE)
+        CP 1
+        JP NZ,INVALID
+        LD A,(FCB)
+        CP '?'
+        JR Z,DIRCALL               ; all users, Standard leaves S2 alone
+        OR A
+        JR Z,DIRSPAN
+        CP 2
+        JR NZ,INVALID
+DIRSPAN:
+        LD HL,GATE-15
+        LD DE,(CALLFCB)
+        OR A
+        SBC HL,DE
+        JR C,INVALID               ; reject before changing iterator or DMA
+DIRCALL:
+        LD DE,FCB
+        LD C,17
+        CALL UB_ENTRY
+        PUSH AF
+        LD A,(FCB)
+        CP '?'
+        JR Z,NOS2
+        LD A,(FCB+14)
+        LD (WINDOW),A
+        LD HL,(CALLFCB)
+        LD DE,14
+        ADD HL,DE
+        LD C,1
+        CALL PUT                   ; S2 precedes DMA, even when they overlap
+        OR A
+        JP NZ,BADFILE
+NOS2:   POP AF
+DIRRESULT:
+        CP 4
+        JR NC,DIREND
+        PUSH AF
+        CALL PUTDMA                ; a whole record for any of slots 0..3
+        LD A,1
+        LD (DIRBANK),A
+        POP AF
+        JP RESULT
+DIREND: XOR A
+        LD (DIRBANK),A
+        JP INVALID
+PATTERN:
+        LD HL,(CALLFCB)
+        LD C,13
+        CALL GET
+        OR A
+        RET NZ
+        LD HL,WINDOW
+        LD DE,FCB
+        LD BC,13
+        LDIR
+        XOR A
+        RET
+DIRBANK: DB 0                      ; 0 = idle, 1 = caller in bank 1
+        ELSE
 PROBE:  DB 2,'PROBE   COM'
         DS 24,0
+        ENDIF
 FCB:    DS 36,0
 USERDMA: DW 0080H
 FUNC:   DB 0
 SPAN:   DB 0
 CALLFCB: DW 0
+        IF INTERACTIVE EQ 0
 CURSOR: DW 0
 LEFT:   DW 0
+        ENDIF
 DMAREC: DS 128,0
         END
