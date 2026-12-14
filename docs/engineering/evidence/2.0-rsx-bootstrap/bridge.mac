@@ -1,0 +1,17 @@
+; Disposable shared installer, discarded before normal dispatch.
+        ASEG
+        ORG 0C000H
+        LD A,2
+        OUT (21),A
+        LD HL,0C100H
+        LD DE,02400H
+        LD BC,0300H
+        LDIR
+        LD HL,0C400H
+        LD DE,06000H
+        LD BC,00A00H
+        LDIR
+        XOR A
+        OUT (21),A
+        JP COLD
+        END

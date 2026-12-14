@@ -1,0 +1,78 @@
+; Bank 2 fixed destinations, selected by the private cold dispatcher.
+; Only the previously reviewed leaf operations are exposed in this probe.
+        ASEG
+        ORG 02400H
+        PUSH AF
+        LD A,(KIND)
+        OR A
+        JR Z,CHECK
+        CP 1
+        JR Z,MAPPER
+        CP 2
+        JR Z,TERMINAL
+        CP 3
+        JR Z,NAMES
+        POP AF
+FAIL:   LD A,0FFH
+        RET
+CHECK:  POP AF
+        JP RECEIVE
+MAPPER: POP AF
+        LD IX,TABLES+16
+        LD BC,001B7H
+        LD DE,3
+        LD HL,3
+        CALL MAPENTRY
+        OR A
+        JR NZ,FAIL
+        LD A,B
+        CP 092H
+        JR NZ,FAIL
+        LD A,C
+        CP 1
+        JR NZ,FAIL
+        LD A,D
+        CP 1
+        JR NZ,FAIL
+        LD A,E
+        CP 4
+        JR NZ,FAIL
+        XOR A
+        RET
+TERMINAL:
+        POP AF
+        XOR A
+        CALL TCAP
+        OR A
+        JR NZ,FAIL
+        LD A,(HL)
+        CP 'T'
+        JR NZ,FAIL
+        INC HL
+        LD A,(HL)
+        CP 'C'
+        JR NZ,FAIL
+        INC HL
+        LD A,(HL)
+        CP 2
+        JR NZ,FAIL
+        XOR A
+        RET
+NAMES:  POP AF
+        LD A,2
+        LD HL,02800H
+        CALL NDR
+        OR A
+        JR NZ,FAIL
+        LD HL,02800H
+        LD BC,320
+EMPTY:  LD A,(HL)
+        OR A
+        JR NZ,FAIL
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,EMPTY
+        RET
+        END

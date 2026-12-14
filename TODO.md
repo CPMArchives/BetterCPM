@@ -1039,8 +1039,10 @@ reconciliation gate precede the corresponding implementation program.
   Review the [banked RSX lifecycle and measurements](docs/engineering/2.0-RSX-LIFECYCLE.md).
   Review the [bank 2 integrity verifier](docs/engineering/2.0-RSX-INTEGRITY.md)
   for NDR, STATEFUL and ANSI and the [private catalog and transfer
-  trials](docs/engineering/2.0-RSX-RECIPES.md). Decide boot roles, bootstrap
-  trust, fresh-load hashing cost and recovery before loader integration.
+  trials](docs/engineering/2.0-RSX-RECIPES.md). Review the
+  [cold bootstrap policy and disk trials](docs/engineering/2.0-RSX-BOOTSTRAP.md).
+  Start the bounded prototype with the minimal profile, a transient, warm
+  reconstruction and service rediscovery after a rejected replacement.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.

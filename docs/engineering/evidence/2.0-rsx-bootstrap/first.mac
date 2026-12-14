@@ -1,0 +1,59 @@
+; One physical record. cpmsim starts with A: 77 tracks x 26 slots of
+; 128 bytes. The reader remains available to the cold probe in bank 0.
+        ASEG
+        ORG 0
+        DI
+        LD SP,07000H
+        XOR A
+        OUT (10),A
+        LD DE,2
+        LD HL,0100H
+        LD B,CORELEN/128
+        CALL READ
+        JR NZ,FAIL
+        LD DE,0100H
+        LD BC,CORELEN
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,CORECRC
+        OR A
+        SBC HL,DE
+        JP Z,0100H
+FAIL:   LD A,'!'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+; D track, E one-based sector, B count, HL destination. Return NZ on
+; controller error. All input spans are fixed by the build.
+READ:   LD A,D
+        OUT (11),A
+        LD A,E
+        OUT (12),A
+        LD A,L
+        OUT (15),A
+        LD A,H
+        OUT (16),A
+        XOR A
+        OUT (13),A
+        IN A,(14)
+        OR A
+        RET NZ
+        LD A,L
+        ADD A,128
+        LD L,A
+        JR NC,NEXT
+        INC H
+NEXT:   INC E
+        LD A,E
+        CP 27
+        JR C,ADV
+        INC D
+        LD E,1
+ADV:    DJNZ READ
+        XOR A
+        RET
+        INCLUDE crc.inc
+        END
