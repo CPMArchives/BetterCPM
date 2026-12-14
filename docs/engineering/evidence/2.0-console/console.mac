@@ -1,0 +1,149 @@
+; Bank 0 support for the shared interactive CCP. No console code in common.
+        ASEG
+        ORG 04C00H
+        JP STARTCCP
+        JP AGAIN
+        JP PRIVATE
+        JP LOGIN
+        JP USERPRINT
+        JP CANCEL
+        JP CHECKSUM
+        JP REFUSED
+STARTCCP:
+        LD A,041H                  ; CRT console and list
+        LD (3),A
+        CALL MONBASE
+        LD HL,CCP_ENTRY
+        LD (SYS+08CH),HL
+        ; The boot disk is a raw fixture without a saved BCST. Supply
+        ; the normal cold defaults directly to the real composition path.
+        LD HL,192
+        LD (PD2+4),HL
+        LD HL,0
+        LD (PD2+6),HL
+        LD (PD2+8),HL
+        CALL COMPOSE
+        JP NZ,FAIL
+        LD HL,(SYS+088H)
+        LD DE,PD2-192
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; PW_COMPOSE also emits the private CALL 5 trampoline. Its
+        ; address is not the public TPA boundary.
+        LD HL,GATE
+        LD (SYS+090H),HL
+        ; Explicit B0 search path on this single-filesystem test machine.
+        LD HL,0201H
+        LD (LY_LERR+1),HL
+        XOR A
+        LD (LY_LERR+3),A
+        CALL CLEAN
+        LD DE,BANNER
+        LD C,9
+        CALL UB_ENTRY
+        JP CCP_ENTRY
+BANNER: DB 'BetterCP/M Banked 1.0   cpmsim console trial',13,10
+        DB 'Try HELLO, BIG or EXIT.',13,10,'$'
+CANCEL: LD SP,07400H
+        LD A,1
+        LD (STATE),A
+AGAIN:  LD SP,07400H
+        LD A,(UB_STACK)
+        CP 05AH
+        JP NZ,FAIL
+        CALL PDSWARM
+        JP NZ,FAIL
+        CALL CLEAN
+        ; PW_BIND patched the retained CCP on cold entry. Do not apply
+        ; the fixups twice. The empty CPX profile has no callbacks.
+        LD SP,CCP_STKTOP
+        JP CCP_BOOTCMD
+CLEAN:  XOR A
+        LD (0048H),A
+        LD (LY_LERR),A
+        LD HL,0080H
+        LD (HL),A
+        LD DE,0081H
+        LD BC,127
+        LDIR
+        JP RESETDMA
+
+; Bank 0 private BDOS extensions. The CCP's NDR lookup operates on a
+; private request. The bank 1 service path retains its separate grant.
+PRIVATE:
+        LD A,C
+        CP 182
+        JP Z,RR_ENTRY
+        CP 178
+        JR Z,CURSOR
+        CP 179
+        JR NZ,UNKNOWN
+        LD A,(UB_LISTE)
+        CPL
+        LD (UB_LISTE),A
+        RET
+CURSOR: LD C,E
+        LD A,3
+        JP MONCALL
+UNKNOWN:
+        LD A,0FFH
+        RET
+LOGIN:  LD A,C
+        CP 1                       ; only B is a filesystem drive
+        RET
+
+; Read one application byte at a time across CALL 5. GET checks the
+; span before mapping. A missing terminator cannot read the gateway.
+USERPRINT:
+        EX DE,HL
+NEXT:   PUSH HL
+        LD C,1
+        CALL GET
+        POP HL
+        OR A
+        JR NZ,PRINTRET
+        LD A,(WINDOW)
+        CP '$'
+        JR NZ,EMIT
+        XOR A
+        JR PRINTRET
+EMIT:
+        PUSH HL
+        LD E,A
+        LD C,2
+        CALL UB_ENTRY
+        POP HL
+        INC HL
+        JR NEXT
+PRINTRET:
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+
+; Use the source stream as the comparison for the independent GET sweep.
+; This permits disk files that were not known when the kernel was linked.
+CHECKSUM:
+        PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,(COMCRC)
+        LD DE,LY_BUF
+        LD BC,128
+        CALL CRC16
+        LD (COMCRC),HL
+        POP BC
+        POP DE
+        POP HL
+        RET
+REFUSED:
+        LD SP,07400H
+        CP 'O'
+        LD DE,CCP_MTOOBIG
+        JR Z,REPORT
+        LD DE,CCP_MREAD
+REPORT: LD C,9
+        CALL UB_ENTRY
+        JP CANCEL
+        END

@@ -100,7 +100,7 @@ def unified(work, args, base, bios, system, stack=STOCK_STACK):
 
 
 def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
-            stage=STAGE, sector=0x2400):
+            stage=STAGE, sector=0x2400, bios_source=None):
     old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
@@ -137,7 +137,8 @@ def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
                     LY_TPA=ORIGIN, LY_CFG=0xc00, STOPIO=fs['STOPIO'])
     bios = BIOS.read_text()
     setters = bios[bios.index('BIOHOME:'):bios.index('  ; Patch 2026-09-01', bios.index('BIOHOME:'))]
-    source = (DATA/'bios.mac').read_text().replace('        INCLUDE setters.inc', setters)
+    source = bios_source or (DATA/'bios.mac').read_text()
+    source = source.replace('        INCLUDE setters.inc', setters)
     source = source.replace('        INCLUDE translate.inc', bios[bios.index('BIOSECTR:'):bios.index('MC_BASE:')])
     source = source.replace('        INCLUDE recordio.inc', (PLATFORM/'recordio.inc').read_text())
     vectors, bs = assemble(work, args.assembler, 'bios', links+source, 0x600)
@@ -159,7 +160,7 @@ def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
     return disk, params, sizes, end
 
 
-def media(work, fmt, com, fault, mutation, *, warm=None):
+def media(work, fmt, com, fault, mutation, *, warm=None, extra=()):
     """CCS 2.2, 2 KiB blocks, EXM 1. Fragment PROBE across alternating
     blocks and place its later directory entry before the first one."""
     check((fmt.block_bytes, fmt.drm, fmt.off, fmt.sector_bytes, fmt.raw_tracks) ==
@@ -172,12 +173,19 @@ def media(work, fmt, com, fault, mutation, *, warm=None):
         track, slot = divmod(fmt.reserved_records+record, len(slots))
         return (track*len(slots)+slots[slot])*RECORD
 
+    occupied = {0}
+
     def entry(index, name, block, chunk, group=0):
         count = len(chunk)//RECORD
         blocks = list(range(block, block+2*((count+15)//16), 2))
+        check(0 < count <= 256 and count*RECORD == len(chunk) and len(name) == 11,
+              'bad extent')
+        check(not occupied.intersection(blocks) and blocks[-1] <= fmt.dsm, 'block conflict')
+        occupied.update(blocks)
         extent = group*2+int(count > 128)
         data = struct.pack('<B11s4B16s', 0, name, extent, 0, 0, (count-1)%128+1, bytes(blocks))
         pos = offset(index//4)+(index%4)*32
+        check(index <= fmt.drm and raw[pos] == 0xe5, 'directory conflict')
         raw[pos:pos+32] = data
         for i in range(count):
             pos = offset(blocks[i//16]*16+i%16)
@@ -191,6 +199,10 @@ def media(work, fmt, com, fault, mutation, *, warm=None):
         for i in range(0, len(com), 256*RECORD):
             group = i//(256*RECORD)
             entry(10-6*group, b'PROBE   COM', 2+32*group, com[i:i+256*RECORD], group)
+    for index, name, block, data in extra:
+        for i in range(0, len(data), 256*RECORD):
+            group = i//(256*RECORD)
+            entry(index+group, name, block+32*group, data[i:i+256*RECORD], group)
     if fault == 'gap':
         # Drop record 255 from EX=1. EX=3 still advertises 496 records.
         raw[offset(2)+2*32+15] = 127

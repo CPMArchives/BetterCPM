@@ -1,0 +1,38 @@
+; Ordinary CP/M COM using the default FCB, tail, Function 9 and RET.
+        ASEG
+        ORG 0100H
+        LD A,(0080H)
+        OR A
+        JR Z,EMPTY
+        CP 9
+        JR NZ,BAD
+        LD HL,005CH
+        LD DE,NAME
+        LD B,12
+        CALL CHECK
+        JR NZ,BAD
+        LD HL,0081H
+        LD B,9
+        CALL CHECK
+        JR NZ,BAD
+        LD DE,WITHARG
+        JR PRINT
+EMPTY:  LD DE,PLAIN
+PRINT:  LD C,9
+        CALL 5
+        RET
+BAD:    LD DE,ERR
+        JR PRINT
+CHECK:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ CHECK
+        RET
+NAME:   DB 0,'DEMO    TXT'
+        DB ' DEMO.TXT'
+WITHARG: DB 'Hello DEMO.TXT',13,10,'$'
+PLAIN:  DB 'Hello from disk',13,10,'$'
+ERR:    DB 'BAD ARG',13,10,'$'
+        END

@@ -1045,10 +1045,10 @@ reconciliation gate precede the corresponding implementation program.
   Review the [banked unified BDOS and 62 KiB filesystem results](docs/engineering/2.0-BANKED-FILES.md).
   Review the [shared CCP launch and warm return trial](docs/engineering/2.0-CCP-LAUNCH.md).
   Review the [combined two-command disk trial](docs/engineering/2.0-CCP-FILES.md).
-  Trace CCP_ENTRY, resolve the PDS worker and resolver overlap, and
-  connect console input, dispatch and prompt redisplay. Preserve the
-  62 KiB file, allocation and recovery checks. Keep the production
-  TPA gate open.
+  Review the [interactive console and history trial](docs/engineering/2.0-CONSOLE.md).
+  Compare public console Functions 1, 6, 10 and 11 with Standard and
+  run an unmodified utility. Preserve the 62 KiB transfer, history,
+  allocation and recovery checks. Keep the production TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.

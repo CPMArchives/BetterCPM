@@ -1,0 +1,41 @@
+; Ordinary COM with no dependency on the private test controls. Check
+; both possible split points and run the last record before using RET.
+        ASEG
+        ORG 0100H
+        LD HL,(0006H)
+        LD DE,0F900H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(07FFFH)
+        LD DE,0807FH
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(0BFFFH)
+        LD DE,0C0BFH
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        CALL 0F8FCH
+        CP 0A7H
+        JR NZ,BAD
+        LD A,(0F8FFH)
+        CP 05AH
+        JR NZ,BAD
+        ; End a normal Function 9 string on the last valid TPA byte.
+        LD HL,OK
+        LD DE,0F900H-(MSGEND-OK)
+        PUSH DE
+        LD BC,MSGEND-OK
+        LDIR
+        POP DE
+        JR PRINT
+BAD:    LD DE,ERR
+PRINT:  LD C,9
+        CALL 5
+        RET
+OK:     DB '62 KiB COM passed',13,10,'$'
+ERR:    DB 'BAD IMAGE',13,10,'$'
+MSGEND EQU ERR
+        END
