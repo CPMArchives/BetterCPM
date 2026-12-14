@@ -1,0 +1,703 @@
+{
+  "date": "2026-12-14",
+  "image_revision": "257b0bd6ba8362884bfe3f87c5288c93d2a4b908",
+  "z80pack": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "patch_set_sha256": "5f61b0da2cd2ce49893bb9bdc0f89dbdf9c58ed03dcfa11b1f28e399c568dafc",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "boundary": 57088,
+  "entry": 65054,
+  "test_revision": "7f22e55421d3b8f4c7ed1d26ff6b5e0a54f535ed",
+  "runs": {
+    "332-focused": {
+      "report_sha256": "a783108e01fe14c4a5133ff30d119b61c449e46572fa6150f7ab3aab6b5f818f",
+      "image_sha256": "99aa83354cd1710617336e7e003eecc1eb7961a7f50b9e0611f764cd1599bdf0",
+      "hex_sha256": "897ce8e3b2850d57f7993582ab55e1be7b877a2a898da9e391c960f52ce7b37a",
+      "input_sha256": "13c3661a847e251347cd1a9c26d97a7f27130a39f826d5767165cd6cca64bd5b",
+      "media": {
+        "default-bare": {
+          "initial_a_sha256": "13c3661a847e251347cd1a9c26d97a7f27130a39f826d5767165cd6cca64bd5b",
+          "disk_sha256": {
+            "drivea.dsk": "13c3661a847e251347cd1a9c26d97a7f27130a39f826d5767165cd6cca64bd5b",
+            "driveb.dsk": "952580547b32d1433002c538fb017914fc8ae5608a8693f67221c4505fa12e8f",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "default-test": {
+          "initial_a_sha256": "13c3661a847e251347cd1a9c26d97a7f27130a39f826d5767165cd6cca64bd5b",
+          "disk_sha256": {
+            "drivea.dsk": "76397027e1c20448580233767c811046c97c132b083698ec9bddbab9c70d796a",
+            "driveb.dsk": "be8d394ee3bbc862cc33a232e831922468db5eac8290864c03d7d61c73938b01",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "maximum-bare": {
+          "initial_a_sha256": "a9d16d76a192182809853193150bb6bb622f4c9f48e81b5b0f974e57ca6f968a",
+          "disk_sha256": {
+            "drivea.dsk": "a9d16d76a192182809853193150bb6bb622f4c9f48e81b5b0f974e57ca6f968a",
+            "driveb.dsk": "26b57981f5046cdff31b78c7f22b82258b20ccaac6d1e7b70214a09cd944c482",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "maximum-test": {
+          "initial_a_sha256": "a9d16d76a192182809853193150bb6bb622f4c9f48e81b5b0f974e57ca6f968a",
+          "disk_sha256": {
+            "drivea.dsk": "475f168803ba1725a4a9456ebf05c968c9ee8af41387b609fddd55f2268df8b7",
+            "driveb.dsk": "2129db7fde707233106efc4ffb96143a6ce2717c63087bd6b464041ef9fecb53",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "minimum-bare": {
+          "initial_a_sha256": "8ad73f32ff8caa54df4ab3fa2c83b466b5c92a23ce4fe9a3c904bd7293ddb92e",
+          "disk_sha256": {
+            "drivea.dsk": "8ad73f32ff8caa54df4ab3fa2c83b466b5c92a23ce4fe9a3c904bd7293ddb92e",
+            "driveb.dsk": "89ccb2135cc267c6494f1025f65b53b534f273d8ad16f82c5ad7561e3948f8f8",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "minimum-test": {
+          "initial_a_sha256": "8ad73f32ff8caa54df4ab3fa2c83b466b5c92a23ce4fe9a3c904bd7293ddb92e",
+          "disk_sha256": {
+            "drivea.dsk": "e2fb19e7942ce4e1eb555af7f8b15923db6671465bc12974916b12564da984ad",
+            "driveb.dsk": "a1244c156422605534bcd1ab42ecb43e8ed181146ad9e43a7996bad01fa40cc0",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "recovery": {
+          "initial_a_sha256": "5ca96975c45aa00e69a8e1967d40f7796fb83b16691981633224cd07f4622abf",
+          "disk_sha256": {
+            "drivea.dsk": "155549683c30f953604b6c08fee361c4ce7a0b7d87e3a759eb8061423a1b6bef",
+            "driveb.dsk": "bbe262fb9ff99c7e180ed3e88afd87085dfcbf2e3d3bd4ecce8b948d3d1c5272",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        }
+      }
+    },
+    "692-focused": {
+      "report_sha256": "e1997b852a2f2744e07ab7d02b9252b99b1f3be70e5c7733215c73a9b56f607f",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "input_sha256": "aa7f0e367292f8bf65863608a7d6c5038bfcd83d25ac2863e2b39a00ed9ad1d9",
+      "media": {
+        "default-bare": {
+          "initial_a_sha256": "aa7f0e367292f8bf65863608a7d6c5038bfcd83d25ac2863e2b39a00ed9ad1d9",
+          "disk_sha256": {
+            "drivea.dsk": "aa7f0e367292f8bf65863608a7d6c5038bfcd83d25ac2863e2b39a00ed9ad1d9",
+            "driveb.dsk": "8a32d969805d14b7d5500f03e1eb573340df512b8e94180ba3202ec53532e553",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "default-test": {
+          "initial_a_sha256": "aa7f0e367292f8bf65863608a7d6c5038bfcd83d25ac2863e2b39a00ed9ad1d9",
+          "disk_sha256": {
+            "drivea.dsk": "066df35bfe357b6bc0da1d85bde91851518bb270102849054a36c4118ecee2e9",
+            "driveb.dsk": "43321b8ede96f3c05d968752ba20afd721e74a446993fdd5f28d763f59b1a404",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "maximum-bare": {
+          "initial_a_sha256": "0a703daea122ac506cacdf3a8513a6c865beaee9d37b799945189d2aec1d5dc6",
+          "disk_sha256": {
+            "drivea.dsk": "0a703daea122ac506cacdf3a8513a6c865beaee9d37b799945189d2aec1d5dc6",
+            "driveb.dsk": "914d41c92fb8070c0ea67b4fd0b330d863c72abe500239aba02db227f57a49ad",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "maximum-test": {
+          "initial_a_sha256": "0a703daea122ac506cacdf3a8513a6c865beaee9d37b799945189d2aec1d5dc6",
+          "disk_sha256": {
+            "drivea.dsk": "6b001078d758e33c8680366a007954bd9af1d9fbdcf7468592d950e49b479859",
+            "driveb.dsk": "1ffb70653ac9b788dbc933b936368f62b2dc23926dbda1470d17a971b2565daa",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "minimum-bare": {
+          "initial_a_sha256": "8014437e35b1a648bb7e500e49f295403948d884e4d0919a308bb4415928003b",
+          "disk_sha256": {
+            "drivea.dsk": "8014437e35b1a648bb7e500e49f295403948d884e4d0919a308bb4415928003b",
+            "driveb.dsk": "35b4d49b5d3b6ff3a5c5e95a9d487217e878fa15b2b857aafad9c2a08a4d7dff",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "minimum-test": {
+          "initial_a_sha256": "8014437e35b1a648bb7e500e49f295403948d884e4d0919a308bb4415928003b",
+          "disk_sha256": {
+            "drivea.dsk": "f80f34fe3be3728772e314dc23e2ee1e8b2ebac05ecf70d0aa1cfe17b2c116c1",
+            "driveb.dsk": "fa5ca0ebc64c3d95121b580ea1a6061fdeb30ec3a6c8f3d39d190e28aff10c2d",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "recovery": {
+          "initial_a_sha256": "ff40639527387fa784faa9a8850f778a5ebc6f4d6dd65c995bb8ceaecd862f79",
+          "disk_sha256": {
+            "drivea.dsk": "bc2de7d7adf1da09394d3cc414b275b40302580df278ed9785801fa2522f5375",
+            "driveb.dsk": "1bf5991a773b56f9bab7ef9ecff325bcc5a1ae0241e88f791e35b5546a2d95f5",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        }
+      }
+    },
+    "692-development": {
+      "report_sha256": "9c950448ed4b698a0379e2739ef5d9a959059a50caeeab6ce7914ed20538f385",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "input_sha256": "3b2147c9256616695d3c0853a751226b8522e3e8e37ff90eded990adcd49d94d",
+      "media": {
+        "default-bare": {
+          "initial_a_sha256": "3b2147c9256616695d3c0853a751226b8522e3e8e37ff90eded990adcd49d94d",
+          "disk_sha256": {
+            "drivea.dsk": "3b2147c9256616695d3c0853a751226b8522e3e8e37ff90eded990adcd49d94d",
+            "driveb.dsk": "8a32d969805d14b7d5500f03e1eb573340df512b8e94180ba3202ec53532e553",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "default-test": {
+          "initial_a_sha256": "3b2147c9256616695d3c0853a751226b8522e3e8e37ff90eded990adcd49d94d",
+          "disk_sha256": {
+            "drivea.dsk": "f6027ec988f4135eb949599eb229bf548c13b1feb44433f54b54573b320bb6e0",
+            "driveb.dsk": "43321b8ede96f3c05d968752ba20afd721e74a446993fdd5f28d763f59b1a404",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "maximum-bare": {
+          "initial_a_sha256": "97e81edc203cb9abbec26d930cf9476aa57253d5ac4f1df174227404c2d02348",
+          "disk_sha256": {
+            "drivea.dsk": "97e81edc203cb9abbec26d930cf9476aa57253d5ac4f1df174227404c2d02348",
+            "driveb.dsk": "914d41c92fb8070c0ea67b4fd0b330d863c72abe500239aba02db227f57a49ad",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "maximum-test": {
+          "initial_a_sha256": "97e81edc203cb9abbec26d930cf9476aa57253d5ac4f1df174227404c2d02348",
+          "disk_sha256": {
+            "drivea.dsk": "770653917d96b4ea5f9526543a4dba0d9a40c7c73917013c5e08c1775c7ac290",
+            "driveb.dsk": "1ffb70653ac9b788dbc933b936368f62b2dc23926dbda1470d17a971b2565daa",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "minimum-bare": {
+          "initial_a_sha256": "cecdc5bda174a884020986cfb6bfe0a30066e0fc203533f7b4d27b1cd4ff92c9",
+          "disk_sha256": {
+            "drivea.dsk": "cecdc5bda174a884020986cfb6bfe0a30066e0fc203533f7b4d27b1cd4ff92c9",
+            "driveb.dsk": "35b4d49b5d3b6ff3a5c5e95a9d487217e878fa15b2b857aafad9c2a08a4d7dff",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "minimum-test": {
+          "initial_a_sha256": "cecdc5bda174a884020986cfb6bfe0a30066e0fc203533f7b4d27b1cd4ff92c9",
+          "disk_sha256": {
+            "drivea.dsk": "c73f082d51d7d841fd525e7ddb1a131f905a36d6e50deba80bffafd090fb4109",
+            "driveb.dsk": "fa5ca0ebc64c3d95121b580ea1a6061fdeb30ec3a6c8f3d39d190e28aff10c2d",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "recovery": {
+          "initial_a_sha256": "2a13d1f46415291e5a2fcb6915f7a1b50433deb040e02f8f96c465203a775111",
+          "disk_sha256": {
+            "drivea.dsk": "33a987a9159dea4385f2b7808ac5400dac68356424e119ed1578f39f1f342578",
+            "driveb.dsk": "1bf5991a773b56f9bab7ef9ecff325bcc5a1ae0241e88f791e35b5546a2d95f5",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        }
+      }
+    }
+  },
+  "shared_cases": {
+    "default-bare": {
+      "accepted": 54272,
+      "edge_bytes": 7,
+      "exit_status": 0,
+      "gateway": 54529,
+      "gateway_and_next": "c39edf424801",
+      "rejected": 54400,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 54272 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "Up x 6",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 54272 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 53K"
+        ],
+        [
+          "RSX LIST",
+          "No RSXs loaded\nTPA available: 53K"
+        ]
+      ]
+    },
+    "default-test": {
+      "accepted": 52736,
+      "edge_bytes": 7,
+      "exit_status": 0,
+      "gateway": 52993,
+      "gateway_and_next": "c30ccf9edf0c",
+      "rejected": 52864,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "RSX LOAD TEST",
+          ""
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 52736 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "Up x 6",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 52736 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 51K"
+        ],
+        [
+          "RSX LIST",
+          "TEST : BDOS 255\nTPA available: 51K"
+        ],
+        [
+          "SVCTEST",
+          "Function 182 found TEST\nTEST service returned 5253h"
+        ]
+      ]
+    },
+    "maximum-bare": {
+      "accepted": 53376,
+      "edge_bytes": 71,
+      "exit_status": 0,
+      "gateway": 53697,
+      "gateway_and_next": "c39edf424801",
+      "rejected": 53504,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 53376 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "Up x 6",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 53376 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 52K"
+        ],
+        [
+          "RSX LIST",
+          "No RSXs loaded\nTPA available: 52K"
+        ]
+      ]
+    },
+    "maximum-test": {
+      "accepted": 51840,
+      "edge_bytes": 71,
+      "exit_status": 0,
+      "gateway": 52161,
+      "gateway_and_next": "c3cccb9edfcc",
+      "rejected": 51968,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "RSX LOAD TEST",
+          ""
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 51840 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "Up x 6",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 51840 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 50K"
+        ],
+        [
+          "RSX LIST",
+          "TEST : BDOS 255\nTPA available: 50K"
+        ],
+        [
+          "SVCTEST",
+          "Function 182 found TEST\nTEST service returned 5253h"
+        ]
+      ]
+    },
+    "minimum-bare": {
+      "accepted": 54400,
+      "edge_bytes": 71,
+      "exit_status": 0,
+      "gateway": 54721,
+      "gateway_and_next": "c39edf504402",
+      "rejected": 54528,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 54400 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 54400 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 53K"
+        ],
+        [
+          "RSX LIST",
+          "No RSXs loaded\nTPA available: 53K"
+        ]
+      ]
+    },
+    "minimum-test": {
+      "accepted": 52864,
+      "edge_bytes": 71,
+      "exit_status": 0,
+      "gateway": 53185,
+      "gateway_and_next": "c3cccf9edfcc",
+      "rejected": 52992,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "RSX LOAD TEST",
+          ""
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 52864 bytes"
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:FIT",
+          "ROM FIT PASS\nROM EDGE verified"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "B:OVER",
+          "FILE WILL NOT FIT"
+        ],
+        [
+          "B:SNAP",
+          "ROM EDGE verified"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 52864 bytes"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nTPA available: 51K"
+        ],
+        [
+          "RSX LIST",
+          "TEST : BDOS 255\nTPA available: 51K"
+        ],
+        [
+          "SVCTEST",
+          "Function 182 found TEST\nTEST service returned 5253h"
+        ]
+      ]
+    },
+    "recovery": {
+      "exit_status": 0,
+      "stack_free": {
+        "bdos": 8,
+        "loader": 42,
+        "system": 12
+      },
+      "steps": [
+        [
+          "RSX LOAD TEST",
+          ""
+        ],
+        [
+          "CPX LOAD HELLO",
+          ""
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 51840 bytes"
+        ],
+        [
+          "VAR KEEP=SAVED;HELLO %KEEP%",
+          "Hello from HELLO.CPX SAVED"
+        ],
+        [
+          "WARM",
+          ""
+        ],
+        [
+          "Up x 2",
+          "Hello from HELLO.CPX SAVED"
+        ],
+        [
+          "B:HIST BAD",
+          "History reset."
+        ],
+        [
+          "B:HIST",
+          "ROM HISTORY PASS"
+        ],
+        [
+          "HELLO %KEEP%;SVCTEST",
+          "Hello from HELLO.CPX SAVED\nFunction 182 found TEST\nTEST service returned 5253h"
+        ],
+        [
+          "CPX LOAD BROKEN",
+          "CPX?"
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nHELLO.CPX\nBROKEN.CPX\nTPA available: 50K\nCPX?"
+        ],
+        [
+          "HELLO",
+          "Hello from HELLO.CPX"
+        ],
+        [
+          "CPX UNLOAD BROKEN",
+          ""
+        ],
+        [
+          "CPX LOAD BADINIT",
+          ""
+        ],
+        [
+          "HELLO",
+          "BetterCP/M on z80pack"
+        ],
+        [
+          "CPX UNLOAD BADINIT",
+          ""
+        ],
+        [
+          "HELLO",
+          "Hello from HELLO.CPX"
+        ],
+        [
+          "RSX LOAD BROKEN",
+          "RSX module or profile error"
+        ],
+        [
+          "WARM",
+          ""
+        ],
+        [
+          "CPX LIST",
+          "RCP.CPX\nHELLO.CPX\nTPA available: 50K"
+        ],
+        [
+          "HELLO %KEEP%",
+          "Hello from HELLO.CPX SAVED"
+        ],
+        [
+          "RSX LIST",
+          "TEST : BDOS 255\nTPA available: 50K"
+        ],
+        [
+          "SVCTEST",
+          "Function 182 found TEST\nTEST service returned 5253h"
+        ],
+        [
+          "STAT MEM",
+          "Maximum loadable COM: 51840 bytes"
+        ]
+      ]
+    }
+  }
+}

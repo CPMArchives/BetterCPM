@@ -89,6 +89,11 @@ requires the matching PDSCONF.OVL on the development disks. The driver
 checks guest saves, write refusal and retry, invalid records, warm and cold
 activation and live Function 181 disk pointers before publishing the report.
 
+The [1.x capacity and recovery campaign](CPMSIM-ROM-COVERAGE-1.x.md#protected-com-capacity-and-recovery)
+executes exact-fit COM files and rejects one extra record across all three
+PDS profiles with and without TEST. It also verifies HISTORY reset and
+restoration of dispatch and service results after CPX and RSX failures.
+
 The same build also passes the ordinary z80pack disk-boot regression, including
 file creation/readback, cpmtools interoperability, RSX load/unload and the 53 KiB
 TPA gate.

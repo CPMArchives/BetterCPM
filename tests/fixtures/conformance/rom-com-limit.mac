@@ -1,0 +1,100 @@
+; SNAP and FIT share this first page. FIT also checks each data byte
+; from 0200h through the last complete record below the live gateway.
+; Host supplies LIMIT, GATE, OWNER and the expected 12-byte directory.
+        ORG 100H
+        LD HL,(6)
+        LD DE,GATE
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(0D660H)                 ; fixed ROM-profile TPA ceiling
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,0D5C4H
+        LD DE,HEADER
+        LD B,12
+        CALL MATCH
+        LD HL,OWNER
+        LD DE,SIGN
+        LD B,3
+        CALL MATCH
+        LD A,(GATE)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,(FULL)
+        OR A
+        JR Z,CAPTURE
+        LD HL,200H
+        LD DE,LIMIT
+VERIFY: LD A,H
+        XOR L
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        LD A,H
+        CP D
+        JR NZ,VERIFY
+        LD A,L
+        CP E
+        JR NZ,VERIFY
+CAPTURE:LD HL,LIMIT                    ; snapshot before calling BDOS
+        LD DE,BUFFER
+        LD BC,GATE+6-LIMIT
+        LDIR
+        LD A,(FULL)
+        OR A
+        JR Z,SHOW
+        LD DE,GOOD
+        LD C,9
+        CALL 5
+SHOW:   LD DE,MARK
+        LD C,9
+        CALL 5
+        LD HL,BUFFER
+        LD B,GATE+6-LIMIT
+NEXT:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        LD A,(HL)
+        CALL HEX
+        INC HL
+        DJNZ NEXT
+        LD DE,CRLF
+        JR PRINT
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+HEX:    AND 15
+        ADD A,90H
+        DAA
+        ADC A,40H
+        DAA
+        LD E,A
+        LD C,2
+        PUSH BC
+        PUSH HL
+        CALL 5
+        POP HL
+        POP BC
+        RET
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+GOOD:   DB 'ROM FIT PASS',13,10,'$'
+BAD:    DB 'ROM LIMIT FAIL',13,10,'$'
+MARK:   DB 'ROM EDGE $'
+CRLF:   DB 13,10,'$'
+FULL:   DB @FULL@
+HEADER: DB @HEADER@
+SIGN:   DB @SIGN@
+BUFFER  EQU 0400H
+        END

@@ -5,8 +5,8 @@
 the same success report. The [identity correction](#identity-correction)
 in `05f602a9` closes that gap. [Protected guest storage](#protected-guest-storage)
 passed on three development disk sets at `ce7d4719`. [Protected CONFIG and reset](#protected-config-and-reset)
-passed on the rebuilt disks at `86100204`. Exact capacity, runtime recovery
-and CP/M 2.2 accounting remain open.
+passed on the rebuilt disks at `86100204`. [Protected COM capacity and recovery](#protected-com-capacity-and-recovery)
+passed on the same images at `7f22e554`. CP/M 2.2 accounting remains open.
 
 [Architecture 27 §§7–10](../architecture/27%20ROM%20and%20RAM%20Ownership.txt)
 defines the ownership, reset, immutability and capacity requirements.
@@ -239,20 +239,87 @@ python3 -B tools/test_z80pack_rom_config.py --image-dir "$IMAGE" \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim"
 ```
 
+## Protected COM capacity and recovery
+
+At `7f22e554` the [capacity test](../../tools/test_z80pack_rom_capacity.py)
+passed six boundary sessions and one recovery session on each of the three
+development disks built at `257b0bd6`. The [run record](evidence/2026-12-14-cpmsim-rom/guest-capacity.json)
+stores the identical guest results once under `shared_cases` and retains
+each run's disk and report hashes separately. The integrated XIP driver
+requires these checks and records them under `guest_capacity`.
+
+### Measured COM sizes
+
+Each cell gives bytes **accepted / rejected**. Each rejected file has one
+additional 128-byte CP/M record. RCP.CPX was present throughout these size
+tests. TEST.RSX costs 1,536 bytes in this build.
+
+| HISTORY / MCL / VAR bytes | Without TEST | With TEST |
+| --- | ---: | ---: |
+| 0 / 0 / 0 | 54,400 / 54,528 | 52,864 / 52,992 |
+| 192 / 0 / 0 (default) | 54,272 / 54,400 | 52,736 / 52,864 |
+| 384 / 128 / 512 | 53,376 / 53,504 | 51,840 / 51,968 |
+
+The [guest probe](../../tests/fixtures/conformance/rom-com-limit.mac)
+executes at 0100h and checks an address-dependent pattern from 0200h through
+the final byte. The oversized file has a distinct failure entry. The CCP
+reported `FILE WILL NOT FIT` for all 18 oversized loads. Each session
+compared the complete STAT MEM map before and after the loads.
+
+The probe checked page zero, the live ceiling, the PDS directory and its
+first owner signature where present. It compared the remaining 1 or 65
+bytes below the gateway, the three gateway bytes and the next three bytes
+at four points. These were before loading, inside the exact-fit program,
+after its return and after rejection. These snapshots measure visible state
+at those points. They cannot detect an intervening write restored before
+the next snapshot. With HISTORY enabled, six Up keys recalled HELLO across
+both loads. TEST answered Function 182 and returned `5253h` in each loaded
+case.
+
+### Recovery in the largest owner configuration
+
+- WARM preserved a two-command line and its variable expansion. A
+  [guest fixture](../../tests/fixtures/conformance/rom-history-reset.mac)
+  then inserted a 127-byte record length into a declared two-byte HISTORY
+  span. The next warm entry reported `History reset.` The fixture confirmed
+  that its new command was the only record. VAR expansion and queued
+  dispatch still worked.
+- An invalid optional CPX produced `CPX?` and remained listed for removal.
+  HELLO.CPX continued to dispatch. In a separate failure a valid CPX
+  returned an initialization error. In accordance with
+  [Specification 180](180%20CPX%20Initialization%20and%20Rollback.md),
+  HELLO then ran the disk transient. Removing BADINIT restored CPX dispatch.
+- A malformed RSX was refused. After WARM the CPX and RSX lists, HELLO
+  dispatch, saved variable, TEST service and full memory map matched the
+  established profile.
+
+All 21 sessions used private media and the DF00h guard. The disk comparison
+baseline for sessions loading TEST includes its expected A0 reconstruction
+cache. All four images matched their baselines at exit. The minimum stack
+reserves were 42 loader, 12 system and 8 BDOS bytes. BDOS reached the
+acceptance floor. On disposable 332 KiB copies, changing the last patterned
+byte, shortening the oversized file by a record and changing BADINIT to
+return success each caused the expected test failure.
+
+The fixed addresses and TEST allocation here belong to the 1.x cpmsim
+ROM profile. Recheck them before reusing these fixtures in another layout.
+To rerun just these cases, use the same prerequisites as the storage test.
+
+```sh
+python3 -B tools/test_z80pack_rom_capacity.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
 ## Recommended protected test sequence
 
-1. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
-   fixtures with intact boundary markers, with and without TEST. Exercise
-   HISTORY preservation and malformed-state recovery, failed CPX and RSX
-   changes, then verify the previous profile and service results.
-2. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
-   invokes the ordinary disk session. The [historical ledger](../releases/SYSTEM-VALIDATION-FINAL-V052-CARDS.tsv)
-   has 627 cards including 430 required and 28 profile-required. Reconcile
-   applicability for the ROM profile before assigning results. Begin with
-   ENTRYTST, BDOSTEST and BIOSTEST, then DIRTEST, FILETEST, RANDTEST and
-   DISKTEST with their prepared media. Account separately for command,
-   CPU, console, error and environment cases and external witnesses.
-   Carry forward no pass solely from a RAM run.
+**CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
+invokes the ordinary disk session. The [historical ledger](../releases/SYSTEM-VALIDATION-FINAL-V052-CARDS.tsv)
+has 627 cards including 430 required and 28 profile-required. Reconcile
+applicability for the ROM profile before assigning results. Begin with
+ENTRYTST, BDOSTEST and BIOSTEST, then DIRTEST, FILETEST, RANDTEST and
+DISKTEST with their prepared media. Account separately for command,
+CPU, console, error and environment cases and external witnesses.
+Carry forward no pass solely from a RAM run.
 
 For each campaign retain the exact loaded artifacts, disk identities before
 and after each run, activation banner, commands, guest results, exit status

@@ -1,0 +1,56 @@
+; Disposable maximum PDS profile. Deliberately make a packed HISTORY
+; record overrun its declared two-byte span while retaining a valid v1
+; signature. The next warm entry must repair it before the CCP runs.
+        ORG 100H
+HISTORY EQU 0D1C4H                       ; D5D0 - 12 - 384 - 128 - 512
+        LD HL,(0D5C8H)
+        LD DE,384
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD HL,(0D5CAH)
+        LD DE,128
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD HL,(0D5CCH)
+        LD DE,512
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD A,(80H)
+        OR A
+        JR Z,CHECK
+        LD HL,BROKEN
+        LD DE,HISTORY
+        LD BC,12
+        LDIR
+        JP 0
+; After the reset the only record must be this invocation of B:HIST.
+CHECK:  LD HL,HISTORY
+        LD DE,HEAD
+        LD B,6
+        CALL MATCH
+        LD HL,HISTORY+10
+        LD DE,LINE
+        LD B,7
+        CALL MATCH
+        LD DE,GOOD
+        JR PRINT
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+BROKEN: DB 'BH',1,1,2,0,0,0,0,0,127,'X'
+HEAD:   DB 'BH',1,1,7,0
+LINE:   DB 6,'B:HIST'
+GOOD:   DB 'ROM HISTORY PASS',13,10,'$'
+BAD:    DB 'ROM HISTORY FAIL',13,10,'$'
+        END
