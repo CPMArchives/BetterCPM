@@ -1,0 +1,472 @@
+{
+  "date": "2026-12-14",
+  "z80pack": "91fd28eb04e675c2127df88ed3f40675e15282e2",
+  "patch_set_sha256": "5f61b0da2cd2ce49893bb9bdc0f89dbdf9c58ed03dcfa11b1f28e399c568dafc",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "boundary": 57088,
+  "entry": 65054,
+  "test_revision": "86100204fa8be7ba3df79a6d7fe7b3fd21ef6242",
+  "image_revision": "257b0bd6ba8362884bfe3f87c5288c93d2a4b908",
+  "overlay_sha256": "7b1bd791ac7522f574b7730285e03885d1c0a4e6d18b619e6910846fd37f81fb",
+  "runs": {
+    "332-focused": {
+      "report_sha256": "cfb0fa73afd8dd2f67a6461c459f4ec458ce9a246f20ce5094c6f726992ec1d7",
+      "hex_sha256": "897ce8e3b2850d57f7993582ab55e1be7b877a2a898da9e391c960f52ce7b37a",
+      "image_sha256": "99aa83354cd1710617336e7e003eecc1eb7961a7f50b9e0611f764cd1599bdf0",
+      "ram_disk_sha256": "73682dffcce6aebd6e167186b444a65ab79798e1fcfb9c3037853a3f93f3a641",
+      "config_com_records_sha256": "6ced1bb856be3911bc5064f65f4b95b4468383d546b8ba42cd263c152e81fbd5",
+      "storage_sessions": 8,
+      "guest_config": {
+        "bcst_offsets": [
+          128,
+          1024
+        ],
+        "cases": {
+          "bad-checksum": {
+            "after_sha256": "738d67fdd6463bf65cc4b6da8d3530cb7ab141a61a09d78c5bf0323ac0d15162",
+            "before_sha256": "738d67fdd6463bf65cc4b6da8d3530cb7ab141a61a09d78c5bf0323ac0d15162",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "bad-choice": {
+            "after_sha256": "7039c305224451f6a631b93e4258adc302d5d69d0c62dbeecd0f8de0165a9d32",
+            "before_sha256": "7039c305224451f6a631b93e4258adc302d5d69d0c62dbeecd0f8de0165a9d32",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "denied": {
+            "after_sha256": "2ae1a032c1d5772249aaf848970d9c7c816120dbdf44950989c13dcb2365a983",
+            "before_sha256": "2ae1a032c1d5772249aaf848970d9c7c816120dbdf44950989c13dcb2365a983",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Save failed; restoration also failed.",
+              "Boot disk may be damaged. Use your backup.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "reload": {
+            "after_sha256": "bf01da51ece61a41bd65aaca13854f8e97271d673347e034e7379de63e506dda",
+            "before_sha256": "bf01da51ece61a41bd65aaca13854f8e97271d673347e034e7379de63e506dda",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "C:RDPH",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Maximum loadable COM: 53376 bytes",
+              "Maximum loadable COM: 53376 bytes",
+              "ROM CONFIG 181 PASS"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "save": {
+            "after_sha256": "bf01da51ece61a41bd65aaca13854f8e97271d673347e034e7379de63e506dda",
+            "before_sha256": "2ae1a032c1d5772249aaf848970d9c7c816120dbdf44950989c13dcb2365a983",
+            "changed_offsets": [
+              140,
+              141,
+              1041,
+              1042,
+              1043
+            ],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Pending cold-boot changes saved and verified.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          }
+        },
+        "format": "California Computer Systems (40T, DS, DD, 332K)",
+        "input_sha256": "13c3661a847e251347cd1a9c26d97a7f27130a39f826d5767165cd6cca64bd5b",
+        "probe_sha256": "2df3ee18b4d198e8255b2c4af961037bb5a602bce6341f6a85c0aaa898028d15",
+        "status": "PASS",
+        "unchanged_sha256": {
+          "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drivec.dsk": "4251617fbcb3a711fe03e9f596709b842e68dc032424369c1fe67ebdeada4558",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        }
+      }
+    },
+    "692-focused": {
+      "report_sha256": "8bbc9cedd0d15572e09a6f4c0d2797ebe35eb8e52fab0974bbe4fe32dd16ed52",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "ram_disk_sha256": "a98f1af11f397f19599a758fd6b794a384d88612bdcfa9d9b6b0bae9e0c9ae12",
+      "config_com_records_sha256": "a23eed80361eaafac5a6551f1a2cdf679d19fba8cf13c24e46703b0dea024086",
+      "storage_sessions": 10,
+      "guest_config": {
+        "bcst_offsets": [
+          128,
+          256
+        ],
+        "cases": {
+          "bad-checksum": {
+            "after_sha256": "967fd70c97810850501d88edc8c47c1f1e736666ee77f41ea4b3c73bca818017",
+            "before_sha256": "967fd70c97810850501d88edc8c47c1f1e736666ee77f41ea4b3c73bca818017",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "bad-choice": {
+            "after_sha256": "8e1e3058b3bce5fe3085981ad5b148a682b439a31a723174b48d0eabbb96b4bf",
+            "before_sha256": "8e1e3058b3bce5fe3085981ad5b148a682b439a31a723174b48d0eabbb96b4bf",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "denied": {
+            "after_sha256": "e43729408d37b79d22974e4f32d65e19145f570a20936bde4b7ca18c8d257d73",
+            "before_sha256": "e43729408d37b79d22974e4f32d65e19145f570a20936bde4b7ca18c8d257d73",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Save failed; restoration also failed.",
+              "Boot disk may be damaged. Use your backup.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "reload": {
+            "after_sha256": "029ed296894e8a6b9ad3c35d3f696705c988f416cb0f4165c30eaccd0696cb5f",
+            "before_sha256": "029ed296894e8a6b9ad3c35d3f696705c988f416cb0f4165c30eaccd0696cb5f",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "C:RDPH",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Maximum loadable COM: 53376 bytes",
+              "Maximum loadable COM: 53376 bytes",
+              "ROM CONFIG 181 PASS"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "save": {
+            "after_sha256": "029ed296894e8a6b9ad3c35d3f696705c988f416cb0f4165c30eaccd0696cb5f",
+            "before_sha256": "e43729408d37b79d22974e4f32d65e19145f570a20936bde4b7ca18c8d257d73",
+            "changed_offsets": [
+              140,
+              141,
+              273,
+              274,
+              275
+            ],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Pending cold-boot changes saved and verified.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          }
+        },
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "input_sha256": "aa7f0e367292f8bf65863608a7d6c5038bfcd83d25ac2863e2b39a00ed9ad1d9",
+        "probe_sha256": "5058c64e752cc9624e87f4cb7f4b3404a6b8fe0264164e77b31ff6c89dbe0eb9",
+        "status": "PASS",
+        "unchanged_sha256": {
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "382fdd0fe530854799abdf3dc2b29c171a2479e120e42cfed7325f283388d453",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      }
+    },
+    "692-development": {
+      "report_sha256": "30db6f1929da3b2bc4bb40bd67a556be4d6c2bd562aa0395a25447ffa7c3c3cf",
+      "hex_sha256": "d1c4c3326b803eaa5f5296c4bf042c0a9509ff259bb30b79550c2f82c5c4114b",
+      "image_sha256": "fb5c882a8f307fed4946f2e50de177f8c8ab2da142e17413732dcd9526f99fd3",
+      "ram_disk_sha256": "24bcffd81213dbf6205444c39146a03cbcbb5a7af7e5a36be3557d919670d3f3",
+      "config_com_records_sha256": "a23eed80361eaafac5a6551f1a2cdf679d19fba8cf13c24e46703b0dea024086",
+      "storage_sessions": 10,
+      "guest_config": {
+        "bcst_offsets": [
+          128,
+          256
+        ],
+        "cases": {
+          "bad-checksum": {
+            "after_sha256": "30bb71c392295fff0fcf7e979e3a44add90f7313f9d2555111c0f7a6d4b61900",
+            "before_sha256": "30bb71c392295fff0fcf7e979e3a44add90f7313f9d2555111c0f7a6d4b61900",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "bad-choice": {
+            "after_sha256": "369834ec7650d0628f577b09c945e09a3bd37481f044c3a89b6a2ba6f0ed966e",
+            "before_sha256": "369834ec7650d0628f577b09c945e09a3bd37481f044c3a89b6a2ba6f0ed966e",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "Invalid PDS; defaults.",
+              "Pending startup command is invalid. Edit or clear it first.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "denied": {
+            "after_sha256": "8303a240ab3f66680f35f52d966f04512a5b6a6b7568abe75fef275c0b9103ea",
+            "before_sha256": "8303a240ab3f66680f35f52d966f04512a5b6a6b7568abe75fef275c0b9103ea",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Save failed; restoration also failed.",
+              "Boot disk may be damaged. Use your backup.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "reload": {
+            "after_sha256": "1b79e5b1ea6e7b8cb5f13a07fea16ed9e73d46246335d22e848d7f9c7b04df77",
+            "before_sha256": "1b79e5b1ea6e7b8cb5f13a07fea16ed9e73d46246335d22e848d7f9c7b04df77",
+            "changed_offsets": [],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "C:RDPH",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Maximum loadable COM: 53376 bytes",
+              "Maximum loadable COM: 53376 bytes",
+              "ROM CONFIG 181 PASS"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          },
+          "save": {
+            "after_sha256": "1b79e5b1ea6e7b8cb5f13a07fea16ed9e73d46246335d22e848d7f9c7b04df77",
+            "before_sha256": "8303a240ab3f66680f35f52d966f04512a5b6a6b7568abe75fef275c0b9103ea",
+            "changed_offsets": [
+              140,
+              141,
+              273,
+              274,
+              275
+            ],
+            "commands": [
+              "CONFIG",
+              "STAT MEM",
+              "WARM",
+              "STAT MEM",
+              "BYE /Y"
+            ],
+            "exit_status": 0,
+            "messages": [
+              "BetterCP/M 1.3",
+              "Pending cold-boot changes saved and verified.",
+              "Maximum loadable COM: 54272 bytes",
+              "Maximum loadable COM: 54272 bytes"
+            ],
+            "stack_free": {
+              "bdos": 8,
+              "loader": 42,
+              "system": 12
+            }
+          }
+        },
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "input_sha256": "3b2147c9256616695d3c0853a751226b8522e3e8e37ff90eded990adcd49d94d",
+        "probe_sha256": "5058c64e752cc9624e87f4cb7f4b3404a6b8fe0264164e77b31ff6c89dbe0eb9",
+        "status": "PASS",
+        "unchanged_sha256": {
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "382fdd0fe530854799abdf3dc2b29c171a2479e120e42cfed7325f283388d453",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      }
+    }
+  }
+}

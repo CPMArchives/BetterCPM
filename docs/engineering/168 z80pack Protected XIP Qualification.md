@@ -84,6 +84,11 @@ adds guarded guest file creation, random writes, warm and cold readback,
 full and read-only media checks and explicit drive reset. Its whole-image
 comparisons and stack checks must pass before the driver publishes the report.
 
+The [1.x CONFIG campaign](CPMSIM-ROM-COVERAGE-1.x.md#protected-config-and-reset)
+requires the matching PDSCONF.OVL on the development disks. The driver
+checks guest saves, write refusal and retry, invalid records, warm and cold
+activation and live Function 181 disk pointers before publishing the report.
+
 The same build also passes the ordinary z80pack disk-boot regression, including
 file creation/readback, cpmtools interoperability, RSX load/unload and the 53 KiB
 TPA gate.

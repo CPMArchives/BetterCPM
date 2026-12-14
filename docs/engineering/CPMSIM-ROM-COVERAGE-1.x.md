@@ -4,8 +4,9 @@
 (XIP) tests passed. The audit found that a different HEX file could receive
 the same success report. The [identity correction](#identity-correction)
 in `05f602a9` closes that gap. [Protected guest storage](#protected-guest-storage)
-passed on three development disk sets at `ce7d4719`. Guest CONFIG saves,
-capacity and recovery checks and CP/M 2.2 accounting remain open.
+passed on three development disk sets at `ce7d4719`. [Protected CONFIG and reset](#protected-config-and-reset)
+passed on the rebuilt disks at `86100204`. Exact capacity, runtime recovery
+and CP/M 2.2 accounting remain open.
 
 [Architecture 27 §§7–10](../architecture/27%20ROM%20and%20RAM%20Ownership.txt)
 defines the ownership, reset, immutability and capacity requirements.
@@ -174,18 +175,77 @@ python3 -B tools/test_z80pack_rom_storage.py --image-dir "$IMAGE" \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim"
 ```
 
+## Protected CONFIG and reset
+
+The paired development disks contained CONFIG.COM but omitted PDSCONF.OVL.
+Selecting F on the original focused 332 KiB disk requested the missing file.
+The [builder](../../tools/build_z80pack_image.py) at `257b0bd6` includes the
+matching 2,048-byte overlay on both RAM and ROM development disks. The
+manifest-driven distribution uses a separate path. Each disk retained its
+previous CONFIG.COM records. The ROM BIN and HEX matched the earlier
+builds byte for byte.
+
+The [CONFIG test](../../tools/test_z80pack_rom_config.py) at `86100204`
+passed all 15 protected sessions. The [run record](evidence/2026-12-14-cpmsim-rom/guest-config.json)
+retains image identities, commands, guest messages, changed byte offsets,
+exit status and stack margins. The integrated rerun also passed all 28
+storage sessions, 45 protected and 45 RAM comparison maps and the boot
+identity regressions.
+
+| Development disk | CONFIG sessions | Raw A byte offsets changed by the successful save |
+| --- | ---: | --- |
+| Focused CCS 332 KiB | 5 | 140–141, 1041–1043 |
+| Focused Dictaphone 692 KiB | 5 | 140–141, 273–275 |
+| Full Dictaphone 692 KiB | 5 | 140–141, 273–275 |
+
+Each run starts with private copies. The host places a valid two-record
+BCST with startup command VER on A. CONFIG F selects 384 HISTORY, 128 MCL
+and 512 VAR bytes. The save menu writes the pending cold-boot settings.
+
+- **Write refusal and retry.** With A read-only, CONFIG reported both
+  the failed save and the failed restoration. Reopening F showed the old
+  saved choices and the new pending choices. The entire disk was unchanged.
+  After restoring write permission, a fresh guest saved and verified the
+  new choices on that same disk. Only the checksum and the three choices
+  changed. The host checked every byte against an independent BCST image.
+- **Reset.** Reopening F after success showed the saved choices while the
+  active sizes remained 192, 0 and 0. STAT MEM reported 54,272 COM bytes
+  before and after WARM. The next cold boot executed VER and activated the
+  expanded layout. Its 53,376-byte limit survived WARM.
+- **Invalid settings.** Separate cold boots exercised a bad checksum and
+  an out-of-range HISTORY choice with a valid checksum. Both suppressed
+  VER, reported the fallback, retained defaults across WARM and rejected
+  the record in CONFIG F. Neither repaired the disk silently.
+- **Live disk tables.** The [Function 181 probe](../../tests/fixtures/conformance/rom-config-dph.mac)
+  ran from C after the expanded boot and WARM. It checked ABI 5, compared
+  the B binding with the FDF, rejected physical selector 4, detached B
+  and restored its full binding. It checked all 16 live DPH pointers at
+  each stage. A separate probe expecting the D checksum vector one byte
+  too high failed as intended. B, the prepared C and D remained unchanged.
+
+The minimum free stack space was 42 loader, 12 system and 8 BDOS bytes.
+BDOS reached the acceptance floor. The protected refusal test blocks
+every write. A separate [assembled CONFIG test](../../tools/test_config_startup_save.py)
+passed first- and second-write rollback and failed restoration with simulated
+I/O. Recovery from a partial write in live cpmsim remains unverified.
+
+The integrated report includes `guest_config`. Rebuild older development
+disks before using this driver. Run under an account subject to file write
+permissions so that the private read-only copy rejects writes. To rerun
+only these sessions with the same prerequisites as the storage test, use
+
+```sh
+python3 -B tools/test_z80pack_rom_config.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
 ## Recommended protected test sequence
 
-1. **CONFIG and reset.** Change owner settings through CONFIG F on a private
-   A disk. Check that WARM retains the active layout and that the next
-   protected cold boot adopts the saved layout. Inspect the saved records,
-   unrelated disk bytes, invalid settings, write refusal and recovery.
-   Exercise Function 181 on a non-boot drive and verify the live DPHs.
-2. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
+1. **Capacity and recovery.** Run exact-fit and one-record-oversize COM
    fixtures with intact boundary markers, with and without TEST. Exercise
    HISTORY preservation and malformed-state recovery, failed CPX and RSX
    changes, then verify the previous profile and service results.
-3. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
+2. **CP/M 2.2 accounting.** The [returning-suite runner](../../tools/run_validation_returning.py)
    invokes the ordinary disk session. The [historical ledger](../releases/SYSTEM-VALIDATION-FINAL-V052-CARDS.tsv)
    has 627 cards including 430 required and 28 profile-required. Reconcile
    applicability for the ROM profile before assigning results. Begin with
@@ -203,7 +263,7 @@ integration must reassess private addresses, caller stacks and test fixtures.
 
 ## Reproduction
 
-Use a clean export of the audited commit for the guest build. Follow the
+Use a clean export of the corresponding image revision for each campaign. Follow the
 [protected execution procedure](159%20ROM-RAM%20Ownership%20Inventory.md#protected-execution).
 For the development inventory in this audit, after the complete system build
 also run `tools/build_search.py` and `tools/build_ted.py` with Python 3 and
