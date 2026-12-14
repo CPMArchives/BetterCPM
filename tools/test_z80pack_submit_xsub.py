@@ -113,6 +113,7 @@ expect_before timeout {puts "TEST TIMEOUT"; exit 1}
 proc prompt {} {
  expect {
   -exact {A0>_ } {}
+  -exact {A0> _ } {}
   timeout {puts "PROMPT TIMEOUT"; exit 1}
   eof {puts "UNEXPECTED EXIT"; exit 1}
  }
@@ -201,22 +202,22 @@ def main() -> None:
 
     run_case(image, simulator, "submit-from-b", from_b_files, r'''
 send -s -- "B:\r"
-expect -exact {B0>_ }
+expect -re {B0> ?_ }
 send -s -- "USER 3\r"
-expect -exact {B3>_ }
+expect -re {B3> ?_ }
 send -s -- "SUBMIT NOSUCH\r"
-expect -exact {B3>_ }
+expect -re {B3> ?_ }
 send -s -- "SUBMIT FROMB\r"
 expect -exact "MARK: FIRST"
 expect -exact "INPUT OK"
 expect -exact "MARK: LAST"
-expect -exact {C5>_ }
+expect -re {C5> ?_ }
 send -s -- "DIR A:$$$.SUB\r"
 expect -exact "NO FILE"
-expect -exact {C5>_ }
+expect -re {C5> ?_ }
 send -s -- "DIR B:$$$.SUB\r"
 expect -exact "NO FILE"
-expect -exact {C5>_ }
+expect -re {C5> ?_ }
 send -s -- "BYE /Y\r"
 expect eof
 ''')
