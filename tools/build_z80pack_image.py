@@ -327,7 +327,10 @@ def main():
   for letter in 'abcd':(disks/f'drive{letter}.dsk').write_bytes(raw)
   (out/'diskdefs').write_text(disk_definition(fmt))
   return
- # CP/M 2.2, 1K allocation blocks, byte block numbers, 64 directory entries.
+ # Install one transient on both development disks. The manifest-driven
+ # RAM and checked builds above retain their ordinary STAT.COM.
+ from build_stat import build_paired
+ stat=build_paired(args.assembler.expanduser().resolve(),rom)
  files=[]
  for name in ('RCP.CPX','HELLO.CPX'):files.append((name,(ROOT/'build/cpx'/name).read_bytes()))
  if args.rom_qualification:
@@ -353,6 +356,7 @@ def main():
  files.append(('BYE.COM',build_bye(args.assembler,out/'tools')))
  start=fmt.reserved_records*128;block=fmt.directory_blocks;entry=0
  for name,data in files:
+  if name=='STAT.COM':data=stat
   stem,suffix=name.split('.');payload=data.ljust((len(data)+127)//128*128,b'\x1a')
   for chunkstart in range(0,max(len(payload),1),16384):
    chunk=payload[chunkstart:chunkstart+16384];count=(len(chunk)+fmt.block_bytes-1)//fmt.block_bytes

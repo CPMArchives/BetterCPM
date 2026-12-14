@@ -10,6 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from test_cpmsim_stat_maps import qualify as qualify_stat_maps
 from test_cpmsim_rom_guard import (
     ROM_START, build_guarded_simulator, prove_guard_primitives,
 )
@@ -62,6 +63,7 @@ def main() -> None:
             "--image-dir", str(image), "--simulator", str(simulator),
             "--rom-start", ROM_START, "--stack-report", str(stack_report),
         ], cwd=ROOT, check=True)
+        stat_maps = qualify_stat_maps(image, simulator)
         workspace_report = image / "rom/rom-workspace-lifetimes.json"
         subprocess.run([
             sys.executable, str(ROOT / "tools/test_rom_workspace_lifetimes.py"),
@@ -89,6 +91,7 @@ def main() -> None:
             overlays_path.read_bytes()).hexdigest(),
         "stacks": measurements["stacks"],
         "pds_profiles": measurements["profiles"],
+        "stat_maps": stat_maps,
         "workspace": workspace,
     }
     (image / "rom/rom-xip-qualification.json").write_text(

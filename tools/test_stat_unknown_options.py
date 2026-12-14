@@ -43,7 +43,8 @@ def main():
     assert 'B: R/W, Space:' not in text,text
     assert 'Logged-in drives:' not in run('B:')[0]
     help_text=execute('STAT','/HELP')[0]
-    assert 'logged-in drives only' in help_text and 'Warm boot resets' in help_text,help_text
+    assert 'No operand: drives logged since warm boot.' in help_text,help_text
+    assert 'Query free space on that drive directly.' in help_text,help_text
     for tail in ('/BOGUS',' /bogus ','\t/bogus','MISSING.DAT /BOGUS','/'):
         text,calls,preserved=run(tail)
         assert 'Invalid option.' in text and 'Usage: STAT' in text,(tail,text)

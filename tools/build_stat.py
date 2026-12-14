@@ -18,7 +18,22 @@ BUILD = ROOT / "build/utilities"
 
 @recorded_build('utility:STAT')
 def build(assembler, destination):
-    text = expand_layout(SOURCE.read_text(encoding="ascii"))
+    return assemble_stat(assembler, destination, SOURCE.read_text(encoding="ascii"))
+
+
+def build_paired(assembler, rom):
+    """Build a private dual-layout utility alongside the generated cpmsim ROM."""
+    from cpmsim_stat_map import assembly
+    source = SOURCE.read_text(encoding="ascii")
+    if source.count("SM_DUAL EQU 0") != 1 or source.count("; @cpmsim-stat-rows@") != 1:
+        raise ValueError("missing or ambiguous STAT map insertion point")
+    source = source.replace("SM_DUAL EQU 0", "SM_DUAL EQU 1")
+    source = source.replace("; @cpmsim-stat-rows@", assembly(rom))
+    return assemble_stat(assembler, rom, source)
+
+
+def assemble_stat(assembler, destination, source):
+    text = expand_layout(source)
     text = text.replace("        INCLUDE common/duselect.inc",
                         (SOURCE.parent / "common/duselect.inc").read_text(encoding="ascii"))
     text = text.replace("        CSEG\n", "        ASEG\n")
@@ -32,7 +47,7 @@ def build(assembler, destination):
         staged = Path(temporary) / "stat.mac"
         staged.write_text(text, encoding="ascii")
         raw = Path(temporary) / "stat.bin"
-        listing = destination / "stat.lst"
+        listing = destination.resolve() / "stat.lst"
         subprocess.run([str(assembler), "-fb", f"-o{raw}",
                         f"-l{listing}", staged.name], cwd=staged.parent,
                        check=True)
