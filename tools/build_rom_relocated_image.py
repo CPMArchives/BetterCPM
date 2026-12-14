@@ -7,6 +7,7 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+from build_rom_pack import RSX_SITES
 from system_layout import LAYOUT
 
 
@@ -52,7 +53,7 @@ def build(pack: Path, inventory_path: Path, output: Path) -> dict[str, object]:
     ram_template = (pack / "ram-init.bin").read_bytes()
     if len(ram_manifest["fixups"]) != 16:
         raise ValueError("RAM template no longer records sixteen DPH fixups")
-    stable_words = {0xD64C: 0xD504, 0xD64E: 0xD501, 0xD654: 0xD501}
+    stable_words = {0xD658: 0xD504, 0xD65A: 0xD501, 0xD660: 0xD501}
     for address, value in stable_words.items():
         offset = address - int(ram_manifest["base"])
         actual = int.from_bytes(ram_template[offset:offset + 2], "little")
@@ -89,6 +90,21 @@ def build(pack: Path, inventory_path: Path, output: Path) -> dict[str, object]:
         class_counts[str(reference["target_class"])] += 1
         component_counts[str(reference["component"])] += 1
 
+    # The two CALLs keep their opcode. The stack load becomes a same-size JP.
+    sites = pack_manifest["rsx_trampolines"]
+    if (len(sites) != len(RSX_SITES) or
+            {s["owner"] for s in sites} != set(RSX_SITES) or
+            len({s["packed_operand"] for s in sites}) != len(sites)):
+        raise ValueError("missing or duplicate RSX trampoline")
+    for site in sites:
+        address = site["packed_operand"]
+        offset = address - base
+        if (offset <= 0 or offset not in occupied or offset - 1 in occupied or
+                image[offset - 1] != RSX_SITES[site["owner"]][1] or
+                int.from_bytes(image[offset:offset + 2], "little") != site["entry"]):
+            raise ValueError("RSX trampoline relocation mismatch")
+        if site["owner"] == "rsx-stack-target":
+            image[offset-1] = 0xC3
     payload = bytes(image)
     changed_bytes = sum(left != right for left, right in zip(source, payload))
     manifest: dict[str, object] = {
@@ -112,8 +128,8 @@ def build(pack: Path, inventory_path: Path, output: Path) -> dict[str, object]:
         "target_class_counts": dict(sorted(class_counts.items())),
         "component_counts": dict(sorted(component_counts.items())),
         "entries": {
-            "system_init": packed_entry(pack_manifest, "gateway", 0xD5C4),
-            "system_boot": packed_entry(pack_manifest, "gateway", 0xD5E4),
+            "system_init": packed_entry(pack_manifest, "gateway", LAYOUT["SYSTEM"]),
+            "system_boot": packed_entry(pack_manifest, "gateway", LAYOUT["SYSTEM"] + 0x20),
             "bios_boot": packed_entry(pack_manifest, "bios", LAYOUT["BIOS"]),
             "bdos": pack_manifest["candidate_entry_inputs"]["bdos"],
             "ram_template": pack_manifest["candidate_entry_inputs"]["template"],

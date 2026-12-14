@@ -276,6 +276,7 @@ def build(z80pack_build: Path, pack: Path, output: Path) -> dict[str, object]:
     boot_format = json.loads(fmt_path.read_text()) if fmt_path.exists() else None
     shifted = [(alternate_build(delta, boot_format), delta) for delta in DELTAS]
     live = live_target_ranges()
+    stubs = {s["source_operand"]: s for s in manifest["rsx_trampolines"]}
     references = []
     overlay_references = []
     discovered_counts = {}
@@ -289,8 +290,14 @@ def build(z80pack_build: Path, pack: Path, output: Path) -> dict[str, object]:
             source = item["base"] + offset
             target = int.from_bytes(item["data"][offset:offset + 2], "little")
             context = listing_context(listings[name], source)
-            kind, destination, owners = resolve_target(
-                manifest, target, str(context["source"]), live)
+            if name == "extensions" and source in stubs:
+                stub = stubs.pop(source)
+                if target != stub["default"]:
+                    raise ValueError("RSX operand no longer denotes its default window")
+                kind, destination, owners = "immutable-rom", stub["entry"], [stub["owner"]+"-trampoline"]
+            else:
+                kind, destination, owners = resolve_target(
+                    manifest, target, str(context["source"]), live)
             if name == "config":
                 overlay_references.append({
                     "component": name,
@@ -320,6 +327,8 @@ def build(z80pack_build: Path, pack: Path, output: Path) -> dict[str, object]:
                 **context,
             })
         ignored_mutable_counts[name] = ignored
+    if stubs:
+        raise ValueError("shifted assemblies missed RSX operands")
     counts = Counter(row["component"] for row in references)
     classes = Counter(row["target_class"] for row in references)
     overlay_discovered_count = discovered_counts.pop("config")

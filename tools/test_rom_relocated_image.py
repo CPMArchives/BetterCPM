@@ -11,21 +11,15 @@ from pathlib import Path
 
 from build_rom_relocated_image import build
 
-# Directory-full recovery compaction: two byte-store pairs become word stores,
-# Open uses IX directly, and shared branches/calls net one fewer ROM operand.
-# Shifted-assembly discovery and every relocated operand remain checked.
-# Merged BIOS compaction removes two ROM operands. The BDOS invalid-drive
-# correction shifts following packed code by one byte; retain exact measured
-# totals as well as independent validation of every relocation and other byte.
 EXPECTED_COMPONENTS = {
-    "bdos": 492,
+    "bdos": 490,
     "bios": 122,
     "disk": 82,
-    "extensions": 55,
+    "extensions": 58,
     "fileloader": 13,
     "gateway": 24,
 }
-EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 321}
+EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 322}
 
 
 def digest(data: bytes) -> str:
@@ -62,12 +56,12 @@ def main() -> None:
     if (manifest["boot_integrated"] is not False or
             manifest["protected_xip_qualified"] is not False):
         raise AssertionError("relocation artifact overclaims later qualification")
-    if (manifest["relocation_words"] != 788 or
+    if (manifest["relocation_words"] != 789 or
             manifest["changed_words"] != 777 or
-            manifest["unchanged_final_words"] != 11 or
-            manifest["changed_bytes"] != 1328):
+            manifest["unchanged_final_words"] != 12 or
+            manifest["changed_bytes"] != 1555):
         raise AssertionError("accepted relocation totals changed")
-    if (manifest["accounted_layout_words"] != 807 or
+    if (manifest["accounted_layout_words"] != 808 or
             manifest["mutable_template_fixups"] != 16 or
             manifest["mutable_already_final_words"] != 3):
         raise AssertionError("mutable layout-word accounting changed")
@@ -78,13 +72,22 @@ def main() -> None:
     if manifest["entries"] != {
             "system_init": 0xDF00,
             "system_boot": 0xDF20,
-            "bios_boot": 0xf1af,
+            "bios_boot": 0xf1a9,
             "bdos": 0xDF9E,
-            "ram_template": 0xF47D,
-            "cold_initializer": 0xFDE9}:
+            "ram_template": 0xF476,
+            "cold_initializer": 0xFDF2}:
         raise AssertionError("accepted executable entry inputs changed")
 
     base = manifest["base"]
+    # Verify the instruction streams independently of the generated pack map.
+    for address, expected in (
+        (0xED00, "C3 0B FE"), (0xED06, "CD 12 FE"), (0xED3E, "CD 18 FE"),
+        (0xFE0B, "ED 7B 3C D7 C3 03 ED"),
+        (0xFE12, "E5 2A 38 D7 E3 C9"), (0xFE18, "E5 2A 3A D7 E3 C9"),
+    ):
+        code = bytes.fromhex(expected)
+        if image[address-base:address-base+len(code)] != code:
+            raise AssertionError(f"incorrect RSX trampoline or caller at {address:04X}h")
     operand_bytes: set[int] = set()
     components: Counter[str] = Counter()
     classes: Counter[str] = Counter()
@@ -104,11 +107,18 @@ def main() -> None:
         raise AssertionError("relocation records do not match component totals")
     if dict(sorted(classes.items())) != EXPECTED_CLASSES:
         raise AssertionError("relocation records do not match target-class totals")
+    pack_map = json.loads((pack / "rom-pack.json").read_text())
+    stack, = [s for s in pack_map["rsx_trampolines"] if s["owner"] == "rsx-stack-target"]
+    op = stack["packed_operand"] - base - 1
+    if op in operand_bytes or source[op] != 0x31 or image[op] != 0xc3:
+        raise AssertionError("expected exactly one LD SP to JP conversion")
+    operand_bytes.add(op)
     for offset, (old, new) in enumerate(zip(source, image)):
         if offset not in operand_bytes and old != new:
             raise AssertionError(f"non-operand byte changed at {base + offset:04X}h")
 
     reversed_image = bytearray(image)
+    reversed_image[op] = 0x31
     for reference in inventory["references"]:
         offset = reference["packed_operand"] - base
         reversed_image[offset:offset + 2] = int(reference["old_target"]).to_bytes(2, "little")
@@ -117,7 +127,7 @@ def main() -> None:
     print(f"Relocated ROM verified: all {manifest['accounted_layout_words']} layout words accounted; "
           f"{manifest['relocation_words']} disjoint ROM words, "
           f"{manifest['changed_words']} changed values, {manifest['changed_bytes']} changed bytes, "
-          "and no changes outside inventoried operands")
+          "and one stack opcode conversion")
 
 
 if __name__ == "__main__":

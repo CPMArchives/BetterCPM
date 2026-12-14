@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from system_layout import LAYOUT
@@ -76,7 +77,45 @@ def immutable_fragments(base: int, data: bytes,
     return fragments, owners
 
 
+# Keep the three instruction slots intact, including across relative branches.
+# Their RAM-link values serve only as checked inputs to the ROM linker.
+RSX_SITES = {
+    "rsx-stack-target": ("RX_STACK", 0x31, LAYOUT["HISTORY"] - 3),
+    "rsx-call-target": ("RX_CALL", 0xCD, LAYOUT["RSX"]),
+    "rsx-service-target": ("RX_BASE", 0xCD, LAYOUT["RSX"]),
+}
+
+
+def rsx_trampolines(extensions, origin, symbols):
+    with (ROOT / "metadata/rom-profile-ram-z80pack.tsv").open(encoding="ascii") as f:
+        targets = {r["source_object"]: int(r["ram_start"], 16)
+                   for r in csv.DictReader(f, delimiter="\t") if r["kind"] == "object"}
+    code = bytearray()
+    sites = []
+    for owner, (symbol, opcode, default) in RSX_SITES.items():
+        operand = symbols[symbol]
+        fragment, = [f for f in extensions["fragments"]
+                     if f["source_start"] < operand and operand + 2 <= f["source_end"]]
+        packed = fragment["rom_start"] + operand - fragment["source_start"]
+        target = targets[owner]
+        sites.append(dict(owner=owner, source_operand=operand, packed_operand=packed,
+                          entry=origin+len(code), ram_word=target,
+                          opcode=opcode, default=default))
+        word = target.to_bytes(2, "little")
+        if symbol == "RX_STACK":
+            # JP here (never CALL on the old stack), LD SP,(nn), JP continuation.
+            code += b"\xed\x7b" + word + b"\xc3" + (packed+2).to_bytes(2, "little")
+        else:
+            # CALL here, PUSH HL / LD HL,(nn) / EX (SP),HL / RET.
+            # The helper sees the original HL, flags and caller's return frame.
+            code += b"\xe5\x2a" + word + b"\xe3\xc9"
+    return code, sites
+
+
 def build(z80pack_build: Path, artifacts: Path, output: Path) -> dict[str, object]:
+    listing = (z80pack_build / "extensions.lst").read_text(encoding="latin-1")
+    symbols = {name: int(addr, 16) for addr, name in re.findall(
+        r"^([0-9a-fA-F]{4}) +=.*?\b(RX_STACK|RX_CALL|RX_BASE)\s+EQU\b", listing, re.M)}
     mutable = mutable_ranges()
     image = bytearray(b"\xFF" * (ROM_END - ROM_BASE))
     cursor = ROM_BASE
@@ -86,6 +125,17 @@ def build(z80pack_build: Path, artifacts: Path, output: Path) -> dict[str, objec
     for name, base, path in component_inputs(z80pack_build):
         data = path.read_bytes()
         fragments, owners = immutable_fragments(base, data, mutable)
+        link_bytes = 0
+        if name == "extensions":
+            words = {owner: (start, stop) for start, stop, owner in mutable
+                     if owner in RSX_SITES}
+            for owner, (symbol, opcode, default) in RSX_SITES.items():
+                pos = symbols[symbol]
+                if (words[owner] != (pos, pos+2) or
+                        data[pos-base-1:pos-base+2] != bytes([opcode]) + default.to_bytes(2, "little")):
+                    raise ValueError(f"{owner}: unexpected instruction or ownership")
+                link_bytes += 2
+            fragments, _ = immutable_fragments(base, data, [r for r in mutable if r[2] not in words])
         component = {
             "name": name,
             "source_base": base,
@@ -111,6 +161,9 @@ def build(z80pack_build: Path, artifacts: Path, output: Path) -> dict[str, objec
             immutable_total += len(fragment)
         component["immutable_bytes"] = sum(
             fragment["bytes"] for fragment in component["fragments"])
+        component["link_operand_bytes"] = link_bytes
+        component["immutable_bytes"] -= link_bytes
+        immutable_total -= link_bytes
         component["mutable_bytes"] = len(data) - component["immutable_bytes"]
         mutable_total += component["mutable_bytes"]
         components.append(component)
@@ -133,7 +186,15 @@ def build(z80pack_build: Path, artifacts: Path, output: Path) -> dict[str, objec
                          "bytes": len(data), "sha256": digest(data)})
         cursor = end
 
+    code, sites = rsx_trampolines(next(c for c in components if c["name"] == "extensions"), cursor, symbols)
+    if cursor + len(code) > ROM_END:
+        raise ValueError("RSX trampolines exceed protected ROM")
+    image[cursor-ROM_BASE:cursor-ROM_BASE+len(code)] = code
+    segments.append(dict(name="rsx-trampolines", rom_start=cursor, rom_end=cursor+len(code),
+                         bytes=len(code), sha256=digest(code)))
+    cursor += len(code)
     manifest: dict[str, object] = {
+        "rsx_trampolines": sites,
         "base": ROM_BASE,
         "end": ROM_END,
         "bytes": len(image),

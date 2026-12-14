@@ -36,7 +36,7 @@ def main() -> None:
         raise AssertionError("guard boundary does not match the ROM image base")
     overlays_path = image / "rom/rsx-overlays/rom-rsx-overlays.json"
     overlays = json.loads(overlays_path.read_text(encoding="ascii"))
-    if (overlays["file_count"] != 18 or overlays["reference_count"] != 812 or
+    if (overlays["file_count"] != 19 or overlays["reference_count"] != 863 or
             overlays["unresolved_targets"] != 0):
         raise AssertionError("ROM RSX-overlay relocation inventory changed")
     for name, entry in overlays["files"].items():
@@ -48,7 +48,7 @@ def main() -> None:
         if row["old_target"] == 0xF07D
     ]
     if (len(selector_gateway) != 1 or
-            selector_gateway[0]["new_target"] != 0xDAEA or
+            selector_gateway[0]["new_target"] != 0xDAFA or
             selector_gateway[0]["target_class"] != "live-ram"):
         raise AssertionError("ROM RSX selector retained its conventional gateway")
 
@@ -67,13 +67,16 @@ def main() -> None:
             sys.executable, str(ROOT / "tools/test_rom_workspace_lifetimes.py"),
             "--image-dir", str(image), "--report", str(workspace_report),
         ], cwd=ROOT, check=True)
-    stacks = json.loads(stack_report.read_text(encoding="ascii"))["stacks"]
+    measurements = json.loads(stack_report.read_text(encoding="ascii"))
     workspace = json.loads(workspace_report.read_text(encoding="ascii"))
 
     report = {
         "boundary": int(ROM_START, 16),
         "image_sha256": manifest["sha256"],
         "boot_integrated": True,
+        "system_disk_sha256": hashlib.sha256(
+            (image / "rom-disks/drivea.dsk").read_bytes()).hexdigest(),
+        "function_182_before_and_after_warm_boot": True,
         "protected_xip_qualified": True,
         "cpu_write_rejected": True,
         "dma_write_rejected": True,
@@ -84,7 +87,8 @@ def main() -> None:
         "rsx_overlay_reference_count": overlays["reference_count"],
         "rsx_overlay_manifest_sha256": hashlib.sha256(
             overlays_path.read_bytes()).hexdigest(),
-        "stacks": stacks,
+        "stacks": measurements["stacks"],
+        "pds_profiles": measurements["profiles"],
         "workspace": workspace,
     }
     (image / "rom/rom-xip-qualification.json").write_text(

@@ -8,6 +8,7 @@
 ; ********************************************************************************
 
 
+RS_DYNAMIC      EQU     0               ; ROM assembly reads the cold-composed window
 DISKREAD        EQU     LY_DISK+15
 
         CSEG
@@ -28,7 +29,11 @@ RS_SELECT:                              ; select and load RSX utility
         LD      E,A
         LD      D,0
         PUSH    DE
+        IF RS_DYNAMIC EQ 1
+        LD      HL,(RX_BASE)
+        ELSE
         LD      HL,LY_RSX
+        ENDIF
         LD      B,7
         CALL    DISKREAD
         POP     DE
@@ -40,12 +45,24 @@ RS_SELECT:                              ; select and load RSX utility
         LD      B,1
         CALL    DISKREAD
         RET     NZ
+        IF RS_DYNAMIC EQ 1
+        LD      HL,(RX_BASE)
+        LD      DE,0380H
+        ADD     HL,DE
+        EX      DE,HL
+        LD      HL,LY_BUF
+        ELSE
         LD      HL,LY_BUF
         LD      DE,LY_RSX+0380H
+        ENDIF
         LD      BC,74H
         LDIR                            ; preserve the nine-byte return frame
         LD      HL,LY_BUF+07DH
+        IF RS_DYNAMIC EQ 1
+        LD      DE,(RX_STACK)
+        ELSE
         LD      DE,LY_RSX+03FDH
+        ENDIF
         LD      BC,3
         LDIR                            ; install the fixed BDOS gateway
         RET

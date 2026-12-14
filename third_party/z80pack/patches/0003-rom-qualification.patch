@@ -89,8 +89,8 @@
 +};
 +static struct qualification_stack qualification_stacks[] = {
 +	{ "loader", 0x04c0, 0x0500, 0x0500 },
-+	{ "system", 0xd618, 0xd638, 0xd638 },
-+	{ "bdos", 0xd701, 0xd729, 0xd729 }
++	{ "system", 0xd624, 0xd644, 0xd644 },
++	{ "bdos", 0xd70b, 0xd733, 0xd733 }
 +};
 +
 +void rom_qualification_stack_write(WORD addr)
