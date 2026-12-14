@@ -5,7 +5,8 @@ completed 11 groups on each of the three development images from
 [the protected ROM campaign](CPMSIM-ROM-COVERAGE-1.x.md). The 332 KiB
 focused disk and both 692 KiB disks gave **273 distinct required passes
 per disk set** with zero reported failures or errors. The [controlled disk table checks](#controlled-disk-tables)
-subsequently covered seven of the 157 outstanding baseline requirements.
+and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
+covered nine more requirements, bringing the total to **282 of 430**.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -123,7 +124,7 @@ protected images. The [run record](evidence/2026-12-15-cpmsim-rom/rom-tables.jso
 maps each card to its observations. Each table sample gives HL and the
 bytes copied from that address in hexadecimal.
 
-**280 of 430 required cases now have evidence.** The returning ledger above
+**The first supplement brought coverage to 280 of 430 required cases.** The returning ledger above
 keeps its 273 P rows. The combined ledger marks seven former skips as
 PASS_CONTROLLED, leaving 88 skips and 62 cases without a row. All 28
 profile requirements remain unassessed. The suite's allocation group runs
@@ -175,9 +176,64 @@ cards.tsv with separate returning and combined results, and rom-tables.json.
 The checked-in record includes the combined ledger hash. Simulator timing
 can change transcript hashes between runs.
 
+## Direct BIOS setup and drive selection
+
+On 15 December 2026 the [direct BIOS probe](../../tests/fixtures/conformance/rom-bios-setup.mac)
+and [verifier](../../tools/rom_bios_setup.py) at `eaf88d63` passed 0449 and
+0450 on the 332 KiB focused, 692 KiB focused and 692 KiB development sets.
+The [combined run record](evidence/2026-12-15-cpmsim-rom/rom-bios.json)
+includes a fresh run of the seven table checks. Only 0449 and 0450
+changed in the 627-card ledger. The 273 returning passes and nine
+controlled passes leave **148 required cases open**, comprising 86 skips
+and 62 without rows. The 28 profile requirements remain unassessed.
+
+**0449.** Each session called the public BIOS via the page-zero WBOOT
+pointer. The guest varied the drive, track, sector and DMA address one at
+a time. Five initial reads checked independently seeded records on B and C.
+Each of five ordinary writes was followed by a read with no intervening
+setup. The guest checked the entire 128-byte pattern, the other DMA buffer
+and the surrounding guard bytes. It buffered the trace until all calls
+finished, then printed it after restoring A and DMA 0080h.
+
+The host compared both private scratch images byte for byte against the
+expected records in FDF sector order. The fifth write replaced the fourth
+at B track 9 record 1 after changing only DMA. The intervening read
+verified the fourth pattern. Private A and D and all source media remained
+unchanged. Stack reserves were 44 bytes for the loader, 20 for the system
+and 12 for BDOS in all six sessions.
+
+**0450.** SELDSK returned four distinct headers for A–D. Every configured
+selection yielded a DPB matching all 15 geometry bytes. Repeated selections
+returned the same header for the selected drive. All E–P selections
+returned zero. The verifier assumes no fixed header addresses.
+
+The pinned cpmsim controller rejects command 2 at port 13 before opening
+media and retains status 7 at port 14. Before each call the guest set a
+known physical drive, track FEh and that status marker. All 30 selection
+and setup calls left the three values unchanged. All 15 transfers returned
+success with status zero and the expected physical drive and track.
+These are controller samples at call boundaries. They establish deferred
+I/O for this adapter and cannot count individual commands within a call.
+No protected vector or simulator change was needed.
+
+### Repeat the direct BIOS checks
+
+Append `--bios` to the [controlled checks command](#repeat-the-controlled-checks)
+with a fresh output directory. The runner installs SETUP.COM on a separate
+private D for each BIOS session. It writes rom-bios.json and cards.tsv
+after all six sessions pass. Without the option it retains the seven-case
+behavior.
+
+In the run record, each BIOS transfer lists direction, drive, decimal track
+and record, hexadecimal DMA address and first data byte. Each eight-byte
+sample contains the BIOS vector offset, a little-endian argument word
+(data seed for transfers), controller status, physical drive, physical
+track and little-endian SELDSK result (zero for other calls).
+
 ## Next evidence
 
-Next, exercise direct BIOS disk setup and selection (0449–0450) using
-private media. Observe when I/O starts for configured and absent drives
-without patching protected vectors. Keep console input, command launch,
-termination, error and media-change evidence separate.
+Trace track boundaries and the reserved track offset for 0453, then test
+the SECTRAN to SETSEC sequence with a controlled nonidentity translation
+table for 0454. Physical sector skew alone does not establish that sequence.
+Keep console input, command launch, termination, error and media-change
+evidence separate.
