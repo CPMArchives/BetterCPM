@@ -74,7 +74,7 @@ def install_bdos(machine: Z80, code: bytes) -> None:
 
 
 def main() -> None:
-    # Dispatch folds its working copy while transient tails retain spelling.
+    # Compatibility 0020 uses the folded copy for transient tails. Keep RAW intact.
     command = b'go Test.txt tEsT.TxT'
     machine = cpu()
     install_bdos(machine, bytes((0xAF, 0xC9)))
@@ -88,8 +88,9 @@ def main() -> None:
             "original command spelling was lost")
     machine.hl, machine.b = data+3, len(command)-3
     call(machine, symbol("CCP_MKTAIL"))
-    require(bytes(machine.mem[0x81:0x81+len(command)-3]) == command[3:],
-            "GO/JUMP command tail lost original spelling")
+    tail = command[3:].upper()
+    require(machine.mem[0x80] == len(tail) and bytes(machine.mem[0x81:0x81+len(tail)]) == tail,
+            "GO/JUMP command tail must match the folded command")
     require(bytes(machine.mem[0x5d:0x68]) == b'TEST    TXT',
             "first default FCB was not uppercase")
     require(bytes(machine.mem[0x6d:0x78]) == b'TEST    TXT',
