@@ -8,7 +8,7 @@ from fdf_format import select_fdf
 from system_layout import LAYOUT as L, CONTEXT
 from cpm_tools_bundle import files as cpm_tools_files
 from build_z80pack_rom_boot import build as build_rom_boot, z80pack_reloader_source
-from build_rom_rsx_overlays import build as build_rom_rsx_overlays
+from build_rom_rsx_overlays import build as build_rom_rsx_overlays, selector_source
 from build_fdf_catalog import build as build_fdf_catalog
 ROOT=Path(__file__).resolve().parents[1]
 PLATFORM=ROOT/'src/platform/z80pack'
@@ -122,9 +122,13 @@ def main():
  p.add_argument('--system-tracks-only',action='store_true',
                 help='emit reserved system tracks and diskdefs for manifest-driven distribution')
  p.add_argument('--ram-only',action='store_true',help='build RAM system tracks without ROM artifacts')
+ p.add_argument('--rom-qualification',action='store_true',
+                help='install only qualification commands on the bounded cpmsim test disk')
  p.add_argument('--resident-only',action='store_true',
                 help='stop after resident artifacts for shifted-layout analysis')
  args=p.parse_args();out=args.output.resolve()
+ if args.rom_qualification and (args.ram_only or args.resident_only or args.system_tracks_only):
+  p.error('--rom-qualification requires full ROM disk generation')
  if CONTEXT and CONTEXT[0]["target"] != "z80pack":
   p.error("cpmsim builder cannot use a foreign target profile")
  if CONTEXT and not (args.resident_only and args.ram_only):
@@ -262,12 +266,13 @@ def main():
   subprocess.run([sys.executable,str(ROOT/'tools/test_rom_relocated_image.py'),
                   '--pack',str(rom),'--inventory',str(rom/'rom-references.json'),
                   '--image',str(rom)],check=True)
- reload=z80pack_reloader_source(read('src/platform/trs80m4/ccprelod.mac'))
+ reload=z80pack_reloader_source(read('src/platform/trs80m4/ccprelod.mac'),rom_profile=not args.ram_only)
  loader=asm('reloader',reload,L['RELOADER'],L['RELOADER_CAPACITY'])
  if not args.ram_only:
   build_rom_boot(out,rom,args.assembler.expanduser().resolve(),
                  fmt.raw_tracks,fmt.raw_track_bytes//128)
- selector=asm('rsxselect',read('src/platform/z80pack/rsxsel.mac'),L['RSX_SELECTOR'],1024-L['RELOADER_CAPACITY'])
+ select_src=read('src/platform/z80pack/rsxsel.mac') if args.ram_only else selector_source(ROOT)
+ selector=asm('rsxselect',select_src,L['RSX_SELECTOR'],1024-L['RELOADER_CAPACITY'])
  if not args.ram_only:
   rom_overlays=rom/'rsx-overlays'
   build_rom_rsx_overlays(rom,rom_overlays,out/'rsxselect.bin',
@@ -295,8 +300,11 @@ def main():
  gateway_tail=bytes((0xc3,L['BDOS']&255,L['BDOS']>>8))
  def rsx_overlay(path):return path.read_bytes().ljust(1021,b'\0')+gateway_tail
  put(76,rsx_overlay(ROOT/'build/system/rsxloader.bin'),1024)
- put(84,bytes(1021)+gateway_tail,1024)
- put(92,bytes(1021)+gateway_tail,1024)
+ if args.ram_only:
+  put(84,bytes(1021)+gateway_tail,1024)
+  put(92,bytes(1021)+gateway_tail,1024)
+ else:
+  put(84,(ROOT/'build/pds/worker.bin').read_bytes(),2048)
  put(100,rsx_overlay(ROOT/'build/system/rsxresolver.bin'),1024)
  put(108,(ROOT/'build/ccp/ccp.rlm').read_bytes(),13*512)
  (out/'resident.bin').write_bytes(resident)
@@ -322,13 +330,19 @@ def main():
  # CP/M 2.2, 1K allocation blocks, byte block numbers, 64 directory entries.
  files=[]
  for name in ('RCP.CPX','HELLO.CPX'):files.append((name,(ROOT/'build/cpx'/name).read_bytes()))
- # The small development disk keeps its existing test inventory. ED is
- # installed by its isolated campaigns and the manifest-driven System Disk.
- # Model 4-only monitor tests likewise do not belong on this disk.
- for f in sorted((ROOT/'build/utilities').glob('*.COM')):
-  if f.name not in ('ADMTST.COM','VT52TST.COM','ANSITST.COM','ED.COM'):files.append((f.name,f.read_bytes()))
- for name,data in cpm_tools_files(ROOT):files.append((name,data))
- for name in ('HELLO.RSX','ECHO.RSX','BATCHIO.RSX','FDF.RSX','P2DOS.RSX','ZPRTC.RSX','STATEFUL.RSX'):files.append((name,(ROOT/'build/rsx'/name).read_bytes()))
+ if args.rom_qualification:
+  # Avoid unrelated utilities and stale local .COM files on the 332K disk.
+  for command in ('DIR','VER','WARM','CPX','RSX','RSXTEST','SVCTEST','STAT','CONFIG'):
+   name=command+'.COM'
+   files.append((name,(ROOT/'build/utilities'/name).read_bytes()))
+ else:
+  # The small development disk keeps its existing test inventory. ED is
+  # installed by its isolated campaigns and the manifest-driven System Disk.
+  # Model 4-only monitor tests likewise do not belong on this disk.
+  for f in sorted((ROOT/'build/utilities').glob('*.COM')):
+   if f.name not in ('ADMTST.COM','VT52TST.COM','ANSITST.COM','ED.COM'):files.append((f.name,f.read_bytes()))
+  for name,data in cpm_tools_files(ROOT):files.append((name,data))
+ for name in ('TEST.RSX','HELLO.RSX','ECHO.RSX','BATCHIO.RSX','FDF.RSX','P2DOS.RSX','ZPRTC.RSX','STATEFUL.RSX'):files.append((name,(ROOT/'build/rsx'/name).read_bytes()))
  files.append(('R3PACK.RSX',(ROOT/'build/system/R3PACK.RSX').read_bytes()))
  for name in ('R3CACHE.RSX','R3PLAN.RSX','R3SLOTS.RSX','R3SNAP.RSX','R3CARR.RSX','R3META.RSX','R3COORD.RSX','R3PROF.RSX','R3KCTX.RSX','R3KEEP.RSX','R3KPRE.RSX','R3FINAL.RSX','R3DROP.RSX','R3MOVE.RSX','R3COMIT.RSX','R3RESOL.RSX'):files.append((name,(ROOT/'build/system'/name).read_bytes()))
  files.append(('DISK.FDB',build_fdf_catalog().read_bytes()))
@@ -342,7 +356,7 @@ def main():
   stem,suffix=name.split('.');payload=data.ljust((len(data)+127)//128*128,b'\x1a')
   for chunkstart in range(0,max(len(payload),1),16384):
    chunk=payload[chunkstart:chunkstart+16384];count=(len(chunk)+fmt.block_bytes-1)//fmt.block_bytes
-   if entry>fmt.drm or block+count>fmt.dsm+1:raise ValueError('filesystem full')
+   if entry>fmt.drm or block+count>fmt.dsm+1:raise ValueError(f'filesystem full adding {name}. Use --rom-qualification for the focused ROM test disk.')
    e=bytearray(32);e[1:9]=stem.ljust(8).encode();e[9:12]=suffix.ljust(3).encode()
    extent=chunkstart//16384;e[12]=extent&31;e[14]=extent>>5;e[15]=len(chunk)//128
    if fmt.dsm<256:e[16:16+count]=bytes(range(block,block+count))
@@ -369,6 +383,9 @@ def main():
  rom_selector=(rom_overlays/'RSXSEL.BIN').read_bytes()
  rom_loader_carrier=rom_loader.ljust(L['RELOADER_CAPACITY'],b'\0')+rom_selector.ljust(1024-L['RELOADER_CAPACITY'],b'\0')
  rom_logical[60*128:68*128]=rom_loader_carrier
+ worker=(rom/'rom-pds.bin').read_bytes()
+ if not 0<len(worker)<=16*128:raise ValueError('ROM PDS carrier overflow')
+ rom_logical[84*128:100*128]=worker.ljust(16*128,b'\0')
  rom_ccp=(rom/'rom-ccp.rlm').read_bytes()
  rom_logical[108*128:160*128]=rom_ccp.ljust(13*512,b'\0')
  def replace_rom_file(name,data):

@@ -14,7 +14,7 @@
     },
     {
       "file": "0003-rom-qualification.patch",
-      "sha256": "ab5acdba64a4ac2bfe8518e7df354be2c171653515d2763821debcae886be3f9"
+      "sha256": "239d99235e02f66f938551555e64acc93dadae6757fc598a99dbaeab79797f7e"
     },
     {
       "file": "0004-live-media.patch",

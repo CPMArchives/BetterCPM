@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import binascii
+import re
 import hashlib
 import json
 import shutil
@@ -15,6 +17,7 @@ from build_rom_reference_inventory import (
     DELTAS, live_target_ranges, relocation_offsets, resolve_target, shift_layout,
 )
 from build_ccp import assemble
+from rsx_container import NAMES
 from system_layout import LAYOUT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,21 +51,33 @@ def artifact_paths(root: Path) -> dict[str, Path]:
 def selector_source(root: Path) -> str:
     text = (root / "src/platform/z80pack/rsxsel.mac").read_text(encoding="ascii")
     layout = (root / "src/system/layout.inc").read_text(encoding="ascii").rstrip()
+    if text.count("RS_DYNAMIC      EQU     0") != 1:
+        raise ValueError("missing or duplicate RSX selector mode")
     text = text.replace("        INCLUDE layout.inc", layout)
-    order = (1, 3, 5, 7, 9, 2, 4, 6, 8, 10)
-
-    def table(start: int, count: int) -> str:
-        return "\n".join(
-            f"        DB {number // 20},{number // 10 % 2},{order[number % 10]}"
-            for number in range(start, start + count))
-
-    sectors = LAYOUT["BOOT_SECTORS"]
-    return text.replace("; @rsx-sector-table@", table(6 + sectors, 2)).replace(
-        "; @rsx-validator-sector-table@", table(8 + sectors, 2)).replace(
-        "; @rsx-publisher-sector-table@", table(10 + sectors, 2)).replace(
-        "; @rsx-resolver-sector-table@", table(12 + sectors, 2)).replace(
+    return text.replace("RS_DYNAMIC      EQU     0", "RS_DYNAMIC      EQU     1").replace(
         "        CSEG\n        .PHASE  ", "        ASEG\n        ORG     ").replace(
         "        .DEPHASE\n", "")
+
+
+def cache_directory(root):
+    listing = (root / "build/system/r3cache.lst").read_text(encoding="latin-1")
+    address, = re.findall(r"^([0-9a-fA-F]{4}) .*?\bRB_DIR:", listing, re.M)
+    return 512 + int(address, 16) - 0x1000
+
+
+def cache_words(images, directory):
+    # The worker directory contains a bitmap offset and a CRC per helper.
+    return {directory + i*4 + 2: binascii.crc_hqx(images[name+".RSX"], 0xffff)
+            for i, name in enumerate(NAMES)}
+
+
+def normalize_cache(images, directory):
+    data = bytearray(images["R3CACHE.RSX"])
+    for offset, crc in cache_words(images, directory).items():
+        if data[offset:offset+2] != crc.to_bytes(2, "little"):
+            raise ValueError("cache CRC does not match assembled helper")
+        data[offset:offset+2] = bytes(2)
+    return bytes(data)
 
 
 def alternate_build(delta: int, assembler: Path) -> dict[str, bytes]:
@@ -84,9 +99,10 @@ def alternate_build(delta: int, assembler: Path) -> dict[str, bytes]:
                     f"shifted RSX-overlay build +{delta:04X}h failed:\n{tail}")
         result = {name: path.read_bytes()
                   for name, path in artifact_paths(clone).items()}
+        result["R3CACHE.RSX"] = normalize_cache(result, cache_directory(clone))
         selector = clone / "alternate/rsxselect.bin"
         selector.parent.mkdir()
-        base = LAYOUT["CONFIG"] + 0x380 + delta
+        base = LAYOUT["RSX_SELECTOR"] + delta
         result["RSXSEL.BIN"] = assemble(
             assembler, selector_source(clone), selector,
             selector.with_suffix(".lst"), base)
@@ -104,7 +120,13 @@ def build(pack: Path, output: Path, selector: Path,
     cfg_base = int(placement["physical-sector-buffer"][3], 16)
     baseline = {name: path.read_bytes()
                 for name, path in artifact_paths(ROOT).items()}
+    output.mkdir(parents=True, exist_ok=True)
     baseline["RSXSEL.BIN"] = selector.read_bytes()
+    if len(baseline["RSXSEL.BIN"]) > 1024-LAYOUT["RELOADER_CAPACITY"]:
+        raise ValueError("ROM selector exceeds reloader tail")
+    directory = cache_directory(ROOT)
+    cache = baseline.pop("R3CACHE.RSX")
+    baseline["R3CACHE.RSX"] = cache  # process last, after all fifteen slots
     shifted = [(alternate_build(delta, assembler), delta) for delta in DELTAS]
     live = live_target_ranges()
     output.mkdir(parents=True, exist_ok=True)
@@ -114,14 +136,15 @@ def build(pack: Path, output: Path, selector: Path,
     for name, source in baseline.items():
         if name == "RSXSEL.BIN":
             linked_base, runtime_base = (
-                LAYOUT["CONFIG"] + 0x380, cfg_base + 0x380)
+                LAYOUT["RSX_SELECTOR"], cfg_base + LAYOUT["RELOADER_CAPACITY"])
         else:
             linked_base = LAYOUT["CONFIG"] if name in CFG_FILES else LAYOUT["RSX"]
             runtime_base = cfg_base if name in CFG_FILES else LAYOUT["RSX"]
             if name == "R3CACHE.RSX":
                 linked_base = runtime_base = 0x1000  # staged worker remains relocatable
         alternates = [(images[name], delta) for images, delta in shifted]
-        offsets = relocation_offsets(source, alternates, name)
+        linked = normalize_cache(baseline, directory) if name == "R3CACHE.RSX" else source
+        offsets = relocation_offsets(linked, alternates, name)
         image = bytearray(source)
         references = []
         occupied: set[int] = set()
@@ -142,6 +165,12 @@ def build(pack: Path, output: Path, selector: Path,
                 "offset": offset, "old_target": old, "new_target": new,
                 "target_class": kind, "target_owners": owners,
             })
+        if name == "R3CACHE.RSX":
+            slots = {n+".RSX": (output/(n+".RSX")).read_bytes() for n in NAMES}
+            for offset, crc in cache_words(slots, directory).items():
+                if occupied.intersection((offset, offset+1)):
+                    raise ValueError("relocation overlaps helper CRC")
+                image[offset:offset+2] = crc.to_bytes(2, "little")
         payload = bytes(image)
         (output / name).write_bytes(payload)
         reports[name] = {

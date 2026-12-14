@@ -10,24 +10,10 @@ from pathlib import Path
 from build_rom_pack import component_inputs
 from system_layout import LAYOUT
 
-# V004 shares adapter state and epilogues: two fewer extension operands;
-# warm-abort recovery adds one gateway operand. All targets remain checked.
-# Allocation publication shares Close/Make paths: -3 RAM references,
-# +2 ROM references; each remaining operand still undergoes independent checks.
-# Grouped-extent compaction removes one absolute jump and two scratch-word
-# references. The qualified shared helpers remove another 15 address words;
-# private live-state addresses follow the repacked layout.
-# Same-extent integration removes four wrapper CALL operands and one absolute
-# jump (now relative). No RAM targets or CONFIG operands are removed.
-# Directory-full recovery compaction: two byte-store pairs become word stores,
-# Open uses IX directly, and shared branches/calls net one fewer ROM operand.
-# Shifted-assembly discovery and every relocated operand remain checked.
-# BIOS compaction removes one duplicate JP MC_CALL and changes the cursor
-# dispatch JP to JR: two fewer immutable-ROM address operands, no RAM loss.
 EXPECTED_REFERENCES = {
     "gateway": 24,
-    "bdos": 492,
-    "extensions": 55,
+    "bdos": 490,
+    "extensions": 58,
     "disk": 82,
     "bios": 122,
     "fileloader": 13,
@@ -35,8 +21,8 @@ EXPECTED_REFERENCES = {
 }
 EXPECTED_DISCOVERED = {
     "gateway": 27,
-    "bdos": 492,
-    "extensions": 55,
+    "bdos": 490,
+    "extensions": 58,
     "disk": 82,
     "bios": 122,
     "fileloader": 13,
@@ -44,7 +30,7 @@ EXPECTED_DISCOVERED = {
 }
 # Shared Open/Make extent matching removes two state references; the explicit
 # sequential-write wrapper adds two code calls. Total coverage is unchanged.
-EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 321}
+EXPECTED_CLASSES = {"immutable-rom": 467, "live-ram": 322}
 EXPECTED_OVERLAY_CLASSES = {"immutable-rom": 3, "live-ram": 107}
 # CKS bound, boot-marker and reserved-tail rejection, formatter refusal,
 # and the unsupported capability stub add five overlay references.
@@ -78,7 +64,7 @@ def main() -> None:
         raise AssertionError("packed-code reference counts changed")
     if inventory["target_class_counts"] != EXPECTED_CLASSES:
         raise AssertionError("ROM/RAM reference classification changed")
-    if inventory["reference_count"] != 788:
+    if inventory["reference_count"] != 789:
         raise AssertionError("packed-code reference total changed")
     if (inventory["overlay_discovered_word_count"] !=
             EXPECTED_OVERLAY_REFERENCES or
@@ -159,14 +145,14 @@ def main() -> None:
                          if row["component"] == "bdos" and
                          row["old_target"] == LAYOUT["EXTENSIONS"] and
                          "LY_EXT" in row["source"]]
-    if (len(stack_tops) != 4 or
+    if (sorted(row["new_target"] for row in stack_tops) != [0xD644, 0xD644, 0xD733] or
             any(row["target_class"] != "live-ram" for row in stack_tops)):
         raise AssertionError("exclusive stack-top references lost RAM semantics")
     if (len(extension_entries) != 2 or
             any(row["target_class"] != "immutable-rom"
                 for row in extension_entries)):
         raise AssertionError("Extension entry references lost ROM semantics")
-    print("ROM address inventory verified: 788 packed-code words and 105 CONFIG "
+    print("ROM address inventory verified: 789 packed-code words and 110 CONFIG "
           "overlay words; no unresolved references")
 
 

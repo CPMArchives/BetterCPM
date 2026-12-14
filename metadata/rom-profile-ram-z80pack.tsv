@@ -15,9 +15,9 @@ gateway-tail-reserve	reserved	none	D69D	D6C7	43	zero	none	fixed gateway growth a
 bdos-live-state	object	bdos-live-state	D6C8	D70A	67	copy	E3BF	BDOS persistent and call-local state
 bdos-stack	object	bdos-stack	D70B	D732	40	zero	none	private BDOS stack
 extension-live-state	object	extension-live-state	D733	D737	5	zero	none	extension dispatcher call state
-rsx-call-target	object	rsx-call-target	D738	D739	2	runtime	none	cold-fixed RAM call/stack operand; future ROM writable trampoline
-rsx-service-target	object	rsx-service-target	D73A	D73B	2	runtime	none	cold-fixed RAM call/stack operand; future ROM writable trampoline
-rsx-stack-target	object	rsx-stack-target	D73C	D73D	2	runtime	none	cold-fixed RAM call/stack operand; future ROM writable trampoline
+rsx-call-target	object	rsx-call-target	D738	D739	2	runtime	none	cold-fixed RX_CALL helper entry for the ROM trampoline
+rsx-service-target	object	rsx-service-target	D73A	D73B	2	runtime	none	cold-fixed RX_BASE service entry for the ROM trampoline
+rsx-stack-target	object	rsx-stack-target	D73C	D73D	2	runtime	none	cold-fixed RX_STACK stack pointer for the ROM trampoline
 physical-drive-profiles	object	z80pack-physical-drive-profiles	D73E	D755	24	copy	E951	live z80pack physical-drive profiles
 disk-session-state	object	z80pack-disk-session-state	D756	D763	14	copy	E969	z80pack disk transfer state
 bios-disk-state	object	z80pack-bios-disk-state	D764	D76F	12	copy	EB63	BIOS logical and physical disk state

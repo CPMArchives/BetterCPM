@@ -16,14 +16,17 @@ The target READER entry reads cpmsim auxiliary-input port 5.  The host-side
 `cpmsend` helper supplies a normal reader stream; when no sender is attached,
 cpmsim returns CP/M end-of-file (`Ctrl-Z`).
 
-`python3 tools/build_z80pack_image.py --output build/z80pack` builds a private
-set of target artifacts and disks. It refuses to overwrite an existing disks
-directory. Start `build/z80pack/launch-z80pack.command` in a terminal. BYE exits
+After `python3 tools/build_complete_system.py`, run
+`python3 tools/build_z80pack_image.py --rom-qualification --output build/z80pack`
+to build the focused 332 KiB development disks. The full development utility
+set needs more space. See the [ROM build and qualification notes](../../../docs/engineering/159%20ROM-RAM%20Ownership%20Inventory.md)
+for the 692 KiB build and the protected boot tests. The builder refuses
+to overwrite an existing disks directory. Start `build/z80pack/launch-z80pack.command` in a terminal. BYE exits
 the emulator. The launcher supplies the path to z80pack's cpmrecv helper.
 
 A-D use the California Computer Systems 40T DS DD 332K default: 40 cylinders,
 two sides, 18 256-byte sectors per side, and 368,640 bytes per raw image. A:
-contains the installed system and distribution files. B:-D: are empty formatted
+contains the installed system and selected development files. B:-D: are empty formatted
 and boot-capable SYSGEN targets. The generated `diskdefs` describes the same
 bytes to cpmtools. `build_z80pack_boot.py` remains a compatibility wrapper.
 
@@ -42,19 +45,19 @@ name. The current bounded implementation accepts conventional uniform MFM
 definitions; it rejects FM, mixed-size and optional track/side/ID conventions
 instead of silently losing physical information.
 
-System absolute record allocation on A:
+Absolute 128-byte records on the 332 KiB ROM development disk
 
 | Records | Contents |
 |---|---|
 | 0 | 128-byte bootstrap loaded by cpmsim |
+| 1-2 | Saved startup configuration |
 | 8-59 | Packed resident image |
 | 60-67 | Transient command reloader |
 | 68-75 | CPX controls |
 | 76-83 | RSX reconstruction manager |
-| 84-91 | RSX validator |
-| 92-99 | Service-descriptor publisher |
+| 84-99 | Cold PDS worker |
 | 100-107 | Resident-service resolver |
-| 108-120 | Relocatable CCP carrier |
+| 108-159 | Compressed relocatable CCP carrier |
 | 216 onward | CP/M directory and allocation blocks |
 
 The bootstrap reads the resident image and enters the standard BIOS BOOT
