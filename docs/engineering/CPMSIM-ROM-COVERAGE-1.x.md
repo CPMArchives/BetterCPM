@@ -334,8 +334,9 @@ The [Standard 1.x returning campaign](CPMSIM-ROM-RETURNING-1.x.md) records
 273 required passes on each disk set after the cpmsim mapper stack fix.
 The [controlled disk table checks](CPMSIM-ROM-RETURNING-1.x.md#controlled-disk-tables)
 add seven distinct required cases. [Direct BIOS setup and drive selection](CPMSIM-ROM-RETURNING-1.x.md#direct-bios-setup-and-drive-selection)
-add two more on all three sets. Protected coverage stands at **282 of 430**
-required cases. Profile requirements remain open.
+add two more on all three sets. The [track and sector translation campaign](CPMSIM-ROM-RETURNING-1.x.md#track-offset-and-sector-translation)
+reran these checks on the corrected BDOS and added two cases. Protected
+coverage stands at **284 of 430** required cases. Profile requirements remain open.
 
 ## Reproduction
 
