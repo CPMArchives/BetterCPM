@@ -331,8 +331,10 @@ integration must reassess private addresses, caller stacks and test fixtures.
 ## Returning-suite progress
 
 The [Standard 1.x returning campaign](CPMSIM-ROM-RETURNING-1.x.md) records
-273 required passes on each disk set after the cpmsim mapper stack fix,
-the complete 627-card ledger and the outstanding controlled witnesses.
+273 required passes on each disk set after the cpmsim mapper stack fix.
+The [controlled disk table checks](CPMSIM-ROM-RETURNING-1.x.md#controlled-disk-tables)
+add seven distinct required cases on all three sets. This brings protected
+coverage to 280 of 430 required cases. Profile requirements remain open.
 
 ## Reproduction
 
