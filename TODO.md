@@ -1042,8 +1042,10 @@ reconciliation gate precede the corresponding implementation program.
   trials](docs/engineering/2.0-RSX-RECIPES.md). Review the
   [cold bootstrap policy and disk trials](docs/engineering/2.0-RSX-BOOTSTRAP.md).
   Review the [bounded prototype and 62 KiB raw-record results](docs/engineering/2.0-BOUNDED-PROTOTYPE.md).
-  Carry the same acceptance and recovery checks into the shared disk,
-  BDOS and CCP paths. Keep the production TPA gate open.
+  Review the [banked unified BDOS and 62 KiB filesystem results](docs/engineering/2.0-BANKED-FILES.md).
+  Test allocation and directory changes, including the private BDOS stack,
+  before integrating the shared command loader and CCP. Keep the production
+  TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.
