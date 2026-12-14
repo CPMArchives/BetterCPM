@@ -84,6 +84,41 @@ def verified_boot(image: Path) -> tuple[dict, bytes]:
     return manifest, boot_hex
 
 
+def stack_measurements(transcript: str) -> dict:
+    """Apply the same protected stack bounds to boot and guest I/O runs."""
+    pattern = re.compile(
+        r"ROM STACK HIGH-WATER NAME=(\w+) LOW=([0-9A-F]{4}) "
+        r"TOP=([0-9A-F]{4}) USED=(\d+) CAPACITY=(\d+) MARGIN=(\d+)")
+    stacks = {
+        match.group(1): {
+            "low": int(match.group(2), 16),
+            "top": int(match.group(3), 16),
+            "used": int(match.group(4)),
+            "capacity": int(match.group(5)),
+            "margin": int(match.group(6)),
+        }
+        for match in pattern.finditer(transcript)
+    }
+    expected = {
+        "loader": (LAYOUT["STACK_LOW"], LAYOUT["STACK_TOP"],
+                   LAYOUT["STACK_TOP"] - LAYOUT["STACK_LOW"]),
+        "system": (0xD624, 0xD644, 32),
+        "bdos": (0xD70B, 0xD733, 40),
+    }
+    if set(stacks) != set(expected):
+        raise AssertionError(f"incomplete stack measurement: {stacks}")
+    for label, (low, top, capacity) in expected.items():
+        measured = stacks[label]
+        if (measured["low"], measured["top"], measured["capacity"]) != (
+                low, top, capacity):
+            raise AssertionError(f"{label} stack layout changed: {measured}")
+        if measured["used"] + measured["margin"] != capacity:
+            raise AssertionError(f"{label} inconsistent stack measurement: {measured}")
+        if measured["used"] <= 0 or measured["margin"] < 8:
+            raise AssertionError(f"{label} stack lacks measured reserve: {measured}")
+    return stacks
+
+
 def qualify(image: Path, simulator: Path, boot_hex: bytes,
             rom_start: str | None, stack_report: Path | None) -> None:
     config_report = json.loads(
@@ -253,38 +288,11 @@ exit [lindex [wait] 3]
                 if not rom_start:
                     raise AssertionError("stack measurement requires protected ROM mode")
                 transcript = report.read_text(errors="replace")
-                pattern = re.compile(
-                    r"ROM STACK HIGH-WATER NAME=(\w+) LOW=([0-9A-F]{4}) "
-                    r"TOP=([0-9A-F]{4}) USED=(\d+) CAPACITY=(\d+) MARGIN=(\d+)")
-                stacks = {
-                    match.group(1): {
-                        "low": int(match.group(2), 16),
-                        "top": int(match.group(3), 16),
-                        "used": int(match.group(4)),
-                        "capacity": int(match.group(5)),
-                        "margin": int(match.group(6)),
-                    }
-                    for match in pattern.finditer(transcript)
-                }
+                stacks = stack_measurements(transcript)
                 results[name] = dict(stacks=stacks, owners=lengths, maximum_com=maximum)
                 stack_report.write_text(json.dumps(
                     {"stacks": results["default"]["stacks"], "profiles": results},
                     indent=2, sort_keys=True) + "\n", encoding="ascii")
-                expected = {
-                    "loader": (LAYOUT["STACK_LOW"], LAYOUT["STACK_TOP"],
-                               LAYOUT["STACK_TOP"] - LAYOUT["STACK_LOW"]),
-                    "system": (0xD624, 0xD644, 32),
-                    "bdos": (0xD70B, 0xD733, 40),
-                }
-                if set(stacks) != set(expected):
-                    raise AssertionError(f"incomplete stack measurement: {stacks}")
-                for label, (low, top, capacity) in expected.items():
-                    measured = stacks[label]
-                    if (measured["low"], measured["top"], measured["capacity"]) != (
-                            low, top, capacity):
-                        raise AssertionError(f"{label} stack layout changed: {measured}")
-                    if measured["used"] <= 0 or measured["margin"] < 8:
-                        raise AssertionError(f"{label} stack lacks measured reserve: {measured}")
             print(f"PASS {name} PDS, {maximum} COM bytes, Function 182 before and after WARM")
     protected = f" under enforced {rom_start}h protection" if rom_start else ""
     print("ROM cold entry verified" + protected + ": RAM initialized, relocated "
