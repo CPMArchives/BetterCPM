@@ -1,9 +1,10 @@
 # cpmsim protected ROM coverage on 1.x
 
 **Audit of `c9431da8` on 14 December 2026.** The integrated execute-in-place
-(XIP) tests passed. The driver can accept a different HEX file from the
-binary it identifies. Fix that evidence gap first. Live disk writes, CONFIG
-saves and CP/M 2.2 conformance under protection still need separate evidence.
+(XIP) tests passed. The audit found that a different HEX file could receive
+the same success report. The [identity correction](#identity-correction)
+in `05f602a9` closes that gap. Live disk writes, CONFIG saves and CP/M 2.2
+conformance under protection still need separate evidence.
 
 [Architecture 27 §§7–10](../architecture/27%20ROM%20and%20RAM%20Ownership.txt)
 defines the ownership, reset, immutability and capacity requirements.
@@ -50,8 +51,9 @@ disks. They do not exercise the published flat-RAM distribution.
 
 ## Reproduced gap in image identity
 
-The driver hashes `rom-boot.bin` against `rom-boot.json`. Both guest runners
-load `rom-boot.hex`. The report omits the HEX digest and simulator identity.
+At `c9431da8` the driver hashed `rom-boot.bin` against `rom-boot.json`. Both
+guest runners loaded `rom-boot.hex`. The report omitted the HEX digest and
+simulator identity.
 The audit independently checked record lengths and checksums, contiguous
 coverage of DF00h–FFFFh, equality of all 8,448 bytes with the BIN and the
 FE1Eh start address in the final record. All original files matched.
@@ -64,12 +66,48 @@ rerun the driver. It returned success and wrote a **byte-identical report**.
 The unchanged behavior is expected for unused padding. The unchanged
 identity is the defect.
 
-The first follow-up should verify the exact HEX and entry before launch
-and record the executed file and simulator hashes in the result. The
-[builder](../../tools/build_z80pack_rom_boot.py) emits deterministic HEX.
-A regression should reject the corrected-checksum substitution and a
-changed start record before boot. A failed rerun must leave no current
-success receipt for the altered inputs.
+## Identity correction
+
+The [boot verifier](../../tools/test_z80pack_rom_boot.py) checks the BIN
+hash, DF00h–FFFFh extent and accepted FE1Eh entry, then compares the entire
+HEX file against the [builder’s deterministic encoding](../../tools/build_z80pack_rom_boot.py).
+This requires the exact build output, including record order, checksums,
+line endings and the start record. Both protected guest runners launch
+private copies of the verified bytes.
+
+The XIP driver removes the previous combined receipt before validation.
+It rechecks the simulator and boot inputs before publishing the new report
+by atomic replacement. The report retains `image_sha256` for the BIN and
+adds `hex_sha256`, `entry` and `simulator_sha256`. The original audit record
+above preserves the pre-fix evidence.
+
+Run the [identity regression](../../tools/test_z80pack_rom_identity.py)
+after a successful XIP run using the same image and simulator.
+
+```sh
+python3 -B tools/test_z80pack_rom_identity.py --image-dir "$IMAGE" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim"
+```
+
+At `05f602a9` all three original disk sets passed again, with 45 protected
+maps and 45 RAM comparisons. Removing the three added fields and serializing
+with the original formatting reproduced each prior report hash. The HEX and
+simulator hashes matched the independent audit. The complete new reports
+had these SHA-256 digests.
+
+| Build | Updated XIP report SHA-256 |
+| --- | --- |
+| CCS 332 KiB, focused | `7934d8720bd165dd800aedef180f4efc5cd2be14453fa8f824f8c1227045f7f5` |
+| Dictaphone 692 KiB, focused | `e4ec20d41e6890b68da31efdda9666bcff9d1c469f1e6c199471e10754b0975d` |
+| Dictaphone 692 KiB, development | `a82ebd850dd6a36de81fefbe254033ea46cad64fee08a9fa277af4d788e0f104` |
+
+The integrated, standalone boot and standalone STAT drivers each rejected
+the corrected-checksum padding change, a changed entry with a valid
+checksum, a missing start record and an extra record. Each integrated
+failure removed the seeded success report. In a separate disposable 332 KiB
+run, replacing the source HEX after the first boot profile let the remaining
+guests finish on the original snapshot. Final verification refused to
+publish a receipt.
 
 ## Recommended protected test sequence
 

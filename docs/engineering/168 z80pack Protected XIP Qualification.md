@@ -56,9 +56,12 @@ earlier planning address.
 
 ## BetterCP/M qualification
 
-`tools/test_z80pack_rom_xip.py` verifies the ROM-image hash and boundary, builds
-the guarded simulator, reruns every guard primitive, and boots the actual
-BetterCP/M `rom-boot.hex` artifact with `CPMSIM_ROM_START=DF00`.
+`tools/test_z80pack_rom_xip.py` checks the ROM binary hash, protected extent
+and cold entry. It verifies the exact HEX encoding before launching cpmsim
+and uses private copies of those bytes for boot and STAT checks. It builds
+or accepts a guarded simulator, runs the guard probes and boots with
+`CPMSIM_ROM_START=DF00`. The [1.x identity regression](CPMSIM-ROM-COVERAGE-1.x.md#identity-correction)
+covers altered data and entry records and the removal of stale results.
 
 The protected run proves:
 
