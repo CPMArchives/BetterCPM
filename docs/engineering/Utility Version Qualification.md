@@ -32,3 +32,47 @@ for utilities which check their identity before establishing a private stack.
 and requires a 24-byte maximum including the transient return frame. Existing
 166 identity, dispatch and fall-through checks pass. All utility build counters
 advance because their linked copy of this common code changes.
+
+## 2026-12-14 shared query stack on 1.x
+
+The version recognizer and the help recognizer generated from it now skip
+a failed word from the first unmatched byte. A matched prefix cannot contain
+a space or tab. The scanner can therefore discard that prefix without saving
+BC and HL at the start of every word. When the span ends within a prefix,
+the scanner returns immediately. An exact query still ignores other words,
+and help takes precedence over version.
+
+Compared with `14c364fa`, each scanner shrank by nine bytes. The resident
+RCP image went from 8,213 to 8,195 bytes and still occupies 8,448 bytes
+when loaded. The change uses no additional RAM. The shared source changes
+linked utility artifacts. Compare the rebuilt artifacts during component
+revision assignment before release. This development change assigns no
+versions or revisions.
+
+| Path | Previous peak | New peak | Free out of 32 bytes |
+| --- | ---: | ---: | ---: |
+| Continue into the command | 24 | 20 | 12 |
+| Print help or version through BDOS 9 | 24 | 22 | 10 |
+
+Run `python3 -B tools/test_version_stack.py` to assemble the generated STAT
+entry wrapper. It measures pushes from the transient return frame through
+the intercepted BDOS call. The test checks 2,860 tails, including every byte
+at each position of `/H`, `/HELP` and `/VER`, truncated prefixes, delimiters,
+mixed queries and 127-byte tails. It checks exact output, the page-zero
+contents, reads past the tail, caller registers and the return or warm-boot
+path. The two limits apply to this wrapper. Other callers have their own
+stack frames.
+
+Protected cpmsim reproduced the 20-byte peak on the normal ROM boot test
+across all three PDS profiles on 332 and 692 KiB media. On separate cold
+boots of the 332 KiB image, `STAT /VER` and `STAT /HELP` each peaked at
+22 bytes. A mixed run of resident DIR queries, STAT, CPX and RSX queries,
+`CPX UNLOAD RCP` and transient DIR queries also peaked at 22 bytes.
+Guest output matched the baseline in all three query sessions.
+
+The utility identity and finalization suites, relocated resident tests,
+codec and FDB tests and the BYE, CONFIG, DDT, DLINK and NOAH checks passed.
+The complete Model 4 image built. Live Model 4 command tests remain
+unverified because macOS denied emulator registration before boot.
+Recheck generated help and version handlers, resident dispatch and stack
+bounds when integrating this shared source into another branch.
