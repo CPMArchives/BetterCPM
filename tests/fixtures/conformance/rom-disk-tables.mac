@@ -1,0 +1,195 @@
+; D:TABLES on guarded cpmsim. B is empty, C holds a known extent.
+; Snapshot each public pointer immediately. Neither pointer is a lease.
+        ORG 100H
+        LD SP,4000H
+        CALL SELB
+        CALL SNAP                       ; empty
+        CALL SELC
+        CALL SNAP                       ; controlled allocation
+        CALL SELB
+        CALL SNAP                       ; empty again
+
+; Only the current drive's Function 31 runs with OFF changed.
+; Save its response, restore via the original pointer before any output,
+; then query again while still in the same drive context.
+        CALL GETDPB
+        PUSH HL
+        LD DE,EXPECTED
+        LD B,15
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ MATCH
+        POP HL
+        LD DE,13
+        ADD HL,DE
+        PUSH HL
+        LD A,(HL)
+        PUSH AF
+        XOR 1
+        LD (HL),A
+        CALL GETDPB
+        CALL COPYDPB
+        POP AF
+        POP HL
+        LD (HL),A
+        CALL SHOWDPB                    ; changed
+        CALL DUMPDPB                    ; restored
+
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        CALL INIT
+        LD C,22
+        CALL FILE
+        LD HL,DMA
+        LD B,128
+FILL:   LD (HL),B
+        INC HL
+        DJNZ FILL
+        LD C,21
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        CALL CLOSE
+        CALL SNAP                       ; live after close, no reselection
+
+        CALL INIT
+        LD C,15
+        CALL FILE
+        LD HL,DMA
+        LD DE,DMA+1
+        LD BC,127
+        LD (HL),0
+        LDIR
+        LD C,20
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        LD HL,DMA
+        LD B,128
+CHECK:  LD A,(HL)
+        CP B
+        JP NZ,FAIL
+        INC HL
+        DJNZ CHECK
+        LD C,20
+        CALL FILE
+        CP 1                            ; exact EOF
+        JP NZ,FAIL
+        CALL CLOSE
+        CALL INIT
+        LD C,19
+        CALL FILE
+        CALL SNAP                       ; freed, no reselection
+        CALL SELC
+        CALL SNAP
+        CALL SELB
+        CALL SNAP
+        LD E,0
+        CALL SELECT
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+
+INIT:   LD HL,FCB+12
+        LD DE,FCB+13
+        LD BC,23
+        LD (HL),0
+        LDIR
+        RET
+CLOSE:  LD C,16
+FILE:   LD DE,FCB
+        CALL 5
+        CP 0FFH
+        JP Z,FAIL
+        RET
+
+SELB:   LD E,1
+        JR SELECT
+SELC:   LD E,2
+SELECT: PUSH DE
+        LD C,14
+        CALL 5
+        LD C,25
+        CALL 5
+        POP DE
+        CP E
+        JP NZ,FAIL
+        RET
+
+SNAP:   CALL DUMPDPB
+        LD C,27
+        CALL 5
+        LD (PTR),HL
+        LD DE,BUF
+        LD BC,@SIZE@
+        LDIR
+        LD DE,ALV
+        LD B,@SIZE@
+        JR SHOW
+GETDPB: LD C,31
+        JP 5
+DUMPDPB:CALL GETDPB
+        CALL COPYDPB
+SHOWDPB:LD DE,DPB
+        LD B,15
+SHOW:   PUSH BC
+        LD C,9
+        CALL 5
+        LD HL,(PTR)
+        LD A,H
+        CALL HEX
+        LD A,L
+        CALL HEX
+        LD A,' '
+        CALL CHAR
+        POP BC
+        LD HL,BUF
+LOOP:   LD A,(HL)
+        CALL HEX
+        INC HL
+        DJNZ LOOP
+        RET
+COPYDPB:LD (PTR),HL
+        LD DE,BUF
+        LD BC,15
+        LDIR
+        RET
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,CHAR
+        ADD A,7
+CHAR:   PUSH BC
+        PUSH HL
+        LD E,A
+        LD C,2
+        CALL 5
+        POP HL
+        POP BC
+        RET
+
+GOOD:   DB 13,10,'TABLES COMPLETE',13,10,'$'
+BAD:    DB 13,10,'TABLES FAIL',13,10,'$'
+DPB:    DB 13,10,'DPB $'
+ALV:    DB 13,10,'ALV $'
+EXPECTED:DB @DPB@
+FCB:    DB 2,'LIVE    DAT'
+        DS 24
+PTR:    DW 0
+BUF:    DS @SIZE@
+DMA     EQU 2000H
+        END
