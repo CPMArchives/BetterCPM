@@ -1057,7 +1057,8 @@ reconciliation gate precede the corresponding implementation program.
   Review [warm entry guard checks](docs/engineering/2.0-CONSOLE-STACKS.md#warm-entry-guard-checks).
   Review [live named directories on both splits](docs/engineering/2.0-CONSOLE-NDR.md).
   Review [PATH.COM and named search order](docs/engineering/2.0-CONSOLE-PATH.md).
-  Qualify saved NDR sets, failed loads and numeric PATH stability.
+  Review [saved NDR sets and disk error recovery](docs/engineering/2.0-CONSOLE-SETS.md).
+  Evaluate cold-start name and PATH initialization and failure recovery.
   Preserve the directory, 62 KiB, console and history checks. Keep the
   production TPA gate open. Track base and live NDR profiles separately
   against the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).

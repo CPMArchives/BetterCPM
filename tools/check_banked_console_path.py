@@ -144,6 +144,24 @@ class Session(named.Session):
         exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
 
 
+def build_programs(work, args, base):
+    original = work/'standard'
+    named.clients.distribution.stage_sources(original)
+    named.clients.build(original, args.assembler, False)
+    tree = work/'clients'
+    named.clients.distribution.stage_sources(tree)
+    stage(tree)
+    named.clients.build(tree, args.assembler, True)
+    programs = dict(ndr=(tree/'build/utilities/NDR.COM').read_bytes(),
+                    path=(tree/'build/utilities/PATH.COM').read_bytes(),
+                    legacy=(original/'build/utilities/PATH.COM').read_bytes())
+    clients = json.loads((named.clients.DATA/'results.json').read_text())
+    check(digest(programs['legacy']) == clients['reference']['utilities/PATH.COM']['sha256'],
+          'Standard PATH drift')
+    check(digest(programs['ndr']) == base['ndr_sha256'], 'NDR manager drift')
+    return programs
+
+
 def main():
     args = named.arguments(__doc__)
     proof = named.DATA/'results.json'
@@ -156,20 +174,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         observer, provenance = named.stacks.instrument(work, args.source.resolve())
-        original = work/'standard'
-        named.clients.distribution.stage_sources(original)
-        named.clients.build(original, args.assembler, False)
-        tree = work/'clients'
-        named.clients.distribution.stage_sources(tree)
-        stage(tree)
-        named.clients.build(tree, args.assembler, True)
-        programs = dict(ndr=(tree/'build/utilities/NDR.COM').read_bytes(),
-                        path=(tree/'build/utilities/PATH.COM').read_bytes(),
-                        legacy=(original/'build/utilities/PATH.COM').read_bytes())
-        clients = json.loads((named.clients.DATA/'results.json').read_text())
-        check(digest(programs['legacy']) == clients['reference']['utilities/PATH.COM']['sha256'],
-              'Standard PATH drift')
-        check(digest(programs['ndr']) == base['ndr_sha256'], 'NDR manager drift')
+        programs = build_programs(work, args, base)
         cases = ('lookup', 'named', 'edits', 'protocol', 'map')
         profiles = [named.qualify(work/str(abi), args, observer, abi, programs,
                                   profile_type=PathProfile, session_type=Session, cases=cases)

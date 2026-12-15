@@ -1,7 +1,7 @@
 {
   "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
   "sources": {
-    "tools/check_banked_console.py": "c1c37ff04dc5984474459b3d38599b2a2205c4599b095be82b47a3aa38651522",
+    "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
     "tools/banked_console_copy.py": "9e533c3835b095e33b7250d11d13c871d1bd373aecb34cb5fb4b5db6d118ba4c",
     "tools/banked_console_move.py": "cca2de3650d75e75a8cbb0ea2b5eb5638387c5ca2d8f9d1e04365f8d9dbf3316",
     "tools/banked_console_stat.py": "3a2d8441e138eddf798e099976b0ef7dd963fb56d0f90b5d0caf1a3dc30f5b65",

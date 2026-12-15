@@ -1,9 +1,9 @@
 {
   "scope": "Live numeric PATH, NDR and polling CCP under cpmsim and SP observer",
   "sources": {
-    "tools/check_banked_console_path.py": "fee5e92e101ad978a6b8034a30c2573e90f80e95d6bf5b54e5524a017f8f8fcd",
+    "tools/check_banked_console_path.py": "8732087a2742c423c67d71ea679617547043705e28e9297fe019d8703953dd3d",
     "src/utilities/path.mac": "eab349985a2913f1b41f3d19ee93295fe7611c84ec7104e12c84679721300b2c",
-    "docs/engineering/evidence/2.0-console-ndr/results.json": "07ef52ad7373547b7c26439ac23cbb8d3e2e320cf4acc6cd1d324285b25b0317",
+    "docs/engineering/evidence/2.0-console-ndr/results.json": "77db03e0e41c5b13de67277a19287ce4ce1aadf533df59622d682a373f581693",
     "docs/engineering/evidence/2.0-console-path/bridge.mac": "77bb30b549cae1af5a5d7ee49377ae01f43d06808c88f74bdf0c33327d4f8c48",
     "docs/engineering/evidence/2.0-console-path/client.inc": "5ba7d1b7da5784629c89028371f16d4c01d50d76dadfaeb36aba256c4bfe70de",
     "docs/engineering/evidence/2.0-console-path/probe.mac": "884e1001f1f7610c4e0aa97caa9bb2ab061db96fec192e4cc3cc999feb354bd1",

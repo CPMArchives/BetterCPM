@@ -210,8 +210,7 @@ class Session:
         exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
 
 
-def qualify(work, args, observer, abi, manager, legacy=None, *,
-            profile_type=Named, session_type=Session, cases=None):
+def prepare(work, args, abi, profile_type):
     work.mkdir()
     layout, item, linked = setup(work, args)
     console.apps.standard(work, args)
@@ -226,6 +225,13 @@ def qualify(work, args, observer, abi, manager, legacy=None, *,
     budget['packed_names'] = budget.pop('ndr_guard')
     check(limits['entry'].low == profile.floor and budget['unassigned'] == (48 if abi == 1 else 304),
           'wrong NDR budget')
+    return profile, layout, item, linked, boots, stat, limits, budget
+
+
+def qualify(work, args, observer, abi, manager, legacy=None, *,
+            profile_type=Named, session_type=Session, cases=None):
+    profile, layout, item, linked, boots, stat, limits, budget = prepare(work, args, abi, profile_type)
+    sizes = boots[0x8000][1]
     if cases is None:
         cases = ['named', 'map', 'live', 'legacy', 'entry']
         if abi == 1:

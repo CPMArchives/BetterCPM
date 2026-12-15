@@ -405,15 +405,7 @@ def exercise(proc, master, case, banked, transfer=None, split=None, scenario=Non
     return steps, digest(transcript), comparison, details
 
 
-def trial(work, args, disk, split, case, *, scenario=None):
-    drivea = work/'disks/drivea.dsk'
-    driveb = work/'disks/driveb.dsk'
-    drivea.write_bytes(disk)
-    before = media(work, args, split, case, additions=scenario.extra if scenario else ())
-    trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
-                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
-                   'memory': stats.StatTrial}.get(case)
-    transfer = trial_class(driveb, args.fmt) if trial_class else None
+def run_console(work, args, split, case, transfer=None, scenario=None):
     master, slave = pty.openpty()
     try:
         tty.setraw(slave)
@@ -428,6 +420,19 @@ def trial(work, args, disk, split, case, *, scenario=None):
     finally:
         os.close(master)
         os.close(slave)
+    return keys, trace, comparison, details
+
+
+def trial(work, args, disk, split, case, *, scenario=None):
+    drivea = work/'disks/drivea.dsk'
+    driveb = work/'disks/driveb.dsk'
+    drivea.write_bytes(disk)
+    before = media(work, args, split, case, additions=scenario.extra if scenario else ())
+    trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
+                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
+                   'memory': stats.StatTrial}.get(case)
+    transfer = trial_class(driveb, args.fmt) if trial_class else None
+    keys, trace, comparison, details = run_console(work, args, split, case, transfer, scenario)
     target = bytearray(before)
     if case == 'service':
         offset = before.index(fs.TEST)

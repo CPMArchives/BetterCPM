@@ -1,0 +1,452 @@
+{
+  "scope": "NDR saved sets, identical 8000h and C000h results within each ABI",
+  "sources": {
+    "tools/check_banked_console_sets.py": "f488f7f1ba8385e780f2989173c61112ec700b25e7ca9e50583fcf4891dffb67",
+    "docs/engineering/evidence/2.0-console-sets/fault.mac": "e562b76ec2bcbe761d4bdc8f7bbf07e04e0a8df721a1808da9a9e20ee8cee19e",
+    "docs/engineering/evidence/2.0-console-sets/launcher.py": "2ca8c66252810f971f9635d6a2f5d14b76019da37e04316236161783b9af3266",
+    "src/utilities/ndr.mac": "7575950372fb1d24422fa14a0b49331c3939392840d23d09b07d63a86356e500",
+    "docs/engineering/evidence/2.0-console-path/results.json": "58ef64d869a5796c7fb9fa1998f9d643d36e7ebdd57467239fea34bb6f4ccea2"
+  },
+  "observer": {
+    "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
+    "simio_sha256": "2fae53c251fc7d117a3c78c3571d3a294552fbcb68f0a0336c863865866e08b9",
+    "instrumented_cpu_sha256": "b5c50a651057b84c8e432209405a55251aa8c82f70af6d33800b78fc58a4ae10",
+    "binary_sha256": "9ad2bada838aea7683ac41163e214cb097982e7af0e1967767214a99f9e86699"
+  },
+  "work_sha256": "adaf88013f5bea986f05c6e9bca3dc4be7d3407207155655f7c99928f637d2a6",
+  "full_sha256": "10d700f8bc38d215c6ef428e163b87fcd9177e8567a8672822b545a54ac6cd0b",
+  "malformed": [
+    "short",
+    "long",
+    "magic",
+    "version",
+    "reserved",
+    "dupname",
+    "numeric",
+    "padding",
+    "lower",
+    "drive",
+    "user",
+    "dirty"
+  ],
+  "abi1": {
+    "budget": {
+      "tpa": 63488,
+      "gateway": 1456,
+      "entry": 32,
+      "free_before_ndr": 304,
+      "unassigned": 48,
+      "packed_names": 256
+    },
+    "peak_bytes": {
+      "os": 12,
+      "cold": 2,
+      "exchange": 4,
+      "boot": 16,
+      "leaf": 24,
+      "bdos": 32,
+      "ccp": 20,
+      "entry": 24
+    },
+    "boot_sha256": {
+      "8000": "7ca55483705c5bcec5b2d5e0c5f9a2477364509f851baac2c9caeff096c1c196",
+      "C000": "56c3e0f196d5105f5fb5ee05e216cdd59fc46f471453d13d876ae9ff9f154bbe"
+    },
+    "faults_sha256": {
+      "8000": "bb8e701deca450400dd36fd7d6a0c1ca9d0de6c42e286f09d4a6c0428252176b",
+      "C000": "396ce8c5c67fa28a835d1fc2eda72798954ce7e78e74cc656a5cc75ab7c21458"
+    },
+    "cases": {
+      "save": {
+        "commands": 16,
+        "transcript_sha256": "a1b47a4f6ebfb46eb579b48194b3a120c010f821922ab8ba04528c9f08a23ef8",
+        "before_sha256": "54d67a8dc38329d568c7d14a6294091980b722d8db6aae0e6cc74058edac458f",
+        "after_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a",
+        "checkpoints": [
+          {
+            "action": "0:WORK.NDR",
+            "free_kib": 154,
+            "disk_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a"
+          },
+          {
+            "action": "overwrite refused",
+            "free_kib": 154,
+            "disk_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 154,
+            "disk_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "d8781a7b42b21ea45a4d3ce917bc5b3a51f8f210022f30a8a73735d3648840e0"
+      },
+      "reload": {
+        "commands": 19,
+        "transcript_sha256": "c747472ec6079ce9a360791c92d6b788d52e83554067c7087c3398f017933949",
+        "before_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a",
+        "after_sha256": "b6b6f320e83949f7c6dad6a10e2275b68426a91f6d54cf7e36046318b0cf4093",
+        "checkpoints": [
+          {
+            "action": "cold reload",
+            "free_kib": 154,
+            "disk_sha256": "c932d94e080949f5af4bdffd915833c139e634fcb01ed9a2bf0dc71f120eee8a"
+          },
+          {
+            "action": "31:AGAIN.NDR",
+            "free_kib": 152,
+            "disk_sha256": "4f8ea43772712188af92a133d7ce07ea343f9d44202009c899b27a6e6b4e3b2d"
+          },
+          {
+            "action": "0:EMPTY.NDR",
+            "free_kib": 150,
+            "disk_sha256": "b6b6f320e83949f7c6dad6a10e2275b68426a91f6d54cf7e36046318b0cf4093"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 150,
+            "disk_sha256": "b6b6f320e83949f7c6dad6a10e2275b68426a91f6d54cf7e36046318b0cf4093"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "77c973683885439f20bb8d7719571b58805ac103190cb9099d88eb3832233288"
+      },
+      "invalid": {
+        "commands": 39,
+        "transcript_sha256": "1f25763ab59ced0b7ba208d84336297117bf2a113373b96c4969c1b09e999c35",
+        "before_sha256": "80a306703c293cb820de4b49ac7925eea461f2f7fa72650269e7fedc2e9ef5b2",
+        "after_sha256": "9529d38990d8c3a7798f8d63b48703910f115b7a58c671e161dfec5581b20ee2",
+        "checkpoints": [
+          {
+            "action": "rejected loads",
+            "free_kib": 130,
+            "disk_sha256": "80a306703c293cb820de4b49ac7925eea461f2f7fa72650269e7fedc2e9ef5b2"
+          },
+          {
+            "action": "31:KEPT.NDR",
+            "free_kib": 128,
+            "disk_sha256": "ca74e4776ccddf5d648547d1fb589b46e455f16529e58caa847a61e700cb4035"
+          },
+          {
+            "action": "0:ALL.NDR",
+            "free_kib": 126,
+            "disk_sha256": "9529d38990d8c3a7798f8d63b48703910f115b7a58c671e161dfec5581b20ee2"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 126,
+            "disk_sha256": "9529d38990d8c3a7798f8d63b48703910f115b7a58c671e161dfec5581b20ee2"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "d8781a7b42b21ea45a4d3ce917bc5b3a51f8f210022f30a8a73735d3648840e0"
+      },
+      "full": {
+        "commands": 10,
+        "transcript_sha256": "8ab41f6f074fcec9212005b28fe613d81166d39ca7863b34ae3e22973fe0df12",
+        "before_sha256": "45dc6ec2b4e306d37641d7f68a8b353c1bfd0ede93511c08074c7bb47984658d",
+        "after_sha256": "9aa43de6b6255950fbe0ffd01cd811ee2a54ffde4b6e43656c19f86a5b7e5e7a",
+        "checkpoints": [
+          {
+            "action": "disk full cleanup",
+            "free_kib": 0,
+            "disk_sha256": "9aa43de6b6255950fbe0ffd01cd811ee2a54ffde4b6e43656c19f86a5b7e5e7a"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 0,
+            "disk_sha256": "9aa43de6b6255950fbe0ffd01cd811ee2a54ffde4b6e43656c19f86a5b7e5e7a"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "b5d5039ff48637073b75b0d7220fc914b794d6d78c98ae5090293d2c13cb0087"
+      },
+      "fault": {
+        "commands": 12,
+        "transcript_sha256": "544aa994bb84b0ffc52d469887bd966e6e51e5d1df368a2885dba7fc8dd8b765",
+        "before_sha256": "54d67a8dc38329d568c7d14a6294091980b722d8db6aae0e6cc74058edac458f",
+        "after_sha256": "b4acf529c38e3d44da703069a6301df7b3084de89df867c8ce5f71ee2c673b04",
+        "checkpoints": [
+          {
+            "action": "cleanup W",
+            "free_kib": 156,
+            "disk_sha256": "c2f7909d6bea95888a26682748a8f400ee11ccf1c751caca95b1c7e6dc2c4285"
+          },
+          {
+            "action": "cleanup C",
+            "free_kib": 156,
+            "disk_sha256": "bd58fd6387be055656ce5b88c91850926419d4ac1a1f0d9f8f6c8c4c6f070f4f"
+          },
+          {
+            "action": "0:RETRY.NDR",
+            "free_kib": 154,
+            "disk_sha256": "b4acf529c38e3d44da703069a6301df7b3084de89df867c8ce5f71ee2c673b04"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 154,
+            "disk_sha256": "b4acf529c38e3d44da703069a6301df7b3084de89df867c8ce5f71ee2c673b04"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "b5d5039ff48637073b75b0d7220fc914b794d6d78c98ae5090293d2c13cb0087"
+      }
+    }
+  },
+  "abi2": {
+    "budget": {
+      "tpa": 63488,
+      "gateway": 1456,
+      "entry": 32,
+      "free_before_ndr": 304,
+      "unassigned": 304,
+      "packed_names": 0
+    },
+    "peak_bytes": {
+      "os": 12,
+      "cold": 2,
+      "exchange": 4,
+      "boot": 16,
+      "leaf": 24,
+      "bdos": 32,
+      "ccp": 20,
+      "entry": 24
+    },
+    "boot_sha256": {
+      "8000": "06d872453326d115f079db1f473f432ca5a47c49a9760733ff45af13aae8fc3c",
+      "C000": "e4b684c40e8f4233aa79438aa37997c0d10d18c86008771b13f82ee2c4e2f2e3"
+    },
+    "faults_sha256": {
+      "8000": "14c806089985aec42d1124380d4ba38740a2c1c30ee297dd8f4c48ac0470e8ee",
+      "C000": "3a39475721db5bfe2b5f06caee541bfb83ddcce9f04a4527cd600e9b6e9ef30c"
+    },
+    "cases": {
+      "save": {
+        "commands": 16,
+        "transcript_sha256": "a1b47a4f6ebfb46eb579b48194b3a120c010f821922ab8ba04528c9f08a23ef8",
+        "before_sha256": "7eb09f9e995e730d753975946851dbc971f956a0c2971cf641e3882bcbb62615",
+        "after_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6",
+        "checkpoints": [
+          {
+            "action": "0:WORK.NDR",
+            "free_kib": 154,
+            "disk_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6"
+          },
+          {
+            "action": "overwrite refused",
+            "free_kib": 154,
+            "disk_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 154,
+            "disk_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "9c1fbbfcd07db6209d9643b622c33fdde0d9783762bf31b99b74c0ab42e66d39"
+      },
+      "reload": {
+        "commands": 19,
+        "transcript_sha256": "c747472ec6079ce9a360791c92d6b788d52e83554067c7087c3398f017933949",
+        "before_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6",
+        "after_sha256": "9b0b0903848d30f857a203b617eeee5ebca3102ae11d9b7e7bfbd3ae6dddb77a",
+        "checkpoints": [
+          {
+            "action": "cold reload",
+            "free_kib": 154,
+            "disk_sha256": "ec7669851b97233447ebc93ecf6e3e6aeba36550dbe1d395c318541bd982b0c6"
+          },
+          {
+            "action": "31:AGAIN.NDR",
+            "free_kib": 152,
+            "disk_sha256": "8f8a0443ce759f6948c1e2cd0bc088448d0f2de8335a23fad5bacc55c43dcd8e"
+          },
+          {
+            "action": "0:EMPTY.NDR",
+            "free_kib": 150,
+            "disk_sha256": "9b0b0903848d30f857a203b617eeee5ebca3102ae11d9b7e7bfbd3ae6dddb77a"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 150,
+            "disk_sha256": "9b0b0903848d30f857a203b617eeee5ebca3102ae11d9b7e7bfbd3ae6dddb77a"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "316915c5d8ad440e643359dab185c59041df590e934b5c00b49f329929477b17"
+      },
+      "invalid": {
+        "commands": 39,
+        "transcript_sha256": "1f25763ab59ced0b7ba208d84336297117bf2a113373b96c4969c1b09e999c35",
+        "before_sha256": "cf8e6e6e4c60647b6354c8c08717f62e27c842954be495631a8217a87729c822",
+        "after_sha256": "ebe9f2061e4faa5facf3337640643af18886d795e5a6cadaa3bec3fa413385f7",
+        "checkpoints": [
+          {
+            "action": "rejected loads",
+            "free_kib": 130,
+            "disk_sha256": "cf8e6e6e4c60647b6354c8c08717f62e27c842954be495631a8217a87729c822"
+          },
+          {
+            "action": "31:KEPT.NDR",
+            "free_kib": 128,
+            "disk_sha256": "6328325164f1ae35590b278cdf4d146ad90e22ecf68dfcb439a49df99d6578b3"
+          },
+          {
+            "action": "0:ALL.NDR",
+            "free_kib": 126,
+            "disk_sha256": "ebe9f2061e4faa5facf3337640643af18886d795e5a6cadaa3bec3fa413385f7"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 126,
+            "disk_sha256": "ebe9f2061e4faa5facf3337640643af18886d795e5a6cadaa3bec3fa413385f7"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "9c1fbbfcd07db6209d9643b622c33fdde0d9783762bf31b99b74c0ab42e66d39"
+      },
+      "full": {
+        "commands": 10,
+        "transcript_sha256": "8ab41f6f074fcec9212005b28fe613d81166d39ca7863b34ae3e22973fe0df12",
+        "before_sha256": "4c36b8edc83b9c51491743a02fa2a46cd903f36144eb4cb84a831072df3d5091",
+        "after_sha256": "c3f473852686343dc38e70e3ce8862b391f26dedd9d23a8e518b773ed787e8d0",
+        "checkpoints": [
+          {
+            "action": "disk full cleanup",
+            "free_kib": 0,
+            "disk_sha256": "c3f473852686343dc38e70e3ce8862b391f26dedd9d23a8e518b773ed787e8d0"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 0,
+            "disk_sha256": "c3f473852686343dc38e70e3ce8862b391f26dedd9d23a8e518b773ed787e8d0"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "9e412d98a08b5eb267515fee8b9994ebb8effa68c7bb65615f8fdb3472382d78"
+      },
+      "fault": {
+        "commands": 12,
+        "transcript_sha256": "544aa994bb84b0ffc52d469887bd966e6e51e5d1df368a2885dba7fc8dd8b765",
+        "before_sha256": "7eb09f9e995e730d753975946851dbc971f956a0c2971cf641e3882bcbb62615",
+        "after_sha256": "0696bbdc20824e4d179bd3a1026e221d95c4401920578a7b95603ad4f20b4c75",
+        "checkpoints": [
+          {
+            "action": "cleanup W",
+            "free_kib": 156,
+            "disk_sha256": "2d2b0323e402fefc50d5e6d5ba2e4132dfbf0a7856ad3a015e893335cc4ceb5f"
+          },
+          {
+            "action": "cleanup C",
+            "free_kib": 156,
+            "disk_sha256": "928fe015b7f1ba40418e33523213fbc06036be96e9503d462eb2a3f236edd4dc"
+          },
+          {
+            "action": "0:RETRY.NDR",
+            "free_kib": 154,
+            "disk_sha256": "0696bbdc20824e4d179bd3a1026e221d95c4401920578a7b95603ad4f20b4c75"
+          },
+          {
+            "action": "warm recovery",
+            "free_kib": 154,
+            "disk_sha256": "0696bbdc20824e4d179bd3a1026e221d95c4401920578a7b95603ad4f20b4c75"
+          }
+        ],
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "9e412d98a08b5eb267515fee8b9994ebb8effa68c7bb65615f8fdb3472382d78"
+      }
+    }
+  }
+}
