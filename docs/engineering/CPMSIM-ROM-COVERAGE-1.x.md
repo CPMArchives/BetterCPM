@@ -339,7 +339,9 @@ reran these checks on the corrected BDOS and added two cases. The
 [DMA and transfer checks](CPMSIM-ROM-RETURNING-1.x.md#dma-transfers-and-write-types)
 added three more. The [boot checks](CPMSIM-ROM-RETURNING-1.x.md#boot-wboot-and-gateway-reconstruction)
 repeated all preceding cases after the CCP drive handoff fix and added
-0464–0466. Protected coverage stands at **290 of 430** required cases.
+0464–0466. The [BIOS console checks](CPMSIM-ROM-RETURNING-1.x.md#bios-console-status-input-and-output)
+verified 0468–0470 on the same protected images. Coverage stands at
+**293 of 430** required cases per disk set.
 Profile requirements remain open.
 
 ## Reproduction

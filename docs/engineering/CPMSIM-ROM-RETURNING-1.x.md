@@ -9,8 +9,9 @@ and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
 covered nine more requirements. The [track and sector translation campaign](#track-offset-and-sector-translation)
 repeated those checks and added two more. The [DMA and transfer checks](#dma-transfers-and-write-types)
 brought the total to 287. The [boot checks](#boot-wboot-and-gateway-reconstruction)
-reran the earlier groups and brought coverage to **290 of 430**.
-Release scope is unchanged.
+reran the earlier groups and brought coverage to 290. The
+[BIOS console checks](#bios-console-status-input-and-output) added three
+more, bringing coverage to **293 of 430**. Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -453,8 +454,69 @@ python3 -B tools/run_validation_rom_boot.py \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
 ```
 
+## BIOS console status, input and output
+
+On 15 December 2026 the [console runner](../../tools/run_validation_rom_console.py)
+at `40a0136d` passed 0468–0470 on each of the three protected disk sets.
+The [run record](evidence/2026-12-15-cpmsim-rom/rom-console.json) extends
+the boot campaign on the same ROM and disk images. The runner verified
+the preceding ledger and added three controlled passes. It left the
+original returning results intact. The 273 returning and 20 controlled
+passes leave **137 required cases open** (75 skips and 62 without rows).
+The 28 profile requirements remain unassessed.
+
+The pinned BIOSTEST character group temporarily replaces BIOS output
+entries with counting stubs. On protected ROM the [CHARIO probe](../../tests/fixtures/conformance/rom-console.mac)
+instead derives the real BIOS vectors from the WBOOT operand at 0001h.
+A [read-only observer](../../tools/cpmsim_console_trace.h) in a second
+guarded simulator records the entry registers, port traffic and matching
+returns. The probe marks only its direct calls so BDOS prompts stay out
+of the trace. The original simulator and the observed build agreed on
+terminal bytes, printer contents, disk hashes and stack margins. After
+probe installation all four private disks remained unchanged. The
+loader, system and BDOS retained 44, 20 and 12 stack bytes respectively.
+
+- **0468 — CONST.** The initial empty call returned 00h. With one K
+  queued, two consecutive polls returned FFh without reading the data
+  port. CONIN returned that K. The following poll returned 00h.
+- **0469 — CONIN.** The host delayed control-P and a high-bit K until
+  after their respective prompts. Both reads polled an empty status
+  port before receiving data. The observer saw 10h and CBh at the input
+  port and 10h and 4Bh in A on return. The terminal recorded no echo.
+- **0470 — CONOUT, LIST and PUNCH.** The observer compared C at each
+  logical entry with the byte sent to the selected port. The runner
+  separately compared the literal terminal stream and printer file.
+
+| Vector | IOBYTE | Destination | Bytes in order |
+| --- | --- | --- | --- |
+| CONOUT | 95h | Terminal, port 1 | 4Fh 07h 09h (O, bell, literal tab) |
+| LIST | 95h | Printer, port 3 | 4Ch 0Ch (L, form feed) |
+| PUNCH | 85h | TTY, port 1 | 50h 1Bh (P, escape) |
+| LIST | 55h | CRT, port 1 | 4Ch 0Ch (L, form feed) |
+
+The probe selected PUN:TTY to keep output on its own terminal because
+cpmsim shares its auxiliary pipe across instances. This verifies the
+logical PUNCH call. Delivery to an external auxiliary receiver remains
+unassessed. The final status call verified restoration of IOBYTE 95h.
+
+### Repeat the console checks
+
+Use the [boot campaign images and execution receipts](#repeat-the-boot-checks),
+the same pinned suite and qualification simulator, its source tree and
+environment.json, and a new output directory. The runner saves the private
+media, transcripts, printer files, console traces, combined cards.tsv and
+rom-console.json. The number of empty polls depends on host scheduling.
+
+```sh
+python3 -B tools/run_validation_rom_console.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
 ## Next evidence
 
-0467 is outside scope. Check BIOS console status, console input and
-character output (0468–0470). Verify that polling preserves queued
-input and capture output at each logical device boundary.
+Check READER input and absent-device EOF (0471) and compare direct BIOS
+calls with BDOS character handling (0473). Keep LISTST (0472) separate.
+The catalog assigns it to the BIOS-LIST profile and the exact status
+encoding remains a policy question.
