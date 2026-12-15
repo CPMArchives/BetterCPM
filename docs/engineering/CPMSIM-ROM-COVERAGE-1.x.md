@@ -384,7 +384,12 @@ on the focused 332 KiB protected disk found four working configurations.
 exposed stale-state and mixed RSX reporting failures. A follow-up
 [recovery experiment](CPMSIM-ROM-RETURNING-1.x.md#recovering-the-native-gateway)
 resolved both in the private export. All 32 installer decisions and
-64 COM boundaries stayed the same. The D501h totals remain unchanged.
+64 COM boundaries stayed the same. A separate
+[alignment experiment](CPMSIM-ROM-RETURNING-1.x.md#selective-gateway-alignment)
+raised successful XSUB installations from four to 16 of 32 with all
+64 COM limits preserved. A [failed first RSX load](CPMSIM-ROM-RETURNING-1.x.md#failed-first-load)
+temporarily exposed a higher BDOS address in the 12 moved settings.
+The D501h totals remain unchanged.
 
 ## Reproduction
 

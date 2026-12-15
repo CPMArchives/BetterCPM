@@ -1783,8 +1783,8 @@ all 32 layouts. Original XSUB still requires the low byte 06h.
 | 86h | 4 | Rejected | 128 | 1 |
 | C6h | 12 | Rejected | 192 | 1 |
 
-The last two columns model a possible alignment rule. Only the unpadded
-prototype was run. A COM starts at 0100h and loads in 128-byte records.
+The last two columns model a possible alignment rule. This first run used
+the unpadded prototype. A COM starts at 0100h and loads in 128-byte records.
 For example, D546h and D506h both admit 54,272 bytes. Moving D5C6h down
 to D506h reduces 54,400 bytes to 54,272. Aligning every configuration
 this way costs a record in **16 of 32** settings. No alignment policy
@@ -1941,14 +1941,102 @@ The lifecycle results are in `$OUT/rom-xsub.json` and the recovery
 results in `$OUT/checks/recovery.json`. A passing run requires the
 known nondefault installation failures to remain reproducible.
 
+## Selective gateway alignment
+
+The [alignment experiment](../../tests/fixtures/conformance/rom-xsub/alignment.patch)
+moved only the 12 gateways ending in 46h down by 64 bytes. Original
+DRI XSUB installed, ran BATCH42 and FINAL, accepted MANUAL and released
+in **16 of 32** settings on the focused 332 KiB protected image. The
+[profile results](evidence/2026-12-15-cpmsim-rom/rom-xsub-alignment.json)
+compare each with the earlier unpadded run. This remains a private
+cpmsim export. The maintained D501h result for 0621 is unchanged.
+
+| Original low byte | Settings | Experimental low byte | XSUB installations | COM records lost |
+| --- | ---: | --- | ---: | ---: |
+| 06h | 4 | 06h | 4 | 0 |
+| 46h | 12 | 06h | 12 | 0 |
+| 86h | 4 | 86h | 0 | 0 |
+| C6h | 12 | C6h | 0 | 0 |
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/alignment.py)
+checked both the bare and TEST-loaded boundaries for every setting.
+All 64 retained their maximum COM size, first rejected record, jump
+target and stack margins. The 16 remaining failures reached the
+original rejection at 0179h. The [paired lifecycle results](evidence/2026-12-15-cpmsim-rom/rom-xsub-alignment-lifecycle.json)
+cover the default owners on focused 332 KiB, focused 692 KiB and
+development 692 KiB disks. The recovery cases passed on all three.
+
+### Space and ownership
+
+Cold boot, warm reconstruction and RSX publication apply the same rule
+after subtracting the three gateway bytes. The PDS and native RSX
+boundaries stay fixed. With HISTORY and MCL off and VAR at 128 bytes,
+PDS starts at D549h. TEST occupies CF49h–D548h. STAT MEM shows the
+64 bytes at CF09h–CF48h separately from the jump at CF06h–CF08h.
+With XSUB active it also shows C500h–CF05h as the DRI reservation.
+
+Each of the 12 moved settings ran an empty list, a missing module,
+TEST load, XSUB, release and TEST unload on both protected and RAM
+boots. The checks compared the complete maps, TEST service result
+before, during and after XSUB, queue and cache changes, and the final
+empty list. The protected observer also checked each transient entry
+and warm vector.
+
+The aligned empty jump occupies offsets 957–959 in the 1,024-byte
+manager window. Loading the manager overwrote it and suppressed the
+empty list. The experimental loader reinstalls the jump after consuming
+the relocation bitmap. A build check requires all three bytes to fall
+inside that bitmap. The loader now uses all 1,000 bytes allowed before
+the private frame and binding. The commit overlay uses 1,011 of 1,012
+bytes. The PDS worker uses 1,726 of 1,792 bytes. The protected ROM
+image hash stayed the same.
+
+### Failed first load
+
+Replacing the manager during a first load could still suppress the
+missing-module error. The experiment temporarily routes BDOS through
+the existing jump at the end of the manager window. Successful
+publication installs the new gateway. On failure, the old tail remains
+visible at 0006h until warm reconstruction or a successful retry.
+For example, the caller entering at D506h sees D546h after failure.
+The next ordinary command sees D506h again.
+
+The [direct caller](../../tests/fixtures/conformance/rom-xsub/retry.mac)
+saved the original operand outside the mutable request. It required
+Function 177 to return FFh for MISSING, measured the operand change,
+printed via BDOS and immediately retried with TEST. After success it
+returned directly for [warm reconstruction](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
+before calling the service. The [retry matrix](evidence/2026-12-15-cpmsim-rom/rom-xsub-load-retry.json)
+found a 64-byte increase on exactly the 12 moved settings and zero
+change on the other 20. All 32 retries, subsequent service checks and
+unloads passed. A caller using 0006h as its current memory ceiling
+can still observe the discrepancy.
+
+### Repeat the alignment experiment
+
+Use the [prototype inputs](#repeat-the-prototype) and a fresh output
+directory. The second command runs the [immediate retry check](../../tests/fixtures/conformance/rom-xsub/load_retry.py)
+against the same export.
+
+```sh
+python3 -B tools/prototype_cpmsim_xsub.py --alignment \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/load_retry.py \
+  --prototype "$OUT" --output "$OUT/load-retry"
+```
+
+The records are `$OUT/rom-xsub.json`, `$OUT/checks/alignment.json`
+and `$OUT/load-retry/load-retry.json`. The retry check deliberately
+requires the observed discrepancy in this export.
+
 ## Next evidence
 
-Evaluate gateway alignment in a separate export. First test whether
-the 12 configurations ending in 46h can use 64 bytes of existing
-partial-record space without changing the PDS boundary, RSX packing
-or COM capacity. Account for any gap separately in STAT MEM and verify
-the gateway after RSX load and unload. The 16 settings ending in 86h
-or C6h would lose a full record under unconditional downward alignment.
-No such tradeoff has been accepted. Keep 0027, 0503 and 0509 separate.
-Banked would need its own review of the native boundary, extension
-lifetime and warm vector handling.
+Restore the aligned jump and 0006h before returning a failed first
+load to its caller. Test a missing module and a rejected module,
+including immediate retry, without consuming more of the full loader
+slot. Require the saved ceiling to survive failure on all 32 settings.
+Keep the 86h and C6h cases unchanged. Moving those down to 06h would
+cost one complete COM record and has no approval. Keep 0027, 0503 and
+0509 separate. Banked needs its own review of gateway ownership, RSX
+lifetime and warm vectors.
