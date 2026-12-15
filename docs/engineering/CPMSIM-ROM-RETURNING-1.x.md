@@ -19,8 +19,10 @@ repeated the input checks and brought coverage to 303. The
 [drive and transient checks](#ccp-drive-selection-and-transient-entry)
 brought coverage to 308. The
 [PATH checks](#ccp-drive-and-user-lookup-under-two-path-settings)
-brought cumulative coverage per disk set to **309 of 430** with the
-default A0 fallback and **311 of 430** when 0493 and 0494 use `PATH $$`.
+brought coverage to 309 under the default policy and 311 when 0493
+and 0494 use `PATH $$`. The [termination checks](#partial-loads-and-transient-termination)
+brought those cumulative totals to **315 of 430** and **317 of 430**
+respectively on each disk set.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -932,9 +934,94 @@ python3 -B tools/run_validation_rom_path.py \
   --path-com "$BUILD/utilities/PATH.COM" --output "$OUT"
 ```
 
+## Partial loads and transient termination
+
+On 15 December 2026 the [exit runner](../../tools/run_validation_rom_exit.py)
+at `e48b6fea` added 0025, 0026, 0028, 0501, 0504 and 0595 to both
+[ledgers](evidence/2026-12-15-cpmsim-rom/rom-ccp-exit.json). It verified
+the previous ledger hashes and repeated the same probes under the default
+search policy and `PATH $$`. The remaining required counts are 115 with
+the default policy and 113 when 0493 and 0494 use current-only lookup.
+
+Each of the three disk pairs ran 52 commands on stock protected,
+observed protected and conventional RAM boots. Every probe was followed
+by `CCPTEST /0002` on B0. All nine sessions returned the expected output
+and preserved all disks after preparation. Protected loader, system and
+BDOS stack margins were 44, 12 and 12 bytes. The
+[instruction observer](../../tools/cpmsim_exit_trace.h) ran only on
+protected boots. RAM results cover console behavior and disk identity.
+
+### Failed load after one block
+
+For 0501 the private C and D disks each held SHORT.COM with the same
+2,048-byte first block. Only D claimed a seventeenth 128-byte record
+without an allocation for it. A shorter file ending at ordinary EOF
+would have been a successful load. The C copy printed its marker.
+The observer matched every byte of the D copy's first block at 0100h
+when the protected reader returned FEh. The gateway took `JP NZ,0000h`
+and skipped the transient jump. At the next fetch at 0100h the first
+64 bytes matched the reloader. The console showed `READ ERROR`, no
+marker, and a usable B0 prompt.
+
+### Exit routes and restored state
+
+The guided tests used the pinned CCPTEST selectors 0025 and 0028 and
+ENTRYTST selectors 0026, 0027 and 0595. A COM starting with a single
+RET also returned safely. The [three exit probes](../../tests/fixtures/conformance/rom-exit.mac)
+started on B0, selected C7, set DMA to 0200h and redirected the operands
+of both public jumps to working stubs inside the transient. Only the
+0000h stub printed `VIA ZERO`.
+
+| Exit | Observed transfer | Public 0000h stub |
+| --- | --- | --- |
+| JP 0000h | The stub forwarded to the saved WBOOT target | Ran |
+| BDOS Function 0 | The [BDOS dispatcher](../../src/bdos/unified.mac) selected BIOS WBOOT | Bypassed |
+| Entry RET | The original stack supplied F1ACh, the BIOS WBOOT vector | Bypassed |
+
+At WBOOT the operands were still 0140h and 014Bh and DMA was 0200h.
+At CCP entry the public jumps targeted F1ACh and D501h again, the
+second jump led to BDOS at DF9Eh and DMA was 0080h. The live drive
+and user were still C7. [CCP_RESTART](../../src/ccp/ccp.mac) restored
+B0 before command input. This separates gateway reconstruction (0595)
+from recovery of the saved command environment (0504).
+
+### Why three RET cases remain open
+
+The [full-TPA design](FULL-TPA-COM-LOADING.md) allows a transient to
+overwrite the CCP. The [gateway](../../src/system/gateway.mac) pushes
+the original WBOOT target before transferring to 0100h. That word is
+valid for ordinary RET (0028). The earlier 0509 check established that
+RET bypasses a temporary hook at 0000h. The new trace also follows the
+saved target into BIOS WBOOT and the reloader.
+
+The suite's `docs/ledger/Compatibility Ledger.txt` at `a9a878fc`
+describes return without requiring warm start in 0027 and 0503, and
+return through the CCP without WBOOT in 0509. All guided prompts
+recovered, but the observed mechanism leaves those three requirements
+unresolved. Their original skips remain in both ledgers. The record's
+`withheld` field distinguishes them from unexamined cases. No change
+to the full-TPA return design or earlier release evidence follows
+from this campaign. Recheck the actual return target independently
+before applying this evidence to another architecture.
+
+### Repeat the termination checks
+
+Use the [PATH campaign builds and XIP receipts](#repeat-the-path-checks),
+the same simulator source tree and the pinned suite with both tracked
+COM files. Run from the checkout containing the PATH evidence and use
+a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_exit.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-Check 0501 with a controlled load failure and a marker that detects
-unintended execution. For 0503 and 0504 compare RET, warm boot and
-BDOS termination, including the next usable prompt and restored
-environment. Keep strict diagnostic presentation (0490) separate.
+For 0516, exhaust directory slots and allocation blocks independently
+on disposable disks. For 0519, compare BDOS drive resources with the
+selected BIOS tables across drive changes. Keep the RET requirements
+and strict diagnostic presentation (0490) separate.
