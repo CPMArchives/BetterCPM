@@ -362,8 +362,10 @@ added 0540, 0013–0015 and 0020. The
 [resident command checks](CPMSIM-ROM-RETURNING-1.x.md#resident-commands-and-dir-visibility)
 added 0569, 0570, 0574, 0575 and 0578. The
 [ERA, TYPE and recovery checks](CPMSIM-ROM-RETURNING-1.x.md#era-type-and-resident-error-recovery)
-added 0572, 0577 and 0579. Cumulative coverage per disk set
-is **343 of 430** with the default A0 fallback and **345 of 430**
+added 0572, 0577 and 0579. The
+[restart checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-overlay-and-cold-boot)
+added 0590 and 0593. Cumulative coverage per disk set
+is **345 of 430** with the default A0 fallback and **347 of 430**
 when 0493 and 0494 use current-only `PATH $$`. The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.

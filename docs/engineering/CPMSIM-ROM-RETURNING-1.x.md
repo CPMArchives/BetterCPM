@@ -31,8 +31,10 @@ brought those totals to 335 and 337. The
 [resident command checks](#resident-commands-and-dir-visibility)
 brought those totals to 340 and 342. The
 [ERA, TYPE and recovery checks](#era-type-and-resident-error-recovery)
-brought cumulative coverage per disk set to **343 of 430** with the
-default A0 fallback and **345 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 343 and 345. The
+[restart checks](#ccp-overlay-and-cold-boot)
+brought cumulative coverage per disk set to **345 of 430** with the
+default A0 fallback and **347 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1406,10 +1408,73 @@ python3 -B tools/run_validation_rom_recovery.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## CCP overlay and cold BOOT
+
+The [restart runner](../../tools/run_validation_rom_restart.py) at
+`b3813143` reproduced both prior ledger hashes and added two controlled
+ENTRYTST passes. The [record](evidence/2026-12-15-cpmsim-rom/rom-restart.json)
+leaves 85 required cases open by default and 83 in the combined ledger.
+The new checks used the default PATH. Earlier results retain their
+original build identities and PATH settings.
+
+The focused 332 and 692 KiB sets and the development 692 KiB set each
+ran the same 21 commands on stock protected ROM, observed protected ROM
+and conventional RAM. All nine sessions passed. A through D matched their
+respective initial hashes after every session. The [read-only observer](../../tools/cpmsim_restart_trace.h)
+checked 52 events per protected trace, distinguishing the packed CCP
+handoff from the running inner CCP at the command prompt.
+
+### Programmed warm restart (0590)
+
+The [RSTART probe](../../tests/fixtures/conformance/rom-restart.mac)
+took a private stack at 3800h on entry, confirmed B with BDOS Function 25
+and compared the first 24 live CCP bytes with the assembled entry code.
+It set DMA to 0200h, complemented those bytes at 9201h–9218h and jumped
+to 0000h. The protected trace showed the full inverted sequence and
+private SP at both 0000h and BIOS WBOOT. The next B0 prompt had the
+original bytes and DMA 0080h. DIR found the probe and a second invocation
+verified the restored prefix and public state. No ordinary RET was attempted.
+
+### Cold BOOT from B (0593)
+
+Before each jump, RSTART saved the address of BIOS BOOT derived from the
+WBOOT vector. It set DMA to 0200h, replaced 0000h–0007h with each pattern
+below in turn and entered BOOT directly with C equal to 0Fh.
+
+- Eight zero bytes
+- Eight FFh bytes
+- `00 AA 55 69 71 00 34 12`
+
+At the first packed CCP instruction after each protected cold start, C,
+the selected drive and 0004h all indicated A. DMA was 0080h and IOBYTE
+was 95h. The jump at 0000h targeted F1ACh. The jump at 0005h targeted
+D501h, which jumped to BDOS at DF9Eh. On all boots at A0, an unqualified
+DIR missed RSTART.COM and an explicit B search found it. Switching to
+B and running the verification command exercised the restored CCP,
+BDOS and WBOOT again.
+
+These checks cover public state on the Standard cpmsim layout. They
+make no claim about clearing private RAM or preserving an application's
+return environment. A Banked port would need its own live CCP location,
+gateway targets and memory ownership checks.
+
+### Repeat the restart checks
+
+Use the [recovery check inputs](#repeat-the-recovery-checks) and a fresh
+output directory. Keep the matching inner `ccp.bin` beside `ccp.lst`.
+Run the destructive probe only through this private disk harness.
+
+```sh
+python3 -B tools/run_validation_rom_restart.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-For 0590, adopt a private stack, overwrite controlled CCP bytes and
-verify recovery by programmed warm restart. For 0593, exercise cold
-BOOT from deliberately varied public state and check both page-zero
-gateways, IOBYTE, drive A and the working command environment. Keep
-the entry RET cases (0027, 0503 and 0509) separate.
+For 0600, compare direct BIOS disk access on disposable media with BDOS
+file operations and error handling. For 0606 and 0607, compare BIOS and
+BDOS character handling and exercise the console, reader, punch and list
+paths independently. Keep the entry RET cases (0027, 0503 and 0509) open.
