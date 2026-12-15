@@ -1,0 +1,100 @@
+; Check the operand and all three bytes before any post-failure BDOS
+; call or warm boot. Retry in the same transient unless XSUB owns
+; CALL 5. In that case also check the saved native target, then let
+; the caller exercise the still-active XSUB hook before releasing it.
+REJECT  EQU @REJECT@
+HOOK    EQU @HOOK@
+        ORG 100H
+        POP HL
+        LD SP,STACK
+        PUSH HL
+        LD HL,(6)
+        LD (FIRST+16),HL
+        LD (SAVED),HL
+        LD DE,JUMP
+        LD BC,3
+        LDIR
+        IF HOOK EQ 1
+        LD HL,(0056H)
+        LD (NATIVE),HL
+        LD DE,TARGET
+        LD BC,3
+        LDIR
+        ENDIF
+        LD DE,FIRST
+        LD C,177
+        CALL 5
+        CP 255
+        JR NZ,FAIL
+        LD HL,(6)
+        LD (SECOND+16),HL
+        LD DE,(SAVED)
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD HL,(6)
+        LD DE,JUMP
+        LD B,3
+CHECK:  LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ CHECK
+        IF REJECT EQ 1
+; Confirm the bad B0 payload actually arrived in transaction scratch.
+        LD HL,(FIRST+14)
+        LD DE,512
+        ADD HL,DE
+        LD A,(HL)
+        CP @MARK@
+        JR NZ,FAIL
+        ENDIF
+        IF HOOK EQ 1
+        LD HL,(0056H)
+        LD DE,(NATIVE)
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD HL,(0056H)
+        LD DE,TARGET
+        LD B,3
+VERIFY: LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ VERIFY
+        ENDIF
+        LD DE,OK
+        LD C,9
+        CALL 5
+        IF HOOK EQ 1
+        RET
+        ELSE
+        LD DE,SECOND
+        LD C,177
+        CALL 5
+        OR A
+        RET Z
+        ENDIF
+FAIL:   JP 0
+FIRST:
+        IF REJECT EQ 1
+        DB 3,1,0,0,'TEST    ',0,0
+        DW STACK,0
+        DB 1,0
+        ELSE
+        DB 2,1,0,0,'MISSING ',0,0
+        DW STACK,0
+        ENDIF
+SECOND: DB 2,1,0,0,'TEST    ',0,0
+        DW STACK,0
+OK:     DB 'GATEWAY INTACT',13,10,'$'
+SAVED:  DW 0
+JUMP:   DS 3
+NATIVE: DW 0
+TARGET: DS 3
+        DS 256
+STACK:
+        END

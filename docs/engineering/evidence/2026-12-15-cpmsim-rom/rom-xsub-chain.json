@@ -1,0 +1,1710 @@
+{
+  "inputs": {
+    "chain.py": "3de3a615329b954bd2652df58b50be458a7a24b44dec992252c0348bb706ba75",
+    "chain.mac": "c134f33811439a7ea90ab43da954634bd334084212b5db7524804e5b229ec12e",
+    "rom-xsub-restore-lifecycle.json": "b37805df5247ebf9088400d87504b8b66f69769da74b21d76fa1821d40371457",
+    "matrix.py": "f142dcfa1fea725b0be27670f69a19aa23664439bc16b1c80b87400066898392",
+    "ownership.py": "beba25e7e4a1a8280ef4d8294527dbf63e595d98f368be0de7f41057b59427e0",
+    "qualify.py": "28f5716d0e3733d7ec4e6a5deaa6c98c1d7ce5090120fa1e63850de5e801bada"
+  },
+  "runs": {
+    "pair": {
+      "system_disk_sha256": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+      "ram_disk_sha256": "5597da2e864f4f5346dc6a1389235c8fa5c069a7bbf6f833b089b58dbca0ef03",
+      "profiles": {
+        "000": {
+          "final_a": {
+            "rom": "26d0658492b603249e88aa24c5332440f4e4432ac3c0291fb01d078bf0a70fa7",
+            "ram": "fbd85567ac1a068f9b2f6793687fb452c756b401a121d2ec27953f8e343902c7"
+          },
+          "control": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "d7e2f1486557e57fd967122a682046e910d7388bf337615af5e22d497b0bcccb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "4cdbcce70235eb50676b4564f20bda1c59b4edd8adbfb4263a187d911e6a025d"
+          },
+          "missing": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "10b5edc76ce1ccf1af0499d6a98f9a6893d4062838ef3c1e90372ec0ceefbc22",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4693c226c61dcbc586e9e1ac9fac0cc9c755c30a84fcd588cc79a0cc88f26934",
+            "observed_sha256": "972764e34d16227ea39b000db5164ae511a761c5f1715d02afc354c7c57fad33",
+            "ram_sha256": "658319215e19f0b138bccd5bed7a92c6abfd5250614d89af2bc1c4e579f88bb5"
+          },
+          "rejected": {
+            "probe_sha256": "82f4ac62ede3751919c7c06ba701a25738bc017b7129085562f975b135416d66",
+            "protected_sha256": "b754f4fa83fb0f51edf535f3a23317af63f897115b99e20916d418830f8d2002",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7b20319d07108d9764ebb7b3db709c4f9ab8e4838975257e9eb5aac72ff3727f",
+            "observed_sha256": "93d76007263977c00d291a27cbfb13a31f1b1e9450a237c79ae1d24f8b9314a2",
+            "ram_sha256": "40bd4e81da2fa31fe708e66aebf7ce068979f3f309676675f27304ccb5c74bfc"
+          }
+        },
+        "001": {
+          "final_a": {
+            "rom": "1d3c1b67eacd3e9dbf36eeed5df7254b57662824375cf5236a2d10826949ce29",
+            "ram": "8651d431b32656af8a4e290452a460330f8b75d75e56cadbf3550eda2a402596"
+          },
+          "control": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "379d0e17c48001170a8d9c5128aff3fa9fa0de90bde9107b327ffe77503d95eb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "7097701b18910e68b12e9fc7576c304ccb58f443aa3ac95d6221c920cf471680"
+          },
+          "missing": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "7b6207dc87ae35380be0420494ee1eeec581362a1af02495f81c9391d0d9c65e",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "f54a1c64ecb50ae9ce8197598dc04818892ed1ec63516ad97401947a76f041e6",
+            "ram_sha256": "e18bd481c4aadc4402fea0641fe0f2e81a4da5a1a6ce857fe001ae2b3fb619cd"
+          },
+          "rejected": {
+            "probe_sha256": "c09224a51691192443ca0608499dff35510133ca8ce9628988e004d8acf66cad",
+            "protected_sha256": "2cb6f79fe84babd74d473ffaa0ec4aca87fe3c0ca8348d58b59b321c77b27cf2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "742c9c15ca85258ddc6df75d128c363222a4a0a539f07dfa0a997adaadc808bb",
+            "ram_sha256": "d39aa3c685bb301ee3b7d3685e5835eda19ce6f6a9552c29d4c0840f654332f1"
+          }
+        },
+        "002": {
+          "final_a": {
+            "rom": "391ea309d2f4b5109bd7314703b529102b99eb04d2e04e1fc9288624ceb9447e",
+            "ram": "f621399a0f9e8380ddd96bf4bb65d111c72e898a6e60e4d518baa6a3536fe41c"
+          },
+          "control": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "3d1b1fedc13947e83f8a0c102d226ff85230ccd310b450d3b2407005a0d62bbd",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "f645f3b88f0221241228c7aeeb9f3168446107a3f322bc9028014762023ab55c"
+          },
+          "missing": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "a2b45468d5c8bc80666bf305761f35e54b651fa225cbafe9341c879e36504db2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "8005c3eeec08e450e9bc7d5013f1a505651931651e223d7cc11c60d65fa6b2d2",
+            "observed_sha256": "c3b9ec79bd977560deb4e137b67d30636146c06cbf4571e9da699ca97e3ec248",
+            "ram_sha256": "a3eb672ce7bec5feb5c2fd5bd496ef7e1618480b5b488de86688fa6ca4f82120"
+          },
+          "rejected": {
+            "probe_sha256": "fc891381533c4436ee4e70298841e884a7a686362e24de11c9d0b09497eb8f13",
+            "protected_sha256": "cfc9a3ba96b8c05e3e3ac6f7076d8771c06a1c39362b3caeb1c06c6ec4929707",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7cd8e03ebd835ff702890eded51d6f19842b9bf42c55fd93db0fbeafc070189c",
+            "observed_sha256": "3e49ff17f1799c15b5a19b5a951a9056209afce8a4ea13b8458e6f5a899378ae",
+            "ram_sha256": "38500bb31a557adc3303571f80c585af7b0a4dab43635820a1921e3c3ce2c87a"
+          }
+        },
+        "003": {
+          "final_a": {
+            "rom": "3275a7e6871e14fab8c313d2acba1d05093d20c50f443719c7d1f93c4cc7114a",
+            "ram": "80de9c2c51629f2c036eae0607cd431174c19b5d06cb138f99819fe7c3f8ec4c"
+          },
+          "control": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "f8dfe2658b5d53409c6a282d7b41ac1e3c4ca12f46030d25199297635b5ca066",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "206c4a81634a2c4991ccb59dd493b31ed4cb27de4a568f200db982cac84bd1b8"
+          },
+          "missing": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "fb6fc0fe5346e3373e58a658808e81608794c9ae9e12d3ffdd8f3736267b0ccb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "ea777e380d17cc935f17e415d0532f0a07d21c539d06b9629336be400ff6126e",
+            "observed_sha256": "4ec114733321c90b5b2089e1ed36ee181edefd56b92580a890162c340ada52f1",
+            "ram_sha256": "549c5bf722ef0307fb9dabcc0357e0d2e2e5e50dca9f59e04427390fee2f3980"
+          },
+          "rejected": {
+            "probe_sha256": "16c44b89d49a27d30886c5da2e899716bd9066fbd810fa026000111e12e9a189",
+            "protected_sha256": "08a1fb00bde08e59aac9a7c509a79ab0b2efb8dea2465c6e95c8661de87188e7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "cd412c86ac1ace765d02d42f27471aa945844932db94e78966dc143e26ed2782",
+            "observed_sha256": "d214803d19498f64e10a6596ecf44dbe6e2486f563836a2e5e74c54ebc197caa",
+            "ram_sha256": "3c322602119e2edbc071b402202dc7b767b8da8a86c92081c2d2187516dd0b69"
+          }
+        },
+        "010": {
+          "final_a": {
+            "rom": "f7ec3af669ddcc4b3fad4582d0af7878b8785710fa4d29ce6c394d0257135c17",
+            "ram": "91708dcdba4c35c4dceceedda9100e63883e803b073973e765bc61e8d33fe221"
+          },
+          "control": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "b5bdad5068183bd314d6251da9ef2b883a46973b9a491daf4038af07000e6a20",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "0b8f8a5402b5aec62068fe9eb6c91c89777e715008eb79e3c551c405ae300b6c"
+          },
+          "missing": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "a51346dc540edaef4167b9a1566cab1b71fd31dde8304ea9474f0d16e7f9c3c2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "57198a4ea211d4879bdb0ebdb0342ac2dedf60260b8433b867acf2491b07b48f",
+            "ram_sha256": "9a4a2677451827e77a530434f2aa1a724a89162223278b061651d48ace30bef8"
+          },
+          "rejected": {
+            "probe_sha256": "c09224a51691192443ca0608499dff35510133ca8ce9628988e004d8acf66cad",
+            "protected_sha256": "efccb638c9fd46c83941159a5d1c4f66d030250eecc096e085cfc5a5bc82bae1",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "ba2c6862f9a5033763482ac4671edcce361b4f772293c6388966471892f6b6dc",
+            "ram_sha256": "1898df9302f866a96d52cc7e5c1d02a8adec070faa093e36ab1920bce37253ec"
+          }
+        },
+        "011": {
+          "final_a": {
+            "rom": "adab32c45642112cb32349f241d77005c6b66850c760e624ee55dec8c08bc0f4",
+            "ram": "e3241f3d91d9e3209d68f3afa9303b2b744b3ceded3721dd400008fc8bc7dad2"
+          },
+          "control": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "eb9713a1743dfa3a7e3450c15ecffd9e8d22b06dc34eee4bba1908beca1cc3cd",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "24c70fb6fb6089b98f88eb1267fae55fb7478950c8b288a1265325d753b3695b"
+          },
+          "missing": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "765c232e3b8d2459c8a5858cfcafa791983c1af89a0d6d87d288d471ce39a68f",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "8005c3eeec08e450e9bc7d5013f1a505651931651e223d7cc11c60d65fa6b2d2",
+            "observed_sha256": "7d0d0fdedab604c6995ee13239f36be80620e4aa349fa6ceadb978e49565e423",
+            "ram_sha256": "0700dad2711c0819d6c21355810203d9b3e73b8f31e28e664fb8d8ba6ba10cd5"
+          },
+          "rejected": {
+            "probe_sha256": "fc891381533c4436ee4e70298841e884a7a686362e24de11c9d0b09497eb8f13",
+            "protected_sha256": "219af382fca1cd38231862eacfe406532e91ae4b316af2be5014231fc36a2f73",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7cd8e03ebd835ff702890eded51d6f19842b9bf42c55fd93db0fbeafc070189c",
+            "observed_sha256": "dd8a6344c6eb2ec0e17782fe71c46d12ff4aa4bb7af56ac2ee371bfc29371e93",
+            "ram_sha256": "5aff6f6c6251c8908792e21fcb07e274a0f4b42e0bb274099c1ce2223e91cc5f"
+          }
+        },
+        "012": {
+          "final_a": {
+            "rom": "319b557585f9d1fd6407f26f48e6c06a6d4e02acdd03a90caeec6af0bb518d33",
+            "ram": "b593b0e1e305bc59fea454ed600995e46cc3c60c5d3214d63ae57c526c94b9a5"
+          },
+          "control": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "8ed0ddb5ab15f777e89bb1f1544bbc3e05c536433282e670568d8aab4c1a38f4",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "3d3424c2faff5ecb2ad1505c7970719fc4734a067ba3916e5b8a744699c656e1"
+          },
+          "missing": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "d0cbdc4e81e8316dc22464a206e972a9616a31160e988cca5eab97bc6a5b75a7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "e27cc31a710304d2f143c2e706f9a28b9cb24984958697606fcfed91f7992d43",
+            "ram_sha256": "12f2e1f5ccd974a57f61c4affbff8bc81f9dd4a9d2eea85dbc645af3d83beb51"
+          },
+          "rejected": {
+            "probe_sha256": "623aa1eca81d7ff6a3e9915f013189275ebdaf202e95e8072daec968d786c2f5",
+            "protected_sha256": "a27fa0e8bbbe59096733f0540c7e81b81a63a268d607ef4411019753af056454",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "42637922848d7cbade3372f8ef466982359cb8959e05eae63f856fe7795e7bc5",
+            "ram_sha256": "a48ee361b095b9187270a18c62a858e971a0d41c0fd42501e70bd816da3490e4"
+          }
+        },
+        "013": {
+          "final_a": {
+            "rom": "90f02b867202225e0674bed3dc13959303b97a968215cd53013e7092da60c98b",
+            "ram": "d0bc195921542e5dce72a50e3c65e702956c123cddad3872b2a0c9a996bdb4cb"
+          },
+          "control": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "fa7ce8922e0ba596f7dbbf736de7ebd02a74f67738d92e89817c606bdc35adfe",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6299bf4c61366760340562eb4783d2ae1dae35179f2414e25c87f17e183f2e28"
+          },
+          "missing": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "d47f79574be9ff927e70f4b6fa1a740b49a0d1e0731697a33d495b3624991e0c",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "13eff382b74ad42383e78e558933bdec42457af2c4112092c5c1f46258ccd6e0",
+            "observed_sha256": "261693bebfb4975fcc7af556fb9ebef8debde8554dc61e35e508e4c2581db2ea",
+            "ram_sha256": "cecf828fe889d52c7a1dca5d86855aa9ba2f91bf8e8d71f02ec02b3b525b8354"
+          },
+          "rejected": {
+            "probe_sha256": "e60b1d09a55ad89ab6fdeafe608613610b96b1447c000f5309340d4a54e9133d",
+            "protected_sha256": "1e8a75aae4d2176f13c18cbfccc95ddb894b014906fbe6445505c9dba92d8259",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1c61ea5e8cde54540c05902b5d05670d7c91a8e17a3866897ed129aeec580301",
+            "observed_sha256": "4ae06d6c324e1e339488e6e760a26ae30a4f69084b4cdfbbbcc3bf5b3b3c8615",
+            "ram_sha256": "67f8b6b98fbc79e6c51207dc31760d4433808470f07fdd857bd8c530cfc5f8eb"
+          }
+        },
+        "100": {
+          "final_a": {
+            "rom": "5b3ff72fa7b5c8107751eacb56b38470cf3c0c8f5c743eeb8bed85bca59ac863",
+            "ram": "ac530fa67f113b41ced1a548cc73e74d6aa9950df57023ed56e9ff094b1fd09b"
+          },
+          "control": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "bb4dc007c5893eea038006267570fd895b49133a10e9f96e09f65149d045b40e",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "c88a9f2a172dcc54008006e1fa4ab80033aa821bf9973e43e301d963aed44373"
+          },
+          "missing": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "fcdc455d766e85696494131782ba7649698c81ab30c41527d2487bbd59920d04",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "303830cfe4d67106004c97b66d0794a40a8dc1edf7aec5f4cd983be7a1875bd0",
+            "ram_sha256": "fb66bda403a5caaaf24084033d50d750017fa3f953fecc7be3594fa06e2c4ef7"
+          },
+          "rejected": {
+            "probe_sha256": "c09224a51691192443ca0608499dff35510133ca8ce9628988e004d8acf66cad",
+            "protected_sha256": "c91348fc969b8343543ccddb2e95884478c818493b2efbfbb484e4dd120d03d3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "88af1cadc3d75382c769ea8ba97de30ae222133f0f027787de1689f8cb57bbca",
+            "ram_sha256": "80b7eeb56f4c38525aba1bfa7f785fe13f521901b47620b35c3541c005feb9b3"
+          }
+        },
+        "101": {
+          "final_a": {
+            "rom": "638deb1f0bd6bc85fea4a0eee9987de9ac2cdf1e1fc8a9cb92249d0a9c30ec42",
+            "ram": "a7feb7aa4875c0cf24626ef85f8aec36cd34d9a9344bb0121792c0c747ebc8a1"
+          },
+          "control": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "4d011661e0dfa83776e199737c7a3a9fa53c494057b93d7fcb59fc28e704ada6",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "02e141abeacc78cd3e50af82d3c494de119e113c841f3003db0eebf1309d7fff"
+          },
+          "missing": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "363584a62488e8ee818ddae421cdf0ddc17b99e6b28905c9bf7da659083e5098",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "8005c3eeec08e450e9bc7d5013f1a505651931651e223d7cc11c60d65fa6b2d2",
+            "observed_sha256": "5579ca1cb31e8e914dcc747bd67adb49a9d004b107e84df782f0ab673ef79bcc",
+            "ram_sha256": "c85aa0f9680d1f18ccc4b9fcc93fb32731a96fcbc1ceb5b053738ecfdd197a9d"
+          },
+          "rejected": {
+            "probe_sha256": "fc891381533c4436ee4e70298841e884a7a686362e24de11c9d0b09497eb8f13",
+            "protected_sha256": "c2fac8f6245c30d436317e2679a0973bfa33f880861f08b6d3fd67494e702636",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7cd8e03ebd835ff702890eded51d6f19842b9bf42c55fd93db0fbeafc070189c",
+            "observed_sha256": "747dc8b75400f9ac5938efbd26564cbdf2e07e0f4ad97904cccca538029032c0",
+            "ram_sha256": "1fd77b7eb9d889feb69b2df9194551da7eba2a9898b2d7915dd2002ffb55c6d4"
+          }
+        },
+        "102": {
+          "final_a": {
+            "rom": "22622d7ba4507638aca3ea89677a755a4565352ca219b7db985b768fb604a169",
+            "ram": "7addd0b9243165f88241f34f41f1e31e3aef8cd9249ff2f2ddc6867333a43bc5"
+          },
+          "control": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "2a8ec2c53727db56016a2cb01596e02ff3b45224e3cad9e578467c52f6e91683",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "e3076e80d8336062dc7c8b6d70d0d86557e073eba15eed6cbdf8f142f62c6ce0"
+          },
+          "missing": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "66119d41a842836d4816feaa9125b662a6d6e023cc75c2e36fdeebc424c37bab",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "8be560715193a9451ddc2bd2a6c18edadb4336fa062376ab9c4cef82461ffdf5",
+            "ram_sha256": "dad136cfa26481ddfae34b459ff1731d59f55473e3c2f42651eb69909ed3867a"
+          },
+          "rejected": {
+            "probe_sha256": "623aa1eca81d7ff6a3e9915f013189275ebdaf202e95e8072daec968d786c2f5",
+            "protected_sha256": "61200d39484f7c8a6a7cd7b7b6630199354c4cca93e5e86dec32eb2a4490d5ca",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "bf7f6e3b6a5a8192445c44160dee5222b8b4b3312fb2cd9d5e22852bcdc2581a",
+            "ram_sha256": "f9849cbb70db0bf3b39a04da4e2e61c17c72297b9117564456bb70f3b8de086f"
+          }
+        },
+        "103": {
+          "final_a": {
+            "rom": "2573555e126ff8388d553bd529dfe521af21159ca87d7427852842276fd6fcb6",
+            "ram": "5b0c0f39eb7111cf1568c2244aa02419aea7dcbef579d560eca8b4d7d7b9e26a"
+          },
+          "control": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "02c47eabf3821ece8b4c3ab80a00f9ec4d205b01b7882cab44be894fae3249fa",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "7391d3d0c69209570ec2391cb03e1e0ad6176536454650ab6d3dcfc9020a29ff"
+          },
+          "missing": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "456f7abbeefba34abae5e51360cb0a110fb101f185ad559eb79efec2940a5b82",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "13eff382b74ad42383e78e558933bdec42457af2c4112092c5c1f46258ccd6e0",
+            "observed_sha256": "a150330941a5380c96bf9ae3720aa30101319ffaad59ecbe0323b8d96dbb5b62",
+            "ram_sha256": "d6b63a6b8141f76deb1e2427b918e6e6533e898a96d2d577767a87a1de65e07d"
+          },
+          "rejected": {
+            "probe_sha256": "e60b1d09a55ad89ab6fdeafe608613610b96b1447c000f5309340d4a54e9133d",
+            "protected_sha256": "edfa8369d63a1594681f3161b87a2653d0fcfb7ce46d005692dc0fc88ee850ed",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1c61ea5e8cde54540c05902b5d05670d7c91a8e17a3866897ed129aeec580301",
+            "observed_sha256": "451e19e394751483b0592a79cddc659d7605c13cf8c7d5d687add9910338b2f2",
+            "ram_sha256": "d3b61efbfd7af68989246440ba5fb33eae91a6e7b672b1f4784c3da4406e10fc"
+          }
+        },
+        "110": {
+          "final_a": {
+            "rom": "a401b1d939f6807fb8fe2b24df1cf36c92711a6c87df3fe671733ac136255ba1",
+            "ram": "81674617930a7335e4591351e720d70a551123139e29851a5b0c59df9bc43e13"
+          },
+          "control": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "297025930d32bb5d6deb931f506e88213020b2cce079dfbe986192cbada061bd",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "4dfc97e69c92d5bcd7955719ab19e429f6d798372a1a4f912dbee9b14b51cf12"
+          },
+          "missing": {
+            "probe_sha256": "2cf7c9d4d21088f172b573acf093f0f4f54ebfdcc8099f1779ed5df683ee0786",
+            "protected_sha256": "f798ef32cedcdf868f414f2b841ab5e827d75a1b0d057bcdc1268ba9d3021f99",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "8005c3eeec08e450e9bc7d5013f1a505651931651e223d7cc11c60d65fa6b2d2",
+            "observed_sha256": "18c5a7314463e588e1a69bf001e83d690d1518eebeb54a15eb6cbd4de45c9169",
+            "ram_sha256": "249bc81b4e238aeb0f5b0949887eb6f04422795e5d35507fa242601c833440f8"
+          },
+          "rejected": {
+            "probe_sha256": "fc891381533c4436ee4e70298841e884a7a686362e24de11c9d0b09497eb8f13",
+            "protected_sha256": "2581efdabcd73624ad263892605436fb1a7668d577c245cd4ddfafb39c548b5d",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7cd8e03ebd835ff702890eded51d6f19842b9bf42c55fd93db0fbeafc070189c",
+            "observed_sha256": "bb0f192024daf9e3532a1d844fb997e4cfe96d4963ba0c258181c95ea0e6e6e9",
+            "ram_sha256": "4bbd81015f0a46a10028c84d3d22db9aeb8e770a274c98af14fcdc70933ddb26"
+          }
+        },
+        "111": {
+          "final_a": {
+            "rom": "438617db04c00c0405b85bf9a207e44dc34283ee8627462caf35f1adba9da559",
+            "ram": "7460f7204263a00e9be01bb036dc3a6fac6f49aa77a733a9321af08e05e6a4c3"
+          },
+          "control": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "fcd64f7fda90deb5a611f88651dcfcf64e633f9cf724228422d99dabebfebe3a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "a903d0f74b1d8360fb7ac618b1215819cf855b2c644f66c2f933a88d4288ad1d"
+          },
+          "missing": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "884355abc8ea0006815f587f069db20674a831b16f42570780d956de79713a01",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "c0a2fee167180f476c4512b2668bdea8eee06411ff063cd089a5f6efd1254a68",
+            "ram_sha256": "e4fd29b0e75c83274b689ef1f9f6d0f9a8d6be8b17fc372e073aecbfacddf0e7"
+          },
+          "rejected": {
+            "probe_sha256": "623aa1eca81d7ff6a3e9915f013189275ebdaf202e95e8072daec968d786c2f5",
+            "protected_sha256": "903785a247ebb2fb5b985e496dab70e68d74088717b4807967710c0aaf8f6269",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "7ef43bc6b1237955ac0556cf40761af641c3a354d3bc6d7fb8f078400fa0562d",
+            "ram_sha256": "7207a580bbeb25c122c95cc3e735e24e88f3d907a7cbcd87e60a669871720538"
+          }
+        },
+        "112": {
+          "final_a": {
+            "rom": "46a12ee3de6743ec382adf1c651f4b833ed5b37a81d231581bae126027feaa15",
+            "ram": "01b970de3e1a67fc8484a3231178bef8415eaac91f8ed698b756240124986c86"
+          },
+          "control": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "33446cc651dde1b7302139d3c3885de20e1ea4a940509538033dc5e22e6bf211",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "06a6df25edde5295b1dccefef6fd1c1f51d78add944b132d0f9a26698bc978f1"
+          },
+          "missing": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "9a050dc8187545fd683477029dcf49a4435b2024d947845145cff6833286d862",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "ea777e380d17cc935f17e415d0532f0a07d21c539d06b9629336be400ff6126e",
+            "observed_sha256": "df810d9032cc23a7cd479ecfcc4fca7a3684c52d737a72da557143eb4ff6811a",
+            "ram_sha256": "4d1649f5c7f88c1d6f3e732def3aa1832d5811f812b048afb479fcb2dd331b0c"
+          },
+          "rejected": {
+            "probe_sha256": "16c44b89d49a27d30886c5da2e899716bd9066fbd810fa026000111e12e9a189",
+            "protected_sha256": "b47e51d394801dc9fc085916f46e71ab0a51ded7b1512759b7e742e2690e0f96",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "cd412c86ac1ace765d02d42f27471aa945844932db94e78966dc143e26ed2782",
+            "observed_sha256": "ea4f46fef0a2279de48436c155ea3c2c06909874eb64f9274f63a8a8a5605b57",
+            "ram_sha256": "87643a51ecaec06f555c6437cf1019451c9161818adaadb4132ff9e12b641704"
+          }
+        },
+        "113": {
+          "final_a": {
+            "rom": "5d3a50585020ea6a965439b416ae65ccbca9dddbf9992630c9e98bddaac2da27",
+            "ram": "b8acfda30e9ff241d9efb5888111b7ffcca0e03dc08bc8ba5c5be9e122f91e5d"
+          },
+          "control": {
+            "probe_sha256": "adaa3c708501d494d6b817e5bfec72c0602d62975c302481e491cb4f3e71572d",
+            "protected_sha256": "af93d28ad5a7976c76c8807466eecd451c8f4f7c02129f459043ed606f14507d",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "219d84880eb825bd0be7a282dacf40ff7ec53efeb785a7218cc9ec3dccb52911"
+          },
+          "missing": {
+            "probe_sha256": "adaa3c708501d494d6b817e5bfec72c0602d62975c302481e491cb4f3e71572d",
+            "protected_sha256": "b455d079969e8f84ab739dcc74a1dc4df76b36abecf51d51945776734f7a570d",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "b152daae257db947b8f3ede139633101a2b32d50c4da632d042f8afb6e9ea10f",
+            "observed_sha256": "4d1640e7fc372753bcba3412ef667968061aa88c44de2e0ebe402fb348b99b23",
+            "ram_sha256": "585dc1b7fcc96e81d1dc8af643c916017fd030510f317eecc9bdb23c9b37cc0f"
+          },
+          "rejected": {
+            "probe_sha256": "0dc418fb32ed71c7338388ad3dede80049fb5d15518eb6272d1ac51323eb2eeb",
+            "protected_sha256": "d22f35eae9fa4f047d74e81e6e75946846a64e84bff2636988d0d5e0104a735f",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7d85fbd2c4708b57978b6da476b69ba5ebbda81804ebe744319da3d82ef616e7",
+            "observed_sha256": "3d7b40b05be296e70c613c75048c9cd507fd83b2e4bacd439a09ba54bc723b6a",
+            "ram_sha256": "32aef130071fc47aba5775f2cf5f4c5b5a63128bacf62021c4be301a4e4fc697"
+          }
+        },
+        "200": {
+          "final_a": {
+            "rom": "6f2f93d893abb02b1a4b7c9937bece4a7ac2f5324d092f637709bfedd8a88510",
+            "ram": "3003dc0c56fc4aae1f752364b7aa57c77e17ede26da8399ffaa4e435623a36de"
+          },
+          "control": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "b13b8c573b3b1b5f959231042ea6ba73dd5ce7d0bee09fa4a6463152439260d1",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "b065ccc510f1e240c17f066bcb63e78fafe65874ae60d2ea10713678c1d4ec74"
+          },
+          "missing": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "7d907ea3aaf4d5841e94963a54912fad7bc90c1fa6f4a4c6c0942863082a8640",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "e2ef8504db4710276b691dd38d38d20ee37f9cee36dc29ff9bea7020b1bfa78c",
+            "ram_sha256": "d5374f9e45d30b3d50273a90f15439fa87461bd355cc108c5cf6efdc0beaf0c8"
+          },
+          "rejected": {
+            "probe_sha256": "31533c17c799bc95d203b060a3387a7d4026479345bb6ac7138b33ae8558c970",
+            "protected_sha256": "59c34c5e1b41914a79897ba305c448a1ff3b0b34c2424a01870996d8cb25f3bc",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "bb5f5193d96a80df3d68c12135af55a9f7b1be5e0517a15d5a1972116e0ad709",
+            "ram_sha256": "9a802a323051b4d20fe0beb496c6a6e39519c4c8b3f2a9af6db80806f6419306"
+          }
+        },
+        "201": {
+          "final_a": {
+            "rom": "927e07951dc7939e32e420de238615a1079c461e5f476df0a294c3956cd43637",
+            "ram": "de722c32cc20acd9f5d5880b49d465257a702282495eb0895c9afc150ae7978a"
+          },
+          "control": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "5055f46861a8a2569a8c6812c38dc65c9cd9e0749c044c27c6822bc5954db17e",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "8d03f887fa1e810fc0818f3b790e354dcc21ca85dd971bba5698dae0080742d8"
+          },
+          "missing": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "5732be4ad36d54f6acbb1671025fdea61f35326100280f8eff6f380725cd1925",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "d5691e2eb0e6ed5fc3121124926c06b0d0d1f9cb25019b6db773910baf0c2296",
+            "observed_sha256": "d7c9bcc7518ceee9d87a9979ba48dbeca781d7f56d25c875baf17dccd73085e1",
+            "ram_sha256": "a31e80fe70bfd329bcb31e6f2e19668a47647062d8d15ea7a9681c52b65355fe"
+          },
+          "rejected": {
+            "probe_sha256": "0e7b48c962197927be70840ed5139f72acdaa8d98715b3bb6b978244d0eaa868",
+            "protected_sha256": "c5ddcdde2e470e8894399a48e77a9b690d8186d028463a53dd04c85952cb70b2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7878b2421fac727dcec4981226074121569e961cdbd560019444153f5512e4ea",
+            "observed_sha256": "e06077723eeb4c7790e74024b078fd01e92ffe74b069e944644991f2b3d0a240",
+            "ram_sha256": "a64712804c4c5cb0cfdca1181e88b20eac4da3cb8c57eb3f80171624587efdac"
+          }
+        },
+        "202": {
+          "final_a": {
+            "rom": "8329a9e983a04f22a54f9c45aa8d5230573982cecaa35d7c1d12e80868ae9e32",
+            "ram": "f9f968b9568b89e82fe42586da0e5b7aac1db87e017e0c4ed0b3fb97e8b59215"
+          },
+          "control": {
+            "probe_sha256": "cde96004cdcc3f07fbc05336aaabcbca850db7a4c6ea604722bb9fdbc8552572",
+            "protected_sha256": "0752d26beb21d87121199b1b8cf3363a4e95b2ccba5798b73ac8fabcb2714c95",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "b368c965ff4a53423b22fb741cb976df6bfdc7de29a919f2e6d366eb453113e0"
+          },
+          "missing": {
+            "probe_sha256": "cde96004cdcc3f07fbc05336aaabcbca850db7a4c6ea604722bb9fdbc8552572",
+            "protected_sha256": "2bd4ec0a8c0cac22436a8fc1196d9ca8c5e1d8e98a9a63fa7204a09df4521d11",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "490785d4037e7cab14a36c5160539dd3eca97005703f828dae78ecb6994817c2",
+            "ram_sha256": "15a62821cc3c1e2f41552be2dcd13fb4f38671343bcf66176b355375d3f2ec74"
+          },
+          "rejected": {
+            "probe_sha256": "e663a588cbc8e24269577cb4f34719e1662a40f388830b084efd60ef63ee7e57",
+            "protected_sha256": "7d82d1a016ab68916b4f128b4d2801484f80d78de4e2dd46650ffd9c8e8a0a00",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "e7f33ce83df31fb06a4efb4e011b3290dd12807633b82509a0ce39d6bf567627",
+            "ram_sha256": "bb3068295a297e372ac24b52ea380134308d3c08519abc1ebbc9457d98d48732"
+          }
+        },
+        "203": {
+          "final_a": {
+            "rom": "2907cdf9ecc16d4acf76e3639d6babbff089819cd6ebbadadd745fee3be540ad",
+            "ram": "f6b84398984f161234dbfb082e2bc2811b810701ada8c59963a1fbfe03254918"
+          },
+          "control": {
+            "probe_sha256": "f168a01235d8d51874034fb851f95184adb7c60a6a554c07f2471aa0f0c93c12",
+            "protected_sha256": "ba26fc3037429e402cece7e5a047466628adbc8113f6c5b8198b632ea952acca",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "f9e60be37d6288309cae9cad5b13d6461f0c1e307459877fd2654f747846c3a5"
+          },
+          "missing": {
+            "probe_sha256": "f168a01235d8d51874034fb851f95184adb7c60a6a554c07f2471aa0f0c93c12",
+            "protected_sha256": "1b58ea0c649a41b3bddd783c44c4d9c5a855e931a267a10eecaa88c3ab38b64d",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "13eff382b74ad42383e78e558933bdec42457af2c4112092c5c1f46258ccd6e0",
+            "observed_sha256": "fe1fa24dc82d4b2177efba6a5037f4fd0bf6fbdb05a1d1903e78eb885eca2c83",
+            "ram_sha256": "aac275f146fb0412c521779001f5b778bdcb9f2ada865a0edbabd4a33bcbb2ce"
+          },
+          "rejected": {
+            "probe_sha256": "3c3a8f98a10a026da7d68a6e02c3facb571ca63ba6637ec923bcb2b8e1346b86",
+            "protected_sha256": "db8963b6b227f1c2637e688c8dced519f51243bb53a6ca559cb7cd8a62db1ec7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1c61ea5e8cde54540c05902b5d05670d7c91a8e17a3866897ed129aeec580301",
+            "observed_sha256": "8719c92bdfd63edf95d150e0f92a760d166f0022c11f73d7768e43829b156527",
+            "ram_sha256": "d5135dc7e5ce727286841c923a1da3f48b4db55b809f21add9871aca16557d7b"
+          }
+        },
+        "210": {
+          "final_a": {
+            "rom": "3049f4528e79bab2b2f21aed1e6ae65ad5120e8ba6274324376cac34b2a8f17e",
+            "ram": "b0e3e1ff9e2b04207baeb06d6e828d78d9b29a2346ed05ae804ee8b32f7bcb5f"
+          },
+          "control": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "809a86e1b821871e31a1b727ad2a739459d2920f4e26af59aaaa6b5d05a0326c",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "05d2a3d9c443893b155326cd805494b3e752b458abfea281c0d860634965295e"
+          },
+          "missing": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "cfd1f93bbaddb7bac00a0937328756383e6f8d1e722b21ea58f407adacf99e79",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "d5691e2eb0e6ed5fc3121124926c06b0d0d1f9cb25019b6db773910baf0c2296",
+            "observed_sha256": "3b80f14aa79eab8e3ef6ac24cbd6780cc3137cf21407c1c6c372a9623a820ecf",
+            "ram_sha256": "655365f1c55c1996e7856de17245fd5119adc6d35fccd1715640b008731f2dbd"
+          },
+          "rejected": {
+            "probe_sha256": "0e7b48c962197927be70840ed5139f72acdaa8d98715b3bb6b978244d0eaa868",
+            "protected_sha256": "3c2d24bf106fad529388d3c2eebf0b8721a31abbce6df28d3d24603526990eea",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7878b2421fac727dcec4981226074121569e961cdbd560019444153f5512e4ea",
+            "observed_sha256": "fdfbbbf3f0bc0057780d8bd1ffd96c984c646a159bb859a5f4877cb9029e703c",
+            "ram_sha256": "d34cfab157f8f06c7913c39811d9792735a279c22915e1726af1edc29aaba65c"
+          }
+        },
+        "211": {
+          "final_a": {
+            "rom": "bb701bd9ee7417f3e5c4e00713a1765401a6048766bbbf0580c0839608f579ac",
+            "ram": "5213dd515a56423c1c53361f2dc7226c63cca2942b40fc0e5c50457b8150869c"
+          },
+          "control": {
+            "probe_sha256": "cde96004cdcc3f07fbc05336aaabcbca850db7a4c6ea604722bb9fdbc8552572",
+            "protected_sha256": "06a40b63c631e2835745073cae11ca1e92fc4936a3bd0d977a184adffb0ee4f3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "cbf35c8238e660b107bfab613141458622ea173c2f02bfa86b9ec0064903b7f7"
+          },
+          "missing": {
+            "probe_sha256": "cde96004cdcc3f07fbc05336aaabcbca850db7a4c6ea604722bb9fdbc8552572",
+            "protected_sha256": "8e7ff32a6b355c3130eb513b40cfa81052724815fe1273ebf10fa9f121ed0139",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "2488dc7f4bd03d60e26996bf661a87ad624334de7e2a36a87f594ccfc61d0d98",
+            "ram_sha256": "de55e7fea5e3ca579e9441b313e33514dcbcf93d580aee439909d45686bff827"
+          },
+          "rejected": {
+            "probe_sha256": "e663a588cbc8e24269577cb4f34719e1662a40f388830b084efd60ef63ee7e57",
+            "protected_sha256": "f88d17206c6ecb80bf0b34d6b2227ba2f9c34e12dd72aca4f9b79f01214150c6",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "b74a385e8c03ef46f5bfd0204b50a70605ad333ef0e85bc5855974c02d879c25",
+            "ram_sha256": "e85adcc3763985ebc019f8b6646827c75d7be2e514986c8bacf078b75d55abcc"
+          }
+        },
+        "212": {
+          "final_a": {
+            "rom": "6f0b737a72d4726cc404e2d67ad09bbc47fefb1a8aa81781e5ee1a4d7a8ae6b8",
+            "ram": "23998ef7d436713a8a15c7d1f211d2879e0ddcb74fba85d108372f87bd195b0a"
+          },
+          "control": {
+            "probe_sha256": "4e92da8fe8c7d4d94756199a82791307dfe20dd3f1fd2ac7eab88c874de670e2",
+            "protected_sha256": "3a3ced8f0ef73cbf7360f8cb2996f8133e1fb2d36a7aff667cd068ee16679acf",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "2057ff3ccf23cc8ce6838aa9f4ff2b065df03b0d963f22cd84c447d4a89c484c"
+          },
+          "missing": {
+            "probe_sha256": "4e92da8fe8c7d4d94756199a82791307dfe20dd3f1fd2ac7eab88c874de670e2",
+            "protected_sha256": "fb7aaa93260386530e84a895d6799a69224843b48e6ca2b3097af0be2473085f",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "f3058c96a183304ee7a384492230179f5e980fc87f362ca4fc660a86260e6e93",
+            "observed_sha256": "7b2f3d880fb0d6a026637115d1f6ed371d147d7dc2c0e057a6b2bf48da7f2665",
+            "ram_sha256": "8e869068f294255abd26d64ce5f0b56f72ccbb2c0d99923c60d95a2bba142bea"
+          },
+          "rejected": {
+            "probe_sha256": "c2ecc5b8535c7f97ff37761044e0528a16b7d9d0c0ac4463c717a5ebd7fff40a",
+            "protected_sha256": "56c651824691eba6474d2a35ef5cadc58f552f746edf712f59d73dbc0827dda5",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "d1d323384f5039d4028e7b9a8979398fab38fa232a65393feded9c692996a402",
+            "observed_sha256": "38cb2072168deec990e174eefb896841ec5497e2a5108254259a5d5af5249563",
+            "ram_sha256": "11094b54bb41754b245f5a225f5b146ca3496b2193211e214d6bce742d636063"
+          }
+        },
+        "213": {
+          "final_a": {
+            "rom": "05fd74c1f06dadbb51bebe62336516145d049f7ada382fe651fd5f54bd1368b7",
+            "ram": "f7ac147b9fd993446b30901b6024bf0f71d322ab1e894240de7c01a87060fde8"
+          },
+          "control": {
+            "probe_sha256": "b63c3f0029ce8137f5bc24889161720f506acf14d09b3d53fd5264157aa570fd",
+            "protected_sha256": "c0027c3b0fa0b06545206518cc4d4a4134481bab1b874700aa947d6beb3a3dad",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "d843d840581fa130f580ac3d62abb24d078982505b3ad2104dd88c73ac4a9c03"
+          },
+          "missing": {
+            "probe_sha256": "b63c3f0029ce8137f5bc24889161720f506acf14d09b3d53fd5264157aa570fd",
+            "protected_sha256": "c8d090def7a56d2d2ff68c686f0a687bceb25eaa72aa7b4fe4c79bae91582adc",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1cbb23e9ae5a427b09c0a50aa396cffbbb1eaf80b0362e391acf38d170274b95",
+            "observed_sha256": "a6fc7d0b05c33e5960ae159bc2f13f71a7c7afaa59bb1c1ab7dbc2900a784082",
+            "ram_sha256": "a8e082f4598d50980c993f3d59cfa1bd5abcb24bcdc7717e583f1fc79997a3ba"
+          },
+          "rejected": {
+            "probe_sha256": "ffb29335ec1e2beed10cdbcb7e79a0cdf0e5564b796bd5efc9964f742cdb705c",
+            "protected_sha256": "3e042c9684ceaff83bb6ee27958ae4eca3c81d59cac0e77abb5a018d0e9a6156",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "2f41c991b096b8d3b18f92b1bc17f5517185e931cbc05bab1c18a6defa97af1b",
+            "observed_sha256": "945899c31ca033dea9234baa4425368db82e99ace83531d5165edbb72703145d",
+            "ram_sha256": "ca19b53d20c2ae32cc75594fa5d526728afde5c6aa3bfd6e790fdc487f25707d"
+          }
+        },
+        "300": {
+          "final_a": {
+            "rom": "d53ccf05601a5a742343b52fc1c32dad23f8747f1989d9d0db647d7b86efe3d9",
+            "ram": "ab08eeeca5b172059dce130afa2e2be4f7e6c5290ec4ebad64b53402e68b2677"
+          },
+          "control": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "50c1856fed5510bfb7e2ece9625e8761a6d95d1d838bfd6e38d98c597a5a75e3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "4c4c5c178b6ea5f1bd703e88ae1fbd3c9fefa4d41b1886ccb6597784656d0db6"
+          },
+          "missing": {
+            "probe_sha256": "5223dcf57a5c5504d545dd873c181e6bd712c0e71cb635d7dfaa1a4a64dfa738",
+            "protected_sha256": "444816e5d475b6fdfffa003ae858f6f8085f4ab6bdaa8915ddbae5b2262e6060",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1af2f22193fb042bf1ef359c44950529168614de438c1f2a6491b83fb2aed2ed",
+            "observed_sha256": "6226fbad7f06c04ad1bfd8d661caf9914609bf5eb8073ea6704b472a7ef641dd",
+            "ram_sha256": "930ef735ef1e09d255242566a4522243b489822a4e3309a07c551e2c38eef9bc"
+          },
+          "rejected": {
+            "probe_sha256": "623aa1eca81d7ff6a3e9915f013189275ebdaf202e95e8072daec968d786c2f5",
+            "protected_sha256": "7f756e74462fc48a25f4ff68832f3dc2f49366e631b838abaae9ce0593d265fb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "37942f4d13368a1ced1f1e3f902eb200a9a2c325c6c876a83ed0c4363524cb0a",
+            "observed_sha256": "630af621585c0aca45e422b84c686e4934b0ea3fcc5df22589db25b40ada051f",
+            "ram_sha256": "8f1f640aecf64241747cdfe4ffca5e3d6a207a267c630eaf40d82dc0be52d54d"
+          }
+        },
+        "301": {
+          "final_a": {
+            "rom": "c2a5901ec6be2e60d3dd23cddd0df389d198806205ba3505a035d9a7a3688404",
+            "ram": "7207b6c510a2d97465c1eec8803a0a8709cfd5a4e241d9e4d3061fca9f207032"
+          },
+          "control": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "d2ca5195f1d87836a060e4320ddac99fe34c2351e84e91b3a19776944869a4c7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "1be5a8d01c7c1819327d0976542e968effb78d6bd37cdeafb973024adc13983d"
+          },
+          "missing": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "6150b05d0436934580af1745bb5d06798d454c5bf68973c42b0dc8e2827c5068",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "ea777e380d17cc935f17e415d0532f0a07d21c539d06b9629336be400ff6126e",
+            "observed_sha256": "a2ddb6e889ebe6d9a1c7952c8437e28d35b77c2132df715a17ec5e5e08b77448",
+            "ram_sha256": "e0b2ecb01ff29f520a6fa262eb97faf788663748a054ac73ed458308a1078349"
+          },
+          "rejected": {
+            "probe_sha256": "16c44b89d49a27d30886c5da2e899716bd9066fbd810fa026000111e12e9a189",
+            "protected_sha256": "dc51e7adf0d84aedff35cd0dd5478e624a703e472e78c4d5d81f39a732c0eeb7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "cd412c86ac1ace765d02d42f27471aa945844932db94e78966dc143e26ed2782",
+            "observed_sha256": "c05cab4eec23d1662df41e04054395a501f611de24d460800c996c26b2400976",
+            "ram_sha256": "3608229fd8ba252953fe75a53a2cffe7089446d44d93d17020b594be617597b2"
+          }
+        },
+        "302": {
+          "final_a": {
+            "rom": "cdbac423f98aa9e1e15b4ffa50d941d4fd1f00ac7856ff39ffece7cc84f4f97a",
+            "ram": "decdeec6dfdc458afda58fb7fcd19dee21b7dd1d286d17e352320ac4aaf1e34c"
+          },
+          "control": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "f95a474e0410e870e6a9e6db48925f0aecb7a5c6af1f888c5b47fa5c922de901",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "7ebbc26b40d0f1c3509c373cc830318abc7a62113d62b61ec75e0b09a7155977"
+          },
+          "missing": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "35192ce6214c514519de6a46a5a076ba12444ec2fd3d519722d21364e19c8a41",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "13eff382b74ad42383e78e558933bdec42457af2c4112092c5c1f46258ccd6e0",
+            "observed_sha256": "dd2c314f273889a35b27246660543b9e5594c008b4c230ee5c3da9e8c2495c1f",
+            "ram_sha256": "e5ee07ac5d081541fc85bd1a385313732cf27faf17227d525371943ada5c4e07"
+          },
+          "rejected": {
+            "probe_sha256": "e60b1d09a55ad89ab6fdeafe608613610b96b1447c000f5309340d4a54e9133d",
+            "protected_sha256": "c657707dc74f2128feed5652a826e4e6435ad296e01f3b5832bf63b3866778b4",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1c61ea5e8cde54540c05902b5d05670d7c91a8e17a3866897ed129aeec580301",
+            "observed_sha256": "db4d082cc48dc2ed017f906a9193e3755ce9ef520a67f074ff51d8d3ef3cd016",
+            "ram_sha256": "3298932b7d2e22c5342a40398a5d249feffe14d79f6c6f47fdada01db7d7228b"
+          }
+        },
+        "303": {
+          "final_a": {
+            "rom": "cc64bf3a101efd820dce31d68dac8a4e8cb56876bebf3b2229ea0a1287b7e7f8",
+            "ram": "3271d710292ddc33e0a5ec2965125861ee51c1333d75df52366803301715236c"
+          },
+          "control": {
+            "probe_sha256": "564db961d5a22258c58b7ceebcc945d388e4612cb8090a1193ee5c26138bb0c6",
+            "protected_sha256": "58a61bddff11c0a1e981da5695deeddb8a3fdb9896389c36c8a80faf1d08531e",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "f9e33de9672530fc4e6b13cd5ee5d959e40807ff73f947a0e312387248822950"
+          },
+          "missing": {
+            "probe_sha256": "564db961d5a22258c58b7ceebcc945d388e4612cb8090a1193ee5c26138bb0c6",
+            "protected_sha256": "719e1dc3639796792d7365916adbaa8e3d6d293937890e8e8a3a6bf2236f0c30",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "adbb8a2086bd77fb94f0156f96d74f89219ad02494d378564ee72170270cfac2",
+            "observed_sha256": "5ab66341cf21ebba8ab487eb2ea21ae4969a2ded61946ce423ca7b928c8a69c5",
+            "ram_sha256": "26b06831d7157815b3afd6324d2e9c1a34cd3ee4189b224b4176bde3fefbc573"
+          },
+          "rejected": {
+            "probe_sha256": "0c279ceb1bf069591f41ad17a5da76ffe6e5f5c438049b3f4dd9f414f52ef2db",
+            "protected_sha256": "29ed84b41d4e31a7034af4cd6e9b4f4c6a3a19b1c75ad2539605e96f7c0f72d1",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "ad2e02ca304788fb201cd02efceedeb267d76115a7a8ee1ea8fe2d02a0629e6c",
+            "observed_sha256": "ba90611d5492eb50ae2ae4d460038567d3176133e26f49eb35761f994ba4ecef",
+            "ram_sha256": "84bcca9ed7e7b547dd6d6d85c10076c17a407d7d7755eb85885a035ef9402112"
+          }
+        },
+        "310": {
+          "final_a": {
+            "rom": "9a74f198ddb5447ce3ddd85b290d4c0c2f36dc73a65a6e792f8d7529efbf429d",
+            "ram": "ff5e4ad4a477bd6818de53ed43f1a9eb6167b071c30b6c7157d5553b01946a6f"
+          },
+          "control": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "4bcfaf65b8ecc7c38e95e09c6b02e0044bdc1e30588c0d71a692426902e198b9",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "3a50d8653678f1afe101e5b9ef083b96e1359674dcca5576dfbc3227ea8637cf"
+          },
+          "missing": {
+            "probe_sha256": "6c1b636834322ce313da1efc7cad4b5f2ae0061aae37f85b39901e5173b0cf05",
+            "protected_sha256": "7943166fc52a8e7838eb29684ee19d0d2751b18b29b1ed5d4f36c750b975b127",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "ea777e380d17cc935f17e415d0532f0a07d21c539d06b9629336be400ff6126e",
+            "observed_sha256": "e2aae17e63c7d05a92c2a15a3c0faecf43636a2ed8cbe35b7ad55ad01888e57d",
+            "ram_sha256": "736291ffe6ad092b0dfb7ab0013d27768957dcd75c2053e81904eafa1168ae13"
+          },
+          "rejected": {
+            "probe_sha256": "16c44b89d49a27d30886c5da2e899716bd9066fbd810fa026000111e12e9a189",
+            "protected_sha256": "bfe0ee14ad1d5fa6305b06f91a372c0abb9a23433bd04dae334e44671cf0b955",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "cd412c86ac1ace765d02d42f27471aa945844932db94e78966dc143e26ed2782",
+            "observed_sha256": "1ab07087046487937fe840e090f9b747087eec05514ad15d421ac83c49426e72",
+            "ram_sha256": "ec55a2b6529aed854ad68db2c430f4ca1c27543e66a427fce21db7de2643b27e"
+          }
+        },
+        "311": {
+          "final_a": {
+            "rom": "f9bf29edbc79629ad84f43a6f2054b04b65bd38de35f9de8865b54c8f6615466",
+            "ram": "70ad8a60cae2fc081c12b57e3dd1dfe8ad6a4cf02e62f17f39a9c956c40e91fa"
+          },
+          "control": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "0b5b6a3e8518f9812be9ad3ec617771199c37c8a4d5b65a36994170eabfeb01f",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "79d8fbaf153ac56ce450f158ff075e5641998ca6616ea47140291a176d3c2cfd"
+          },
+          "missing": {
+            "probe_sha256": "abe468ab8fb442c05f4369e5c7752f976e076f31af5b4aef329002e741af4a17",
+            "protected_sha256": "7e21d473024ae5d8c2b4b87625bfc039e6c02752949e9ea4a6462fd215c9232a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "13eff382b74ad42383e78e558933bdec42457af2c4112092c5c1f46258ccd6e0",
+            "observed_sha256": "0c21c243e5af77355d7ebd862e0357fe2029495b5a921441473f57bb424fd434",
+            "ram_sha256": "7f2653ecb44be8bcf12f208ec8a9482618c8a76654bde02830d36f2d2f4e0799"
+          },
+          "rejected": {
+            "probe_sha256": "e60b1d09a55ad89ab6fdeafe608613610b96b1447c000f5309340d4a54e9133d",
+            "protected_sha256": "2f8ef949d750be0bd1de524379cc89acb2be6b41fdda90d4218bfcb8aa7658c2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "1c61ea5e8cde54540c05902b5d05670d7c91a8e17a3866897ed129aeec580301",
+            "observed_sha256": "04c95c2d834df3c2d9acff408166b769cdd564589395d895407654b0f013f34e",
+            "ram_sha256": "538bb1c7bc0f5f4e6e9fc370388d7f31f8c569d040a7f0abb66e5123c4c1faed"
+          }
+        },
+        "312": {
+          "final_a": {
+            "rom": "b851e9d4934ef7f9229cfe080d002a68d2494911cef0ba2e9d40b1178ad4644d",
+            "ram": "c90e8f10c5d6e37a85c210afafe8f47ee4011fa7b8bb2367a2967bfbeaf75e6b"
+          },
+          "control": {
+            "probe_sha256": "adaa3c708501d494d6b817e5bfec72c0602d62975c302481e491cb4f3e71572d",
+            "protected_sha256": "e65c506be3da2501249ab7c098fba4030fdd4e33979d4bbf4fde49310dc5f19a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "bf47b69774114c828e1defa8562bd5d47a9ac7bca792b8e93a9b0af117dea714"
+          },
+          "missing": {
+            "probe_sha256": "adaa3c708501d494d6b817e5bfec72c0602d62975c302481e491cb4f3e71572d",
+            "protected_sha256": "c5c6c5226d984c0b36cbf6304cb3e274a4ea80002360a02b1143a966c8e1f0a1",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "b152daae257db947b8f3ede139633101a2b32d50c4da632d042f8afb6e9ea10f",
+            "observed_sha256": "7f668d24574c3826bbb62fe7a8d5a8a029332bf8cf484c6473e325ca25cc30d9",
+            "ram_sha256": "2bdce3dc080dcc814e2f2d92a11795222c0df279888eb93db77ac3fabdd5a693"
+          },
+          "rejected": {
+            "probe_sha256": "0dc418fb32ed71c7338388ad3dede80049fb5d15518eb6272d1ac51323eb2eeb",
+            "protected_sha256": "05265f2526bde7cf5f388fb07db539821e4bd657bc7bffc0d275c41728d6b325",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7d85fbd2c4708b57978b6da476b69ba5ebbda81804ebe744319da3d82ef616e7",
+            "observed_sha256": "2322f91be548755d96decf4f39fa35112a58a53f9123a8fc77a1802607eb0e06",
+            "ram_sha256": "246484e4da2702bb4266c96099f197d38f9867a5b0e2b36825e4a5820c6e02e4"
+          }
+        },
+        "313": {
+          "final_a": {
+            "rom": "71ef4577776b87138a83d2070c558d5d33ad404c61c8804ed79d74ede6c80ff7",
+            "ram": "6ab4b71ece04d4dda9e33712bdb02e245213bc78ccf5bec283e356d978433e2b"
+          },
+          "control": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "2cd0a8e05791257791b485b259a9713b62f0a116d264bd723dc8583268fded96",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6fe0f41f8fce052f0976dc0237ac3e47e4d74c23a0b8b509e7a43fde20599d1e"
+          },
+          "missing": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "795983f14c9297c6a6cebfe1252a1f179b37cd1f27b7ce0be27cdbeb7600c492",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4d23f9ca7b4962f127a171b2af2ef6883194848ebf07d40e2e4ef985903f51c7",
+            "observed_sha256": "c43a84e1ffa7f99e312e41554cf00102f3a85340ed4c22345c87be975aa1d7ff",
+            "ram_sha256": "3c4beaeff3c4bb5e23cda8b587e9c57fa79d18aba9818fcd60ace9622f86557d"
+          },
+          "rejected": {
+            "probe_sha256": "227598d5ddf0667aa94bc382504f90c5bb9607c3b06fa4a4473b0b66a1cac14d",
+            "protected_sha256": "afd121cb1ffafdfede27edbd8706afa7ebae0ceadffaeca711b75ad32ae98006",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "838998dcab9016d4ca2dbd4b813022e330b1b8604013a316ca6fea586b91510c",
+            "observed_sha256": "73ade843edf7bef8d99791f80c9ba1046c99db6cf6bad743e149dc49b2f9c7b1",
+            "ram_sha256": "1083e59200de0788bfb5837726b1d58dd684a2a8a52e267e9a64af6e0c5da4e4"
+          }
+        }
+      }
+    },
+    "pair692": {
+      "system_disk_sha256": "ba6f5e8ed5f52fe0066b3e278d7de163bfc44b367bb3e5a3d5220a235d5eaaee",
+      "ram_disk_sha256": "f2ae984e72975b5fb81508e134f61648e880dabbd1dc19d1a13645c9fd500614",
+      "profiles": {
+        "000": {
+          "final_a": {
+            "rom": "df7c6159aaab2243f37fb3338c54f4d84164c071157dc31d6f5e4b8be24724e7",
+            "ram": "b160db0ce063736ba3e16cce766d07b4d67e0de5061b82a708ac829ebe1125bd"
+          },
+          "control": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "b144dc3b7cb1bab2bb38c3cd0dcad5bd23eceb7efe1b569a27a9210f1f3a7c4d",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6a4ffb5c1b4cf08317bf041afda6d20694f30d0c5d84e94147835b4dbb8e0dc6"
+          },
+          "missing": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "d2a18ebba34f98980df89310e91cc140aabccc62377d25f6b5e021278912bf97",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4693c226c61dcbc586e9e1ac9fac0cc9c755c30a84fcd588cc79a0cc88f26934",
+            "observed_sha256": "5d14458a4e05deed0ed6bab9ffc9be366fb0c87a9c67a30fa9b48bb3127213cd",
+            "ram_sha256": "3422cf6c627863a17d44037cb7e3baefb82173123fd755e48139a6226505edae"
+          },
+          "rejected": {
+            "probe_sha256": "82f4ac62ede3751919c7c06ba701a25738bc017b7129085562f975b135416d66",
+            "protected_sha256": "8f4f702bef9862d2618707a92a1f4780be79d3c8194511ae016775657e649cb5",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7b20319d07108d9764ebb7b3db709c4f9ab8e4838975257e9eb5aac72ff3727f",
+            "observed_sha256": "4528fa00c6795ed54e52b89c9b2cfc0a1c5e4052ef4ead5f12a7b42f262f9a83",
+            "ram_sha256": "da10719021a150524f583ce5a547866acde157040cedada539487eb2004f81e0"
+          }
+        },
+        "001": {
+          "final_a": {
+            "rom": "7d50e882214ca9567e4335a42e0af55a6e68104d06556a5cadc45c4069bcfda1",
+            "ram": "67454958434d3d8583d288b113e16db81541f37491d713f373cd3bf5ca66f908"
+          },
+          "control": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "74d5cc4a84d8a46bfe8e1940c317dcb65efaed1f1ab11ee94341c569468c96b5",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6d178c1d43fd60292828772439c5b922cc570216240bebe9ad52fa9446871287"
+          },
+          "missing": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "03b6e25dc0f8f743128affd8596573c58fcafea07d6ebb43c7c9bed0b391c6cb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "fea293b0cf443498a1d79dbf2f8db34de608c3816fc9b856ac66adbdbab69c36",
+            "ram_sha256": "680ee1a533631997018f820eb72b950c78528f78faa7b322e72ad619cc765860"
+          },
+          "rejected": {
+            "probe_sha256": "c09224a51691192443ca0608499dff35510133ca8ce9628988e004d8acf66cad",
+            "protected_sha256": "e35957c69a37a866ed44c13951934115cbdab84d76d4b2e0f6d49da3bb05e7f2",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "a009fd966836e306404eeda263ebf4059a20a08235cfd783e1d0ae9b8ec7e908",
+            "ram_sha256": "0dfb9dc8f7a6b94b843ebb176b23593354b626e6b6c1439667904b4d08ed97a3"
+          }
+        },
+        "200": {
+          "final_a": {
+            "rom": "bd444f28bb54d01737dc55d6e00b2017062df1c31b1713c5620bf34203ea2dbf",
+            "ram": "57299120c88fad0aa91fc0e60b9f2c674cc102c68a83b133a43076824f39cf7a"
+          },
+          "control": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "3e17972537035799f203756522939ca028c53d3f60f8a04c9a50c5437d433a0a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6236b915b9f3fb75a9c6a97cda6752f25c515f51c1190413efd0210d488808f9"
+          },
+          "missing": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "575303c7c7460eac21d2955c5d58dfa47af1e4fb8709d7c2245cd04fa18cb157",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "f544be57c5f7aa2d33082ff4729cedab1a0d05dc1a140d3aa32016d96cab97bc",
+            "ram_sha256": "5c7bee5ac0250b109018b22b6c77fabae01892c123f1e7bf16d1184098bdc218"
+          },
+          "rejected": {
+            "probe_sha256": "31533c17c799bc95d203b060a3387a7d4026479345bb6ac7138b33ae8558c970",
+            "protected_sha256": "b80827f0c87c6b696590069eba0300fc9255d84f766dbf88fb32e16cc10f421c",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "6b20192cd660da32e714d0c5c4719dd6f103ef7a42f7f6bbf2d36f759c3fab7c",
+            "ram_sha256": "5b3d03177cb6105d676add7984b8bc77354cea255b2c648544d8e952d11c7f7a"
+          }
+        },
+        "201": {
+          "final_a": {
+            "rom": "e340d7073370dec02881e36ab3cd4e27cd3a5df7e827df23282a6cfea164558d",
+            "ram": "2ef5a4d3c2e1956f3ca93b89d3b3d81d37fe03862861811e59c03719f28884c9"
+          },
+          "control": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "95c40968012dcd374f0b8c1efdcea2887bec45f85275682c6a234cf0c9da2ee5",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "b83eb071cea7108b6cf61aeee7b7b092b30c997dec6acecbc6b15d5e193ade7f"
+          },
+          "missing": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "01d877b174df0ec6ebb8a4341d96d0bcfa3a01d5810c95431e35ab4c5e62973a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "d5691e2eb0e6ed5fc3121124926c06b0d0d1f9cb25019b6db773910baf0c2296",
+            "observed_sha256": "c7f100ea31effecf401b73bbfdaa255235b355f2610dab239b2282d22a62ec96",
+            "ram_sha256": "800095f7bb38dbcb37ba233c0ad4cfc95c05f013e77092ae6e4c7b724aba4880"
+          },
+          "rejected": {
+            "probe_sha256": "0e7b48c962197927be70840ed5139f72acdaa8d98715b3bb6b978244d0eaa868",
+            "protected_sha256": "32e3ad22d30c90405109069603cae2f54d68cb63f6145b7df6730819f684a5a1",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7878b2421fac727dcec4981226074121569e961cdbd560019444153f5512e4ea",
+            "observed_sha256": "8894f56be512c5a3f11de9c32b1e8951c2ff5608be1c2664b3a0820a3052930f",
+            "ram_sha256": "ec1d142bacc4c57c8c1c3b93f1e74abfad1af53412377dc39b487338c104c0c2"
+          }
+        },
+        "313": {
+          "final_a": {
+            "rom": "b8da1b8f0d05572e1eef63b72f5783242dd0648e8289e458a272cb808a9a498b",
+            "ram": "e208558a880edaec9893201d6f819bc355b35a845fe3fda783da4d80e7e48196"
+          },
+          "control": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "6adc1f5adf7e3a769f699703fd9d9fa43625944843960b4e4dbb6aee00a3a9ce",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "6d4b957fbcde49050199d368e2f023a455543ce2516c5e9ac8ef4977e2824823"
+          },
+          "missing": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "3ee6f75e4e79906d360a35a5ae24aabd71dabfbc36974fb3babb27f8b75c0be8",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4d23f9ca7b4962f127a171b2af2ef6883194848ebf07d40e2e4ef985903f51c7",
+            "observed_sha256": "0aee86786cf1e515d90945286532427b1364b703f33648c2bc883e38c5e75cba",
+            "ram_sha256": "75c1ab32ec6bfb2c52511c7da0e140e1f9eaca3921914766ebdc6d9ddf1c8fb3"
+          },
+          "rejected": {
+            "probe_sha256": "227598d5ddf0667aa94bc382504f90c5bb9607c3b06fa4a4473b0b66a1cac14d",
+            "protected_sha256": "33740a873f8ad6841713c34328fbba4f819bec07f8211f2aee29ebf1d550bc63",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "838998dcab9016d4ca2dbd4b813022e330b1b8604013a316ca6fea586b91510c",
+            "observed_sha256": "d14e36d6ca4636fe39f8b0d25caf1f62b05f5ece8acc9e32b182926e59b16c96",
+            "ram_sha256": "70bc8f191cc5cbcb0423cce34aa0a2246c0a96d90c24225bcd83cc713c074ca6"
+          }
+        }
+      }
+    },
+    "full692": {
+      "system_disk_sha256": "08523dcb393467dab17942974b585ec3b9e04ffea4b47e7b34c03fff9fc2c0a3",
+      "ram_disk_sha256": "14db618357b44e5bc776b550d4b5e89df25b70ef9b54c43fed6e17ba7b72ce8b",
+      "profiles": {
+        "000": {
+          "final_a": {
+            "rom": "917ab8373414e4211a21d5e96edb815ecb0a6d280d8c0101dcf3aaaff385ae65",
+            "ram": "eecb716704e01154832bd8661d68c0e89f0b93f5a902cd17d7386e3092978c23"
+          },
+          "control": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "5a0e421c88f4785d27e736c829e6be48552190b9fa680f962fe628f3f53c6e57",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "8c227d28fac6cdc9f12f3b75d8add091e32d88921134493a48ab4a25c9293cee"
+          },
+          "missing": {
+            "probe_sha256": "48eaa372ca4fa83559d56f5d5c41ef369ff3d0770e3146b08a949cbcd871627c",
+            "protected_sha256": "4aa71aa4f6288b120adf88dee4d01146ada959e63ce2f28171e0948f3eab9c72",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4693c226c61dcbc586e9e1ac9fac0cc9c755c30a84fcd588cc79a0cc88f26934",
+            "observed_sha256": "edd324eaf4c87be857cb7e6756d36f9cc6c3fa6661bd4fb64dc7be633757f2c6",
+            "ram_sha256": "4ceca966c0b132ba47da03dad3d7c28f6ec50078a95b79be793f9b12ad73305a"
+          },
+          "rejected": {
+            "probe_sha256": "82f4ac62ede3751919c7c06ba701a25738bc017b7129085562f975b135416d66",
+            "protected_sha256": "4a11bddd9f939bd57a30a926446a6f65c6f2ce96a7ae2bdfe8fabfdfa14330c7",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7b20319d07108d9764ebb7b3db709c4f9ab8e4838975257e9eb5aac72ff3727f",
+            "observed_sha256": "b65bf45f98c7abd2e46fc7513e8888de3ca744f9018463e297e30ed1b463ea39",
+            "ram_sha256": "f2b394221aa28d26d924133c2ef48d382c1caeca378e8f7d65d5693abc3484b0"
+          }
+        },
+        "001": {
+          "final_a": {
+            "rom": "4b09568d1f38cbaad7b5ac361b51da267aa54de2a05c76f32828dadac4544abc",
+            "ram": "cca054620cdb56454e77a95aca5eb88d818fcfa8bf6583699947cf9b7161cd98"
+          },
+          "control": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "bb2528a613eb0651b97fa64e4aae1ed26dd0e8f1a05dcb238e0a4c372ede908c",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "4f937f798aacd0e5f0fe0d92dc817c88cfd313869b16f45b9e6c5441b31e05f2"
+          },
+          "missing": {
+            "probe_sha256": "90a572eb77f7c63bb20802f8d2134ebb603dfd0198820fe8644c7a305739717c",
+            "protected_sha256": "bc795b800c9d5ea1bb6e5542d4d15a0b504f81e85b097c40153c90dee53ebdd3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "098838d4e6f60f992e6baab1292914adca7e353a0e5a805ad3888ec34b490883",
+            "ram_sha256": "b88e4cd7e45f429518abca84aed6bcd033f90607cf6ebeac83c9561a758bdf2c"
+          },
+          "rejected": {
+            "probe_sha256": "c09224a51691192443ca0608499dff35510133ca8ce9628988e004d8acf66cad",
+            "protected_sha256": "dc31d5b14ae72cc8dc63a0556c1acfeb5378088faf7a545e79969ec7bf802bfb",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "6254a3368243393ea9dbd854091ef5bbf1aa6281c551fdb30cd635f5ad1b7622",
+            "ram_sha256": "d56fad306da52352e21455f67d3ad238a5baa6976aabfe56913bc22f2c504767"
+          }
+        },
+        "200": {
+          "final_a": {
+            "rom": "a7c58a7beaf52a6b90cfd8284a0b27811abf2c3f3f8943946c9a8ccaf26aeb7c",
+            "ram": "7006b06f1ebdc6cbb940e98a1155544f0a6cf43cac93aaecbc99d34104517dba"
+          },
+          "control": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "97d8c86c79b5187aa3c2c454d64fb534ee01e5534965a1eb3ac9373ddb56f7d3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "89dd3b1b5d039f2de016de9d8ebdb385a9c10b0ea040f740391d924906659134"
+          },
+          "missing": {
+            "probe_sha256": "374460abda5d2bd0e7cacb9f5e237a481ce87e1f29654e46cb0e756a02cc89e3",
+            "protected_sha256": "cc106e3146511708dbf372b04422f9b818620cb33f49d150e6ea79f742871d46",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "34edea8005d45d4176ca9f413f1ce7da76c646fe4927061c23e916c4c12e9a9d",
+            "observed_sha256": "1e36c83b40f6c1c351fc93e7852d665eb763aa1acd7161122c3b03bd58717d1d",
+            "ram_sha256": "0e89fbce167bfda548e3b8c2acc537de64280218e02f9fb88cad5078e8db4e20"
+          },
+          "rejected": {
+            "probe_sha256": "31533c17c799bc95d203b060a3387a7d4026479345bb6ac7138b33ae8558c970",
+            "protected_sha256": "85ed5b767641297d12536a5f9d7439c6ac96e2f16cbdbdcfecde576234a1800b",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "c9065faebcd873b779c57d5e99551a6c3355b249147e9a9f68fc1a8efda3be74",
+            "observed_sha256": "d3447d4581120e3fb40d9567949cad1d3f2c59b0eb4eea574b3eb319c14a6e37",
+            "ram_sha256": "047cd9d2d10323cf2ef734edb82a201ea09e4aafe4e13ab3b32f4f89ba485229"
+          }
+        },
+        "201": {
+          "final_a": {
+            "rom": "200cb1d68a736a7c647f0a954a97966dab89d0070ab4b48c715aac6132d654b7",
+            "ram": "53345460b326a5dd7b832d1991c9e8800b4fe07d13ca2171acd8073c0e328d31"
+          },
+          "control": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "235498926d64a870d7a60dc982bd8562d2b147c290dbd8fee29073a60ba7d7a3",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "63c4ca25f2efc52cc9400cc70e559c594585e3ce57a11beb9eef8bd0bb9c1111"
+          },
+          "missing": {
+            "probe_sha256": "733c7d57873d3d34bbc73fb7f026f9891f18a435d09fbc413bbeee69e75f5141",
+            "protected_sha256": "f657ef95404d5448ab2ce63f81596d2e2b3e6bae7bc65d1c6a481f71fbefa650",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "d5691e2eb0e6ed5fc3121124926c06b0d0d1f9cb25019b6db773910baf0c2296",
+            "observed_sha256": "acbc50d1f29bc4e01fe7e53ce92f38e88a4b4e1ddeb1e04db63fd9653dd3ac6d",
+            "ram_sha256": "b24bd8ba58517d2fcdc1e07d47b68c2b0852a2e557487a8fdf93f2a5bed148d4"
+          },
+          "rejected": {
+            "probe_sha256": "0e7b48c962197927be70840ed5139f72acdaa8d98715b3bb6b978244d0eaa868",
+            "protected_sha256": "7980c274f419a99608c4f292becb00a12af22d2715d567ce6419595e6ad52d35",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "7878b2421fac727dcec4981226074121569e961cdbd560019444153f5512e4ea",
+            "observed_sha256": "a4b814250306a53ea97b6a2c5104981aa187e40c399d2b3711e646f5203dedf0",
+            "ram_sha256": "f6ce425438d8ee3e5478be7bb967d536a4d828ea7b34c2a35f5520ba27057231"
+          }
+        },
+        "313": {
+          "final_a": {
+            "rom": "0527ffd5e55406fd26ea8e7297804047e7cd0da54b85ebff45e097b2255920e8",
+            "ram": "4e512a8770f9294845b52a4cde02e766cf87f6a0dd5708681c5322862db85d4b"
+          },
+          "control": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "460e90157e166318f83d1aa7acc68772704728150e68e53a60c3b145cb266f3a",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 14
+            },
+            "ram_sha256": "b458eb287ca987c3396a55a4b4a0d1b15e6e6dd12683c8f85488305d6aaf9842"
+          },
+          "missing": {
+            "probe_sha256": "11b721e0674b870cd69ffae5e399c6a55f9bb3523e234709dad02a539dbe8b3b",
+            "protected_sha256": "a983bf527383d0e66d72af022209b9812abd5809bc2cd1393dca73b7f6941c38",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "4d23f9ca7b4962f127a171b2af2ef6883194848ebf07d40e2e4ef985903f51c7",
+            "observed_sha256": "d72497096acb5b72092c2006d2d7aa96089114bdba2af0d7921f5b45e0954550",
+            "ram_sha256": "e0d1d80606c74196cd2033322e7f1d6b1ef62b9c77ec070593d2fc05c73db9e6"
+          },
+          "rejected": {
+            "probe_sha256": "227598d5ddf0667aa94bc382504f90c5bb9607c3b06fa4a4473b0b66a1cac14d",
+            "protected_sha256": "cc10a2af82f523910147a611d14b5244076e12c9a63a4e67851fad86c5f507ed",
+            "stack_free": {
+              "loader": 44,
+              "system": 12,
+              "bdos": 12
+            },
+            "trace_sha256": "838998dcab9016d4ca2dbd4b813022e330b1b8604013a316ca6fea586b91510c",
+            "observed_sha256": "3d1757ff054cfc371cb5dd50617534751e0e7b5f23859e5da31bb366c55df574",
+            "ram_sha256": "85007091be28b97a01a878e1dc17de113eb080837d9096f08eabce990efeba21"
+          }
+        }
+      }
+    }
+  }
+}

@@ -389,6 +389,14 @@ resolved both in the private export. All 32 installer decisions and
 raised successful XSUB installations from four to 16 of 32 with all
 64 COM limits preserved. A [failed first RSX load](CPMSIM-ROM-RETURNING-1.x.md#failed-first-load)
 temporarily exposed a higher BDOS address in the 12 moved settings.
+The [return-path experiment](CPMSIM-ROM-RETURNING-1.x.md#returning-from-a-failed-first-load)
+preserved the operand and jump bytes after missing and rejected
+first loads across all 32 settings. The 16 settings that accept DRI
+XSUB also preserved the active hook. The
+[second-load checks](CPMSIM-ROM-RETURNING-1.x.md#failed-second-rsx-loads)
+confirmed that an existing TEST provider remained callable before and
+after warm boot in 252 failure cases and 32 additional cases with
+XSUB active. Intact HELLO joined TEST in all 42 positive controls.
 The D501h totals remain unchanged.
 
 ## Reproduction

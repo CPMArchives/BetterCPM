@@ -15,7 +15,7 @@ GAP = 64
 TEST = 1536
 
 
-def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base):
+def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base, *, restore):
     configured = work / "configured.dsk"
 
     def install(g, disks):
@@ -78,9 +78,10 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
     owners = [normal]*4 + [test]*6 + [xsub]*5 + [test]*4 + [normal]*4
     vectors = {normal: f"F1A7 {gate:04X}", test: f"F1A7 {loaded:04X}", xsub: f"{page+47:04X} {page+6:04X}"}
     entries = [vectors[key] for key in owners]
-    # The failed first load still uses the private tail until warm boot.
     warms = entries[1:]
-    warms[1] = f"F1A7 {gate+GAP:04X}"
+    if not restore:
+        # Reproduce the original temporary switch to the private tail.
+        warms[1] = f"F1A7 {gate+GAP:04X}"
     # DRI releases WBOOT before the worker restores BDOS.
     release = len(owners) - owners[::-1].index(xsub) - 1
     warms[release] = f"F1A7 {page+6:04X}"
@@ -94,7 +95,7 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
                 transcript_sha256=report["transcript_sha256"], stack_free=report["stack_free"])
 
 
-def compare_profile(image, simulator, observed, files, root, previous, profile):
+def compare_profile(image, simulator, observed, files, root, previous, profile, *, restore=False):
     ids, lengths, old, maximum = profile
     if old & 255 != 0x46:
         return recovery.compare_profile(image, simulator, observed, files, root, previous, profile)
@@ -115,7 +116,8 @@ def compare_profile(image, simulator, observed, files, root, previous, profile):
         record[name] = result
     base = dict(retry.inputs(image, simulator), simulator_sha256=sha(observed))
     record.update(matrix.installation(image, observed, dest / "dri", ids, gate, files, base))
-    record["transitions"] = transitions(image, simulator, observed, dest / "mixed", ids, lengths, gate, maximum, files, base)
+    record["transitions"] = transitions(image, simulator, observed, dest / "mixed", ids, lengths,
+                                        gate, maximum, files, base, restore=restore)
     print(label, record["outcome"], "RSX transitions PASS", flush=True)
     return label, record
 
@@ -124,5 +126,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prototype", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--restore", action="store_true")
     args = parser.parse_args()
-    recovery.main(args.prototype.resolve(), args.output.resolve(), alignment=compare_profile)
+    recovery.main(args.prototype.resolve(), args.output.resolve(), alignment=compare_profile, restore=args.restore)

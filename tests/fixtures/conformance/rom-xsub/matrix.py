@@ -133,7 +133,7 @@ def installation(image, observed, work, ids, gateway, files, base):
                 trace_sha256=sha(trace), transcript_sha256=report["transcript_sha256"])
 
 
-def check_trace(rows, gateway):
+def check_trace(rows, gateway, *, extra_active=0):
     low = gateway & 255
     accepted = low == 6
     tests = [f"test {pc} {low:02X} {gateway:04X}" for pc in ("015B", "015D")]
@@ -156,9 +156,9 @@ def check_trace(rows, gateway):
     if accepted:
         page = gateway - 0xa06
         hooked = f"{page+47:04X} {page+6:04X}"
-        owners += [f"owner {page:04X} 01 {page+6:04X} {page+47:04X} {gateway:04X}"] * 3
-        entries += [hooked] * 3
-        warms += [hooked] * 3 + [f"F1A7 {page+6:04X}"]
+        owners += [f"owner {page:04X} 01 {page+6:04X} {page+47:04X} {gateway:04X}"] * (3 + extra_active)
+        entries += [hooked] * (3 + extra_active)
+        warms += [hooked] * (3 + extra_active) + [f"F1A7 {page+6:04X}"]
     else:
         owners.append(normal)
         entries.append(native)

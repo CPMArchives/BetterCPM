@@ -17,7 +17,8 @@ BASE = "c06869c3ce4f055e4f984d59c43d571f411d56e4"
 LARGE = "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)"
 
 
-def experiment(output, simulator, suite, *, recovery=False, alignment=False):
+def experiment(output, simulator, suite, *, recovery=False, alignment=False, restore=False):
+    alignment = alignment or restore
     output.mkdir(parents=True)
     source = output / "source"
     source.mkdir()
@@ -73,6 +74,8 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
         apply("recovery")
     if alignment:
         apply("alignment")
+    if restore:
+        apply("restore")
     run("command", "tools/build_ccp.py")
     run("search", "tools/build_search.py")
     run("ted", "tools/build_ted.py")
@@ -83,7 +86,11 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
     image("full692", ["--format", LARGE])
     run("lifecycle", FIXTURES / "qualify.py", output, simulator, suite, BASE)
     if alignment:
-        run("alignment", FIXTURES / "alignment.py", "--prototype", output, "--output", output / "checks")
+        run("alignment", FIXTURES / "alignment.py", "--prototype", output, "--output", output / "checks",
+            *(["--restore"] if restore else []))
+        if restore:
+            run("retry", FIXTURES / "load_retry.py", "--restore", "--prototype", output,
+                "--output", output / "load-retry")
     elif recovery:
         run("recovery", FIXTURES / "recovery.py", "--prototype", output, "--output", output / "checks")
 
@@ -93,10 +100,12 @@ if __name__ == "__main__":
     for name in ("output", "simulator", "suite"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--restore", action="store_true",
+                      help="require failed first RSX loads to preserve the aligned gateway")
     mode.add_argument("--alignment", action="store_true",
                       help="include recovery and test the 64-byte alignment gap in xx46h layouts")
     mode.add_argument("--recovery", action="store_true",
                         help="derive the native gateway on warm boot and test mixed RSX ownership")
     args = parser.parse_args()
     experiment(args.output.resolve(), args.simulator.resolve(), args.suite.resolve(), recovery=args.recovery,
-               alignment=args.alignment)
+               alignment=args.alignment, restore=args.restore)
