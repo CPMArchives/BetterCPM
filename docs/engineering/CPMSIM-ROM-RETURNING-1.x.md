@@ -2116,13 +2116,89 @@ python3 -B tools/prototype_cpmsim_xsub.py --restore \
 The three records are `$OUT/rom-xsub.json`,
 `$OUT/checks/alignment.json` and `$OUT/load-retry/load-retry.json`.
 
+## Failed second RSX loads
+
+With TEST already loaded, both a missing module and a rejected HELLO
+left the TEST service callable **before the next warm boot**. This
+exercises restoration of the disk-free resolver on an existing chain.
+The checks used the unchanged private `--restore` export.
+
+The [caller](../../tests/fixtures/conformance/rom-xsub/chain.mac)
+looks up TEST through Function 182 and calls its service for 5253h.
+It requests a second load through Function 177 and requires FFh. It
+checks the generation, public jump, native head, allocation boundary
+and private ceiling before looking up TEST afresh and calling it
+again. Only then does it print a success marker and return. These
+checks use the addresses and TEST entry offsets of this export.
+
+The rejection fixture changes one payload byte of HELLO.RSX on a
+disposable B0 disk. It requests HELLO there explicitly and checks
+the changed byte in transaction scratch. Reusing the name TEST would
+allow a duplicate load to succeed without opening the file.
+
+### Chain results
+
+The [failure matrix](../../tests/fixtures/conformance/rom-xsub/chain.py)
+ran each failure on fresh protected, traced protected and paired RAM
+boots. After warm boot, SVCTEST again returned 5253h, STAT MEM matched
+the entire pre-failure map and RSX LIST showed only TEST. Unloading
+TEST removed the service and restored the bare map. On each boot type
+the final A disk matched the corresponding clean load and unload.
+
+| Disk set | PDS settings | Missing | Rejected | Intact HELLO |
+| --- | ---: | ---: | ---: | ---: |
+| Focused 332 KiB | 32 | 96/96 | 96/96 | 32/32 |
+| Focused 692 KiB | 5 | 15/15 | 15/15 | 5/5 |
+| Development 692 KiB | 5 | 15/15 | 15/15 | 5/5 |
+
+The [failure record](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain.json)
+includes separate control and failure hashes. The 692 KiB samples
+were 000, 001, 200, 201 and 313, covering all four original gateway
+endings, the default and both PDS extremes.
+
+The [positive control](../../tests/fixtures/conformance/rom-xsub/chain_control.py)
+sent the same B0 request with intact HELLO on traced protected boots.
+[All 42 appends](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-control.json)
+succeeded. TEST and HELLO both returned 5253h through their respective
+service interfaces. Their combined allocation was 2,816 bytes. Removing
+HELLO left TEST callable in 1,536 bytes. Removing TEST restored the
+bare gateway. For example, profile 001 went from D506h to CF06h to
+CA06h and back through CF06h to D506h.
+
+The [mixed check](../../tests/fixtures/conformance/rom-xsub/chain_xsub.py)
+repeated both failures with TEST and original DRI XSUB active on the
+focused 332 KiB traced image. [All 32 checks](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-active.json)
+passed across the 16 settings that accept XSUB. The public hook and
+saved native gateway survived. The caller and the following SVCTEST
+both reached TEST. MANUAL released XSUB, leaving TEST callable until
+unload. The disk check allowed only the retired submit queue and TEST
+cache in previously free space.
+
+### Repeat the chain checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and fresh result directories. The runners check the image identities
+against the recorded export. They use its tools and simulator binaries.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+for check in chain chain_control chain_xsub
+do
+  PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/$check.py" \
+    --prototype "$OUT" --output "$OUT/$check" || break
+done
+```
+
+The records are `chain/chain.json`, `chain_control/chain-control.json`
+and `chain_xsub/chain-xsub.json` under `$OUT`.
+
 ## Next evidence
 
-Check failure with an existing chain in the private export. Keep TEST
-loaded while requesting a missing or rejected second module. Check
-the caller's gateway, the TEST service and native allocation before
-and after warm reconstruction, then unload TEST. This exercises the
-resolver restoration path that an empty first load bypasses.
+Reverse the removal order in the private two-provider control.
+Remove TEST while HELLO remains. Verify that TEST lookup reports
+absence, HELLO still handles Function 198, and the gateway and map
+reflect HELLO alone after warm reconstruction. Then unload HELLO
+and verify the original bare boundary and cache cleanup.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
