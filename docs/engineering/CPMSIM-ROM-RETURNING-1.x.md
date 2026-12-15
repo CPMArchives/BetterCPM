@@ -33,8 +33,10 @@ brought those totals to 340 and 342. The
 [ERA, TYPE and recovery checks](#era-type-and-resident-error-recovery)
 brought those totals to 343 and 345. The
 [restart checks](#ccp-overlay-and-cold-boot)
-brought cumulative coverage per disk set to **345 of 430** with the
-default A0 fallback and **347 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 345 and 347. The
+[device checks](#raw-disk-and-character-devices)
+brought cumulative coverage per disk set to **349 of 430** with the
+default A0 fallback and **351 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1472,9 +1474,93 @@ python3 -B tools/run_validation_rom_restart.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## Raw disk and character devices
+
+The [device runner](../../tools/run_validation_rom_devices.py) at
+`748ccbc0` reproduced both restart ledgers and added controlled passes
+for four ENTRYTST cases. The [record](evidence/2026-12-15-cpmsim-rom/rom-devices.json)
+leaves 81 required cases open by default and 79 in the combined ledger.
+The new checks used the default PATH. Previous passes retain their
+original build identities and settings.
+
+The focused 332 and 692 KiB sets and the development 692 KiB set each
+ran ten sessions. The raw disk, TTY and STAT checks ran on stock protected
+ROM, observed protected ROM and conventional RAM. Each set also ran the
+isolated auxiliary test on observed protected ROM. All 30 sessions passed.
+Every private disk matched its initial hash after the session.
+
+### Raw disk access (0600)
+
+The [RAWIO probe](../../tests/fixtures/conformance/rom-raw-disk.mac)
+opened C0 ONE.DAT with its read-only attribute set. The host located the
+first data block independently from the disk geometry. Direct BIOS READ
+returned the same 128 bytes as BDOS Function 20. Direct WRITE complemented
+the record despite the file attribute. BDOS read back all 128 changed bytes.
+A second direct WRITE restored the original record, which BDOS verified.
+
+The host then substituted an empty file for the private C image. The
+[controller trace](../../tools/cpmsim_retry_controller.h) recorded eleven
+attempts with status 05h on each path at the same offset. No error injection
+was enabled. Direct READ returned 05h to the caller without a diagnostic.
+BDOS Function 20 encountered the same BIOS result, printed `Bad Sector`
+and waited. The host restored C before sending Ctrl-C. The CCP returned
+to B0 and a fresh invocation reopened and verified ONE.DAT.
+
+### Character services (0606 and 0607)
+
+The [PORTS probe](../../tests/fixtures/conformance/rom-devices.mac)
+called each BIOS vector directly and then exercised the corresponding
+BDOS function. The [observer](../../tools/cpmsim_devices_trace.h) checked
+the order of calls, IOBYTE, port numbers and data bytes. The terminal
+transcript and output files were checked separately.
+
+| Service | Direct BIOS | BDOS | Destination with IOBYTE 95h |
+| --- | --- | --- | --- |
+| READER | Read R | Function 3 read r | Auxiliary input on port 5 |
+| CONIN | Read C without echo | Function 1 echoed c | Console on port 1 |
+| CONOUT | Literal tab | Function 2 expanded a tab after A to seven spaces | Console on port 1 |
+| PUNCH | Sent P | Function 4 sent p | Auxiliary output on port 5 |
+| LIST | Sent L | Function 5 sent l | Printer on port 3 |
+
+With IOBYTE 81h the TTY handled READER and PUNCH through port 1. For 95h
+the [private simulator builder](../../tools/run_validation_rom_transfers.py)
+redirected both auxiliary FIFO names and rebuilt the matching cpmrecv
+from pinned source. The port handlers stayed unchanged. The private
+receiver captured exactly `Pp`, the printer captured `Ll` and neither
+pair appeared on the console. No test data used the shared auxiliary
+pipes. This establishes delivery to the local simulator receiver only.
+
+### STAT assignments (0612)
+
+The [IOCHECK probe](../../tests/fixtures/conformance/rom-iobyte.mac)
+compared page-zero byte 0003h with BDOS Function 7 before and after each
+STAT command. STAT DEV: displayed all four mappings correctly. Assigning
+CON, RDR and PUN to TTY and LST to CRT in turn produced
+`95 → 94 → 90 → 80 → 40` in hexadecimal. STAT rejected BOGUS for each
+device with `Invalid Assignment`. All four attempts left 40h and the
+displayed assignments intact. Restoring the fields in reverse order
+produced `80 → 90 → 94 → 95`.
+
+### Repeat the device checks
+
+Use the [recovery check inputs](#repeat-the-recovery-checks) with the
+pinned simulator sources including cpmrecv.c. No CCP listing is needed.
+Choose a fresh output directory. Run RAWIO only on the disposable media
+created by the runner.
+
+```sh
+python3 -B tools/run_validation_rom_devices.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
 ## Next evidence
 
-For 0600, compare direct BIOS disk access on disposable media with BDOS
-file operations and error handling. For 0606 and 0607, compare BIOS and
-BDOS character handling and exercise the console, reader, punch and list
-paths independently. Keep the entry RET cases (0027, 0503 and 0509) open.
+For 0620 and 0621, check the pinned ledger's requirements for standard
+DRI SUBMIT and XSUB against protected cpmsim. Establish utility identity
+first. The [existing z80pack qualification](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
+covers BetterCP/M's BATCHIO path. Check command order across warm
+restarts, removal of the exhausted submission file, Function 10 input
+and return to console acquisition. Keep 0027, 0503 and 0509 open.
