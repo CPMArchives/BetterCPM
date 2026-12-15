@@ -1,0 +1,184 @@
+; Exercise all 163 ways a 36-byte FCB can intersect a 128-byte DMA.
+; On reads the last operation sets CR from the (possibly overwritten)
+; random record field. Compare the whole arena against that memory model.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD DE,BUFFER
+        LD C,26
+        CALL 5
+        IF EDGE EQ 1
+; At F880h the DMA ends exactly at F900h. A failed change must retain it.
+        LD DE,BUFFER+1
+        LD C,26
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        LD HL,0F8DCH
+        LD (PTR),HL
+        CALL OPEN
+        LD C,33
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        LD HL,BUFFER
+        LD B,128
+        XOR A
+CHECK:  CP 124
+        JR NZ,NORMAL
+        INC A                       ; CR is set from R0 (125)
+        CP (HL)
+        JP NZ,FAIL
+        DEC A
+        JR NEXT
+NORMAL: CP (HL)
+        JP NZ,FAIL
+NEXT:   INC HL
+        INC A
+        DJNZ CHECK
+        LD HL,0F8DDH
+        LD (PTR),HL
+        LD HL,BUFFER
+        LD DE,MODEL
+        LD BC,128
+        LDIR
+        LD C,33
+        CALL REJECT
+        LD C,34
+        CALL REJECT
+        LD C,35
+        CALL REJECT
+        LD C,36
+        CALL REJECT
+        LD C,40
+        CALL REJECT
+        ELSE
+; Set Random Record ignores the drive. Include the high S2 contribution.
+        LD HL,MODEL
+        LD (PTR),HL
+        LD (HL),0FFH
+        LD A,4
+        LD (MODEL+12),A
+        LD A,081H
+        LD (MODEL+14),A
+        LD A,10
+        LD (MODEL+32),A
+        LD C,36
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        LD HL,(MODEL+33)
+        LD DE,0120AH
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(MODEL+35)
+        OR A
+        JP NZ,FAIL
+        LD HL,BUFFER-35
+LOOP:   LD (PTR),HL
+        LD HL,BUFFER-36
+        LD B,200
+PAINT:  LD (HL),0CCH
+        INC HL
+        DJNZ PAINT
+        CALL OPEN
+        LD HL,BUFFER-36
+        LD DE,MODEL
+        LD BC,200
+        LDIR
+        LD HL,MODEL+36
+        XOR A
+RECORD: LD (HL),A
+        INC HL
+        INC A
+        CP 128
+        JR NZ,RECORD
+        LD HL,(PTR)
+        LD DE,BUFFER-36
+        OR A
+        SBC HL,DE
+        LD DE,MODEL+33
+        ADD HL,DE
+        LD A,(HL)
+        AND 127
+        DEC HL
+        LD (HL),A
+        LD C,33
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        LD HL,BUFFER-36
+        LD DE,MODEL
+        LD B,200
+        CALL SAME
+        LD HL,(PTR)
+        INC HL
+        LD A,L
+        CP 080H
+        JR NZ,LOOP
+; Overwrite only the private test fixture. Both writes start with the
+; FCB embedded in the DMA. Host comparison includes both disk records.
+        LD HL,BUFFER
+        LD (PTR),HL
+        CALL OPEN
+        LD C,34
+        CALL FILE
+        OR A
+        JR NZ,FAIL
+        LD A,1
+        LD (BUFFER+33),A
+        LD C,40
+        CALL FILE
+        OR A
+        JR NZ,FAIL
+        LD C,16
+        CALL FILE
+        CP 4
+        JR NC,FAIL
+        ENDIF
+        LD DE,PASS
+        JR REPORT
+FAIL:   LD DE,ERROR
+REPORT: LD C,9
+        CALL 5
+        JP 0
+OPEN:   LD HL,NAME
+        LD DE,(PTR)
+        LD BC,36
+        LDIR
+        LD C,15
+        CALL FILE
+        CP 4
+        JR NC,FAIL
+        RET
+FILE:   LD DE,(PTR)
+        CALL 5
+        CP L
+        JR NZ,FAIL
+        PUSH AF
+        LD A,B
+        OR H
+        JR NZ,FAIL
+        POP AF
+        RET
+REJECT: CALL FILE
+        CP 0FFH
+        JR NZ,FAIL
+        LD HL,BUFFER
+        LD DE,MODEL
+        LD B,128
+SAME:   LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ SAME
+        RET
+PASS:   DB 'Spans passed',13,10,'$'
+ERROR:  DB 'Spans failed',13,10,'$'
+NAME:   DB 2,'TEST    DAT'
+        DS 24,0
+PTR:    DW 0
+MODEL:  DS 200,0
+        END
