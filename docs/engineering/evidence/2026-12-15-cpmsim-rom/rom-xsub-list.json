@@ -1,0 +1,52 @@
+{
+  "scope": "Exploratory private cpmsim replay. No successful RSX LIST in six trials.",
+  "ownership_sha256": "14b2a0bece1e1517ccb583bd356cac357fbb36ffe776428445523d7c2f7c59a4",
+  "case": "stale",
+  "script_sha256": "2e4014bc1c2e3ff716c03b830dd2823470ec5d6d5c86ce51202e4f7657d4e662",
+  "insert_after_probe": "line {RSX LIST} A",
+  "media_unchanged": true,
+  "runs": [
+    {
+      "repetition": 1,
+      "binary": "monitor",
+      "exit_status": 1,
+      "observation": "No prompt after RSX LIST within the 15-second Expect window",
+      "transcript_sha256": "1bd3308f4eb7d6fa207f926d6b6047e76b411b59d2f28682e5beaae78c154963"
+    },
+    {
+      "repetition": 1,
+      "binary": "observer",
+      "exit_status": 1,
+      "observation": "INT disabled and HALT Op-Code reached at 0xceac",
+      "transcript_sha256": "cbf6e209e2f01a4ecae600ab94522f6b2ab268a76c92006b7d8e49ad257fdffc"
+    },
+    {
+      "repetition": 2,
+      "binary": "monitor",
+      "exit_status": 0,
+      "observation": "Missing list, both STAT MEM runs report 54144 bytes",
+      "transcript_sha256": "93a3325ce9b43144ffe2b8e37e60bbe97c632f6c0ad496e631808c7cd0b6aa03"
+    },
+    {
+      "repetition": 2,
+      "binary": "observer",
+      "exit_status": 1,
+      "observation": "INT disabled and HALT Op-Code reached at 0x1f7a",
+      "transcript_sha256": "5cf40bed8366f7382979c6744106aa8e9c0683aa979964498b754df01366bd56"
+    },
+    {
+      "repetition": 3,
+      "binary": "monitor",
+      "exit_status": 0,
+      "observation": "Missing list, both STAT MEM runs report 54144 bytes",
+      "transcript_sha256": "581211d4ace7a08289e12b8c756bf1f5e49e24d5fc4bdcdf118f7324d62cc879"
+    },
+    {
+      "repetition": 3,
+      "binary": "observer",
+      "exit_status": 1,
+      "observation": "ROM WRITE VIOLATION\nPC=D489\nADDRESS=F1A7\nDATA=01\nSOURCE=CPU",
+      "transcript_sha256": "a3213f8c9c1c29df71082b418b469c0de32e7c90a269309c4963a43e0b2f11eb"
+    }
+  ]
+}

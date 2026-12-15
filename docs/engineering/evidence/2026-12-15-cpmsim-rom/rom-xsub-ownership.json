@@ -1,0 +1,121 @@
+{
+  "runner_sha256": "1f3cc4453ece1ea841c87f84d87a8f4e8e711da310c54bc2a18407c548215ff5",
+  "matrix_sha256": "6d3ab40c0bc58387ae8478372c1aba43676ba978691e56d68f2482371e654348",
+  "system_disk_sha256": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+  "image_sha256": "ed1fb5c167f34ca7c0b3ce947a25e03196dea58690b032cf94b35c9dc4e788bc",
+  "simulator_sha256": "d651cac8dbe96e3cd1e0ec093e06a87ed6683a562fc5772fc6df72f25ac3c3ed",
+  "observed_sha256": "99b120ea042534f7d928110bb1b91a0d2a6d1946288b9d5f0ce19366654228a9",
+  "cases": {
+    "inactive": {
+      "command": "B:STALE",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "29729b2f55f30045113806c8ce350e718543377794dc1c63a45703745708d7fb",
+      "transcript_sha256": "8e621f602a51341b1d18b74dbdbaad6672bea957fd691be0fe896b8bddd52afb",
+      "initial": {
+        "drivea.dsk": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+        "driveb.dsk": "8d4dee49b044365bc9100c6b8e29dedf200971403b6fe542616f7f7486f4eacd",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "final": {
+        "drivea.dsk": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+        "driveb.dsk": "8d4dee49b044365bc9100c6b8e29dedf200971403b6fe542616f7f7486f4eacd",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "outcome": "No RSXs loaded, 54272 bytes",
+      "owners": [
+        "owner D506 00",
+        "owner D506 00",
+        "owner D506 00",
+        "owner D506 00"
+      ],
+      "trace_sha256": "590a64de08bb784ff20e218862bf261e702d98d591752ef1f5e4b3cd36379a9f",
+      "observed_transcript_sha256": "fddd4c9f2a8e76fd3ad8d9eb36f79aef3ab220bbdfb4fa8352a78fb482955668"
+    },
+    "stale": {
+      "command": "B:STALE",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "72290e4e9f3979420b53f86c54efe619c888a2e336edd172555a49b96947bc71",
+      "transcript_sha256": "b90a9458c517c3310d4aa4da9a02988e4cd207680828019dca1f47e041792195",
+      "initial": {
+        "drivea.dsk": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+        "driveb.dsk": "0b00d0d29610c9825cc183fc6f904e3883284c56c0b5125e306d9ecf39e18d7f",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "final": {
+        "drivea.dsk": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+        "driveb.dsk": "0b00d0d29610c9825cc183fc6f904e3883284c56c0b5125e306d9ecf39e18d7f",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "outcome": "Reported phantom 128-byte RSX, 54144 bytes",
+      "owners": [
+        "owner D506 00",
+        "owner D486 00",
+        "owner D486 00",
+        "owner D486 00"
+      ],
+      "trace_sha256": "ca67165d48797981533f728cba915f461bcb50aa656c5a187bc5cd3c2f034ca5",
+      "observed_transcript_sha256": "59d303eed28ef3c015428847301fe263ad20ba677d14682a81b5f46a44d4e889"
+    },
+    "mixed": {
+      "command": "B:LAST42",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+      "transcript_sha256": "575a8f74812d4f9da015e78d96da4f68ebbd45d740165b1baa0bb92768a867b6",
+      "initial": {
+        "drivea.dsk": "c9139c293187d660435b3cf71a783ecb72e530cb37f7d5dd3c83b6ff1635e299",
+        "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "final": {
+        "drivea.dsk": "fc0258463f5bf8de560d42f42f4ffb88e354fe39569a7e4114bb5e4c189088aa",
+        "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "outcome": "TEST service and XSUB work, active STAT MEM cannot identify BIOS",
+      "owners": [
+        "owner D506 00",
+        "owner CF06 00",
+        "owner CF06 00",
+        "owner CF06 00",
+        "owner CF06 00",
+        "owner C500 01 C506 C52F CF06",
+        "owner C500 01 C506 C52F CF06",
+        "owner C500 01 C506 C52F CF06",
+        "owner C500 01 C506 C52F CF06",
+        "owner C500 01 C506 C52F CF06",
+        "owner CF06 00",
+        "owner CF06 00",
+        "owner CF06 00",
+        "owner D506 00",
+        "owner D506 00",
+        "owner D506 00"
+      ],
+      "trace_sha256": "d540b01ab435b464704b35ca5f7cd38171ed1fbfe0aa8a1e852d8373f443dc22",
+      "observed_transcript_sha256": "9d9f9580909f8e183fb6382599e7e5d7683e036ddace80ad34f5d88c5d03af7d"
+    }
+  }
+}
