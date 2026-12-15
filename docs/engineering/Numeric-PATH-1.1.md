@@ -93,7 +93,12 @@ shutdown and passes the lookup user to the sequential reader. The gateway
 restores the original user before entry or error return. The WBOOT abort
 handler uses the existing saved user and armed flag for nonlocal I/O aborts.
 GO/JUMP and ordinary transients use the same page-zero tail and default-FCB
-builder. The original case of the tail, including leading spaces, is retained.
+builder. The current Standard CCP preserves separator spaces and folds
+ASCII letters to uppercase in the transient tail. The raw editor copy
+retains the original spelling. With an explicit drive, the program sees
+that drive during execution. Warm boot restores the saved drive and user.
+These [compatibility corrections](IMSAI-6-Compatibility-Fixes.txt)
+apply to the shared CCP.
 
 ## Ownership and memory
 
