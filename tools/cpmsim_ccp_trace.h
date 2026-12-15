@@ -31,16 +31,23 @@ static void observe_ccp(void)
         fprintf(log, "key %02X\n", A);
         break;
     case CCP_EDFIN:
-    case CCP_DISPATCH: {
+    case CCP_DISPATCH:
+    case V_COMMAND: {
         const unsigned count = getmem(base + CCP_COUNT);
         if (count > 127) { fprintf(stderr, "Invalid command length\n"); exit(87); }
-        fprintf(log, "%s %u", offset == CCP_EDFIN ? "finish" : "dispatch", count);
+        const char *stage = offset == CCP_EDFIN ? "finish" :
+                            offset == CCP_DISPATCH ? "dispatch" : "verb";
+        fprintf(log, "%s %u", stage, count);
         for (unsigned i = 0; i < count; ++i)
             fprintf(log, " %02X", getmem(base + CCP_DATA + i));
         fputc('\n', log);
         break;
     }
-    case V_COMMAND:    fputs("verb\n", log); break;
+    case CCP_SAVE:     fputs("save\n", log); break;
+    case CPX_RETURN:
+        if (F & C_FLAG)
+            fputs("handled\n", log);
+        break;
     case CCP_NAVIGATE: fputs("navigate\n", log); break;
     case CCP_CORE:     fputs("core\n", log); break;
     case CPX_DISPATCH: fputs("cpx\n", log); break;
