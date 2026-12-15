@@ -1,0 +1,43 @@
+; Two ordinary Function 10 requests, then explicit Function 0.
+        ASEG
+        ORG 0100H
+        LD DE,FIRST
+        CALL ASK
+        LD DE,SECOND
+        CALL ASK
+        LD DE,RESULT
+        CALL PRINT
+        LD C,0
+        JP 5
+ASK:    CALL PRINT
+        LD DE,LINE
+        LD C,10
+        CALL 5
+        LD DE,SHOW
+        CALL PRINT
+        LD HL,LINE+1
+        LD B,(HL)
+        INC HL
+LOOP:   LD A,B
+        OR A
+        JR Z,DONE
+        LD E,(HL)
+        INC HL
+        PUSH HL
+        PUSH BC
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        DJNZ LOOP
+DONE:   LD DE,EOL
+PRINT:  LD C,9
+        JP 5
+FIRST:  DB 'First? $'
+SECOND: DB 'Second? $'
+SHOW:   DB 13,10,'Read back [','$'
+EOL:    DB ']',13,10,'$'
+RESULT: DB 'Both lines returned.',13,10,'$'
+LINE:   DB 40
+        DS 41,0
+        END

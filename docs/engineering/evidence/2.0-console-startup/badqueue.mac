@@ -1,0 +1,47 @@
+; Make a two-record B0:$$$.SUB with an invalid next count, and EXIT
+; as an unread tail. Either dispatching or retaining it fails the test.
+        ASEG
+        ORG 0100H
+        LD A,(0080H)
+        OR A
+        JR Z,EMPTY
+        LD A,126
+EMPTY:  LD (BADREC),A
+        LD E,0
+        LD C,32
+        CALL 5
+        LD C,22
+        CALL FILE
+        JR Z,FAIL
+        LD DE,TAIL
+        CALL WRITE
+        LD DE,BADREC
+        CALL WRITE
+        LD C,16
+        CALL FILE
+        JR Z,FAIL
+        LD DE,READY
+        JR SAY
+WRITE:  LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,21
+        CALL 5
+        OR A
+        RET Z
+FAIL:   LD DE,ERROR
+SAY:    LD C,9
+        CALL 5
+        JP 0
+FILE:   LD DE,FCB
+        CALL 5
+        INC A
+        RET
+READY:  DB 'Queue seeded',13,10,'$'
+ERROR:  DB 'Cannot seed queue',13,10,'$'
+FCB:    DB 2,'$$$     SUB'
+        DS 24,0
+TAIL:   DB 7,'B0:EXIT'
+        DS 120,0
+BADREC: DS 128,0
+        END

@@ -1,0 +1,555 @@
+{
+  "scope": "Banked built-in batch input, polling boots plus SP replays",
+  "sources": {
+    "tools/check_banked_console_xsub.py": "d5f9ae120e7a301edcdcd32cf042458152e0fc7a7cf6a69ae7ef0e5884151f81",
+    "docs/engineering/evidence/2.0-console-startup/results.json": "09e94a533ffe71176697ca36fd1e72f22d393b8fe1ec874da8d3b6c8292bc5ba",
+    "src/rsx/batchio.mac": "0f697cd5e9f0a9bde75a3dc3fb511f98ac44a47616318aeab7c119d55cd67156",
+    "src/utilities/xsub.mac": "e0042a80007483c8f1b7c178db25aa1883da6b8d00401519853dcc8d6b5699ea",
+    "docs/engineering/evidence/2.0-console-xsub/input.mac": "4089b9a27823bee6b55731b62128c1adf80bbd78e0fb0a0d496a2b71a2015fcf",
+    "docs/engineering/evidence/2.0-console-xsub/ask.mac": "28e1153059238b142c903d194d438975f6114ec3f9cc55cd2a477fdc0a466788",
+    "docs/engineering/evidence/2.0-console-xsub/verify.mac": "fcf301df5da9b833c14ac98db1a25a2f154b71b51a646cf2b9e7bcec969d3d0b",
+    "docs/engineering/evidence/2.0-console-xsub/faults.mac": "a51091bb9fb71e21c797949fc98168ca3792ebb2752ef2b5c0acc0e22b0f5c36",
+    "docs/engineering/evidence/2.0-console-sets/launcher.py": "2ca8c66252810f971f9635d6a2f5d14b76019da37e04316236161783b9af3266"
+  },
+  "observer": {
+    "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
+    "simio_sha256": "2fae53c251fc7d117a3c78c3571d3a294552fbcb68f0a0336c863865866e08b9",
+    "instrumented_cpu_sha256": "b5c50a651057b84c8e432209405a55251aa8c82f70af6d33800b78fc58a4ae10",
+    "binary_sha256": "9ad2bada838aea7683ac41163e214cb097982e7af0e1967767214a99f9e86699"
+  },
+  "xsub_sha256": "973d729e57cef314a6f5d5e0ce06232f8a11c7875d5672182675c439126713e1",
+  "abi1": {
+    "budget": {
+      "tpa": 63488,
+      "gateway": 1456,
+      "entry": 32,
+      "free_before_ndr": 304,
+      "unassigned": 48,
+      "packed_names": 256
+    },
+    "peak_bytes": {
+      "os": 12,
+      "cold": 2,
+      "exchange": 4,
+      "boot": 16,
+      "leaf": 24,
+      "bdos": 32,
+      "ccp": 20,
+      "entry": 24
+    },
+    "sizes": {
+      "first": 121,
+      "bridge": 42,
+      "bank0_gateway": 298,
+      "bank2_gateway": 90,
+      "resolver": 738,
+      "manager": 519,
+      "receiver": 351,
+      "verifier": 168,
+      "sha": 1149,
+      "leaf": 196,
+      "directories": 120,
+      "pool": 82,
+      "packet": 56,
+      "provider": 512,
+      "common": 1456,
+      "bios": 423,
+      "mapper": 916,
+      "files": 613,
+      "bdos": 3471,
+      "raw_reader": 67,
+      "kernel": 1048,
+      "launch": 456,
+      "ccp": 8640,
+      "ccp_padded": 8704,
+      "console": 585,
+      "input_buffer": 257,
+      "pds": 1588,
+      "calls": 21,
+      "ndr_abi": 1,
+      "transient_adapter": 207,
+      "local_adapter": 60,
+      "ndr_stage": 320,
+      "path_bridge": 164,
+      "batch_input": 510,
+      "memquery": 62
+    },
+    "stat": {
+      "sha256": "b69de77f072ff4b4638a6d3f477b9ee2899d1bc93f12b31470c7a263106d57b6",
+      "bytes": 9596,
+      "stale_sha256": "8e0b71a44d8ab5d32bc0c5de7884a9cf00e8cfc0d544043a2b71227038202acf",
+      "profile_ids": {
+        "8000": "0415ab3d8394026da3680a140b3db3b0",
+        "C000": "f693d9d99f4e377d794ae81304b0e132"
+      }
+    },
+    "boot_sha256": {
+      "8000": "820d803797574626ca5f69ceb9ec05b8d80a5d73b43abfe1af2b3d1914cf7850",
+      "C000": "6ae4ac892ffa9828b6d30c1f67785355ddb175a521a25c0104b4a8ef7c6b184a"
+    },
+    "fault_sha256": {
+      "8000": "881e181c134b4ca879c97f39db4b3a7080039c128550dce60e10e54351972465",
+      "C000": "59b6281f3e5a2d5aed239ccea86ddc42b0f8719f57b7abe14f681ecc31a24f4f"
+    },
+    "input_sha256": "866aa6c371054d1b744184fa8215db8a085d054e43a82224439abb9f678c8080",
+    "cases": {
+      "normal": {
+        "commands": [
+          "xsub b2:\r",
+          "submit ask\r",
+          "xsub\r",
+          "submit mix\r",
+          "typed\r",
+          "xsub\r",
+          "xsub\r",
+          "submit stop\r",
+          "stat mem\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "checkpoints": [
+          "7fb8621f0c473b99ddb34b054990df79d9b5c3dbb74210441ce8b2973c99090d",
+          "e63971268ea639e1fecbd692d2c242839b4c4c83b9dcf81b1757b347538007ee",
+          "e63971268ea639e1fecbd692d2c242839b4c4c83b9dcf81b1757b347538007ee",
+          "a08be37f59681e8801f564ceb59c58ebccea826a99d07e24d8c78eeaf0425702",
+          "a08be37f59681e8801f564ceb59c58ebccea826a99d07e24d8c78eeaf0425702",
+          "a08be37f59681e8801f564ceb59c58ebccea826a99d07e24d8c78eeaf0425702",
+          "8a22fbf6f565494b04fc8dac4615f561f61536ae70ab44f34a213d967381c35d",
+          "8a22fbf6f565494b04fc8dac4615f561f61536ae70ab44f34a213d967381c35d",
+          "8a22fbf6f565494b04fc8dac4615f561f61536ae70ab44f34a213d967381c35d",
+          "8a22fbf6f565494b04fc8dac4615f561f61536ae70ab44f34a213d967381c35d"
+        ],
+        "before_sha256": "6105e8cf2f31e8ad686d7872d7734f9131f59a28a9144a2ebc984ec50794f802",
+        "after_sha256": "8a22fbf6f565494b04fc8dac4615f561f61536ae70ab44f34a213d967381c35d",
+        "free_kib": 136,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "d13d36eefc9b5bf458c3a9d1c2ed6e8a4fdcb678ce4794f90d5d62da25a3be26",
+        "transcript_sha256": {
+          "8000": "25fcf33a3b5a119b619cb9bd268a65fca2f75444de5f3dec08738f396f8a14e8",
+          "C000": "1014077ab35dc15ab24ac4b22d255c7f22f76824d754b10530251aa103072d94"
+        }
+      },
+      "off": {
+        "commands": [
+          "submit manual\r",
+          "one\r",
+          "two\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "1e42bc9b49fc34c8b2af338c69d03800eed91bb35840b1deb8d10fef07f98f9d",
+        "checkpoints": [
+          "37b68a0152987e781b88b323170987f0d1020a389e779448e82442714081e55b",
+          "a34355fecbbd86ca1d26262c0658485079456a24d79e82f8a4521f65ca5c0424",
+          "a34355fecbbd86ca1d26262c0658485079456a24d79e82f8a4521f65ca5c0424",
+          "a34355fecbbd86ca1d26262c0658485079456a24d79e82f8a4521f65ca5c0424"
+        ],
+        "before_sha256": "83856a453c33c6b5936f4da45665b8b2bb125b4bca26b8042702983e9faa3134",
+        "after_sha256": "a34355fecbbd86ca1d26262c0658485079456a24d79e82f8a4521f65ca5c0424",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "13d891d185b503b017c00164ab8a22d61605ea01db224fcf0061b0d4357a7f74"
+      },
+      "bounds": {
+        "commands": [
+          "submit bounds\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "fde64250a7781dd260582ecf650c5dd5d13350206fca93822484e8ef4913b143",
+        "checkpoints": [
+          "7631fad30213b517d1aab32acae089072a303f84a77079bfc506ca94fde0a248",
+          "7631fad30213b517d1aab32acae089072a303f84a77079bfc506ca94fde0a248",
+          "7631fad30213b517d1aab32acae089072a303f84a77079bfc506ca94fde0a248"
+        ],
+        "before_sha256": "1bd7c4e0b5c73a61271da941e9afae88107069a0dbb703ae5be670f07bafabb4",
+        "after_sha256": "7631fad30213b517d1aab32acae089072a303f84a77079bfc506ca94fde0a248",
+        "free_kib": 132,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "12b56a274943d5b0e4601d364166fe1f54775b9439018570d088035c34e6eebd"
+      },
+      "keys": {
+        "commands": [
+          "submit keytest\r",
+          "K",
+          "Q",
+          "submit keytest\r",
+          "\u0003",
+          "submit mix\r",
+          "\u0003",
+          "xsub\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "576cb66c7fa49b61050326539a1c0f07b371e8922280584b33430201e0e97a9d",
+        "checkpoints": [
+          "cfbe897e10d0ef7107930cd32e852827dc7ba99da1fc3edb61cd435aa5aba969",
+          "98768e5eeb1a7709b5e8b555d6c798c35fd7067b49c78381d56e33fe604ae935",
+          "2f0f73ee8d102c31c8d1b628bc27ec693b138de30e035079ecb12041df5a0611",
+          "2f0f73ee8d102c31c8d1b628bc27ec693b138de30e035079ecb12041df5a0611",
+          "13e904e5d1f0d8b79418f41049c7ff0046a5b0f731ef7aaaeeca3f586ca43661",
+          "13e904e5d1f0d8b79418f41049c7ff0046a5b0f731ef7aaaeeca3f586ca43661",
+          "13e904e5d1f0d8b79418f41049c7ff0046a5b0f731ef7aaaeeca3f586ca43661"
+        ],
+        "before_sha256": "80acb188761d004c9df64190aa577417abf9f59f1ebfdd9d79496918bd4b04b3",
+        "after_sha256": "13e904e5d1f0d8b79418f41049c7ff0046a5b0f731ef7aaaeeca3f586ca43661",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "12b3684eb62419a4f2d6b08801dd628d85cc4b9367359055e637cd2da61b0a2b"
+      },
+      "faults": {
+        "commands": [
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "bb23d875291112baf428a06db2e48640587e5acd4c29764e630e4a797bde3abe",
+        "checkpoints": [
+          "d654055bfccd74d1813c54eef681bbe074a8e56d5c008ab3535e2be5b5727bf9",
+          "d654055bfccd74d1813c54eef681bbe074a8e56d5c008ab3535e2be5b5727bf9",
+          "d654055bfccd74d1813c54eef681bbe074a8e56d5c008ab3535e2be5b5727bf9",
+          "d654055bfccd74d1813c54eef681bbe074a8e56d5c008ab3535e2be5b5727bf9",
+          "f46a52df74a1fc269b875833308134800973b956c4f5ffdd9ae24195755192f6",
+          "f46a52df74a1fc269b875833308134800973b956c4f5ffdd9ae24195755192f6",
+          "f46a52df74a1fc269b875833308134800973b956c4f5ffdd9ae24195755192f6"
+        ],
+        "before_sha256": "56e97f7f65d9dd6a935107162789e8ffe41bf0c40ac93b1f8221464ffae97ef4",
+        "after_sha256": "f46a52df74a1fc269b875833308134800973b956c4f5ffdd9ae24195755192f6",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "d31e74f62360aa98960e20975fee8abc558a893d4bb348f7eef2fabd2eafa197"
+      }
+    }
+  },
+  "abi2": {
+    "budget": {
+      "tpa": 63488,
+      "gateway": 1456,
+      "entry": 32,
+      "free_before_ndr": 304,
+      "unassigned": 304,
+      "packed_names": 0
+    },
+    "peak_bytes": {
+      "os": 12,
+      "cold": 2,
+      "exchange": 4,
+      "boot": 16,
+      "leaf": 24,
+      "bdos": 32,
+      "ccp": 20,
+      "entry": 24
+    },
+    "sizes": {
+      "first": 121,
+      "bridge": 42,
+      "bank0_gateway": 298,
+      "bank2_gateway": 90,
+      "resolver": 738,
+      "manager": 519,
+      "receiver": 351,
+      "verifier": 168,
+      "sha": 1149,
+      "leaf": 129,
+      "directories": 120,
+      "pool": 82,
+      "packet": 56,
+      "provider": 512,
+      "common": 1456,
+      "bios": 423,
+      "mapper": 916,
+      "files": 613,
+      "bdos": 3471,
+      "raw_reader": 67,
+      "kernel": 1048,
+      "launch": 456,
+      "ccp": 8640,
+      "ccp_padded": 8704,
+      "console": 585,
+      "input_buffer": 257,
+      "pds": 1588,
+      "calls": 21,
+      "ndr_abi": 2,
+      "transient_adapter": 219,
+      "local_adapter": 70,
+      "ndr_stage": 320,
+      "path_bridge": 164,
+      "batch_input": 510,
+      "memquery": 62
+    },
+    "stat": {
+      "sha256": "204f3165b1d57d82862509e15e98f2b58a0acdf5b9116325379529b57c6b6f49",
+      "bytes": 9561,
+      "stale_sha256": "81bebb6a17a35a8cdb06dbaa57b7f0aae7dea357010b0c2dc16e4c7686193493",
+      "profile_ids": {
+        "8000": "46133e80b8e1c1c95a41b10d1e2e4670",
+        "C000": "e9289d3f684b79f93a4f76e63622201e"
+      }
+    },
+    "boot_sha256": {
+      "8000": "a338440de9c0fe7722e76ba1b1989ef39e2d4593fad4cec4260125417cb4a927",
+      "C000": "b6c31bf5f40232cb312ea74c3cbd266b48dd06c51c374be8cdb4c4165b872d49"
+    },
+    "fault_sha256": {
+      "8000": "58008ab5555808ac5fd71e932191497c712a823f05a61a6d8cddc21ebef67fe8",
+      "C000": "dce8951b7557a475e7c1150cd5fa21e56da7404e7b541b940e8308bcd0ca89ca"
+    },
+    "input_sha256": "866aa6c371054d1b744184fa8215db8a085d054e43a82224439abb9f678c8080",
+    "cases": {
+      "normal": {
+        "commands": [
+          "xsub b2:\r",
+          "submit ask\r",
+          "xsub\r",
+          "submit mix\r",
+          "typed\r",
+          "xsub\r",
+          "xsub\r",
+          "submit stop\r",
+          "stat mem\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "checkpoints": [
+          "3f7f01727aad469a1c35a9a2b8b19d203fcebfffdb7cc463ef91accb13a78288",
+          "2b3c6119800c3e32a85805d5aabeac5931ebd38abf577b28814dbc6c4597bf58",
+          "2b3c6119800c3e32a85805d5aabeac5931ebd38abf577b28814dbc6c4597bf58",
+          "d2f643a579bd70007fdff2b4f88fcae60811a0395c05e8b7b9ffe2e11d63328a",
+          "d2f643a579bd70007fdff2b4f88fcae60811a0395c05e8b7b9ffe2e11d63328a",
+          "d2f643a579bd70007fdff2b4f88fcae60811a0395c05e8b7b9ffe2e11d63328a",
+          "f1bd6f4a65e1504a4ebdf8caaa414b4eaec0a4f84e678600da2069ff8b0c7300",
+          "f1bd6f4a65e1504a4ebdf8caaa414b4eaec0a4f84e678600da2069ff8b0c7300",
+          "f1bd6f4a65e1504a4ebdf8caaa414b4eaec0a4f84e678600da2069ff8b0c7300",
+          "f1bd6f4a65e1504a4ebdf8caaa414b4eaec0a4f84e678600da2069ff8b0c7300"
+        ],
+        "before_sha256": "d6999160039f7603c23a0132af7b111c4a9f065a55b8cd03ebf7e2a4fe7ea617",
+        "after_sha256": "f1bd6f4a65e1504a4ebdf8caaa414b4eaec0a4f84e678600da2069ff8b0c7300",
+        "free_kib": 136,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "6b36bfbd7514bdbb34a560a734fb488bf1538718032dfdcedfd014716446c7dc",
+        "transcript_sha256": {
+          "8000": "e1ba4084286f79bb0b23227638d3e1b29e94e3823aff7fcb3f346aeab3557c10",
+          "C000": "c3731a6355f12d2883e65db7f164db86f6d76290e6f465dbede7a6b85b5eb6d5"
+        }
+      },
+      "off": {
+        "commands": [
+          "submit manual\r",
+          "one\r",
+          "two\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "1e42bc9b49fc34c8b2af338c69d03800eed91bb35840b1deb8d10fef07f98f9d",
+        "checkpoints": [
+          "e45a493a3bcc6a8dad9955c92a73388be4a4088df8acb9ce1a65b42cc157886d",
+          "0bfd0fa1cf9011a8d4ceba064803fd0c51fc4cff7d978e63b2bbee09f31b908a",
+          "0bfd0fa1cf9011a8d4ceba064803fd0c51fc4cff7d978e63b2bbee09f31b908a",
+          "0bfd0fa1cf9011a8d4ceba064803fd0c51fc4cff7d978e63b2bbee09f31b908a"
+        ],
+        "before_sha256": "d4ec400d7e011e724d55c244d8e54f3556ce4ad068ba8f80a221e333146f56d3",
+        "after_sha256": "0bfd0fa1cf9011a8d4ceba064803fd0c51fc4cff7d978e63b2bbee09f31b908a",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "ac13b07e9176e996fadecb3575b7ac2d80c9727a9f156e0a0d286596448b3553"
+      },
+      "bounds": {
+        "commands": [
+          "submit bounds\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "fde64250a7781dd260582ecf650c5dd5d13350206fca93822484e8ef4913b143",
+        "checkpoints": [
+          "148d9d436cd31d6e2cfd322689202d1f152b1c895a46665194600e4670de98ea",
+          "148d9d436cd31d6e2cfd322689202d1f152b1c895a46665194600e4670de98ea",
+          "148d9d436cd31d6e2cfd322689202d1f152b1c895a46665194600e4670de98ea"
+        ],
+        "before_sha256": "b52ec98944eb99d955e28b5af273dbe499fc6df6ac6cf761d7bfceb447ac10fc",
+        "after_sha256": "148d9d436cd31d6e2cfd322689202d1f152b1c895a46665194600e4670de98ea",
+        "free_kib": 132,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "cd48655e19f03cbb8521fe87349f3dd2196947787fe1b8a3b162faf8c33d9d90"
+      },
+      "keys": {
+        "commands": [
+          "submit keytest\r",
+          "K",
+          "Q",
+          "submit keytest\r",
+          "\u0003",
+          "submit mix\r",
+          "\u0003",
+          "xsub\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "576cb66c7fa49b61050326539a1c0f07b371e8922280584b33430201e0e97a9d",
+        "checkpoints": [
+          "a4dc342e106395a377da3bbd5f87b9c7ebdd66633a171bd4541afcd45d09ff3e",
+          "5e9d3661af25c3905b1f167e86ff3876f1710cf4960a8474e4a79e0f0e9c7f06",
+          "ca24ab0ae96079fdd42cd16e08571e8ac706e8e39bb8149ee69b0372ace06ac9",
+          "ca24ab0ae96079fdd42cd16e08571e8ac706e8e39bb8149ee69b0372ace06ac9",
+          "9bde5b05871cac457f02ba95a9b7f3576846448caf99a5f3f87e9403762825f0",
+          "9bde5b05871cac457f02ba95a9b7f3576846448caf99a5f3f87e9403762825f0",
+          "9bde5b05871cac457f02ba95a9b7f3576846448caf99a5f3f87e9403762825f0"
+        ],
+        "before_sha256": "f3a5cb2d2e724dc71b0e12c8a8e14d5c02bbdb592a8bc5d065b9cbc06287138b",
+        "after_sha256": "9bde5b05871cac457f02ba95a9b7f3576846448caf99a5f3f87e9403762825f0",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "87305e2cffde6cd4a245a9090d0e7a86145c2abfafd29dcda617ec93d3066f85"
+      },
+      "faults": {
+        "commands": [
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit error\r",
+          "one\r",
+          "two\r",
+          "submit ask\r",
+          "path\r",
+          "big\r",
+          "exit\r"
+        ],
+        "transcript_sha256": "bb23d875291112baf428a06db2e48640587e5acd4c29764e630e4a797bde3abe",
+        "checkpoints": [
+          "2a9eb52765ec97a1f8fc7da398ecb267ffe1b0e4ec9377d9ea7e7cc485eaec36",
+          "2a9eb52765ec97a1f8fc7da398ecb267ffe1b0e4ec9377d9ea7e7cc485eaec36",
+          "2a9eb52765ec97a1f8fc7da398ecb267ffe1b0e4ec9377d9ea7e7cc485eaec36",
+          "2a9eb52765ec97a1f8fc7da398ecb267ffe1b0e4ec9377d9ea7e7cc485eaec36",
+          "cc5640172761c015f30ee4d43242bd0ab5a65afe3f96302209ef96f84e600753",
+          "cc5640172761c015f30ee4d43242bd0ab5a65afe3f96302209ef96f84e600753",
+          "cc5640172761c015f30ee4d43242bd0ab5a65afe3f96302209ef96f84e600753"
+        ],
+        "before_sha256": "bed80cf8fa145a8e51b8ebf9dcea69313ebd015cfe4e87c2a0ee913e5a30b7d2",
+        "after_sha256": "cc5640172761c015f30ee4d43242bd0ab5a65afe3f96302209ef96f84e600753",
+        "free_kib": 134,
+        "depths": {
+          "os": 12,
+          "cold": 2,
+          "exchange": 4,
+          "boot": 16,
+          "leaf": 24,
+          "bdos": 32,
+          "ccp": 20,
+          "entry": 24
+        },
+        "trace_sha256": "edbbdacdcbb0a9d9d92a24323dfdc3cca2c0c7f642f8b913630a88098f3391c5"
+      }
+    }
+  }
+}

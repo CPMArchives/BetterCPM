@@ -1,0 +1,43 @@
+; Test boot only. DE identifies the exact private input FCB, so the
+; command processor and SUBMIT can still build and consume their records.
+        ASEG
+        ORG 048A0H
+READ:   LD HL,FCB
+        OR A
+        SBC HL,DE
+        JP NZ,UB_READ
+        LD A,(PHASE)
+        OR A
+        JR Z,READERR
+        CP 2
+        JP C,UB_READ
+        CP 4
+        JP NC,UB_READ
+        INC A
+        LD (PHASE),A
+        CP 3
+        LD A,0
+        JR Z,EMPTY
+        LD A,126
+EMPTY:  LD (BUFFER),A
+        LD A,'M'
+        OUT (1),A
+        XOR A
+        RET
+READERR:
+        LD A,'R'
+        JR FAIL
+CLOSE:  LD HL,FCB
+        OR A
+        SBC HL,DE
+        JP NZ,UB_CLOSE
+        LD A,(PHASE)
+        CP 1
+        JP NZ,UB_CLOSE
+        LD A,'C'
+FAIL:   OUT (1),A
+        LD HL,PHASE
+        INC (HL)
+        JP UB_BAD
+PHASE:  DB 0
+        END

@@ -1058,7 +1058,11 @@ reconciliation gate precede the corresponding implementation program.
   Review [live named directories on both splits](docs/engineering/2.0-CONSOLE-NDR.md).
   Review [PATH.COM and named search order](docs/engineering/2.0-CONSOLE-PATH.md).
   Review [saved NDR sets and disk error recovery](docs/engineering/2.0-CONSOLE-SETS.md).
-  Evaluate cold-start name and PATH initialization and failure recovery.
+  Review [cold startup and Ctrl-C suppression](docs/engineering/2.0-CONSOLE-STARTUP.md).
+  Review [SUBMIT cancellation and error recovery](docs/engineering/2.0-CONSOLE-STARTUP.md#cancellation).
+  Review [XSUB and banked Function 10 input](docs/engineering/2.0-CONSOLE-XSUB.md).
+  Exercise ED with scripted and keyboard input. Check saved files,
+  cancellation and return to the CCP on both splits.
   Preserve the directory, 62 KiB, console and history checks. Keep the
   production TPA gate open. Track base and live NDR profiles separately
   against the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).
