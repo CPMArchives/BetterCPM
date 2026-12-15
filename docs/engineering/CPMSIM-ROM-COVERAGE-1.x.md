@@ -354,8 +354,10 @@ added 0485–0489 with the corrected RCP. The
 added 0495 under both settings. The
 [load failure and termination checks](CPMSIM-ROM-RETURNING-1.x.md#partial-loads-and-transient-termination)
 added six more. The [disk limits and drive resource checks](CPMSIM-ROM-RETURNING-1.x.md#disk-limits-and-drive-resources)
-added 0390, 0391, 0405, 0420, 0516 and 0519. Cumulative coverage per
-disk set is **321 of 430** with the default A0 fallback and **323 of 430**
+added 0390, 0391, 0405, 0420, 0516 and 0519. The
+[controller and operator checks](CPMSIM-ROM-RETURNING-1.x.md#controller-retries-and-bad-sector-recovery)
+added nine after the cpmsim retry fix. Cumulative coverage per disk
+set is **330 of 430** with the default A0 fallback and **332 of 430**
 when 0493 and 0494 use current-only `PATH $$`. The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.

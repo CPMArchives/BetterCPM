@@ -209,8 +209,10 @@ The 1.x ROM profile uses existing RAM reservations for all three words.
 The 8,448-byte DF00h–FFFFh image uses 5,488 immutable source bytes, six
 link bytes, a 2,428-byte RAM template, 25 initializer bytes, 19 trampoline
 bytes and a 34-byte boot entry at FE1Eh. This leaves **448 bytes free**.
-The inventory resolves 788 packed words (465 ROM and 323 RAM), 16 DPH
-fixups and three stable descriptor words. All 807 are accounted for.
+The inventory resolves 786 packed words (465 ROM and 321 RAM), 16 DPH
+fixups and three stable descriptor words. All 805 are accounted for.
+The [cpmsim retry loop](BIOS-RETRY-0392.md#cpmsim) keeps the command in C
+and removes two loads of ZP_COMMAND without moving the next routine.
 The BOOT and WBOOT system entries at DF20h and DF23h now use relative
 branches. This removes two ROM address words and keeps the drive handoff
 inside the existing gateway allocation. The system stack remains at

@@ -23,8 +23,10 @@ brought coverage to 309 under the default policy and 311 when 0493
 and 0494 use `PATH $$`. The [termination checks](#partial-loads-and-transient-termination)
 brought those totals to 315 and 317. The
 [disk limits and drive resource checks](#disk-limits-and-drive-resources)
-brought cumulative coverage per disk set to **321 of 430** with the
-default A0 fallback and **323 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 321 and 323. The
+[controller and operator checks](#controller-retries-and-bad-sector-recovery)
+brought cumulative coverage per disk set to **330 of 430** with the
+default A0 fallback and **332 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1111,9 +1113,87 @@ python3 -B tools/run_validation_rom_limits.py \
   --output "$OUT"
 ```
 
+## Controller retries and Bad Sector recovery
+
+The [runner](../../tools/run_validation_rom_retry.py) at `3f207af5`
+reproduced both previous ledger hashes and added nine controlled passes
+on each disk set. The [record](evidence/2026-12-15-cpmsim-rom/rom-retry.json)
+separates the old ROM identity from the new RAM and ROM media. There
+are 100 required cases open by default and 98 in the combined ledger.
+These totals carry earlier evidence forward. On the new images the
+runner repeated the direct transfer and disk-limit checks, including
+the directory and allocation failures with the drive roles reversed.
+
+### Physical attempts
+
+For 0392, an empty private C image yielded status 05h after one read on
+the old build. A read-only image yielded 06h after one write. The
+[adapter fix](BIOS-RETRY-0392.md#cpmsim) at `f1124979` made eleven
+attempts in each case on all three sets. Comparing the assembled disk,
+RAM resident and protected ROM binaries found 42 changed bytes in each,
+all within the same 44-byte routine at E810h in RAM and F068h in ROM.
+The boot and identity checks and protected execution driver passed on
+all three pairs. Banked needs its own adapter and relocation review
+before adopting the change.
+
+A [private controller observer](../../tools/cpmsim_retry_controller.h)
+logged command, attempt number, track, physical offset, transfer size,
+DMA and status. In a separate run it injected one seek error and ten
+consecutive read or write failures before allowing the host I/O. The
+seek recovered on attempt two and both transfers recovered on attempt
+eleven. Each deblocked write used one preread. BIOS traces matched
+0457, including the exhausted failures. Stock, observed and injected
+runs agreed on final disk contents and stack margins.
+
+### Operator choices
+
+The [guest](../../tests/fixtures/conformance/rom-operator.mac) opened
+C:ONE.DAT, checked its 128 bytes and saw ordinary sequential EOF (01h).
+The host then shortened or write-protected the private disk while the
+guest waited. No failure was injected into the BDOS or BIOS. Each of
+the four choices ran on stock ROM, observed ROM and conventional RAM
+across all three sets, for 36 sessions.
+
+| Cases | Observed behavior |
+| --- | --- |
+| 0393, 0394, 0581 | A final physical failure produced one `Bad Sector` prompt. No caller marker or CCP prompt appeared during a one-second wait. |
+| 0395 | After the host restored access, pressing `I` resumed the interrupted call. The guest observed a zero result and CR advancing to one. |
+| 0396, 0586 | Control-C abandoned the call without reaching its return marker. |
+| 0397, 0587 | The CCP returned at B0 and ran a fresh D:FAULT V that reopened and verified the original C file. |
+
+All four disks in each session matched their initial hashes. The ignored
+write therefore illustrates why a normal-looking return cannot establish
+persistence. The observed cursor and file contents confer no guarantee
+under 0583–0585. For 0397 the [restart contract](BDOS-BAD-SECTOR-RECOVERY.md#conformance-cases)
+specifies a working CCP after abort. Exact DRI machine state and diagnostic
+wording remain outside this claim.
+
+### Repeat the retry checks
+
+Keep the three `7beae2c8` media directories from the
+[PATH checks](#repeat-the-path-checks) as PREVIOUS inputs. Build the
+same three inventories from `f1124979` in new directories and repeat
+the XIP, identity and boot checks there. Use the same simulator, sources
+and pinned suite as the disk checks. Run unprivileged on a filesystem
+that enforces file permissions. The runner creates a fresh OUT directory.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"
+do
+  python3 -B tools/test_z80pack_retry.py --image-dir "$IMAGE" || exit 1
+done
+python3 -B tools/run_validation_rom_retry.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --previous-332 "$PREVIOUS_332" --previous-692 "$PREVIOUS_692" \
+  --previous-development "$PREVIOUS_DEVELOPMENT" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
 ## Next evidence
 
-For 0392–0394, count controller retries for a recoverable error and
-follow a permanent error from BIOS through the BDOS Bad Sector prompt.
-Compare it with the logical file-call results above. Keep the RET
-requirements and strict diagnostic presentation (0490) separate.
+For 0540, check missing, failed and oversized transient loads on the
+retry builds. Verify that rejected bytes never execute and that the
+next command works. Keep 0027, 0503 and 0509 open for entry RET and
+assess exact diagnostic presentation (0490) separately.
