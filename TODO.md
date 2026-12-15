@@ -1060,8 +1060,9 @@ reconciliation gate precede the corresponding implementation program.
   Review [saved NDR sets and disk error recovery](docs/engineering/2.0-CONSOLE-SETS.md).
   Review [cold startup and Ctrl-C suppression](docs/engineering/2.0-CONSOLE-STARTUP.md).
   Review [SUBMIT cancellation and error recovery](docs/engineering/2.0-CONSOLE-STARTUP.md#cancellation).
-  Audit XSUB and BATCHIO for banked Function 10 input, including
-  console recovery after cancellation and end of file.
+  Review [XSUB and banked Function 10 input](docs/engineering/2.0-CONSOLE-XSUB.md).
+  Exercise ED with scripted and keyboard input. Check saved files,
+  cancellation and return to the CCP on both splits.
   Preserve the directory, 62 KiB, console and history checks. Keep the
   production TPA gate open. Track base and live NDR profiles separately
   against the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).

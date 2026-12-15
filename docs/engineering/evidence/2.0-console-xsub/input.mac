@@ -1,0 +1,121 @@
+; Private bank 0 binding for the built-in batch input service.
+; Only XSUB's version 3 default-source query and enable are recognized.
+        ASEG
+        ORG BASE
+XS_MANAGER:
+        EX DE,HL
+        LD C,20
+        CALL GET
+        OR A
+        JR NZ,XS_BAD
+        LD A,(WINDOW)
+        CP 3
+        JR NZ,XS_BAD
+        LD HL,WINDOW+2
+        LD DE,XS_NAME
+        LD B,12
+XS_COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JR NZ,XS_BAD
+        INC HL
+        INC DE
+        DJNZ XS_COMPARE
+        LD A,(WINDOW+1)
+        CP 3
+        JR Z,XS_QUERY
+        CP 1
+        JR NZ,XS_BAD
+        LD HL,1                   ; enable, clear adjacent idle flag
+        LD (XS_ON),HL
+        XOR A
+        JR XS_RESULT
+XS_QUERY:
+        LD A,(XS_ON)
+        JR XS_RESULT
+XS_BAD: LD A,0FFH
+XS_RESULT:
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+XS_NAME: DB 1,0,'BATCHIO ',0,0
+XS_ON:  DB 0
+BI_IDLE: DB 0
+
+; Only explicit Function 0 relinquishes the caller. RET and BIOS warm
+; entry leave the service available. No code or state lives in the TPA.
+XS_ZERO:
+        LD A,(BI_IDLE)
+        OR A
+        JP Z,WARM
+        LD HL,0
+        LD (XS_ON),HL
+        JP WARM
+
+; USERLINE has checked the caller's entire span and supplied LINEBUF.
+; UB_DMA is a bank 0 address. The application's logical DMA is separate.
+XS_LINE:
+        LD A,(XS_ON)
+        OR A
+        JP Z,UB_ENTRY
+        LD HL,(UB_DMA)
+        LD (BI_UDMA),HL
+        LD HL,BI_SUBFCB+12
+        LD B,24
+        XOR A
+XS_CLEAR:
+        LD (HL),A
+        INC HL
+        DJNZ XS_CLEAR
+        JP BI_READLN
+BI_CALL EQU UB_ENTRY
+        INCLUDE calls.inc
+        INCLUDE read.inc
+
+; Commit the removal before showing or publishing a line. Function 9
+; would terminate on a literal dollar in the submitted data.
+XS_ECHO:
+        LD A,(BI_BUFFER)
+        LD B,A
+        LD HL,BI_BUFFER+1
+XS_BYTE:
+        LD E,(HL)
+        INC HL
+        PUSH BC
+        PUSH HL
+        LD C,2
+        CALL UB_ENTRY
+        POP HL
+        POP BC
+        DJNZ XS_BYTE
+        LD C,9
+        LD DE,XS_EOL
+        CALL UB_ENTRY
+        INCLUDE copy.inc
+XS_RETURN:
+        XOR A
+        LD H,A
+        LD L,A
+        RET
+XS_EOL: DB 13,10,'$'
+BI_BADSUB:
+        LD DE,BI_SUBFCB
+        LD C,19
+        CALL BI_FCALL
+BI_CONDONE:
+        LD A,1
+        LD (BI_IDLE),A
+        LD DE,(BI_USERBUF)
+        LD C,10
+        JP UB_ENTRY
+BI_SUBFCB:
+        DB 2,'$$$     SUB'
+        DS 3,0
+BI_SUBRC: DB 0
+        DS 16,0
+BI_SUBCR: DS 4,0
+BI_BUFFER: DS 128,0
+BI_UDMA: DW 0
+BI_USERBUF: DW 0
+        END

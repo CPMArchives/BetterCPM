@@ -42,7 +42,7 @@ normal CPX/transient dispatcher.  The file is the durable continuation: a warm
 boot can reconstruct every byte of the CCP and CPXs without losing the next
 command.
 
-`XSUB.COM` installs `BATCHIO.RSX` through BetterCP/M Function 202. BATCHIO owns
+`XSUB.COM` installs `BATCHIO.RSX` through BetterCP/M Function 177. BATCHIO owns
 its FCB, record buffer, remembered DMA address and Function-10 adapter in its
 existing protected allocation.
 

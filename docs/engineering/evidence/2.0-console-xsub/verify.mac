@@ -1,0 +1,151 @@
+; Diagnostic transient. Check an invalid span before reading three lines,
+; the last with zero capacity. Keep a nondefault DMA across all calls.
+        ASEG
+        ORG 0100H
+        LD (SAVED),SP
+        ; No general module manager and no request crossing the gateway.
+        LD DE,0F8EDH
+        CALL DENY
+        LD DE,REQUEST
+        CALL DENY
+        LD A,3
+        LD (REQUEST+1),A
+        LD A,'X'
+        LD (REQUEST+4),A
+        LD DE,REQUEST
+        CALL DENY
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        LD HL,0F8FEH
+        LD (HL),1
+        INC HL
+        LD (HL),0A5H
+        LD DE,0F8FEH
+        LD C,10
+        CALL 5
+        CP 255
+        JP NZ,BAD
+        LD A,(0F8FFH)
+        CP 0A5H
+        JP NZ,BAD
+
+        LD HL,07FFEH
+        LD (HL),4
+        LD A,0A5H
+        LD (08004H),A
+        CALL LINE
+        LD HL,07FFEH
+        LD DE,PART
+        LD B,7
+COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC DE
+        INC HL
+        DJNZ COMPARE
+
+        LD HL,0BFC0H
+        LD (HL),255
+        LD A,05AH
+        LD (0C03FH),A
+        CALL LINE
+        LD HL,(0BFC0H)
+        LD DE,07DFFH
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,0BFC2H
+        LD B,125
+CHECK:  LD A,(HL)
+        CP 'Z'
+        JP NZ,BAD
+        INC HL
+        DJNZ CHECK
+        LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+
+        LD HL,0F8FEH
+        LD (HL),0
+        CALL LINE
+        LD HL,(0F8FEH)
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD HL,DMA
+        LD B,128
+GUARD:  LD A,(HL)
+        CP 0A5H
+        JP NZ,BAD
+        INC HL
+        DJNZ GUARD
+
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        LD E,0
+        LD C,32
+        CALL 5
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,BAD
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD HL,DMA
+        LD B,128
+RECORD: CP (HL)
+        JR NZ,BAD
+        INC HL
+        INC A
+        DJNZ RECORD
+        LD E,31
+        LD C,32
+        CALL 5
+        LD HL,(SAVED)
+        OR A
+        SBC HL,SP
+        JR NZ,BAD
+        LD DE,OK
+        LD C,9
+        JP 5
+LINE:   EX DE,HL
+        LD C,10
+        CALL 5
+        OR A
+        JR NZ,BAD
+        OR H
+        OR L
+        OR B
+        JR NZ,BAD
+        LD E,255
+        LD C,32
+        CALL 5
+        CP 31
+        RET Z
+BAD:    LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+DENY:   LD C,177
+        CALL 5
+        CP 0FFH
+        JP NZ,BAD
+        RET
+REQUEST: DB 3,4,1,0,'BATCHIO '
+        DS 8,0
+PART:   DB 4,4,'AB$D',0A5H
+SAVED:  DW 0
+OK:     DB 'Input, DMA and user passed',13,10,'$'
+ERROR:  DB 'INPUT FAILED',13,10,'$'
+FCB:    DB 2,'TEST    DAT'
+        DS 24,0
+DMA:    DS 128,0A5H
+        END
