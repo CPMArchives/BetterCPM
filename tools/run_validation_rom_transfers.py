@@ -54,7 +54,7 @@ def directory_buffer(image):
     return directory
 
 
-def observer(simulator, work, header, callback, *, private_reader=False):
+def observer(simulator, work, header, callback, *, private_reader=False, controller=None):
     """Rebuild a separate guarded simulator from the qualified source manifest."""
     root = simulator.parents[1]
     record = root.parent / "environment.json"
@@ -82,6 +82,16 @@ def observer(simulator, work, header, callback, *, private_reader=False):
         if original.count(fifo) != 3:
             raise ValueError("unexpected cpmsim reader setup")
         io.write_text(original.replace(fifo, '"reader.fifo"'))
+    if controller is not None:
+        io = work / "cpmsim/srcsim/simio.c"
+        original = io.read_text()
+        signature = "static void fdco_out(BYTE data)\n{"
+        if original.count(signature) != 1:
+            raise ValueError("unexpected controller command handler")
+        start = original.index(signature)
+        end = original.index("\n}", start) + 2
+        handler = original[start:end].replace("fdco_out(", "retry_original_out(", 1)
+        io.write_text(original[:start] + handler + "\n" + controller.read_text() + original[end:])
     cpu = work / "z80core/simz80.c"
     code = cpu.read_text()
     hook = "void cpu_z80(void)"

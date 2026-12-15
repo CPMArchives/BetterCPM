@@ -266,6 +266,8 @@ def main():
   subprocess.run([sys.executable,str(ROOT/'tools/test_rom_relocated_image.py'),
                   '--pack',str(rom),'--inventory',str(rom/'rom-references.json'),
                   '--image',str(rom)],check=True)
+  subprocess.run([sys.executable,str(ROOT/'tools/test_z80pack_retry.py'),
+                  '--image-dir',str(out)],check=True)
  reload=z80pack_reloader_source(read('src/platform/trs80m4/ccprelod.mac'),rom_profile=not args.ram_only)
  loader=asm('reloader',reload,L['RELOADER'],L['RELOADER_CAPACITY'])
  if not args.ram_only:
