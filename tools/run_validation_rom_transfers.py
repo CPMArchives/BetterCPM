@@ -54,7 +54,7 @@ def directory_buffer(image):
     return directory
 
 
-def observer(simulator, work, header, callback):
+def observer(simulator, work, header, callback, *, private_reader=False):
     """Rebuild a separate guarded simulator from the qualified source manifest."""
     root = simulator.parents[1]
     record = root.parent / "environment.json"
@@ -73,6 +73,15 @@ def observer(simulator, work, header, callback):
         target = work / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
+    if private_reader:
+        # Isolate the reader from other cpmsim instances. Retain the same
+        # nonblocking FIFO, port handler and EOF logic in the private build.
+        io = work / "cpmsim/srcsim/simio.c"
+        original = io.read_text()
+        fifo = '"/tmp/.z80pack/cpmsim.auxin"'
+        if original.count(fifo) != 3:
+            raise ValueError("unexpected cpmsim reader setup")
+        io.write_text(original.replace(fifo, '"reader.fifo"'))
     cpu = work / "z80core/simz80.c"
     code = cpu.read_text()
     hook = "void cpu_z80(void)"

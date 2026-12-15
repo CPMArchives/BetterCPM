@@ -126,8 +126,8 @@ def check_trace(path):
                 ready_before_read=2, empty_after_each_read=True), input=inputs, output=outputs)
 
 
-def qualify(images, simulator, suite, output):
-    prior = json.loads(RECORD.read_text())
+def qualify(images, simulator, suite, output, record=RECORD):
+    prior = json.loads(record.read_text())
     history = json.loads((tables.BASE / "rom-returning.json").read_text())
     catalog = returning.catalog_for(suite)
     if (set(images) != set(prior["runs"]) or prior["simulator_sha256"] != sha(simulator)
@@ -176,7 +176,7 @@ def qualify(images, simulator, suite, output):
     cards.update(CARDS)
     counts = tables.supplement(catalog, history, output, cards)
     report = dict(scope="Protected BIOS console status, input and logical output",
-                  baseline_sha256=sha(RECORD), suite_revision=returning.SUITE, bios_entry=entry,
+                  baseline_sha256=sha(record), suite_revision=returning.SUITE, bios_entry=entry,
                   simulator_sha256=sha(simulator), observer_sha256=sha(traced),
                   observer_cpu_sha256=sha(output / "observer/z80core/simz80.c"),
                   observer_header_sha256=sha(HEADER), runner_sha256=sha(Path(__file__)),
