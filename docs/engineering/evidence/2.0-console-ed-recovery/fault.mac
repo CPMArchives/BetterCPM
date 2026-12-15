@@ -1,0 +1,39 @@
+; Diagnostic bank 0 only. Intercept the application file adapter, never
+; the CCP, SUBMIT, or XSUB FCBs. Match the user and source name exactly.
+        ASEG
+        ORG 048A0H
+HOOK:   LD HL,FCB
+        OR A
+        SBC HL,DE
+        JP NZ,REALCALL
+        LD A,(UB_USERNO)
+        CP AREA
+        JP NZ,REALCALL
+        PUSH DE
+        INC DE
+        LD HL,NAME
+        LD B,11
+CHECK:  LD A,(DE)
+        CP (HL)
+        JR NZ,OTHER
+        INC DE
+        INC HL
+        DJNZ CHECK
+        POP DE
+        LD HL,COUNT
+        LD A,(HL)
+        OR A
+        JR Z,RETRY
+        DEC (HL)
+        LD A,'!'
+        OUT (1),A
+        JP UB_BAD
+OTHER:  POP DE
+        JP REALCALL
+RETRY:  LD A,'+'
+        OUT (1),A
+        JP REALCALL
+COUNT:  DB FAILURES
+NAME:   DB 'CASE    '
+        DB '@EXT@'
+        END
