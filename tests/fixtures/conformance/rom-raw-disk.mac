@@ -1,0 +1,155 @@
+; D:RAWIO from B0 on private media only. C0 ONE.DAT has T1 set.
+; The host calculates TRACK and RECORD from the first data block.
+        ORG 100H
+DMA     EQU 4001H
+RAW     EQU 4101H
+ACTIVE  EQU 3FFEH
+PHASE   EQU 3FFFH
+        LD SP,3800H
+        XOR A
+        LD (ACTIVE),A
+        LD HL,FCB+12
+        LD (HL),A
+        LD DE,FCB+13
+        LD BC,23
+        LDIR
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 0FFH
+        JP Z,FAIL
+        LD A,(FCB+9)
+        BIT 7,A
+        JP Z,FAIL
+        CALL FETCH
+        LD HL,DMA
+        XOR A
+        CALL CHECK
+        LD A,(5DH)
+        CP 'V'
+        LD DE,OK
+        JP Z,PRINT
+
+; Direct READ and WRITE have no FCB. Complement the record and verify
+; it through the already open read-only FCB, then restore the original.
+        LD A,1
+        LD (PHASE),A
+        LD A,0A9H
+        LD (ACTIVE),A
+        CALL SETUP
+        LD A,39
+        CALL VECTOR
+        OR A
+        JP NZ,FAIL
+        LD HL,RAW
+        XOR A
+        CALL CHECK
+        LD A,2
+        LD (PHASE),A
+        CALL FLIP
+        LD A,3
+        LD (PHASE),A
+        CALL FETCH
+        LD HL,DMA
+        LD A,0FFH
+        CALL CHECK
+        LD A,4
+        LD (PHASE),A
+        CALL SETUP
+        CALL FLIP
+        LD A,5
+        LD (PHASE),A
+        CALL FETCH
+        LD HL,DMA
+        XOR A
+        CALL CHECK
+
+; Force the same physical short read twice. Only BDOS should ask the
+; operator. The host restores the medium before answering with Ctrl-C.
+        LD DE,READY
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP 'Y'
+        JP NZ,FAIL
+        LD A,6
+        LD (PHASE),A
+        CALL SETUP
+        LD A,39
+        CALL VECTOR
+        CP 5
+        JR NZ,FAIL
+        LD DE,ERROR
+        LD C,9
+        CALL 5
+        LD A,7
+        LD (PHASE),A
+        CALL FETCH
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+FETCH:  XOR A
+        LD (FCB+32),A
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        RET
+CHECK:  LD C,A
+        LD B,128
+        LD D,0
+LOOP:   LD A,D
+        XOR C
+        CP (HL)
+        JR NZ,FAIL
+        INC HL
+        INC D
+        DJNZ LOOP
+        RET
+FLIP:   LD HL,RAW
+        LD B,128
+BYTE:   LD A,(HL)
+        CPL
+        LD (HL),A
+        INC HL
+        DJNZ BYTE
+        LD BC,0
+        LD A,42
+        CALL VECTOR
+        OR A
+        JR NZ,FAIL
+        RET
+SETUP:  LD BC,2
+        LD A,27
+        CALL VECTOR
+        LD A,H
+        OR L
+        JR Z,FAIL
+        LD BC,@TRACK@
+        LD A,30
+        CALL VECTOR
+        LD BC,@RECORD@
+        LD A,33
+        CALL VECTOR
+        LD BC,RAW
+        LD A,36
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        LD DE,0
+        JP (HL)
+READY:  DB 'RESTORED',13,10,'$'
+ERROR:  DB 'RAW 05',13,10,'$'
+BAD:    DB 'RAWIO FAIL',13,10,'$'
+OK:     DB 'VERIFY OK',13,10,'$'
+FCB:    DB 3,'ONE     DAT'
+        DS 24
+        END

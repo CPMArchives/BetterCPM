@@ -1,0 +1,82 @@
+; D:PORTS uses TTY for auxiliary devices. D:PORTS I requires both private
+; simulator FIFOs. Compare BIOS vectors and BDOS 1 through 5.
+        ORG 100H
+ACTIVE  EQU 3FFCH
+        LD SP,3800H
+        LD A,(3)
+        CP 095H
+        JP NZ,FAIL
+        LD A,(5DH)
+        CP 'I'
+        JR Z,START
+        LD A,081H                       ; CRT, TTY reader and punch, LPT
+        LD (3),A
+START:  LD DE,BEG
+        LD C,9
+        CALL 5
+        LD HL,0B39DH
+        LD (ACTIVE),HL
+        LD A,21
+        CALL VECTOR
+        CP 'R'
+        JP NZ,FAIL
+        LD C,3
+        CALL 5
+        CP 'r'
+        JP NZ,FAIL
+
+; Direct console input is un-echoed. Function 1 echoes the next byte.
+        LD A,9
+        CALL VECTOR
+        CP 'C'
+        JR NZ,FAIL
+        LD C,1
+        CALL 5
+        CP 'c'
+        JR NZ,FAIL
+        LD E,13
+        LD C,2
+        CALL 5
+        LD E,'A'
+        LD C,2
+        CALL 5
+        LD C,9
+        LD A,12
+        CALL VECTOR
+        LD E,9
+        LD C,2
+        CALL 5
+
+; Each pair uses one direct and one BDOS output call on its own path.
+        LD C,'P'
+        LD A,18
+        CALL VECTOR
+        LD E,'p'
+        LD C,4
+        CALL 5
+        LD C,'L'
+        LD A,15
+        CALL VECTOR
+        LD E,'l'
+        LD C,5
+        CALL 5
+        LD DE,OK
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD HL,0
+        LD (ACTIVE),HL
+        LD A,095H
+        LD (3),A
+        LD C,9
+        CALL 5
+        JP 0
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        JP (HL)
+BEG:    DB '<INPUT>$'
+OK:     DB '<DONE>',13,10,'$'
+BAD:    DB 'PORTS FAIL',13,10,'$'
+        END

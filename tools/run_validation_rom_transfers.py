@@ -54,7 +54,7 @@ def directory_buffer(image):
     return directory
 
 
-def observer(simulator, work, header, callback, *, private_reader=False, controller=None):
+def observer(simulator, work, header, callback, *, private_reader=False, private_punch=False, controller=None):
     """Rebuild a separate guarded simulator from the qualified source manifest."""
     root = simulator.parents[1]
     record = root.parent / "environment.json"
@@ -82,6 +82,22 @@ def observer(simulator, work, header, callback, *, private_reader=False, control
         if original.count(fifo) != 3:
             raise ValueError("unexpected cpmsim reader setup")
         io.write_text(original.replace(fifo, '"reader.fifo"'))
+    if private_punch:
+        # Both ends of the auxiliary output pipe must agree on the private name.
+        io = work / "cpmsim/srcsim/simio.c"
+        name = "cpmsim/srctools/cpmrecv.c"
+        if sha(root / name) != env["patched_input_sha256"][name]:
+            raise ValueError("changed cpmsim receiver source")
+        fifo = '"/tmp/.z80pack/cpmsim.auxout"'
+        receiver = work / name
+        receiver.parent.mkdir()
+        for src, dest, count in ((io, io, 3), (root / name, receiver, 1)):
+            original = src.read_text()
+            if original.count(fifo) != count:
+                raise ValueError("unexpected cpmsim punch setup")
+            dest.write_text(original.replace(fifo, '"punch.fifo"'))
+        subprocess.run([shutil.which("cc"), "-o", "cpmrecv", "cpmrecv.c"],
+                       check=True, cwd=receiver.parent)
     if controller is not None:
         io = work / "cpmsim/srcsim/simio.c"
         original = io.read_text()
