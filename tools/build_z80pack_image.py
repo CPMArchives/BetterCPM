@@ -335,7 +335,7 @@ def main():
  for name in ('RCP.CPX','HELLO.CPX'):files.append((name,(ROOT/'build/cpx'/name).read_bytes()))
  if args.rom_qualification:
   # Avoid unrelated utilities and stale local .COM files on the 332K disk.
-  for command in ('DIR','VER','WARM','CPX','RSX','RSXTEST','SVCTEST','STAT','CONFIG'):
+  for command in ('DIR','VER','WARM','CPX','RSX','RSXTEST','SVCTEST','STAT','CONFIG','PATH'):
    name=command+'.COM'
    files.append((name,(ROOT/'build/utilities'/name).read_bytes()))
  else:
@@ -417,6 +417,10 @@ def main():
    if cursor!=len(payload):raise ValueError(f'{name}: incomplete ROM replacement')
    return
   raise ValueError(f'{name}: missing from ROM filesystem')
+ # Keep the conventional PATH and its WBOOT check on RAM media. The
+ # protected CCP's search list lives at a different writable address.
+ from build_path import build_rom as build_rom_path
+ replace_rom_file('PATH.COM',build_rom_path(args.assembler.expanduser().resolve(),rom))
  rom_entries=json.loads((rom/'rom-image.json').read_text())['entries']
  rom_gateway_tail=bytes((0xc3,rom_entries['bdos']&255,rom_entries['bdos']>>8))
  rom_config=bytearray(ctl)

@@ -9,7 +9,7 @@ class DisplayGuest(Guest):
         self.width = width
         super().__init__()
         self.cpu.mem[LAYOUT['PDS_DESCRIPTOR']:LAYOUT['PDS_DESCRIPTOR']+4] = b'BM\x01\x05'
-        self.path_address = LAYOUT['EXTENSIONS']-16
+        self.path_address = LAYOUT['EXTENSIONS'] - 13  # LY_PATH through LY_EXT-1
 
     def bdos(self, port, value):
         c = self.cpu
