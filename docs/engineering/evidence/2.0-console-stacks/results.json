@@ -1,10 +1,10 @@
 {
-  "scope": "Polling, 11 identical SP witness traces on 8000h and C000h",
+  "scope": "Polling, 11 ordinary and 2 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.",
   "sources": {
-    "tools/check_banked_stacks.py": "ac5f29fd63ff9f97e549e9c42fe8d36d924a07e3164eb98f0b77b54b9b95403b",
+    "tools/check_banked_stacks.py": "a3b8c76d9f286c397cd0f14fb72a7cb21b0a37c1f12ecbd6e17d5a3f7f691ef7",
     "tools/cpmsim_banked_stacks.h": "d258cc07572656b007039c5f2fb2044deed8d92b2e8e0452f24677aaeb891be2",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
-    "docs/engineering/evidence/2.0-console/results.json": "b18c3c1b099750ee36437eb68884e3b6ee1f369d59c7cd3443ecf35742c831a8"
+    "docs/engineering/evidence/2.0-console/results.json": "fe40ebb653f99e8bfe88f2c6dac773cd6b7886f3b72c5a770319502c94a3b126"
   },
   "observer": {
     "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
@@ -280,6 +280,65 @@
       },
       "distinct_transient_sp": 8,
       "trace_sha256": "0c34a63cce234d7431e52ea9bce6f03fa9f6d624d64ab1aa4dae04a94620a535"
+    },
+    "stack": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 31
+      },
+      "distinct_transient_sp": 8,
+      "trace_sha256": "e035e8a41331ca3e3acb70419b9c8bfc8cf0490e4539fb8cf43648d6fad658e9",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 31,
+          "sp": "FFB1",
+          "bank": 1,
+          "pc": "0154"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1",
+          "7FFF",
+          "BFFF",
+          "F8FE",
+          "6FFE"
+        ],
+        "guard_touched": false
+      }
+    },
+    "stack-guard": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 32
+      },
+      "distinct_transient_sp": 2,
+      "trace_sha256": "aca510a76ee34b697fd0a6222f4fa0377473c601fd1818271a920909475cb6aa",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 32,
+          "sp": "FFB0",
+          "bank": 1,
+          "pc": "02DD"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1",
+          "FFB0"
+        ],
+        "guard_touched": true
+      }
     }
   }
 }

@@ -1053,10 +1053,12 @@ reconciliation gate precede the corresponding implementation program.
   Review the [STAT disk and file reports](docs/engineering/2.0-CONSOLE.md#stat-disk-and-file-reports).
   Review the [Banked STAT MEM checks](docs/engineering/2.0-CONSOLE.md#banked-stat-mem).
   Review the [integrated stack measurements and memory ledger](docs/engineering/2.0-CONSOLE-STACKS.md).
-  Test CALL 5 and RET near the COM entry stack guard, transition to a
-  program-owned stack and warm recovery on both splits. Preserve the
-  directory, 62 KiB, console and history checks. Keep the production TPA
-  gate open. Track base and live NDR profiles separately against the
+  Review the [entry stack boundary and deliberate guard failure](docs/engineering/2.0-CONSOLE-STACKS.md#entry-stack-boundary).
+  Check for guard damage on warm entry before showing the prompt.
+  Retain the handoff check and distinguish entry stack damage from NDR
+  damage. Preserve the directory, 62 KiB, console and history checks.
+  Keep the production TPA gate open. Track base and live NDR profiles
+  separately against the
   [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).
   Follow the [BetterCP/M Banked 1.0 roadmap](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md)
   for component placement, cross-bank calls, banked RSXs and a bounded

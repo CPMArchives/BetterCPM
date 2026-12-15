@@ -1,7 +1,7 @@
 {
   "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
   "sources": {
-    "tools/check_banked_console.py": "8233795b3d4a92008f460946b54153db1c595c0df093bed480ee47e36b678f2f",
+    "tools/check_banked_console.py": "4bc0487dff6e744e2c679ea149daeed24407ca51c13a5d292e5e9342cd733246",
     "tools/banked_console_copy.py": "9e533c3835b095e33b7250d11d13c871d1bd373aecb34cb5fb4b5db6d118ba4c",
     "tools/banked_console_move.py": "cca2de3650d75e75a8cbb0ea2b5eb5638387c5ca2d8f9d1e04365f8d9dbf3316",
     "tools/banked_console_stat.py": "3a2d8441e138eddf798e099976b0ef7dd963fb56d0f90b5d0caf1a3dc30f5b65",
@@ -28,6 +28,7 @@
     "docs/engineering/evidence/2.0-console/big.mac": "0112f835dc791da36c10d23562fe79aa201896440bba2fa3d619ba3eda304ddc",
     "docs/engineering/evidence/2.0-console/hello.mac": "700ab17c997d4789c12d6c3b9a8b3c2da5c729612a91dd9a0e0fc1162146f0b1",
     "docs/engineering/evidence/2.0-console/attr.mac": "ff425300ee3637243b23fd7133b2c8708292d3491f367e99125ae68faef5b8b5",
+    "docs/engineering/evidence/2.0-console/edge.mac": "798f84c18399fae32b68e9e8fa93226e4d3fe0bd24ad1a80d728d58b10da61f1",
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "src/bios/bios.mac": "a3cd0a7d3b4460021284370bd1398ecf3811aea6c2d0fa219c156cc2d5dd605c",
     "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
@@ -956,6 +957,40 @@
       "changed_bytes": 0
     },
     {
+      "split": "C000",
+      "case": "stack",
+      "keys": [
+        "edge r\r",
+        "big\r",
+        "edge s\r",
+        "big\r",
+        "edge z\r",
+        "big\r",
+        "edge w\r",
+        "big\r",
+        "\u000b\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "4f5604da9616c57785269fd847610cbef8a9dd08695c476ff9383bae085dab65",
+      "boot_sha256": "eff1c492a38d70566c18dfd32cb0da9528852092e616077589f805ca7765a1cf",
+      "before_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "after_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "stack-guard",
+      "keys": [
+        "edge g\r",
+        "big\r"
+      ],
+      "transcript_sha256": "c6bf36bd322665e216d18a54cc42768c984c2d324afe34ced54e503b096b4079",
+      "boot_sha256": "eff1c492a38d70566c18dfd32cb0da9528852092e616077589f805ca7765a1cf",
+      "before_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "after_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "changed_bytes": 0
+    },
+    {
       "split": "8000",
       "case": "service",
       "keys": [
@@ -1467,6 +1502,40 @@
       "boot_sha256": "73f7ec8ce2ac32fe223fdcf3c59cffc387943b16e82fbe1c6429f5eca5f96b8a",
       "before_sha256": "80de95aa589ff5a5c3ff2be65fe109ec688c96844de3f2de55e32599d146fb3d",
       "after_sha256": "80de95aa589ff5a5c3ff2be65fe109ec688c96844de3f2de55e32599d146fb3d",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "stack",
+      "keys": [
+        "edge r\r",
+        "big\r",
+        "edge s\r",
+        "big\r",
+        "edge z\r",
+        "big\r",
+        "edge w\r",
+        "big\r",
+        "\u000b\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "4f5604da9616c57785269fd847610cbef8a9dd08695c476ff9383bae085dab65",
+      "boot_sha256": "73f7ec8ce2ac32fe223fdcf3c59cffc387943b16e82fbe1c6429f5eca5f96b8a",
+      "before_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "after_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "stack-guard",
+      "keys": [
+        "edge g\r",
+        "big\r"
+      ],
+      "transcript_sha256": "c6bf36bd322665e216d18a54cc42768c984c2d324afe34ced54e503b096b4079",
+      "boot_sha256": "73f7ec8ce2ac32fe223fdcf3c59cffc387943b16e82fbe1c6429f5eca5f96b8a",
+      "before_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
+      "after_sha256": "da87550a7b2339a77c5593756ca4417db979cf06e8f6761de475b858497bce3c",
       "changed_bytes": 0
     }
   ]

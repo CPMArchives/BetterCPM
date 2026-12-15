@@ -230,6 +230,11 @@ def media(work, args, split, case):
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),
              (7, b'XL      COM', 65, big+bytes(RECORD))]
+    if case in ('stack', 'stack-guard'):
+        source = equates(INITSP=commands.INITSP)+(DATA/'edge.mac').read_text()
+        code, _ = assemble(work, args.assembler, 'edge', source, 256)
+        check(len(code) <= args.fmt.block_bytes, 'EDGE.COM exceeds one block')
+        extra.append((2, b'EDGE    COM', 3, code.ljust((len(code)+127)//128*128, b'\0')))
     if case == 'attributes':
         code, _ = assemble(work, args.assembler, 'attr', (DATA/'attr.mac').read_text(), 256)
         extra.append((2, b'ATTR    COM', 3, code.ljust(2*RECORD, b'\0')))
@@ -338,6 +343,15 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'vol', b'\r\nDisk R/O\r\n', user=0)
         line(b'attr', b'Attributes OK\r\n', user=0)
         line(b'big', b'62 KiB COM passed\r\n', user=0)
+    elif case == 'stack-guard':
+        line(b'edge g', b'Guard touched\r\n')
+    elif case == 'stack':
+        for mode, message in ((b'r', b'Entry RET'), (b's', b'Own RET'),
+                              (b'z', b'Entry BDOS 0'), (b'w', b'Own JP 0')):
+            line(b'edge '+mode, message+b'\r\n')
+            line(b'big', b'62 KiB COM passed\r\n')
+        # Recall and repeat the full-size COM after the nonlocal return.
+        exchange(b'\x0b\r', b'\rB31> big_ \rB31> big\rB31> big \r\n62 KiB COM passed\r\n'+prompt())
     elif case == 'service':
         first = b'b0:probe b:one.txt two.dat'
         line(first, b'TDL1HR2')
@@ -362,7 +376,11 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'bIg', b'62 KiB COM passed\r\n')
         line(b'b0:xl', b'\r\nFILE WILL NOT FIT\r\n')
         line(b'big', b'62 KiB COM passed\r\n')
-    exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+    if case == 'stack-guard':
+        # The next handoff must stop at FAIL before BIG executes.
+        exchange(b'big\r', b'big \r\n!]\r\nSystem halted', b'System halted')
+    else:
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
     check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
     # Keep the original trace hash. Compare splits again with only the two
     # independently verified, split-specific MEM reports removed.
@@ -488,7 +506,7 @@ def main():
                     for case in ('applications', 'copy', 'move', 'stat', 'memory')}
         runs = []
         cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes', 'move', 'move-faults',
-                 'stat', 'memory', 'stale')
+                 'stat', 'memory', 'stale', 'stack', 'stack-guard')
         for split in (0xc000, 0x8000):
             disk = boots[split][0]
             for case in cases:
@@ -514,7 +532,7 @@ def main():
         launcher(args)
     paths = [Path(__file__).resolve(), Path(copies.__file__).resolve(), Path(moves.__file__).resolve(),
              Path(stats.__file__).resolve(), *mem.SOURCES, *proofs, *apps.SOURCES, DATA/'movefault.mac', DATA/'vol.mac',
-             DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac',
+             DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac', DATA/'edge.mac',
              fs.PLATFORM/'biosplat.inc', fs.BIOS, SYSTEM/'pds-worker.mac', SYSTEM/'mcl-worker.inc',
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
     print(json.dumps(dict(scope='Interactive CCP, history and CCS commands, cpmsim polling',

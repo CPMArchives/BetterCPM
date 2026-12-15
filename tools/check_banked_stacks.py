@@ -2,7 +2,7 @@
 """Observe the unchanged Banked console boots in a private build of cpmsim."""
 from __future__ import annotations
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import shutil
@@ -113,6 +113,21 @@ def measure(trace, stacks, gate):
     return peaks, sorted(set(transients))
 
 
+def boundary(trace, entry, peak, overrun):
+    """Require CALL, gateway restore and RET at every intended address."""
+    changes = [(kind, int(old, 16), int(new, 16))
+               for bank, _, old, new, kind in map(str.split, trace.splitlines()) if bank == '1']
+    lowest = entry.low if overrun else entry.low+entry.guard
+    check(peak['bytes'] == entry.top-lowest, 'wrong deliberate entry depth')
+    words = [entry.low+2, entry.low+1]
+    words.extend([entry.low] if overrun else [0x7fff, 0xbfff, 0xf8fe, 0x6ffe])
+    for sp in words:
+        for change in [('R', sp+2, sp), ('L', 0, sp), ('R', sp, sp+2)]:
+            check(change in changes, f'missing stack transition at {sp:04X}')
+    return dict(entry_peak=peak, return_words=[f'{sp:04X}' for sp in words],
+                guard_touched=overrun)
+
+
 def replay(work, args, reference):
     layout, item, linked = console.setup(work, args)
     console.apps.standard(work, args)
@@ -132,16 +147,25 @@ def replay(work, args, reference):
         check(actual == expected, f'{split:04X} {case} differs from ordinary cpmsim')
         raw = trace.read_bytes()
         trace.unlink()
-        peaks, private = measure(raw.decode('ascii'), stacks, layout.sym['GATE'])
+        trace_text = raw.decode('ascii')
+        limits = stacks
+        if case == 'stack-guard':
+            # One negative boot must reach the guard but never the NDR area.
+            limits = dict(stacks, entry=replace(stacks['entry'], guard=0))
+        peaks, private = measure(trace_text, limits, layout.sym['GATE'])
         row = dict(depths={k: v['bytes'] for k, v in peaks.items()},
                    distinct_transient_sp=len(private), trace_sha256=digest(raw))
         cases = runs.setdefault(split, {})
         check(case not in cases, 'duplicate case')
         cases[case] = row
+        if case in ('stack', 'stack-guard'):
+            row['boundary'] = boundary(trace_text, stacks['entry'], peaks['entry'], case == 'stack-guard')
+            continue  # Keep deliberate extremes separate from ordinary workloads.
         for name, peak in peaks.items():
             if name not in maxima or peak['bytes'] > maxima[name]['bytes']:
                 maxima[name] = dict(case=case, **peak)
-    check(set(runs) == set(console.mem.SPLITS) and len(runs[0x8000]) == 11 and
+    check(set(runs) == set(console.mem.SPLITS) and len(runs[0x8000]) == 13 and
+          {'stack', 'stack-guard'} <= runs[0x8000].keys() and
           runs[0x8000] == runs[0xc000],
           'missing cases or unequal SP traces between splits')
     summary = {}
@@ -175,7 +199,7 @@ def main():
         result = replay(work, args, reference)
     sources = {str(p.relative_to(ROOT)): digest(p.read_bytes())
                for p in (HERE, HEADER, BUILDER, REFERENCE)}
-    print(json.dumps(dict(scope='Polling, 11 identical SP witness traces on 8000h and C000h',
+    print(json.dumps(dict(scope='Polling, 11 ordinary and 2 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.',
                           sources=sources, observer=observer, **result), indent=2))
 
 
