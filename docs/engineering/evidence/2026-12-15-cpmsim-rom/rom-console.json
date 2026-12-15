@@ -1,0 +1,277 @@
+{
+  "scope": "Protected BIOS console status, input and logical output",
+  "baseline_sha256": "17ebc60bcc8a487913ab412c54ef013c9f0c2d72030d3bfc830ec5f6168533bc",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "bios_entry": 61865,
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "90b7b01f70b4407a62baba4be1162b906be5d5804030d5db97dfabab975f0710",
+  "observer_cpu_sha256": "be372558a562343b71bfd973d27a9e364efa19f1167aa4764b668199e7401844",
+  "observer_header_sha256": "23bae8090b07e37490b35f4a573b376d5ae29deb3e413aa37e14cc5c1327ff1d",
+  "runner_sha256": "bab46567b9336f6903e31acdaa713217d1657cfc4f7ee554d4e016b0cf19e8d6",
+  "probe_sha256": "928b455cb8853a58334cff9d3d7e8f3532e53c8968910ab70351d5275d66f88e",
+  "cards_sha256": "8e133608c596e617ceb21146b2d5d0e0ae45c55c77e1764a407c3e279ed4d7cc",
+  "required": {
+    "P": 273,
+    "-": 75,
+    "NOT_CAPTURED": 62,
+    "PASS_CONTROLLED": 20
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output"
+  },
+  "runs": {
+    "332-focused": {
+      "command": "D:CHARIO",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "5177bac4e8cee2e15c13179a48601d554d91351f872c31897b933884b24755b3",
+      "transcript_sha256": "f79b05bcf148cf0cc77539a9d4bd6e9841b90b37ab8b5b4b5f76e9539da63dc0",
+      "initial": {
+        "drivea.dsk": "e74cb598747d91eb11308955b30245e77ae8e8dcd0a9fb29bc4d8147a194b431",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "812ce3718147a34d3ff057c1db4aa19054a8ae3c58019b8712db542da9fa088f"
+      },
+      "final": {
+        "drivea.dsk": "e74cb598747d91eb11308955b30245e77ae8e8dcd0a9fb29bc4d8147a194b431",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "812ce3718147a34d3ff057c1db4aa19054a8ae3c58019b8712db542da9fa088f"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "printer_hex": "4c0c",
+      "terminal_hex": "4f0709501b4c0c",
+      "trace_sha256": "2ef0b33431d06e58d63ca8558192d7d6a245debba6d6a5101b1928639074dddc",
+      "status": {
+        "initial_empty_polls": 3,
+        "ready_before_read": 2,
+        "empty_after_each_read": true
+      },
+      "input": [
+        {
+          "raw": 75,
+          "returned": 75,
+          "empty_polls": 0
+        },
+        {
+          "raw": 16,
+          "returned": 16,
+          "empty_polls": 759
+        },
+        {
+          "raw": 203,
+          "returned": 75,
+          "empty_polls": 739
+        }
+      ],
+      "output": [
+        {
+          "vector": 12,
+          "iobyte": "95",
+          "port": 1,
+          "data_hex": "4f0709"
+        },
+        {
+          "vector": 15,
+          "iobyte": "95",
+          "port": 3,
+          "data_hex": "4c0c"
+        },
+        {
+          "vector": 18,
+          "iobyte": "85",
+          "port": 1,
+          "data_hex": "501b"
+        },
+        {
+          "vector": 15,
+          "iobyte": "55",
+          "port": 1,
+          "data_hex": "4c0c"
+        }
+      ],
+      "observed_transcript_sha256": "1efbc7a2c399b0d5bc5cb5f32f2119492628163821b3e337c14366a01328be7f",
+      "image_sha256": "6571475fb049a2dcfe05c0798cb5a402dbe18d61e08f850fe4a09d6ccc2720a7",
+      "hex_sha256": "132c63df363be578c499f7aab438c41d2c2378bd8ee1b85d99d124a4fc881b77"
+    },
+    "692-focused": {
+      "command": "D:CHARIO",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "5177bac4e8cee2e15c13179a48601d554d91351f872c31897b933884b24755b3",
+      "transcript_sha256": "22cb0cc7e34998660271b24f75859ff9d9f0b9f0a5b846ca16fa1168676d6728",
+      "initial": {
+        "drivea.dsk": "c95c52a4b194592546200b63d6c9b9a314d95e0fa44ee8adef9112bc073b5c8f",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "d102fb709425679ad17d5b9935de9eca20128551f7f9ea91caf1a07928ed7578"
+      },
+      "final": {
+        "drivea.dsk": "c95c52a4b194592546200b63d6c9b9a314d95e0fa44ee8adef9112bc073b5c8f",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "d102fb709425679ad17d5b9935de9eca20128551f7f9ea91caf1a07928ed7578"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "printer_hex": "4c0c",
+      "terminal_hex": "4f0709501b4c0c",
+      "trace_sha256": "becb468bab2c619a1f0321b551bd737ee14a8b6821b7a17a5f3afa174b5c9403",
+      "status": {
+        "initial_empty_polls": 2,
+        "ready_before_read": 2,
+        "empty_after_each_read": true
+      },
+      "input": [
+        {
+          "raw": 75,
+          "returned": 75,
+          "empty_polls": 0
+        },
+        {
+          "raw": 16,
+          "returned": 16,
+          "empty_polls": 749
+        },
+        {
+          "raw": 203,
+          "returned": 75,
+          "empty_polls": 749
+        }
+      ],
+      "output": [
+        {
+          "vector": 12,
+          "iobyte": "95",
+          "port": 1,
+          "data_hex": "4f0709"
+        },
+        {
+          "vector": 15,
+          "iobyte": "95",
+          "port": 3,
+          "data_hex": "4c0c"
+        },
+        {
+          "vector": 18,
+          "iobyte": "85",
+          "port": 1,
+          "data_hex": "501b"
+        },
+        {
+          "vector": 15,
+          "iobyte": "55",
+          "port": 1,
+          "data_hex": "4c0c"
+        }
+      ],
+      "observed_transcript_sha256": "8df14423327f50449bd90057a3b7476a35ff854421ed52a6a4a611621d4a64a8",
+      "image_sha256": "0a63c6d902e9b5e50deb7bc96ce32d4d6942240d6d8edcd388db0014741ed29a",
+      "hex_sha256": "32f6dd51853c582ecba61aae1362428af0be5029e678ba25ef297d004c35ef80"
+    },
+    "692-development": {
+      "command": "D:CHARIO",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "5177bac4e8cee2e15c13179a48601d554d91351f872c31897b933884b24755b3",
+      "transcript_sha256": "7038ef386389b0d59e842c722bb02a00efac8127f267ebea5c552540be107690",
+      "initial": {
+        "drivea.dsk": "86d988831df3d73a143ecf4d133d1b6f0aece6f47b0df7c0a86e8261d9832f84",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "d102fb709425679ad17d5b9935de9eca20128551f7f9ea91caf1a07928ed7578"
+      },
+      "final": {
+        "drivea.dsk": "86d988831df3d73a143ecf4d133d1b6f0aece6f47b0df7c0a86e8261d9832f84",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "d102fb709425679ad17d5b9935de9eca20128551f7f9ea91caf1a07928ed7578"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "printer_hex": "4c0c",
+      "terminal_hex": "4f0709501b4c0c",
+      "trace_sha256": "b3d44dc5c43ac9a399f0847be2c1c6dbbab110f1423e5e34dc932d675fca2704",
+      "status": {
+        "initial_empty_polls": 3,
+        "ready_before_read": 2,
+        "empty_after_each_read": true
+      },
+      "input": [
+        {
+          "raw": 75,
+          "returned": 75,
+          "empty_polls": 0
+        },
+        {
+          "raw": 16,
+          "returned": 16,
+          "empty_polls": 739
+        },
+        {
+          "raw": 203,
+          "returned": 75,
+          "empty_polls": 749
+        }
+      ],
+      "output": [
+        {
+          "vector": 12,
+          "iobyte": "95",
+          "port": 1,
+          "data_hex": "4f0709"
+        },
+        {
+          "vector": 15,
+          "iobyte": "95",
+          "port": 3,
+          "data_hex": "4c0c"
+        },
+        {
+          "vector": 18,
+          "iobyte": "85",
+          "port": 1,
+          "data_hex": "501b"
+        },
+        {
+          "vector": 15,
+          "iobyte": "55",
+          "port": 1,
+          "data_hex": "4c0c"
+        }
+      ],
+      "observed_transcript_sha256": "97a134dddadae6e912f687ed04938fbf4115cb4335a9063679faf75b922dbc2a",
+      "image_sha256": "0a63c6d902e9b5e50deb7bc96ce32d4d6942240d6d8edcd388db0014741ed29a",
+      "hex_sha256": "32f6dd51853c582ecba61aae1362428af0be5029e678ba25ef297d004c35ef80"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+; Disposable cpmsim only. Leave working redirects in the public JMPs
+; and a nondefault DMA. Reconstruction must replace both operands.
+        ORG 0100H
+        ; Leave B0 for C7 so the next prompt must recover both fields.
+        LD E,2
+        LD C,14
+        CALL 5
+        LD E,7
+        LD C,32
+        CALL 5
+        LD DE,0200H
+        LD C,26
+        CALL 5
+        LD HL,(1)
+        LD (WARM+1),HL
+        LD HL,(6)
+        LD (SERVICE+1),HL
+        LD HL,VIAZERO
+        LD (1),HL
+        LD HL,SERVICE
+        LD (6),HL
+        ; @exit@
+        HALT                    ; none of the three exits may return
+        REPT 0140H-$
+        DB 0
+        ENDM
+VIAZERO:
+        LD DE,MSG
+        LD C,9
+        CALL SERVICE
+WARM:   JP 0
+SERVICE:JP 0
+MSG:    DB 'VIA ZERO',13,10,'$'
+        END

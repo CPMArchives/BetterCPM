@@ -1,0 +1,118 @@
+; D:CHARIO on guarded cpmsim. No intercepts in the BIOS jump table.
+; The host supplies exactly one byte after each prompt. Only direct BIOS
+; calls set ACTIVE so the observer ignores BDOS prompt and CCP traffic.
+        ORG 100H
+ACTIVE  EQU 3FFEH
+        LD SP,3800H
+        LD A,(3)
+        LD (SAVED),A
+        CP 095H
+        JP NZ,FAIL
+
+; 0468: show empty before asking for K. Poll twice ready without reading.
+        CALL EMPTY
+        LD DE,KEYMSG
+        CALL PROMPT
+WAITK:  CALL STATUS
+        OR A
+        JR Z,WAITK
+        CP 0FFH
+        JP NZ,FAIL
+        CALL STATUS
+        CP 0FFH
+        JP NZ,FAIL
+        CALL READ
+        CP 'K'
+        JP NZ,FAIL
+        CALL EMPTY
+
+; 0469: enter CONIN before the host supplies the next byte. A direct
+; control-P must reach the caller. The BIOS must clear bit 7 itself.
+        LD DE,CTLMSG
+        CALL PROMPT
+        CALL READ
+        CP 10H
+        JP NZ,FAIL
+        CALL EMPTY
+        LD DE,HIGHMSG
+        CALL PROMPT
+        CALL READ
+        CP 'K'
+        JP NZ,FAIL
+        CALL EMPTY
+
+; 0470: match the suite's graphic and control pairs at the logical
+; vectors. Include a literal tab and repeat LIST with LST routed to CRT.
+        LD DE,OUTMSG
+        CALL PROMPT
+        LD C,'O'
+        CALL CONOUT
+        LD C,7
+        CALL CONOUT
+        LD C,9
+        CALL CONOUT
+        CALL LPAIR
+; cpmsim shares the AUX output pipe between instances. Route PUN to TTY
+; instead so the bytes are captured only by this test's private terminal.
+        LD A,085H
+        LD (3),A
+        LD C,'P'
+        CALL PUNCH
+        LD C,27
+        CALL PUNCH
+        LD A,055H
+        LD (3),A
+        CALL LPAIR
+        LD A,(SAVED)
+        LD (3),A
+        CALL EMPTY                      ; confirm restored console routing
+        LD DE,GOOD
+        CALL PROMPT
+        JP 0
+
+FAIL:   LD A,(SAVED)
+        LD (3),A
+        LD DE,BAD
+        CALL PROMPT
+        JP 0
+PROMPT: LD C,9
+        JP 5
+EMPTY:  CALL STATUS
+        OR A
+        JP NZ,FAIL
+        RET
+STATUS: LD A,6
+        JR VECTOR
+READ:   LD A,9
+        JR VECTOR
+CONOUT: LD A,12
+        JR VECTOR
+LPAIR:  LD C,'L'
+        CALL LIST
+        LD C,12
+LIST:   LD A,15
+        JR VECTOR
+PUNCH:  LD A,18
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        LD DE,0A95AH
+        LD (ACTIVE),DE
+        CALL INVOKE
+        PUSH AF
+        XOR A
+        LD (ACTIVE),A
+        POP AF
+        RET
+INVOKE: JP (HL)
+
+SAVED:  DB 0
+KEYMSG: DB '<KEY>$'
+CTLMSG: DB '<CONTROL>$'
+HIGHMSG: DB '<PARITY>$'
+OUTMSG: DB '<OUTPUT>$'
+GOOD:   DB '<END> CHARIO COMPLETE',13,10,'$'
+BAD:    DB 'CHARIO FAIL',13,10,'$'
+        END

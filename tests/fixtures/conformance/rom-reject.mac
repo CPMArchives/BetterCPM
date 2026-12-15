@@ -1,0 +1,46 @@
+; One visible entry marker for SHOW, exact-fit and rejected loads.
+; Report both default FCBs and the counted tail before warm restart.
+        ORG 0100H
+        LD SP,3800H
+        LD DE,MARK
+        LD C,9
+        CALL 5
+        LD HL,005CH
+        CALL FIELD
+        LD HL,006CH
+        CALL FIELD
+        LD HL,0080H
+        LD B,(HL)
+        INC HL
+        CALL TEXT
+        LD DE,FINISH
+        LD C,9
+        CALL 5
+        JP 0
+FIELD:  LD A,(HL)
+        ADD A,'0'
+        CALL EMIT
+        INC HL
+        LD B,11
+        CALL TEXT
+        LD A,'|'
+        JP EMIT
+TEXT:   LD A,B
+        OR A
+        RET Z
+NEXT:   LD A,(HL)
+        CALL EMIT
+        INC HL
+        DJNZ NEXT
+        RET
+EMIT:   PUSH HL
+        PUSH BC
+        LD E,A
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        RET
+MARK:   DB 'ENTER|','$'
+FINISH: DB '|',13,10,'$'
+        END

@@ -1,0 +1,86 @@
+; D:FAULT R/W/V from B0. The host changes only its private C medium
+; while we wait for Y. An abort must never reach the return marker.
+        ORG 0100H
+        LD SP,3800H
+        XOR A
+        LD (3FFEH),A
+        LD HL,FCB+12
+        LD (HL),A
+        LD DE,FCB+13
+        LD BC,23
+        LDIR
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        LD C,15
+        CALL FILEOP
+        CP 0FFH
+        JP Z,FAIL
+        LD C,20
+        CALL FILEOP
+        OR A
+        JP NZ,FAIL
+        LD HL,DMA
+        LD B,128
+CHECK:  CP (HL)
+        JP NZ,FAIL
+        INC A
+        INC HL
+        DJNZ CHECK
+        LD C,20
+        CALL FILEOP
+        CP 1
+        JP NZ,FAIL
+        LD A,(005DH)
+        CP 'V'
+        LD DE,GOOD
+        JP Z,DONE
+        LD DE,READY
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP 'Y'
+        JP NZ,FAIL
+        XOR A
+        LD (FCB+32),A
+        LD HL,DMA
+        LD B,128
+FILL:   LD (HL),0A5H
+        INC HL
+        DJNZ FILL
+        LD A,(005DH)
+        LD C,20
+        CP 'R'
+        JR Z,ACTIVE
+        CP 'W'
+        JR NZ,FAIL
+        INC C
+ACTIVE: LD A,C
+        LD (3FFFH),A
+        LD A,0A9H
+        LD (3FFEH),A
+        CALL FILEOP
+        OR A
+        JR NZ,FAIL
+        XOR A
+        LD (3FFEH),A
+        LD A,(FCB+32)
+        CP 1
+        JR NZ,FAIL
+        LD DE,BACK
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+FILEOP: LD DE,FCB
+        JP 5
+READY:  DB 'READY',13,10,'$'
+BACK:   DB 'CALLER RESUMED',13,10,'$'
+GOOD:   DB 'VERIFY OK',13,10,'$'
+BAD:    DB 'FAULT FAIL',13,10,'$'
+FCB:    DB 3,'ONE     DAT'
+        DS 24
+DMA     EQU 4001H
+        END

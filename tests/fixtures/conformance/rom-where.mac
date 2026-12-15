@@ -1,0 +1,22 @@
+; Invoke WHERE without a prefix on D. Check the current drive and user
+; through BDOS independently of the prompt.
+        ORG 100H
+        LD C,25
+        CALL 5
+        ADD A,'A'
+        LD (DRIVE),A
+        LD E,0FFH
+        LD C,32
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD DE,GOOD
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        RET
+GOOD:   DB '<DEFAULT '
+DRIVE:  DB '?0>',13,10,'$'
+BAD:    DB 'WHERE FAIL',13,10,'$'
+        END

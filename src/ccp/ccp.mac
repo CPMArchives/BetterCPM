@@ -3197,9 +3197,9 @@ CCP_LFAIL:                              ; report transient load failure
         RET
 
   ; Parse an optional DU qualifier on a transient command: A:NAME, 5:NAME, or
-  ; C3:NAME.  The drive is encoded in the loader FCB; a user selection is made
-  ; only while locating/reading the image and restored before execution.  Thus
-  ; B0>A:CPX LIST runs A0:CPX.COM but CPX.COM still observes B0 as its caller DU.
+  ; C3:NAME. The loader uses the qualified user to find and read the COM.
+  ; The gateway restores the caller's user before entry. An explicit drive
+  ; stays selected during execution. WBOOT restores the saved caller DU.
 
 ; -------------------------------------------------------------------------------
 ; Qualified Drive/User Handling

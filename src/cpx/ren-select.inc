@@ -439,6 +439,7 @@ RF_TEND:
 BC_REXISTS:
         LD DE,BC_REXMSG
         JP BC_RPRINT
+; ERA, TYPE and REN finish here. BC_DNOFILE advances the DIR iterator.
 BC_RNOFILE:
         LD DE,BC_NOFILE
 BC_RPRINT:

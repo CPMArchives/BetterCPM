@@ -1,0 +1,182 @@
+; D:LAYERS. The PTR argument is used only with the private input FIFO.
+; Enter real BIOS vectors relative to page zero. Never patch a vector.
+        ORG 100H
+ACTIVE  EQU 3FFCH
+PHASE   EQU 3FFFH
+ALT     EQU 4000H
+        LD SP,3800H
+        LD A,(3)
+        LD (SAVED),A
+        CP 095H
+        JP NZ,FAIL
+        LD A,(80H)
+        LD (TAIL),A
+        LD HL,80H
+        LD DE,ALT
+        LD B,128
+FILL:   LD (HL),0A5H
+        LD A,05AH
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ FILL
+        LD DE,ALT
+        CALL DMA
+        LD A,1
+        LD (PHASE),A
+        LD HL,0A73CH
+        LD (ACTIVE),HL
+
+; 0471: PTR supplies 00h through FFh, then the empty pipe reports EOF.
+        LD A,(TAIL)
+        OR A
+        JR Z,TTY
+        LD B,0
+NEXT:   PUSH BC
+        CALL READER
+        POP BC
+        LD C,A
+        LD A,B
+        AND 7FH
+        CP C
+        JP NZ,FAIL
+        INC B
+        JR NZ,NEXT
+        CALL EOFCHK
+
+; Test the assigned TTY reader and both unassigned routes independently.
+TTY:    LD A,091H
+        LD (3),A
+        LD DE,READMSG
+        CALL MSG
+        CALL READER
+        CP 'R'
+        JP NZ,FAIL
+        CALL READER
+        CP 'R'
+        JP NZ,FAIL
+        LD A,099H
+        LD (3),A
+        CALL EOFCHK
+        LD A,09DH
+        LD (3),A
+        CALL EOFCHK
+        LD A,(SAVED)
+        LD (3),A
+
+; 0473: direct TAB is literal and does not move the BDOS column.
+        LD DE,TABMSG
+        CALL MSG
+        LD A,2
+        LD (PHASE),A
+        LD E,13
+        CALL COOKED
+        LD E,'A'
+        CALL COOKED
+        LD C,9
+        LD A,12
+        CALL VECTOR
+        LD E,9
+        CALL COOKED
+
+; Queue Q in BDOS through output lookahead. Direct status must now be
+; empty even though BDOS status is ready. Direct CONIN takes control-P
+; from the terminal while the cached Q remains available to Function 1.
+        LD A,3
+        LD (PHASE),A
+        LD DE,QMSG
+        CALL MSG
+AWAIT:  CALL STATUS
+        OR A
+        JR Z,AWAIT
+        LD E,'!'
+        CALL COOKED
+        CALL READY
+        CALL STATUS
+        OR A
+        JP NZ,FAIL
+        LD A,9
+        CALL VECTOR
+        CP 10H
+        JP NZ,FAIL
+        CALL READY
+        CALL GET
+        CP 'Q'
+        JP NZ,FAIL
+        LD C,11
+        CALL 5
+        OR A
+        JP NZ,FAIL
+
+; Function 1 consumes a pair of control-P toggles and echoes only Z.
+        LD DE,COOKMSG
+        CALL MSG
+        LD A,4
+        LD (PHASE),A
+        CALL GET
+        CP 'Z'
+        JP NZ,FAIL
+        CALL STATUS
+        OR A
+        JP NZ,FAIL
+
+        LD HL,80H
+        LD DE,ALT
+        LD B,128
+CHECK:  LD A,(HL)
+        CP 0A5H
+        JR NZ,FAIL
+        LD A,(DE)
+        CP 05AH
+        JR NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ CHECK
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   XOR A
+        LD (ACTIVE),A
+        LD A,(SAVED)
+        LD (3),A
+        PUSH DE
+        LD DE,80H
+        CALL DMA
+        POP DE
+        CALL MSG
+        JP 0
+GET:    LD C,1
+        JP 5
+COOKED: LD C,2
+        JP 5
+MSG:    LD C,9
+        JP 5
+DMA:    LD C,26
+        JP 5
+READY:  LD C,11
+        CALL 5
+        CP 0FFH
+        JP NZ,FAIL
+        RET
+EOFCHK: CALL READER
+        CP 1AH
+        JP NZ,FAIL
+        RET
+READER: LD A,21
+        JR VECTOR
+STATUS: LD A,6
+VECTOR: SUB 3
+        LD E,A
+        LD D,0
+        LD HL,(1)
+        ADD HL,DE
+        JP (HL)
+SAVED:  DB 0
+TAIL:   DB 0
+READMSG: DB '<READ>$'
+TABMSG: DB '<TAB>$'
+QMSG:   DB '<QUEUE>$'
+COOKMSG: DB '<COOK>$'
+GOOD:   DB '<END> LAYERS COMPLETE',13,10,'$'
+BAD:    DB 'LAYERS FAIL',13,10,'$'
+        END

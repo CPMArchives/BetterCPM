@@ -33,7 +33,8 @@ EMIT:   LD HL,(07200H)
         END
 ''', WORK / 'bdos.bin', WORK / 'bdos.lst', 0x7000)
 image = (ROOT / 'build/utilities/PATH.COM').read_bytes()
-address = LAYOUT['EXTENSIONS'] - 16
+# LY_PATH fills the 13 bytes immediately below LY_EXT, after LY_LERR.
+address = LAYOUT['EXTENSIONS'] - 13
 
 
 def run(tail, entries, expected, message, flags=5):
@@ -50,12 +51,13 @@ def run(tail, entries, expected, message, flags=5):
     m.setword(0x7200, 0x7300)
     m.mem[LAYOUT['PDS_DESCRIPTOR']:LAYOUT['PDS_DESCRIPTOR']+4] = b'BM\x01' + bytes([flags])
     record = bytes([len(entries)] + [v for pair in entries for v in pair]).ljust(13, b'\x00')
-    m.mem[address:address+13] = record
+    m.mem[address-1:address+14] = b'\xa5' + record + b'\x5a'
     tail = tail.encode('ascii')
     m.mem[0x80] = len(tail)
     m.mem[0x81:0x81+len(tail)] = tail
     m.run(0x100, limit=100000)
     output = bytes(m.mem[0x7300:m.word(0x7200)]).decode('ascii')
+    assert m.mem[address-1] == 0xa5 and m.mem[address+13] == 0x5a, tail
     count = m.mem[address]
     actual = list(zip(m.mem[address+1:address+1+2*count:2],
                       m.mem[address+2:address+1+2*count:2]))

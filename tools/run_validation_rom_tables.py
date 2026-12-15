@@ -150,7 +150,8 @@ def prepare_tables(g, disks):
     return source_text
 
 
-def session(image, simulator, work, baseline, command, prepare, writable, script=SCRIPT):
+def session(image, simulator, work, baseline, command, prepare, writable, script=SCRIPT,
+            install_drive="d"):
     manifest, boot = verified_boot(image)
     source = image / "rom-disks"
     original = disks_at(source)
@@ -169,10 +170,14 @@ def session(image, simulator, work, baseline, command, prepare, writable, script
     shutil.copyfile(image / "diskdefs", work / "diskdefs")
     source_text = prepare(g, disks)
     name = command + ".COM"
-    program = assemble(Path.home() / "bin/z80asm", source_text, work / name,
-                       work / (command.lower() + ".lst"), 0x100)
-    put(disks / "drived.dsk", name, program)
-    if readback(disks / "drived.dsk", name) != program:
+    if isinstance(source_text, bytes):
+        program = source_text
+    else:
+        program = assemble(Path.home() / "bin/z80asm", source_text, work / name,
+                           work / (command.lower() + ".lst"), 0x100)
+    target = disks / f"drive{install_drive}.dsk"
+    put(target, name, program)
+    if readback(target, name) != program:
         raise AssertionError("incorrect installed probe")
     initial = disks_at(disks)
     (work / "rom-boot.hex").write_bytes(boot)
@@ -191,7 +196,7 @@ def session(image, simulator, work, baseline, command, prepare, writable, script
         raise AssertionError("session exit or input integrity failure")
     if any(final[k] != initial[k] for k in initial if k not in writable):
         raise AssertionError("unexpected change outside scratch media")
-    report = dict(command="D:" + command, exit_status=0, format=g.name,
+    report = dict(command=install_drive.upper() + ":" + command, exit_status=0, format=g.name,
                   program_sha256=digest(program), transcript_sha256=sha(transcript),
                   initial=initial, final=final,
                   stack_free={k: v["margin"] for k, v in stack_measurements(text).items()})
@@ -206,7 +211,14 @@ def run(image, simulator, work, baseline):
                 tables=observations(text, g, live))
 
 
-def supplement(catalog, history, output, cards):
+def supplement(catalog, history, output, cards, *, ccp_cards=(), entry_cards=(), extra_owners=None):
+    owners = dict(extra_owners or {})
+    if owners.keys() - cards.keys():
+        raise ValueError("owner supplied for uncontrolled card")
+    for name, group in (("CCPTEST.COM", ccp_cards), ("ENTRYTST.COM", entry_cards)):
+        if owners.keys() & set(group):
+            raise ValueError("ambiguous controlled card owner")
+        owners.update(dict.fromkeys(group, name))
     ledger = BASE / "rom-returning-cards.tsv"
     if sha(ledger) != history["combined_cards_sha256"]:
         raise ValueError("returning ledger changed")
@@ -225,8 +237,8 @@ def supplement(catalog, history, output, cards):
                 raise ValueError(f"catalog mismatch at {card}")
             status = row["status"]
             if card in cards:
-                if (row["executable"], row["classification"], status) != (
-                        "BIOSTEST.COM", "REQUIRED", "-"):
+                owner = owners.get(card, "BIOSTEST.COM")
+                if (row["executable"], row["classification"], status) != (owner, "REQUIRED", "-"):
                     raise ValueError(f"unexpected controlled card {card}")
                 status = "PASS_CONTROLLED"
             if row["classification"] == "REQUIRED":

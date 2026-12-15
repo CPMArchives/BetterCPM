@@ -1,0 +1,313 @@
+{
+  "scope": "Protected BOOT, WBOOT and gateway reconstruction",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "baseline_sha256": "ffe4920d245a69143637ec6d77eeff2decb0b8de0dfdca626455c94953dfc3e7",
+  "disk_replay_sha256": "45a45aacad6abfe9e5759bbd7584e8ce99b0966e3d0533d224c115f6e833a66b",
+  "dma_replay_sha256": "cbca67109d86eb6fe4838020795222447c40d9188331f9a1402183b096759418",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "d5cc0818dcddfc12c59a7447f5a8ab1c835f20fb3293abe5437820f6f226b1bb",
+  "observer_cpu_sha256": "bca7cbe76e44b4d9ff012926ec34c13a67983c23dea2df5c7a3dc441c267a063",
+  "observer_header_sha256": "6bc4d54b30571dda211b8d532586b5e35cf3e8efa053f2dcdff34e83fd5dab58",
+  "runner_sha256": "7675bc610c20d23d4f595a4eeb5efcabb1dcdda651981e2b10796139cbf8479a",
+  "layout": {
+    "BIOS_ENTRY": 61865,
+    "BDOS": 57246,
+    "DRIVE": 54988,
+    "DMA": 54990,
+    "CCPBASE": 54876,
+    "RESUME_JUMP": 57171,
+    "TPATOP": 54880
+  },
+  "cards_sha256": "931ae3fd4b9fa140c71d0645a37c56f2bcf975580cde6e6b8902abca5634669c",
+  "required": {
+    "P": 273,
+    "-": 78,
+    "NOT_CAPTURED": 62,
+    "PASS_CONTROLLED": 17
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot"
+  },
+  "runs": {
+    "332-focused": {
+      "command": "B:BIOSTEST",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+      "transcript_sha256": "5b64f2264ddc11e8e2183d4f5eb1fffc2b9decb432da3a8ba479635d9b4fec89",
+      "initial": {
+        "drivea.dsk": "e74cb598747d91eb11308955b30245e77ae8e8dcd0a9fb29bc4d8147a194b431",
+        "driveb.dsk": "24bf78bde3fc75980bb5e17b287f65b764a394a87e6e8d35df4d807b97b8ff7f",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "final": {
+        "drivea.dsk": "e74cb598747d91eb11308955b30245e77ae8e8dcd0a9fb29bc4d8147a194b431",
+        "driveb.dsk": "b7784ab9795c95686cc9171e87785bb2a204d5a699b0662353cee126d98e43c9",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "records": {
+        "0465-armed": "42544238000201acf101d5",
+        "0465-done": "42544238020001acf101d5",
+        "0466-armed": "42544238020301acf101d5",
+        "0466-done": "42544238060001acf101d5",
+        "0464-armed": "42544238060101acf101d5",
+        "0464-done": "42544238070001acf101d5"
+      },
+      "trace_sha256": "c022cf084f6e5a6007ef263c0d55d79b4e717cd1acd484f6504f06ef7752333e",
+      "ccp_handoffs": [
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        }
+      ],
+      "iobyte": "95",
+      "dma": "0080",
+      "wboot": "F1AC",
+      "bdos_gateway": "D501",
+      "bdos": "DF9E",
+      "observed_transcript_sha256": "33d9e89750d5a6044403925cd007618c249fe1cc80a07efd9217d3a894452786",
+      "image_sha256": "6571475fb049a2dcfe05c0798cb5a402dbe18d61e08f850fe4a09d6ccc2720a7",
+      "hex_sha256": "132c63df363be578c499f7aab438c41d2c2378bd8ee1b85d99d124a4fc881b77",
+      "xip_sha256": "427f8f55965ce3bf4dcdee06adf9bc7907a32795695f43f5db7cdbe140f4089a",
+      "returning_sha256": "8d51a6835ced82f5b884b83118b6ae0399f48a55ea3ac4d457e9879f2c5548e9",
+      "transfer_calls": 69
+    },
+    "692-focused": {
+      "command": "B:BIOSTEST",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+      "transcript_sha256": "c01950d1477b26528a9960376b1d5c86a3f3fd5eca08acc3434d3d14a62c0b65",
+      "initial": {
+        "drivea.dsk": "c95c52a4b194592546200b63d6c9b9a314d95e0fa44ee8adef9112bc073b5c8f",
+        "driveb.dsk": "9f9fa57c19eb62ae000a801a0a7903582f621b83e2539e0b3b7b6d703d9f76c1",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "final": {
+        "drivea.dsk": "c95c52a4b194592546200b63d6c9b9a314d95e0fa44ee8adef9112bc073b5c8f",
+        "driveb.dsk": "908ad6634739fc40c6ab2f310b8b43046063566d63c976e42a961215279d8676",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "records": {
+        "0465-armed": "42544238000201acf101d5",
+        "0465-done": "42544238020001acf101d5",
+        "0466-armed": "42544238020301acf101d5",
+        "0466-done": "42544238060001acf101d5",
+        "0464-armed": "42544238060101acf101d5",
+        "0464-done": "42544238070001acf101d5"
+      },
+      "trace_sha256": "7974dd67a281851ed21d036b12eb472ecbfb3991912a1c28200f94e95ff3e28a",
+      "ccp_handoffs": [
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        }
+      ],
+      "iobyte": "95",
+      "dma": "0080",
+      "wboot": "F1AC",
+      "bdos_gateway": "D501",
+      "bdos": "DF9E",
+      "observed_transcript_sha256": "dd841533b82eba8a99b2ecb65a749b3d44514ee129a2522d7a018fc4c5d16b31",
+      "image_sha256": "0a63c6d902e9b5e50deb7bc96ce32d4d6942240d6d8edcd388db0014741ed29a",
+      "hex_sha256": "32f6dd51853c582ecba61aae1362428af0be5029e678ba25ef297d004c35ef80",
+      "xip_sha256": "b664131c8765a5c19255d08ef7cc0b3aa5ffa7660400173988f1da1d167bd81c",
+      "returning_sha256": "81db52cdff15d505ed7853f2a0a4f21c77a6f7b23687f5567f58ebe08ed8a182",
+      "transfer_calls": 197
+    },
+    "692-development": {
+      "command": "B:BIOSTEST",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+      "transcript_sha256": "a0b277e4a761a7eec88b941132b3c94c351dba45e588d40b33e9f084cf68ccf9",
+      "initial": {
+        "drivea.dsk": "86d988831df3d73a143ecf4d133d1b6f0aece6f47b0df7c0a86e8261d9832f84",
+        "driveb.dsk": "9f9fa57c19eb62ae000a801a0a7903582f621b83e2539e0b3b7b6d703d9f76c1",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "final": {
+        "drivea.dsk": "86d988831df3d73a143ecf4d133d1b6f0aece6f47b0df7c0a86e8261d9832f84",
+        "driveb.dsk": "908ad6634739fc40c6ab2f310b8b43046063566d63c976e42a961215279d8676",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "records": {
+        "0465-armed": "42544238000201acf101d5",
+        "0465-done": "42544238020001acf101d5",
+        "0466-armed": "42544238020301acf101d5",
+        "0466-done": "42544238060001acf101d5",
+        "0464-armed": "42544238060101acf101d5",
+        "0464-done": "42544238070001acf101d5"
+      },
+      "trace_sha256": "08872364dbafb95b183c102b51a01a458cfda0b7bab234b1ffcecce13c141e5e",
+      "ccp_handoffs": [
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        },
+        {
+          "entry": "7A01",
+          "c": 0,
+          "drive": 0,
+          "page4": 0
+        },
+        {
+          "entry": "7A01",
+          "c": 1,
+          "drive": 1,
+          "page4": 1
+        }
+      ],
+      "iobyte": "95",
+      "dma": "0080",
+      "wboot": "F1AC",
+      "bdos_gateway": "D501",
+      "bdos": "DF9E",
+      "observed_transcript_sha256": "938ed3084a09dcb53f8fa8215a9516870312b03edab8ba92463eb16925ffd7a2",
+      "image_sha256": "0a63c6d902e9b5e50deb7bc96ce32d4d6942240d6d8edcd388db0014741ed29a",
+      "hex_sha256": "32f6dd51853c582ecba61aae1362428af0be5029e678ba25ef297d004c35ef80",
+      "xip_sha256": "8818fcb9e174362602221244fd786a71026a3ea8205ea8c0f1bfdd0583329496",
+      "returning_sha256": "4d12b054ac005316b31e6267b4fd9391a484e38cc4d593c20c72c7c642589e07",
+      "transfer_calls": 197
+    }
+  }
+}

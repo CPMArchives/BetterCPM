@@ -169,7 +169,7 @@ TF_CANCEL:
 TF_END:
         LD A,(TF_ANY)
         OR A
-        JP Z,BC_DNOFILE
+        JP Z,BC_RNOFILE
         JP BC_DURST
 TF_LINE:
         LD A,(BC_TPAGE)

@@ -337,8 +337,32 @@ add seven distinct required cases. [Direct BIOS setup and drive selection](CPMSI
 add two more on all three sets. The [track and sector translation campaign](CPMSIM-ROM-RETURNING-1.x.md#track-offset-and-sector-translation)
 reran these checks on the corrected BDOS and added two cases. The
 [DMA and transfer checks](CPMSIM-ROM-RETURNING-1.x.md#dma-transfers-and-write-types)
-added three more. Protected coverage stands at **287 of 430** required
-cases. Profile requirements remain open.
+added three more. The [boot checks](CPMSIM-ROM-RETURNING-1.x.md#boot-wboot-and-gateway-reconstruction)
+repeated all preceding cases after the CCP drive handoff fix and added
+0464–0466. The [BIOS console checks](CPMSIM-ROM-RETURNING-1.x.md#bios-console-status-input-and-output)
+verified 0468–0470 on the same protected images. The
+[reader and layering checks](CPMSIM-ROM-RETURNING-1.x.md#reader-and-direct-bios-calls)
+replayed the earlier groups after the cpmsim reader parity correction
+and added 0471 and 0473. The
+[CCP input checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-prompts-and-command-input)
+added 0475, 0477 and 0479 on the same images. The
+[command recognition checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-command-recognition)
+repeated those cases and added 0480–0484. The
+[drive and transient checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-drive-selection-and-transient-entry)
+added 0485–0489 with the corrected RCP. The
+[PATH checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-drive-and-user-lookup-under-two-path-settings)
+added 0495 under both settings. The
+[load failure and termination checks](CPMSIM-ROM-RETURNING-1.x.md#partial-loads-and-transient-termination)
+added six more. The [disk limits and drive resource checks](CPMSIM-ROM-RETURNING-1.x.md#disk-limits-and-drive-resources)
+added 0390, 0391, 0405, 0420, 0516 and 0519. The
+[controller and operator checks](CPMSIM-ROM-RETURNING-1.x.md#controller-retries-and-bad-sector-recovery)
+added nine after the cpmsim retry fix. The
+[load rejection and recovery checks](CPMSIM-ROM-RETURNING-1.x.md#load-rejection-and-the-next-command)
+added 0540, 0013–0015 and 0020. Cumulative coverage per disk set
+is **335 of 430** with the default A0 fallback and **337 of 430**
+when 0493 and 0494 use current-only `PATH $$`. The observed RET path through BIOS WBOOT leaves
+0027, 0503 and 0509 open under the pinned ledger.
+Profile requirements remain open.
 
 ## Reproduction
 

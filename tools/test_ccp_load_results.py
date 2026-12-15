@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Execute the assembled CCP with declared BDOS EOF/error result providers."""
 from pathlib import Path
+import re
 from build_ccp import assemble
 from test_ccp import cpu,symbol,BASE,call
 from system_layout import LAYOUT
@@ -75,6 +76,10 @@ PROGRAM: DB 03EH,1,032H,4,0F1H,0C3H,0FFH,0FFH
         END
 '''%LAYOUT['BDOS']
 stub=assemble(Path('/Users/nathanael/bin/z80asm'),source,W/'provider.bin',W/'provider.lst',LAYOUT['BDOS'])
+# Use the assembled reader's status address, which moved with the PATH layout.
+listing=(R/'build/system/extensions.lst').read_text(encoding='latin-1')
+status_hex,=re.findall(r'^([\da-f]{4})\s+=.*?\bLY_LERR\s+EQU\b',listing,re.M|re.I)
+status_address=int(status_hex,16)
 for fallback in (0,1):
  for result in (1,2,0xFF,0):
   m=cpu();m.sp=0xF300;m.mem[0xF108]=fallback;m.mem[0xF10A]=7;m.mem[4]=0xAF
@@ -90,6 +95,9 @@ for fallback in (0,1):
   callback=bytes((0x3A,0x0A,0xF1,0xFE,7,0x28,5,0x3E,1,0x32,0x0C,0xF1,0x21,7,0xF1,0x34,0xC9))
   m.mem[shutdown:shutdown+len(callback)]=callback
   m.setword(LAYOUT['SYSTEM']+0x86,head)
+  # The prompt snapshots D7 before dispatch. Loading must preserve the packed DU.
+  call(m,symbol('CCP_SNAPSHOT'))
+  assert m.mem[4]==0x73 and m.mem[0x4d:0x50]==bytes((3,7,1))
   command=b'probe One.txt tWo.Dat';m.mem[symbol('CCP_COUNT')]=len(command);start=symbol('CCP_DATA');m.mem[start:start+len(command)]=command
   call(m,symbol('CCP_UPPER'))
   m.mem[0x5c:0x80]=bytes([0xa5])*36;m.mem[0xF103]=result
@@ -103,14 +111,14 @@ for fallback in (0,1):
   assert m.mem[0xF10B]==0, 'sequential reader used caller user instead of lookup user'
   assert m.mem[0xF106]==7,'caller user was not restored'
   assert m.mem[0xF107]==1 and m.word(LAYOUT['SYSTEM']+0x86)==0,'COM handoff did not shut down the CPX chain exactly once'
-  assert m.mem[4]==3, 'page-zero drive did not follow caller-context loader handoff'
-  status=m.mem[LAYOUT['EXTENSIONS']-17]
+  assert m.mem[4]==0x73, 'loader changed packed page-zero caller DU'
+  status=m.mem[status_address]
   assert status=={1:0, 2:1, 0xFF:0xFE, 0:0xFF}[result], 'CCP reentry diagnostic class'
   if result==1:
    assert m.mem[0x48]==0, 'successful loader left abort recovery armed'
    assert m.mem[0xF104]==1,'EOF did not execute the complete image'
    assert m.mem[0x5d:0x65]==b'ONE     ' and m.mem[0x6d:0x75]==b'TWO     '
-   assert m.mem[0x81:0x91]==b' One.txt tWo.Dat'
+   assert m.mem[0x80:0x92]==bytes([16])+b' ONE.TXT TWO.DAT'+bytes([0])
   else:
    assert m.mem[0xF104]==0,f'failed load executed at status {result:02X}'
    assert m.pc==0xffff,'failed load did not enter warm boot'

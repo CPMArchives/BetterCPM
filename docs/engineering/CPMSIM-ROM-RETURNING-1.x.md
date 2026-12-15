@@ -8,7 +8,28 @@ per disk set** with zero reported failures or errors. The [controlled disk table
 and [direct BIOS checks](#direct-bios-setup-and-drive-selection) subsequently
 covered nine more requirements. The [track and sector translation campaign](#track-offset-and-sector-translation)
 repeated those checks and added two more. The [DMA and transfer checks](#dma-transfers-and-write-types)
-brought the total to **287 of 430**. Release scope is unchanged.
+brought the total to 287. The [boot checks](#boot-wboot-and-gateway-reconstruction)
+reran the earlier groups and brought coverage to 290. The
+[BIOS console checks](#bios-console-status-input-and-output) added three
+more. The [reader and layering checks](#reader-and-direct-bios-calls)
+repeated these cases after the PTR parity fix and brought coverage to
+295. The [CCP input checks](#ccp-prompts-and-command-input) brought
+coverage to 298. The [command recognition checks](#ccp-command-recognition)
+repeated the input checks and brought coverage to 303. The
+[drive and transient checks](#ccp-drive-selection-and-transient-entry)
+brought coverage to 308. The
+[PATH checks](#ccp-drive-and-user-lookup-under-two-path-settings)
+brought coverage to 309 under the default policy and 311 when 0493
+and 0494 use `PATH $$`. The [termination checks](#partial-loads-and-transient-termination)
+brought those totals to 315 and 317. The
+[disk limits and drive resource checks](#disk-limits-and-drive-resources)
+brought those totals to 321 and 323. The
+[controller and operator checks](#controller-retries-and-bad-sector-recovery)
+brought those totals to 330 and 332. The
+[load rejection and recovery checks](#load-rejection-and-the-next-command)
+brought cumulative coverage per disk set to **335 of 430** with the
+default A0 fallback and **337 of 430** when 0493 and 0494 use `PATH $$`.
+Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -379,8 +400,871 @@ The runner checks the preceding ledger hash before adding the three cases.
 The output retains the private disks, transcripts, raw BIOS traces,
 combined cards.tsv and rom-transfers.json.
 
+## BOOT, WBOOT and gateway reconstruction
+
+On 15 December 2026 the [boot runner](../../tools/run_validation_rom_boot.py)
+at `203955e5` verified 0464–0466 on the 332 KiB focused, 692 KiB focused
+and 692 KiB development sets. The [run record](evidence/2026-12-15-cpmsim-rom/rom-boot-contracts.json)
+includes the three rebuilt image identities, continuation records, CCP
+handoffs, disk hashes and trace hashes. The runner repeated all 11 returning
+groups and 14 earlier controlled cases per set on the new guest bytes.
+The combined ledger has **290 of 430 required passes** per set, comprising
+273 returning and 17 controlled passes. The remaining 140 include 78 skips
+and 62 cases without rows. The 28 profile requirements remain unassessed.
+
+### Why the first CCP instruction matters
+
+On the previous 332 KiB image, all three BIOSTEST selectors printed P.
+The [instruction observer](../../tools/cpmsim_boot_trace.h) caught a defect
+before the CCP could mask it. BOOT from B reached the CCP with the BDOS
+drive set to A, C still holding function number 0Eh and 0004h still holding
+01h. The A prompt alone could not establish the register contract.
+
+The [shared Standard gateway](../../src/system/gateway.mac) at `af013a7b`
+publishes the saved drive at 0004h and in C after Function 13. Drive A
+bypasses Function 14. For other drives UB_SELECT leaves the selected
+drive in C. The CCP still packs the user nibble on transient entry.
+The gateway fits its original allocation and preserves the system stack.
+The [ROM inventory](159%20ROM-RAM%20Ownership%20Inventory.md) accounts
+for the two absolute operands removed by relative branches. Any Banked
+integration should check its own CCP entry and page-zero handling.
+
+### Observed public state
+
+Each run installed the pinned BIOSTEST.COM on an empty private B disk.
+The runner invoked each selector twice, first to save BTBOOT.DAT and
+transfer control, then to verify the result. It checked the entire B
+image after each step, including the saved drive, pending selector,
+pass bits and gateway operands. A, C, D and all source disks stayed
+unchanged. The ordinary qualification build and the observed build
+agreed on disk contents, records and stack margins. The loader, system
+and BDOS retained 44, 20 and 12 bytes respectively in these sessions.
+
+| Case | Transfer from B | Evidence before CCP execution |
+| --- | --- | --- |
+| 0465 | Programmed WBOOT | C, BDOS drive and 0004h all held 01h. The prompt and next BIOSTEST launch were on B. |
+| 0466 | WBOOT through the saved operand | At WBOOT both JMP opcodes were 00h with operands intact. Both were C3h at CCP entry and at the next transient entry. |
+| 0464 | Programmed BOOT | C, BDOS drive and 0004h all held 00h, as at initial cold start. The runner required the A prompt before switching back to B to verify. |
+
+The observer followed the live CCP descriptor through JP (HL). At each
+handoff DMA was 0080h and IOBYTE was 95h. For these images 0000h jumped
+to F1ACh and 0005h jumped to the live TPA boundary at D501h, which
+jumped to BDOS at DF9Eh. These addresses describe the tested configuration.
+No BIOS vector or ROM byte was patched.
+
+### Repeat the boot checks
+
+Build all three sets at `203955e5` using the
+[development procedure](CPMSIM-ROM-COVERAGE-1.x.md#reproduction).
+Use the [pinned suite and simulator](#reproduction), the original
+qualification sources and environment.json, and a fresh output directory
+on a filesystem that enforces Unix write permissions. The runner repeats
+the earlier disk and DMA tests before launching the boot selectors.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"; do
+  python3 -B tools/test_z80pack_rom_xip.py --image-dir "$IMAGE" \
+    --simulator "$GUARD/z80pack/cpmsim/cpmsim" || exit 1
+done
+python3 -B tools/run_validation_rom_boot.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
+## BIOS console status, input and output
+
+On 15 December 2026 the [console runner](../../tools/run_validation_rom_console.py)
+at `40a0136d` passed 0468–0470 on each of the three protected disk sets.
+The [run record](evidence/2026-12-15-cpmsim-rom/rom-console.json) extends
+the boot campaign on the same ROM and disk images. The runner verified
+the preceding ledger and added three controlled passes. It left the
+original returning results intact. The 273 returning and 20 controlled
+passes leave **137 required cases open** (75 skips and 62 without rows).
+The 28 profile requirements remain unassessed.
+
+The pinned BIOSTEST character group temporarily replaces BIOS output
+entries with counting stubs. On protected ROM the [CHARIO probe](../../tests/fixtures/conformance/rom-console.mac)
+instead derives the real BIOS vectors from the WBOOT operand at 0001h.
+A [read-only observer](../../tools/cpmsim_console_trace.h) in a second
+guarded simulator records the entry registers, port traffic and matching
+returns. The probe marks only its direct calls so BDOS prompts stay out
+of the trace. The original simulator and the observed build agreed on
+terminal bytes, printer contents, disk hashes and stack margins. After
+probe installation all four private disks remained unchanged. The
+loader, system and BDOS retained 44, 20 and 12 stack bytes respectively.
+
+- **0468 — CONST.** The initial empty call returned 00h. With one K
+  queued, two consecutive polls returned FFh without reading the data
+  port. CONIN returned that K. The following poll returned 00h.
+- **0469 — CONIN.** The host delayed control-P and a high-bit K until
+  after their respective prompts. Both reads polled an empty status
+  port before receiving data. The observer saw 10h and CBh at the input
+  port and 10h and 4Bh in A on return. The terminal recorded no echo.
+- **0470 — CONOUT, LIST and PUNCH.** The observer compared C at each
+  logical entry with the byte sent to the selected port. The runner
+  separately compared the literal terminal stream and printer file.
+
+| Vector | IOBYTE | Destination | Bytes in order |
+| --- | --- | --- | --- |
+| CONOUT | 95h | Terminal, port 1 | 4Fh 07h 09h (O, bell, literal tab) |
+| LIST | 95h | Printer, port 3 | 4Ch 0Ch (L, form feed) |
+| PUNCH | 85h | TTY, port 1 | 50h 1Bh (P, escape) |
+| LIST | 55h | CRT, port 1 | 4Ch 0Ch (L, form feed) |
+
+The probe selected PUN:TTY to keep output on its own terminal because
+cpmsim shares its auxiliary pipe across instances. This verifies the
+logical PUNCH call. Delivery to an external auxiliary receiver remains
+unassessed. The final status call verified restoration of IOBYTE 95h.
+
+### Repeat the console checks
+
+Use the [boot campaign images and execution receipts](#repeat-the-boot-checks),
+the same pinned suite and qualification simulator, its source tree and
+environment.json, and a new output directory. The runner saves the private
+media, transcripts, printer files, console traces, combined cards.tsv and
+rom-console.json. The number of empty polls depends on host scheduling.
+
+```sh
+python3 -B tools/run_validation_rom_console.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
+```
+
+## READER and direct BIOS calls
+
+On 15 December 2026 the [LAYERS runner](../../tools/run_validation_rom_layers.py)
+at `b1f7f153` verified 0471 and 0473 on rebuilt 332 KiB focused, 692 KiB
+focused and 692 KiB development images. The [run record](evidence/2026-12-15-cpmsim-rom/rom-layers.json)
+identifies the corrected ROMs, boot and console replays, simulator builds,
+traces and private media. All 11 returning groups and 20 earlier controlled
+cases ran again on each set. Only 0471 and 0473 changed in the 627-entry
+ledger. The 273 returning and 22 controlled passes leave **135 required
+cases open**, comprising 73 skips and 62 cases without rows. The 28
+profile requirements remain unassessed, including BIOS-LIST case 0472.
+
+### Reader parity and EOF
+
+The previous cpmsim PTR input path returned port 5 unchanged. It passed
+the ordinary R check but returned D2h for a high-bit R. The
+[cpmsim BIOS change](../../src/platform/z80pack/chario.inc) at `308ee150`
+clears bit 7 after the read. Rotating the LIST selector left twice
+extracts the same two IOBYTE bits as rotating right six times. This
+recovered space for the mask and two padding bytes, preserving the
+offsets from IO_AUXOT onward. The ROM still has 448 spare bytes.
+The runner exercises the assembled LIST vector with L and form feed
+across all 256 IOBYTE values, checking each output port or silent route.
+Review the PTR mask when integrating ports that share this adapter with
+BetterCP/M Banked.
+
+The [guest probe](../../tests/fixtures/conformance/rom-layers.mac) used
+the real page-zero WBOOT operand to find the BIOS. Both the qualification
+simulator and the [observed build](../../tools/cpmsim_layers_trace.h)
+read 52h and D2h through RDR:TTY and returned 52h for each. With IOBYTE
+99h and 9Dh the two unassigned readers returned 1Ah without a data
+port read.
+
+The observed build also ran `D:LAYERS PTR`. The runner redirected the
+three references to the shared auxiliary input FIFO in a private copy of
+cpmsim to a per-session FIFO. The port handler and EOF logic stayed
+intact. The host queued 00h through FFh and closed the writer. The trace
+matched all 256 raw bytes to their seven-bit results in A. A further call
+returned 1Ah from the empty pipe. This extra test exposed the failure on
+the earlier protected image. The stock simulator never received test data
+through the shared pipe.
+
+### BIOS and BDOS comparison
+
+- **Tab handling.** After a carriage return and A, direct CONOUT emitted
+  one literal tab. BDOS Function 2 still saw column one and emitted seven
+  spaces to reach column eight.
+- **Pending input.** BDOS output lookahead buffered Q. Function 11
+  reported ready while BIOS CONST reported empty. Direct CONIN read
+  control-P without echo and left Q pending. Function 1 retrieved and
+  echoed Q.
+- **Cooked input.** Function 1 consumed two control-P toggles and echoed
+  only Z. Neither session wrote a printer file.
+- **DMA.** The probe checked all 128 bytes of both the default and alternate
+  buffers. The observer checked that BDOS DMA stayed at 4000h during the
+  BIOS calls and rejected any SETDMA call in the measured interval.
+
+All four private disks remained unchanged after probe installation. Both
+simulator builds retained loader, system and BDOS stack margins of 44, 20
+and 12 bytes respectively. The same guest probe also passed on each
+conventional RAM boot with the private reader. The coverage totals count
+each required case once.
+
+### Repeat the reader and layering checks
+
+Build all three sets at `b1f7f153` and follow the
+[boot procedure](#repeat-the-boot-checks) on those new images. Set
+`BOOT_RECORD` to the resulting rom-boot-contracts.json. Use a new output
+directory for the following command. It runs the previous console checks
+on the same inputs and verifies the combined ledger before adding the
+two new cases.
+
+```sh
+python3 -B tools/run_validation_rom_layers.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --boot-record "$BOOT_RECORD" --output "$OUT"
+```
+
+## CCP prompts and command input
+
+On 15 December 2026 the [CCP runner](../../tools/run_validation_rom_ccp.py)
+at `0ba99c53` added three controlled passes on each of the same protected
+images built at `b1f7f153`. It verified the previous input hashes and
+reconstructed the reader campaign ledger before adding the new results.
+It carried forward the earlier 295 passes without rerunning them. The
+[combined record](evidence/2026-12-15-cpmsim-rom/rom-ccp-input.json)
+counts 273 returning passes and 25 controlled passes. Of the 132 required
+cases still open per set, 70 were skipped and 62 have no captured row.
+
+Each sequence ran on the qualification simulator and again with a
+[private observer](../../tools/cpmsim_ccp_trace.h). Both builds passed
+the ROM guard checks. The observer reads the current CCP base at runtime
+and uses offsets from the matching assembly listing. It records the BDOS
+drive and user at line acquisition, the accepted keys, the counted text at
+editor completion and dispatch, and the command paths taken.
+
+- **0475.** The prompt followed the default drive from A to D, B, C,
+  back to B and finally A. At `D0>`, an unqualified
+  [WHERE](../../tests/fixtures/conformance/rom-where.mac) on D reported
+  `<DEFAULT D0>` using BDOS Functions 25 and 32. An unqualified `DIR`
+  on B and C listed only the corresponding BONLY.DAT or CONLY.DAT.
+- **0477.** The host sent `DIX`, Backspace and `R`, then waited 100 ms
+  after the editor displayed `DIR` before sending Enter. The trace showed
+  the carriage return before editor completion. Both counted buffers
+  held exactly the three bytes of `DIR`, and the listing showed BONLY.DAT.
+  [Specification 107](107%20CCP%20Command-Line%20Editor.md) gives Standard
+  its own CCP editor. This checks buffered command behavior. Applications
+  retain the separate BDOS Function 10 interface.
+- **0479.** Enter alone, one space and two spaces reached dispatch with
+  counts of zero, one and two respectively. Each returned to the prompt
+  before verb lookup, without a diagnostic. A fresh `DIR` after each
+  blank line succeeded on B.
+
+All four private disks in each run retained their post-installation
+hashes. Loader, system and BDOS stacks had 44, 20 and 12 bytes free
+respectively. The same console sequence passed on all three conventional
+RAM boots. The instruction traces cover protected execution only. Prompt
+styling and the DRI-CCP capacity profile remain separate.
+
+### Repeat the CCP input checks
+
+Use the images and qualification simulator from the
+[reader campaign](#repeat-the-reader-and-layering-checks). Keep the
+simulator source tree for the observer build. Set `CCP_LISTING` to
+`build/ccp/ccp.lst` from that image build. Use the pinned suite checkout
+and a new output directory. The runner reads the committed reader record.
+
+```sh
+python3 -B tools/run_validation_rom_ccp.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$CCP_LISTING" --output "$OUT"
+```
+
+## CCP command recognition
+
+On 15 December 2026 the [CCP runner](../../tools/run_validation_rom_ccp.py)
+at `31e011fc` repeated 0475, 0477 and 0479 and added 0480–0484 on each
+protected image built at `b1f7f153`. The
+[command record](evidence/2026-12-15-cpmsim-rom/rom-ccp-commands.json)
+carries forward the 295 reader campaign passes. The combined ledger has
+273 returning and 30 controlled passes. Of the remaining 127 required
+cases, 65 were skipped and 62 have no captured row.
+
+The qualification simulator and the [observer](../../tools/cpmsim_ccp_trace.h)
+both passed the ROM guard checks. On each set they ran the original
+input sequence and a separate command sequence with private media.
+The observer records the counted bytes again at `V_COMMAND`, after
+case conversion. It distinguishes entry to the core SAVE handler,
+a CPX returning with carry set, and a transient load attempt.
+[Marker programs](../../tests/fixtures/conformance/ccpmark.mac)
+report their own identity, drive, user and counted tail.
+
+- **0480.** A literal 09h before `DIR` and between `NAME` and `MIXED`
+  produced `?` and a usable B0 prompt. The observer saw 09h at dispatch
+  even though the editor expanded it on screen. With 20h between the
+  tokens the NAME marker ran and reported `TAIL[ MIXED]`.
+- **0481.** Lowercase `dir` listed the private B disk. The CCP received
+  `nAmE mIxEd aZz-09` and presented `NAME MIXED AZZ-09` to the command
+  recognizer. NAME reported `TAIL[ MIXED AZZ-09]` on B, user zero.
+- **0482.** With six same-name COM files present, DIR, ERA, REN, TYPE
+  and USER were handled by a CPX. SAVE reached the core handler. ERA and
+  REN named nonexistent files. SAVE used an invalid page count to
+  avoid writing to disk. These checks cover recognition of the six standard
+  names. Standard also supports additional commands.
+- **0483.** DI and DIRX executed distinct markers. DIRECTORY produced
+  `?` and returned to the prompt.
+- **0484.** None of the six unqualified commands ran its marker.
+  Each corresponding `B:` command ran the expected marker, confirming
+  that all six COM files were usable.
+
+Disk hashes stayed unchanged after fixture installation. Loader, system
+and BDOS stack margins remained 44, 20 and 12 bytes. The same command
+sequence passed on all three conventional RAM boots.
+
+A separate comparison on all six boots found that a leading SPACE
+before `DIR`, `DIR ONE.TXT` or `NAME MIXED` produced `?`. DRI's parser
+skips leading spaces. The commands worked without the leading space,
+and `NAME  MIXED` preserved both separator spaces. Keep this difference
+open for parser review. The 0480 result covers TAB rejection and the
+SPACE separator control.
+
+### Resident ERA and TYPE on an empty selection
+
+A fresh `ERA MISSING.TXT` could print `NO FILE` twice. The trace showed
+two BDOS Search First calls and no delete. The
+[assembled DIR path](../../tools/system_layout.py) advances to `RD_NEXT`
+after reporting an empty directory. [ERA](../../src/cpx/era-resident.inc)
+and [TYPE](../../src/cpx/type-select.inc) entered that same path after
+finishing their own searches. A previous DIR could leave its iterator
+exhausted and hide the defect.
+
+Commit `fac51234` routes those exits through the
+[existing REN return path](../../src/cpx/ren-select.inc), which prints
+once and restores the caller's drive and user. Only three jump operands
+changed. The payload remains 8,195 bytes with 744 relocations and an
+8,448-byte allocation. Review this shared RCP correction when integrating
+Standard changes into BetterCP/M Banked.
+
+Before the change, each command searched B3 and C5 twice. The
+[relocation test](../../tools/test_rcp_shared_selector.py) now verifies
+a single search per selected directory and caller restoration at 4000h,
+8101h and A000h. DIR still reports once per empty directory. The
+[selector record](evidence/2026-12-15-cpmsim-rom/rcp-empty-selection.json)
+identifies the corrected RCP.CPX. The resident ERA and TYPE media tests
+also passed on cpmsim.
+
+### Repeat the command checks
+
+Follow the [CCP input procedure](#repeat-the-ccp-input-checks) with
+`--commands` and a fresh output directory. The resulting
+`rom-ccp-commands.json` identifies the original images and module media.
+For the separate RCP regression, build at `fac51234` and run
+
+```sh
+python3 -B tools/build_rcp_cpx.py
+python3 -B tools/test_rcp_shared_selector.py --report "$SELECTOR_OUT"
+python3 -B tools/test_resident_type.py
+```
+
+For the corrected-module comparison, use private copies of each set's
+input and command disks. On each A disk replace user zero's RCP.CPX
+with the rebuilt module and verify its readback. Repeat the two console
+sequences on protected and conventional boots. In a third fresh session
+on the command disks, select B and run
+
+```text
+ERA MISSING.TXT
+TYPE MISSING.TXT
+ERA [B3,C5]:MISSING.TXT
+TYPE [B3,C5]:MISSING.TXT
+DIR [B3,C5]:MISSING.TXT
+DIR ONE.TXT
+```
+
+Each of the first four commands printed one `NO FILE`. The fifth printed
+two and the last listed ONE.TXT on B0. All 18 sessions passed with
+unchanged disks after setup. These comparisons add no ledger rows.
+
+## CCP drive selection and transient entry
+
+On 15 December 2026 the [lookup runner](../../tools/run_validation_rom_lookup.py)
+at `3c7f9587` added five controlled passes on each disk set. It verified
+the command campaign ledger and carried forward its 303 passes. The
+[combined record](evidence/2026-12-15-cpmsim-rom/rom-ccp-lookup.json)
+has 273 returning and 35 controlled passes. Among the 122 open required
+cases, 60 were skipped and 62 have no captured row.
+
+The runner used the same protected ROMs and replaced RCP.CPX on each
+private A disk with the [corrected module](#resident-era-and-type-on-an-empty-selection).
+The qualification simulator and [observer](../../tools/cpmsim_lookup_trace.h)
+passed the guard checks. Both ran the same commands as the conventional
+RAM boots. None of the nine sessions changed a disk after setup.
+Protected loader, system and BDOS stack margins were 44, 20 and 12
+bytes respectively.
+
+- **0485.** The prompt and BDOS drive followed A, B, C, B and A at user
+  zero. Bare NAME ran distinct B and C markers as the current drive changed.
+- **0486.** From A, `B:CCPTEST /0002` ran the pinned test on B and returned
+  to A. From B, `C:DIR` bypassed resident DIR and ran the C marker.
+  `C:NAME` also ran on C. Both reported drive C via BDOS and returned
+  to B. `C:CCPTEST` failed after a single C lookup despite the copy on B.
+- **0487.** NAME opened NAME.COM. Both `NAME.COM` and `NAME.TXT` produced
+  `?` before reaching the Open call.
+- **0488.** A CPX handled `DIR ONE.TXT` without invoking the transient
+  preparation routine. Both qualified and local `CCPTEST /0002` reported
+  successful entry. At 0100h for `NAME c:one.txt two.dat`, DMA was
+  0080h. The FCBs at 005Ch and 006Ch named C:ONE.TXT and default-drive
+  TWO.DAT. The counted tail contained an initial space followed by
+  `C:ONE.TXT TWO.DAT` and a zero outside the count.
+- **0489.** Malformed `B::NAME`, missing `C:NOEXIST` and missing
+  unqualified `NOEXIST` returned to a usable B prompt. The last search
+  tried B and then A0 under the [default PATH](Numeric-PATH-1.1.md).
+  This verifies recovery. Default lookup policy remains a separate
+  question for 0493 and 0494.
+
+### Distinguishing transient entry from recovery
+
+0488 covers the state exposed to a running transient. Standard
+[builds the FCBs and tail](FULL-TPA-COM-LOADING.md) after Open while
+the CCP still owns its command buffer. The protected reader can then
+overwrite the CCP. Only successful EOF takes the gateway's jump to the
+transient. This differs in internal timing from the DRI sequence.
+
+A 65,536-byte C:BIG.COM began with an executable marker. From B,
+`C:BIG one two` produced `FILE WILL NOT FIT`. The reader returned FFh
+and the gateway took the jump to 0000h. WBOOT also uses 0100h, so the
+observer checked the first 16 bytes there against the ROM reloader.
+No BIG marker ran. The B marker succeeded on the next command.
+
+The [CCP tests](../../tools/test_ccp.py) and
+[loader tests](../../tools/test_ccp_load_results.py) at `a03f3700`
+also passed. These fixtures now use the folded command tail, perform
+the prompt snapshot before invoking the loader and read the status
+address from the assembled listing. The loader tests cover EOF, two
+error returns and overflow under both local and fallback lookup.
+The comment correction left the assembled CCP and relocatable module
+byte-identical.
+
+### Repeat the drive and transient checks
+
+Use the [CCP input build](#repeat-the-ccp-input-checks) and its
+conventional disk sets. Use the pinned suite with its tracked
+`suite/build/CCPTEST.COM`. Build the corrected RCP in a separate
+Standard checkout at `a03f3700` and set `RCP` to its `build/cpx/RCP.CPX`.
+The runner compares the module with the selector record and the CCP
+offsets with the previous campaign. Use a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_lookup.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$CCP_LISTING" --rcp "$RCP" --output "$OUT"
+```
+
+
+## CCP drive and user lookup under two PATH settings
+
+On 15 December 2026 the [PATH runner](../../tools/run_validation_rom_path.py)
+at `6d9a7cb1` compared the [default search](Numeric-PATH-1.1.md) with
+current-only lookup. The [result record](evidence/2026-12-15-cpmsim-rom/rom-ccp-path.json)
+includes both ledger hashes. Each ledger carries forward the 308 earlier
+passes after reproducing the previous ledger and checking its hash.
+Only the three cases below were added to this comparison.
+
+| Required case | Default current DU then A0 | Current DU only (`PATH $$`) |
+| --- | --- | --- |
+| 0493, single-drive lookup | B0 found ONLYA on A0 | B0 missed ONLYA and ran ONLYB |
+| 0494, current-user lookup | A1 found ONLYA on A0 | A1 missed ONLYA and B1 missed B0's ONLYB |
+| 0495, explicit drive | Passed | Passed |
+| Cumulative required passes | 309/430 (121 open) | 311/430 (119 open) |
+
+The default ledger retains the original `-` for 0493 and 0494. The
+observed A0 fallback is intentional. Those results receive no credit
+for strict isolation. The combined ledger credits these two rows only
+under current-only lookup. Neither count represents a full rerun under
+one setting.
+
+The pinned `CCPTEST /0002` ran locally on B0 and as `B:CCPTEST /0002`
+from A0. Distinct NAME programs on B and C identified the selected
+drive and user at entry for users 0, 1 and 15. From B, `C:NAME` ran the
+matching C program and restored the original B prompt. Qualified misses
+stopped after one Open. The next unqualified NAME ran on B. After
+`PATH /DEFAULT`, ONLYA again ran from A0 while reporting B0 at entry.
+
+The [observer](../../tools/cpmsim_lookup_trace.h) recorded the live PATH
+count and entries at each prompt, the BDOS drive and user at each Open,
+the FCB and the transient entry state. The default count was zero.
+Current-only encoded one pair, drive 00h and user FFh. Stock protected,
+observed protected and conventional RAM boots ran the same 74 commands
+on each disk pair. All nine sessions preserved their disks after setup.
+Protected loader, system and BDOS stack margins were 44, 12 and 12 bytes.
+The earlier 0485–0489 runner also reproduced its ledger on its original
+fixtures.
+
+### Layout-specific PATH utility
+
+The full development ROM disk had carried the conventional PATH.COM.
+Its WBOOT check correctly refused the protected layout. The focused
+disks previously omitted PATH.COM. The
+[development image builder](../../tools/build_z80pack_image.py) at
+`7beae2c8` now installs the matching build on each disk. The
+[PATH builder](../../tools/build_path.py) checks the ROM link records
+against the [writable regions](../../metadata/rom-profile-ram-z80pack.tsv)
+before assembling the protected copy from the shared source.
+
+| Layout | WBOOT | Numeric PATH | BM1 descriptor |
+| --- | --- | --- | --- |
+| Conventional RAM | E994h | E432h | D650h |
+| Protected ROM | F1ACh | D690h | D650h |
+
+Only the WBOOT operand and four PATH operands differed between the
+utilities. The conventional utility and all three ROM boot binaries
+remained byte-identical to the previous builds. Each session placed
+the other layout's utility on a private D disk. `D:PATH $$` reported
+a system mismatch and left the default search intact. Release media
+and the default search policy are unchanged.
+
+### Repeat the PATH checks
+
+Build fresh paired disks from `7beae2c8` using the
+[three development inventories](CPMSIM-ROM-COVERAGE-1.x.md#reproduction).
+Use the same qualification simulator and pinned suite as the drive and
+transient checks. Keep the simulator sources for the observer. Set
+`BUILD` to the complete system build directory and `OUT` to a new path.
+The runner verifies the protected execution receipt for each disk.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"
+do
+  for TEST in test_z80pack_rom_xip test_z80pack_rom_identity test_z80pack_boot
+  do
+    python3 -B "tools/$TEST.py" --image-dir "$IMAGE" \
+      --simulator "$GUARD/z80pack/cpmsim/cpmsim" || exit 1
+  done
+done
+python3 -B tools/run_validation_rom_path.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --rcp "$BUILD/cpx/RCP.CPX" \
+  --path-com "$BUILD/utilities/PATH.COM" --output "$OUT"
+```
+
+## Partial loads and transient termination
+
+On 15 December 2026 the [exit runner](../../tools/run_validation_rom_exit.py)
+at `e48b6fea` added 0025, 0026, 0028, 0501, 0504 and 0595 to both
+[ledgers](evidence/2026-12-15-cpmsim-rom/rom-ccp-exit.json). It verified
+the previous ledger hashes and repeated the same probes under the default
+search policy and `PATH $$`. The remaining required counts are 115 with
+the default policy and 113 when 0493 and 0494 use current-only lookup.
+
+Each of the three disk pairs ran 52 commands on stock protected,
+observed protected and conventional RAM boots. Every probe was followed
+by `CCPTEST /0002` on B0. All nine sessions returned the expected output
+and preserved all disks after preparation. Protected loader, system and
+BDOS stack margins were 44, 12 and 12 bytes. The
+[instruction observer](../../tools/cpmsim_exit_trace.h) ran only on
+protected boots. RAM results cover console behavior and disk identity.
+
+### Failed load after one block
+
+For 0501 the private C and D disks each held SHORT.COM with the same
+2,048-byte first block. Only D claimed a seventeenth 128-byte record
+without an allocation for it. A shorter file ending at ordinary EOF
+would have been a successful load. The C copy printed its marker.
+The observer matched every byte of the D copy's first block at 0100h
+when the protected reader returned FEh. The gateway took `JP NZ,0000h`
+and skipped the transient jump. At the next fetch at 0100h the first
+64 bytes matched the reloader. The console showed `READ ERROR`, no
+marker, and a usable B0 prompt.
+
+### Exit routes and restored state
+
+The guided tests used the pinned CCPTEST selectors 0025 and 0028 and
+ENTRYTST selectors 0026, 0027 and 0595. A COM starting with a single
+RET also returned safely. The [three exit probes](../../tests/fixtures/conformance/rom-exit.mac)
+started on B0, selected C7, set DMA to 0200h and redirected the operands
+of both public jumps to working stubs inside the transient. Only the
+0000h stub printed `VIA ZERO`.
+
+| Exit | Observed transfer | Public 0000h stub |
+| --- | --- | --- |
+| JP 0000h | The stub forwarded to the saved WBOOT target | Ran |
+| BDOS Function 0 | The [BDOS dispatcher](../../src/bdos/unified.mac) selected BIOS WBOOT | Bypassed |
+| Entry RET | The original stack supplied F1ACh, the BIOS WBOOT vector | Bypassed |
+
+At WBOOT the operands were still 0140h and 014Bh and DMA was 0200h.
+At CCP entry the public jumps targeted F1ACh and D501h again, the
+second jump led to BDOS at DF9Eh and DMA was 0080h. The live drive
+and user were still C7. [CCP_RESTART](../../src/ccp/ccp.mac) restored
+B0 before command input. This separates gateway reconstruction (0595)
+from recovery of the saved command environment (0504).
+
+### Why three RET cases remain open
+
+The [full-TPA design](FULL-TPA-COM-LOADING.md) allows a transient to
+overwrite the CCP. The [gateway](../../src/system/gateway.mac) pushes
+the original WBOOT target before transferring to 0100h. That word is
+valid for ordinary RET (0028). The earlier 0509 check established that
+RET bypasses a temporary hook at 0000h. The new trace also follows the
+saved target into BIOS WBOOT and the reloader.
+
+The suite's `docs/ledger/Compatibility Ledger.txt` at `a9a878fc`
+describes return without requiring warm start in 0027 and 0503, and
+return through the CCP without WBOOT in 0509. All guided prompts
+recovered, but the observed mechanism leaves those three requirements
+unresolved. Their original skips remain in both ledgers. The record's
+`withheld` field distinguishes them from unexamined cases. No change
+to the full-TPA return design or earlier release evidence follows
+from this campaign. Recheck the actual return target independently
+before applying this evidence to another architecture.
+
+### Repeat the termination checks
+
+Use the [PATH campaign builds and XIP receipts](#repeat-the-path-checks),
+the same simulator source tree and the pinned suite with both tracked
+COM files. Run from the checkout containing the PATH evidence and use
+a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_exit.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
+## Disk limits and drive resources
+
+On 15 December 2026 the [disk runner](../../tools/run_validation_rom_limits.py)
+at `c6bc297c` added six controlled passes to each
+[ledger](evidence/2026-12-15-cpmsim-rom/rom-drive-resources.json).
+The runner reproduced the prior ledger hashes. There are 109 required
+cases open under the default policy and 107 in the combined ledger.
+The three RET cases remain open.
+
+### Independent directory and block limits
+
+For 0516 and 0405, the [guest probe](../../tests/fixtures/conformance/rom-limits.mac)
+used SOURCE.DAT with one full physical extent on each scratch disk.
+Zero-length files consumed the remaining directory slots on one disk.
+On the other, filler files occupied every remaining data block. The
+332 KiB format uses byte allocation pointers and groups two logical
+extents per physical extent. Both 692 KiB sets use word pointers and
+one logical extent per physical extent.
+
+| Disk geometry | SOURCE.DAT records | Free blocks with full directory | Free directory slots with full allocation before Make |
+| --- | ---: | ---: | ---: |
+| 332 KiB | 256 | 149 | 44 of 64 |
+| 692 KiB | 128 | 333 | 277 of 320 |
+
+The two conditions traded places between B and C on fresh copies. Each
+assignment ran on protected ROM and conventional RAM for all three disk
+pairs. All 12 sessions gave the same results by condition.
+
+| Operation | Directory full | Allocation full |
+| --- | --- | --- |
+| Overwrite an allocated record, Function 21 | 00h | 00h |
+| Grow into another extent, Function 21 | 01h | 02h |
+| Grow to the same record, Function 34 | 05h | 02h |
+| Make NEW.DAT, Function 22 | FFh | 00h on 332 KiB, 03h on 692 KiB |
+| First sequential write to NEW.DAT | Skipped | 02h |
+
+The two successful Make values identify the available slot within a
+directory record. The last FF in a directory-full WRITE row marks a
+skipped call. A rejected sequential growth left all 36 FCB bytes intact.
+The successful overwrite changed one 128-byte record. Successful Make
+also added one empty directory entry. Exact disk comparisons excluded
+other changes. The runner checked SOURCE.DAT through cpmtools and ran
+`fsck.cpm -n` before and after the protected sessions. RAM scratch disks
+matched their protected counterparts before and after execution.
+
+### Drive selection and DMA
+
+For 0519, [COREMORE](../../tests/fixtures/conformance/coremore.mac)
+selected A through D with BDOS Function 14. For each selection it
+obtained the DPH through BIOS SELDSK and compared the pointers at
+offsets 10 and 14 with BDOS Functions 31 and 27 respectively. The test
+assumes no fixed pointer addresses. LIMITS checked the 15 DPB bytes and
+the complete allocation vector before and after exercising each disk
+and after returning to B. The vectors followed the media when swapped.
+
+For 0420, COREMORE read AB through the Function 10 line buffer while
+a separate 128-byte DMA buffer retained its fill pattern. A subsequent
+read of BTONE.DAT used the same DMA without another Function 26.
+Protected loader, system and BDOS stack margins were 44, 20 and 10 bytes.
+As a negative control, a disposable COREMORE build read the ALV field
+in place of the DPB field. All three protected disk sets reported a
+0519 mismatch while the line-buffer check still passed.
+
+### Physical error controls
+
+For 0390 and 0391 the runner repeated the
+[direct BIOS fault checks](#dma-transfers-and-write-types) on separate
+private disks. Stock and observed protected boots ran on all three
+sets. A short backing file produced BIOS READ status 05h. A read-only
+file produced WRITE status 06h with no media changes. After access
+was restored, read, write and readback each returned zero. The complete
+BIOS traces matched the earlier 0457 hashes. The six sessions cover
+the BIOS boundary. BDOS operator interaction remains separate.
+
+### Repeat the disk checks
+
+Use the same paired media as the [termination checks](#repeat-the-termination-checks).
+Retain the pinned qualification simulator's source and build environment.
+Run as an unprivileged user on a filesystem that enforces write permissions.
+The runner uses cpmtools and creates a fresh output directory. Only the
+runner's private scratch disks are suitable for LIMITS.
+
+```sh
+python3 -B tools/run_validation_rom_limits.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+## Controller retries and Bad Sector recovery
+
+The [runner](../../tools/run_validation_rom_retry.py) at `3f207af5`
+reproduced both previous ledger hashes and added nine controlled passes
+on each disk set. The [record](evidence/2026-12-15-cpmsim-rom/rom-retry.json)
+separates the old ROM identity from the new RAM and ROM media. There
+are 100 required cases open by default and 98 in the combined ledger.
+These totals carry earlier evidence forward. On the new images the
+runner repeated the direct transfer and disk-limit checks, including
+the directory and allocation failures with the drive roles reversed.
+
+### Physical attempts
+
+For 0392, an empty private C image yielded status 05h after one read on
+the old build. A read-only image yielded 06h after one write. The
+[adapter fix](BIOS-RETRY-0392.md#cpmsim) at `f1124979` made eleven
+attempts in each case on all three sets. Comparing the assembled disk,
+RAM resident and protected ROM binaries found 42 changed bytes in each,
+all within the same 44-byte routine at E810h in RAM and F068h in ROM.
+The boot and identity checks and protected execution driver passed on
+all three pairs. Banked needs its own adapter and relocation review
+before adopting the change.
+
+A [private controller observer](../../tools/cpmsim_retry_controller.h)
+logged command, attempt number, track, physical offset, transfer size,
+DMA and status. In a separate run it injected one seek error and ten
+consecutive read or write failures before allowing the host I/O. The
+seek recovered on attempt two and both transfers recovered on attempt
+eleven. Each deblocked write used one preread. BIOS traces matched
+0457, including the exhausted failures. Stock, observed and injected
+runs agreed on final disk contents and stack margins.
+
+### Operator choices
+
+The [guest](../../tests/fixtures/conformance/rom-operator.mac) opened
+C:ONE.DAT, checked its 128 bytes and saw ordinary sequential EOF (01h).
+The host then shortened or write-protected the private disk while the
+guest waited. No failure was injected into the BDOS or BIOS. Each of
+the four choices ran on stock ROM, observed ROM and conventional RAM
+across all three sets, for 36 sessions.
+
+| Cases | Observed behavior |
+| --- | --- |
+| 0393, 0394, 0581 | A final physical failure produced one `Bad Sector` prompt. No caller marker or CCP prompt appeared during a one-second wait. |
+| 0395 | After the host restored access, pressing `I` resumed the interrupted call. The guest observed a zero result and CR advancing to one. |
+| 0396, 0586 | Control-C abandoned the call without reaching its return marker. |
+| 0397, 0587 | The CCP returned at B0 and ran a fresh D:FAULT V that reopened and verified the original C file. |
+
+All four disks in each session matched their initial hashes. The ignored
+write therefore illustrates why a normal-looking return cannot establish
+persistence. The observed cursor and file contents confer no guarantee
+under 0583–0585. For 0397 the [restart contract](BDOS-BAD-SECTOR-RECOVERY.md#conformance-cases)
+specifies a working CCP after abort. Exact DRI machine state and diagnostic
+wording remain outside this claim.
+
+### Repeat the retry checks
+
+Keep the three `7beae2c8` media directories from the
+[PATH checks](#repeat-the-path-checks) as PREVIOUS inputs. Build the
+same three inventories from `f1124979` in new directories and repeat
+the XIP, identity and boot checks there. Use the same simulator, sources
+and pinned suite as the disk checks. Run unprivileged on a filesystem
+that enforces file permissions. The runner creates a fresh OUT directory.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"
+do
+  python3 -B tools/test_z80pack_retry.py --image-dir "$IMAGE" || exit 1
+done
+python3 -B tools/run_validation_rom_retry.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --previous-332 "$PREVIOUS_332" --previous-692 "$PREVIOUS_692" \
+  --previous-development "$PREVIOUS_DEVELOPMENT" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+## Load rejection and the next command
+
+The [runner](../../tools/run_validation_rom_reject.py) at `0844ac54`
+verified the two previous ledger hashes and added five controlled
+passes per disk set on the [retry builds](#repeat-the-retry-checks).
+The [record](evidence/2026-12-15-cpmsim-rom/rom-reject.json) leaves
+95 required cases open by default and 93 in the combined ledger.
+The earlier cases carry forward from their recorded builds.
+
+### Rejected images
+
+For 0540, every candidate began with the same [entry marker](../../tests/fixtures/conformance/rom-reject.mac).
+The valid C:FIT printed `ENTER` and returned via 0000h. From B0,
+each rejection below was followed by a fresh SHOW invocation on B.
+The runner checked the full console exchange under both default lookup
+and `PATH $$`.
+
+| Command | Expected and observed behavior |
+| --- | --- |
+| `C:FIT` | The 54,272-byte control ran at the default paired development limit. |
+| `FIT` | Missing on B0. Only default lookup also tried A0. Both returned `?` directly to the CCP loop. |
+| `D:FIT` | Only D was searched. The copy on C never ran. |
+| `D:SHORT old.bin` | One 2,048-byte block loaded. Record 17 lacked an allocation. Status FEh led to warm restart and `READ ERROR`. |
+| `C:OVER old.bin` | FIT plus one 128-byte record exceeded the limit. Status FFh led to warm restart and `FILE WILL NOT FIT`. |
+
+On the observed protected boots the [instruction observer](../../tools/cpmsim_lookup_trace.h)
+captured memory starting at 0100h before warm restart. The runner
+matched all 2,048 bytes of SHORT and all 54,272 loaded bytes of OVER
+against FIT. Both FEh and FFh skipped the gateway's transient jump.
+The next fetch at 0100h matched the first 16 bytes of the reloader.
+Missing files never reached argument preparation. Exact DRI diagnostic
+presentation (0490) remains a separate question.
+
+### Recovery arguments
+
+SHOW printed both 12-byte default FCB fields and the counted command
+tail. The protected trace independently captured them at entry with
+DMA at 0080h. Each command below immediately followed the corresponding
+failure above.
+
+| Command | Checked result |
+| --- | --- |
+| `SHOW c:MiX.t d:q` | Drive codes 03h and 04h appeared at 005Ch and 006Ch (0013). |
+| `SHOW a:ab*.c*` | The name expanded to `AB??????` and the type to `C??` (0014). |
+| `SHOW x?z.?m b:?.d?t` | Each literal question mark occupied one position. Unused positions held spaces (0014, 0015). |
+| `SHOW MiXeD.TxT` | The name held MIXED and three spaces, the type held TXT and the tail contained a leading space and `MIXED.TXT` (0015, 0020). |
+
+All nine sessions ran 26 commands each across stock protected, observed
+protected and paired RAM boots. Disk hashes stayed unchanged after setup.
+The three protected traces matched all 252 expected events each. The
+minimum protected stack margins were 44 bytes for the loader and 12
+each for the system and BDOS. The COM ceiling and the reloader identity
+are specific to this Standard configuration.
+
+### Repeat the load rejection checks
+
+Use the three new paired image directories and XIP receipts from the
+[retry checks](#repeat-the-retry-checks), their CCP listing and the same
+pinned suite and qualification simulator sources. Use a fresh OUT directory.
+
+```sh
+python3 -B tools/run_validation_rom_reject.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-Check cold entry, programmed warm restart and gateway reconstruction
-(0464–0466). Capture the public state at CCP entry and verify both page-zero
-gateways on the next transient launch. Keep console and device cases separate.
+For 0569, put marker COM files beside the resident DIR, ERA, TYPE,
+SAVE, REN and USER commands and check which implementation runs.
+For 0570, compare blank DIR with the all-files wildcard, then check
+exact names, patterns, system attributes, user areas and explicit drives.
+Keep the entry RET requirements (0027, 0503 and 0509) separate.

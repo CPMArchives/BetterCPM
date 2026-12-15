@@ -81,17 +81,18 @@ SYS_COMDONE:                            ; handle transient program return
 ; -------------------------------------------------------------------------------
 
 SYS_BOOT:                               ; stable BIOS BOOT target
-        JP      SYS_COLD
+SYS_COLD:
+        XOR     A
+        JR      SYS_CLEAR
 
 SYS_WBOOT:                              ; stable BIOS WBOOT target
-        JP      SYS_WARM
+        JR      SYS_WARM
 
 ; -------------------------------------------------------------------------------
 ; Cold Entry
 ; -------------------------------------------------------------------------------
 
-SYS_COLD:                               ; perform cold system entry
-        XOR     A
+SYS_CLEAR:                              ; perform cold system entry
         LD      (RSTCOUNT),A            ; cold boot starts from the saved empty profile
                                 ; while WBOOT deliberately preserves this byte
   ; Clear cold-composition/startup flags. The transient PDS worker loads saved
@@ -99,7 +100,6 @@ SYS_COLD:                               ; perform cold system entry
   ; WBOOT bypasses this reset and preserves the composed directory and owners.
         LD      (CPTFLAGS),A
         JP      BIOWBOOT                ; cold worker precedes all reconstruction
-        DB      0,0                     ; retain fixed handoff/stack placement
 
 ; -------------------------------------------------------------------------------
 ; Warm Entry
@@ -129,14 +129,20 @@ SYS_ENTER:                              ; reconstruct command environment
   ; again during reconstruction reused that stack and destroyed WBOOT's return
   ; frames. Establish a distinct system stack before invoking any service.
         CALL    SYS_INIT
-        JR      NZ,SYS_STOP
+SYS_STOP:
+        JR      NZ,SYS_STOP             ; fatal initialization failure, flags unchanged
         LD      C,13                    ; default drive A, DMA 0080h, fresh disk state
         CALL    BDOS
         POP     AF
+  ; Publish the command drive before the first CCP instruction. The CCP packs
+  ; the user nibble at transient entry. UB_SELECT leaves the selected drive in C.
+        LD      (0004H),A
+        LD      C,A
         OR      A
+        JR      Z,SYS_RESUME            ; Function 13 already selected A
         LD      E,A
         LD      C,14
-        CALL    NZ,BDOS                 ; warm drive B-P; cold and warm-A need no select
+        CALL    BDOS
 
 ; -------------------------------------------------------------------------------
 ; CCP Resume
@@ -147,9 +153,6 @@ SYS_RESUME:                             ; resume reconstructed CCP
   ; descriptor rather than embed a direct jump to the current default address.
         LD      HL,(ECB_CCPBASE)
         JP      (HL)
-
-SYS_STOP:                               ; halt after fatal gateway failure
-        JR      SYS_STOP
 
 ; -------------------------------------------------------------------------------
 ; System Stack and Transient State

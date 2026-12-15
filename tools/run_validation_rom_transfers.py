@@ -54,7 +54,7 @@ def directory_buffer(image):
     return directory
 
 
-def observer(simulator, work, entry, state):
+def observer(simulator, work, header, callback, *, private_reader=False, controller=None):
     """Rebuild a separate guarded simulator from the qualified source manifest."""
     root = simulator.parents[1]
     record = root.parent / "environment.json"
@@ -73,15 +73,33 @@ def observer(simulator, work, entry, state):
         target = work / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
+    if private_reader:
+        # Isolate the reader from other cpmsim instances. Retain the same
+        # nonblocking FIFO, port handler and EOF logic in the private build.
+        io = work / "cpmsim/srcsim/simio.c"
+        original = io.read_text()
+        fifo = '"/tmp/.z80pack/cpmsim.auxin"'
+        if original.count(fifo) != 3:
+            raise ValueError("unexpected cpmsim reader setup")
+        io.write_text(original.replace(fifo, '"reader.fifo"'))
+    if controller is not None:
+        io = work / "cpmsim/srcsim/simio.c"
+        original = io.read_text()
+        signature = "static void fdco_out(BYTE data)\n{"
+        if original.count(signature) != 1:
+            raise ValueError("unexpected controller command handler")
+        start = original.index(signature)
+        end = original.index("\n}", start) + 2
+        handler = original[start:end].replace("fdco_out(", "retry_original_out(", 1)
+        io.write_text(original[:start] + handler + "\n" + controller.read_text() + original[end:])
     cpu = work / "z80core/simz80.c"
     code = cpu.read_text()
     hook = "void cpu_z80(void)"
     fetch = "\t\tint_protection = false;"
     if code.count(hook) != 1 or code.count(fetch) != 1:
         raise ValueError("unexpected Z80 instruction loop")
-    header = f"#define BIOS_ENTRY {entry}\n#define DISK_STATE {state}\n" + HEADER.read_text()
     code = code.replace(hook, header + "\n" + hook)
-    cpu.write_text(code.replace(fetch, "\t\tobserve_disk();\n" + fetch))
+    cpu.write_text(code.replace(fetch, f"\t\t{callback}();\n" + fetch))
     binary = work / "cpmsim/cpmsim"
     build_env = dict(os.environ)
     for key in ("CFLAGS", "CPPFLAGS", "LDFLAGS", "MAKEFLAGS"):
@@ -215,8 +233,8 @@ def run(image, simulator, work, base):
     return g, result
 
 
-def qualify(images, simulator, suite, output):
-    previous = json.loads(RECORD.read_text())
+def qualify(images, simulator, suite, output, record=RECORD):
+    previous = json.loads(record.read_text())
     history = json.loads((tables.BASE / "rom-returning.json").read_text())
     catalog = returning.catalog_for(suite)
     if (set(images) != set(previous["runs"]) or previous["simulator_sha256"] != sha(simulator)
@@ -227,7 +245,8 @@ def qualify(images, simulator, suite, output):
     if len(layouts) != 1:
         raise ValueError("observer requires matching BIOS layouts")
     entry, state = layouts.pop()
-    traced = observer(simulator, output / "observer", entry, state)
+    header = f"#define BIOS_ENTRY {entry}\n#define DISK_STATE {state}\n" + HEADER.read_text()
+    traced = observer(simulator, output / "observer", header, "observe_disk")
     for label, binary in (("stock", simulator), ("observed", traced)):
         guard = output / f"guard-{label}"
         guard.mkdir()
@@ -256,7 +275,7 @@ def qualify(images, simulator, suite, output):
     cards.update(CARDS)
     counts = tables.supplement(catalog, history, output, cards)
     report = dict(scope="Protected disk DMA, logical transfers and WRITE types",
-                  baseline_sha256=sha(RECORD), simulator_sha256=sha(simulator),
+                  baseline_sha256=sha(record), simulator_sha256=sha(simulator),
                   observer_sha256=sha(traced), observer_header_sha256=sha(HEADER),
                   observer_cpu_sha256=sha(output / "observer/z80core/simz80.c"),
                   bios_entry=entry, disk_state=state, runner_sha256=sha(Path(__file__)),

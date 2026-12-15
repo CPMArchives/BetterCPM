@@ -1,0 +1,433 @@
+{
+  "scope": "Protected CCP prompts, edited input and blank commands, token recognition and command precedence",
+  "baseline_sha256": "7732fdc8c4710b1ecfb57319c952e16c0ac93f3178eaab106aafae08aee78b34",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "6e47bbe7c3729e1f35d4d65c3072514cb8380ef79a557e4f3ad8b02aee69d815",
+  "observer_cpu_sha256": "edf637b3b67d5eb60d2d34cbb7d1f12f10df2fb0ec245ab64a3ab2cfc373f5f0",
+  "observer_header_sha256": "794d3c605f6eb301b3411f18a78c8a2fb848162129d4e60b18d64a71b9de861f",
+  "runner_sha256": "b7abd773b217ac382e8b5e1a346e29ab6c6038619269d506e49be73e56c93c72",
+  "probe_sha256": "03b1e27f3cfb26361be03131ffdc442d06847a8a95bf92943a53e80322b8c3a9",
+  "cards_sha256": "fb56be285a459fc669c0eaf6bd7f098cd90e05a246a8f664e251d6b3d6060947",
+  "listing_sha256": "68ccd1f84ee13e5e467dfc81429ecd43eb18e02d5f9e69804581f405de6fe9bc",
+  "layout": {
+    "CCPBASE": 54876,
+    "DRIVE": 54988,
+    "USERNO": 54989,
+    "CCP_READLN": 328,
+    "CCP_EDFIN": 1599,
+    "CCP_DISPATCH": 93,
+    "CCP_COUNT": 7063,
+    "CCP_DATA": 7064,
+    "V_COMMAND": 6217,
+    "CCP_NAVIGATE": 1865,
+    "CCP_CORE": 1994,
+    "CPX_DISPATCH": 3929,
+    "CCP_LOAD": 4103,
+    "CCP_LOOP": 71,
+    "CCP_SAVE": 3219,
+    "CPX_RETURN": 3957,
+    "EDIT_KEY": 701
+  },
+  "required": {
+    "P": 273,
+    "-": 65,
+    "NOT_CAPTURED": 62,
+    "PASS_CONTROLLED": 30
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output",
+    "0471": "reader",
+    "0473": "layers",
+    "0475": "prompts",
+    "0477": "edited",
+    "0479": "blank",
+    "0480": "tab",
+    "0481": "case",
+    "0482": "builtins",
+    "0483": "exact",
+    "0484": "precedence"
+  },
+  "runs": {
+    "332-focused": {
+      "command": "WHERE",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "1d3ab8109b888ded9790557ebb7284d02c75b31f9ed83347ca65d595bf13e6b4",
+      "transcript_sha256": "e13e9c8dd632978002730e01d99be2334237051c1bbb19aaa532be909aa2feb4",
+      "initial": {
+        "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+        "driveb.dsk": "07fb723e283baa3ff0d8c78fdcbdd00003eafba636e02f7e89d3d697b47dcd3b",
+        "drivec.dsk": "c52abab638edbb26f9eee0b8dc919c076eb65c5effe94743dec11e5a43dabf9f",
+        "drived.dsk": "387d54cd0b637d62947f2dd6ae35edac7ea6e8b74cfa1fc956d9674eba041a77"
+      },
+      "final": {
+        "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+        "driveb.dsk": "07fb723e283baa3ff0d8c78fdcbdd00003eafba636e02f7e89d3d697b47dcd3b",
+        "drivec.dsk": "c52abab638edbb26f9eee0b8dc919c076eb65c5effe94743dec11e5a43dabf9f",
+        "drived.dsk": "387d54cd0b637d62947f2dd6ae35edac7ea6e8b74cfa1fc956d9674eba041a77"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "350f74976a731871817b527f107cf35ba85559e1b453a9032192b86a6dcbbd34",
+      "prompts": [
+        "A0>",
+        "D0>",
+        "D0>",
+        "B0>",
+        "B0>",
+        "C0>",
+        "C0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "A0>"
+      ],
+      "edited": {
+        "keys_hex": "44495808520d",
+        "count": 3,
+        "command": "DIR"
+      },
+      "blank": {
+        "space_counts": [
+          0,
+          1,
+          2
+        ],
+        "following_command": "DIR"
+      },
+      "observed_transcript_sha256": "3ef828cc6b208245ca9dda870acd100d7f5977d36831a69d7f198f98d8f0d49b",
+      "image_sha256": "7e9eb6640133bbae685905b2145f32a14d1aa4dc6710954b1bcd5607d572415f",
+      "hex_sha256": "86e49779cb4cb023f77d896fbafdd8bd06daf9c193278eb19d5d8742956c1d23",
+      "commands": {
+        "command": "NAME",
+        "exit_status": 0,
+        "format": "California Computer Systems (40T, DS, DD, 332K)",
+        "program_sha256": "309e087d3a26ec96cf671226cce60b483ee525c805b34985b5768691e6f15b11",
+        "transcript_sha256": "50e9f544aef328cc570f494a5a9f335b64492e120341bb59f40783c4352c5abb",
+        "initial": {
+          "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+          "driveb.dsk": "34608746b76569cd0bff29051fd254f9bc64e537637824282d7dacffa06b3bb9",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "final": {
+          "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+          "driveb.dsk": "34608746b76569cd0bff29051fd254f9bc64e537637824282d7dacffa06b3bb9",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "trace_sha256": "1b64325f106269538a9e9d94316f6b7b0a31fdbcd3790974848286cdd96b6b06",
+        "tab": {
+          "rejected_hex": [
+            "09444952",
+            "4e414d45094d49584544"
+          ],
+          "accepted": "NAME MIXED"
+        },
+        "case": {
+          "typed": "nAmE mIxEd aZz-09",
+          "normalized": "NAME MIXED AZZ-09",
+          "tail": " MIXED AZZ-09"
+        },
+        "builtins": {
+          "DIR": "CPX",
+          "ERA": "CPX",
+          "REN": "CPX",
+          "TYPE": "CPX",
+          "SAVE": "core",
+          "USER": "CPX"
+        },
+        "exact": {
+          "markers": [
+            "DI",
+            "DIRX"
+          ],
+          "rejected": "DIRECTORY"
+        },
+        "precedence": [
+          "B:DIR",
+          "B:ERA",
+          "B:REN",
+          "B:TYPE",
+          "B:SAVE",
+          "B:USER"
+        ],
+        "observed_transcript_sha256": "647381b415624567fc862c37a0cb3efbaef3e6df8a9f8793825820df696cf303"
+      }
+    },
+    "692-focused": {
+      "command": "WHERE",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "1d3ab8109b888ded9790557ebb7284d02c75b31f9ed83347ca65d595bf13e6b4",
+      "transcript_sha256": "e79d10c0165e629b348ce0b91a2916e9134b0341c28269432fe29977378ab088",
+      "initial": {
+        "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+        "driveb.dsk": "6727982ce943ed6beae3c5585d83278dc69d76ae202813be303394b79078c5c0",
+        "drivec.dsk": "1a4ab08b89f09ddf428db130baa9f211a1bc4b88aebff2a8c4faf69dbd418ae9",
+        "drived.dsk": "88467b23947ff03dcc32ee925985fbec9c5945a3eb67e9b9773613bcdee04425"
+      },
+      "final": {
+        "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+        "driveb.dsk": "6727982ce943ed6beae3c5585d83278dc69d76ae202813be303394b79078c5c0",
+        "drivec.dsk": "1a4ab08b89f09ddf428db130baa9f211a1bc4b88aebff2a8c4faf69dbd418ae9",
+        "drived.dsk": "88467b23947ff03dcc32ee925985fbec9c5945a3eb67e9b9773613bcdee04425"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "350f74976a731871817b527f107cf35ba85559e1b453a9032192b86a6dcbbd34",
+      "prompts": [
+        "A0>",
+        "D0>",
+        "D0>",
+        "B0>",
+        "B0>",
+        "C0>",
+        "C0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "A0>"
+      ],
+      "edited": {
+        "keys_hex": "44495808520d",
+        "count": 3,
+        "command": "DIR"
+      },
+      "blank": {
+        "space_counts": [
+          0,
+          1,
+          2
+        ],
+        "following_command": "DIR"
+      },
+      "observed_transcript_sha256": "04a07e4db5dd584189dae0c8c8a698ad76c26d8766206918ea421eabdc7db238",
+      "image_sha256": "54c80d4a4d4e232d5e95dd663581fa5d12ab1209b0173dfd86dbb8e5cf222753",
+      "hex_sha256": "566df2d57497858309d9ae21f3d2e23f88690f9cf553328f139104022261fc4b",
+      "commands": {
+        "command": "NAME",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "309e087d3a26ec96cf671226cce60b483ee525c805b34985b5768691e6f15b11",
+        "transcript_sha256": "55e83798d35d4e767722d7d8a4eb00e0f0c6156c9fb3875abcfde3bd565ca352",
+        "initial": {
+          "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+          "driveb.dsk": "d33e6f2b1b05b09bac5e121a4cd3b458dfa058a8546f58b84d14162f0b9abfc8",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+          "driveb.dsk": "d33e6f2b1b05b09bac5e121a4cd3b458dfa058a8546f58b84d14162f0b9abfc8",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "trace_sha256": "1b64325f106269538a9e9d94316f6b7b0a31fdbcd3790974848286cdd96b6b06",
+        "tab": {
+          "rejected_hex": [
+            "09444952",
+            "4e414d45094d49584544"
+          ],
+          "accepted": "NAME MIXED"
+        },
+        "case": {
+          "typed": "nAmE mIxEd aZz-09",
+          "normalized": "NAME MIXED AZZ-09",
+          "tail": " MIXED AZZ-09"
+        },
+        "builtins": {
+          "DIR": "CPX",
+          "ERA": "CPX",
+          "REN": "CPX",
+          "TYPE": "CPX",
+          "SAVE": "core",
+          "USER": "CPX"
+        },
+        "exact": {
+          "markers": [
+            "DI",
+            "DIRX"
+          ],
+          "rejected": "DIRECTORY"
+        },
+        "precedence": [
+          "B:DIR",
+          "B:ERA",
+          "B:REN",
+          "B:TYPE",
+          "B:SAVE",
+          "B:USER"
+        ],
+        "observed_transcript_sha256": "9ff75baf2472e962ee7ec6dae6c90f365d672941b618510c85c1687ba94c06f8"
+      }
+    },
+    "692-development": {
+      "command": "WHERE",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "1d3ab8109b888ded9790557ebb7284d02c75b31f9ed83347ca65d595bf13e6b4",
+      "transcript_sha256": "fb44216f33ba88ba8ef647f82edbbb4c78bdf2f243a69d51eb57145ac557d8f5",
+      "initial": {
+        "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+        "driveb.dsk": "6727982ce943ed6beae3c5585d83278dc69d76ae202813be303394b79078c5c0",
+        "drivec.dsk": "1a4ab08b89f09ddf428db130baa9f211a1bc4b88aebff2a8c4faf69dbd418ae9",
+        "drived.dsk": "88467b23947ff03dcc32ee925985fbec9c5945a3eb67e9b9773613bcdee04425"
+      },
+      "final": {
+        "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+        "driveb.dsk": "6727982ce943ed6beae3c5585d83278dc69d76ae202813be303394b79078c5c0",
+        "drivec.dsk": "1a4ab08b89f09ddf428db130baa9f211a1bc4b88aebff2a8c4faf69dbd418ae9",
+        "drived.dsk": "88467b23947ff03dcc32ee925985fbec9c5945a3eb67e9b9773613bcdee04425"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "350f74976a731871817b527f107cf35ba85559e1b453a9032192b86a6dcbbd34",
+      "prompts": [
+        "A0>",
+        "D0>",
+        "D0>",
+        "B0>",
+        "B0>",
+        "C0>",
+        "C0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "B0>",
+        "A0>"
+      ],
+      "edited": {
+        "keys_hex": "44495808520d",
+        "count": 3,
+        "command": "DIR"
+      },
+      "blank": {
+        "space_counts": [
+          0,
+          1,
+          2
+        ],
+        "following_command": "DIR"
+      },
+      "observed_transcript_sha256": "9236714cfa8864817d7d7412d010ada28dce50f86633111598ebc5200d644744",
+      "image_sha256": "54c80d4a4d4e232d5e95dd663581fa5d12ab1209b0173dfd86dbb8e5cf222753",
+      "hex_sha256": "566df2d57497858309d9ae21f3d2e23f88690f9cf553328f139104022261fc4b",
+      "commands": {
+        "command": "NAME",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "309e087d3a26ec96cf671226cce60b483ee525c805b34985b5768691e6f15b11",
+        "transcript_sha256": "6cf61fa9e93f31a4de1371d68e2b227e427d0d18d48c6989600b1d717eb64fe1",
+        "initial": {
+          "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+          "driveb.dsk": "d33e6f2b1b05b09bac5e121a4cd3b458dfa058a8546f58b84d14162f0b9abfc8",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+          "driveb.dsk": "d33e6f2b1b05b09bac5e121a4cd3b458dfa058a8546f58b84d14162f0b9abfc8",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "trace_sha256": "1b64325f106269538a9e9d94316f6b7b0a31fdbcd3790974848286cdd96b6b06",
+        "tab": {
+          "rejected_hex": [
+            "09444952",
+            "4e414d45094d49584544"
+          ],
+          "accepted": "NAME MIXED"
+        },
+        "case": {
+          "typed": "nAmE mIxEd aZz-09",
+          "normalized": "NAME MIXED AZZ-09",
+          "tail": " MIXED AZZ-09"
+        },
+        "builtins": {
+          "DIR": "CPX",
+          "ERA": "CPX",
+          "REN": "CPX",
+          "TYPE": "CPX",
+          "SAVE": "core",
+          "USER": "CPX"
+        },
+        "exact": {
+          "markers": [
+            "DI",
+            "DIRX"
+          ],
+          "rejected": "DIRECTORY"
+        },
+        "precedence": [
+          "B:DIR",
+          "B:ERA",
+          "B:REN",
+          "B:TYPE",
+          "B:SAVE",
+          "B:USER"
+        ],
+        "observed_transcript_sha256": "388b5c545d3c1f7911497f13aa47492c965a0439e5e16b3c22138278f45aabde"
+      }
+    }
+  },
+  "marker_sha256": "15848a697a9665d4b803a5c380281471edb8e6f8e7596689d2a2cbd3bb48c669"
+}
