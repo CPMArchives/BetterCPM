@@ -349,8 +349,11 @@ added 0475, 0477 and 0479 on the same images. The
 [command recognition checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-command-recognition)
 repeated those cases and added 0480–0484. The
 [drive and transient checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-drive-selection-and-transient-entry)
-added 0485–0489 with the corrected RCP. Coverage stands at **308 of 430**
-required cases per disk set.
+added 0485–0489 with the corrected RCP. The
+[PATH checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-drive-and-user-lookup-under-two-path-settings)
+added 0495 under both settings. Cumulative coverage per disk set is
+**309 of 430** with the default A0 fallback and **311 of 430** when
+0493 and 0494 use current-only `PATH $$`.
 Profile requirements remain open.
 
 ## Reproduction

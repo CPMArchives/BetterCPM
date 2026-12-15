@@ -17,7 +17,10 @@ repeated these cases after the PTR parity fix and brought coverage to
 coverage to 298. The [command recognition checks](#ccp-command-recognition)
 repeated the input checks and brought coverage to 303. The
 [drive and transient checks](#ccp-drive-selection-and-transient-entry)
-brought coverage to **308 of 430** required cases per disk set.
+brought coverage to 308. The
+[PATH checks](#ccp-drive-and-user-lookup-under-two-path-settings)
+brought cumulative coverage per disk set to **309 of 430** with the
+default A0 fallback and **311 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -840,10 +843,98 @@ python3 -B tools/run_validation_rom_lookup.py \
   --ccp-listing "$CCP_LISTING" --rcp "$RCP" --output "$OUT"
 ```
 
+
+## CCP drive and user lookup under two PATH settings
+
+On 15 December 2026 the [PATH runner](../../tools/run_validation_rom_path.py)
+at `6d9a7cb1` compared the [default search](Numeric-PATH-1.1.md) with
+current-only lookup. The [result record](evidence/2026-12-15-cpmsim-rom/rom-ccp-path.json)
+includes both ledger hashes. Each ledger carries forward the 308 earlier
+passes after reproducing the previous ledger and checking its hash.
+Only the three cases below were added to this comparison.
+
+| Required case | Default current DU then A0 | Current DU only (`PATH $$`) |
+| --- | --- | --- |
+| 0493, single-drive lookup | B0 found ONLYA on A0 | B0 missed ONLYA and ran ONLYB |
+| 0494, current-user lookup | A1 found ONLYA on A0 | A1 missed ONLYA and B1 missed B0's ONLYB |
+| 0495, explicit drive | Passed | Passed |
+| Cumulative required passes | 309/430 (121 open) | 311/430 (119 open) |
+
+The default ledger retains the original `-` for 0493 and 0494. The
+observed A0 fallback is intentional. Those results receive no credit
+for strict isolation. The combined ledger credits these two rows only
+under current-only lookup. Neither count represents a full rerun under
+one setting.
+
+The pinned `CCPTEST /0002` ran locally on B0 and as `B:CCPTEST /0002`
+from A0. Distinct NAME programs on B and C identified the selected
+drive and user at entry for users 0, 1 and 15. From B, `C:NAME` ran the
+matching C program and restored the original B prompt. Qualified misses
+stopped after one Open. The next unqualified NAME ran on B. After
+`PATH /DEFAULT`, ONLYA again ran from A0 while reporting B0 at entry.
+
+The [observer](../../tools/cpmsim_lookup_trace.h) recorded the live PATH
+count and entries at each prompt, the BDOS drive and user at each Open,
+the FCB and the transient entry state. The default count was zero.
+Current-only encoded one pair, drive 00h and user FFh. Stock protected,
+observed protected and conventional RAM boots ran the same 74 commands
+on each disk pair. All nine sessions preserved their disks after setup.
+Protected loader, system and BDOS stack margins were 44, 12 and 12 bytes.
+The earlier 0485–0489 runner also reproduced its ledger on its original
+fixtures.
+
+### Layout-specific PATH utility
+
+The full development ROM disk had carried the conventional PATH.COM.
+Its WBOOT check correctly refused the protected layout. The focused
+disks previously omitted PATH.COM. The
+[development image builder](../../tools/build_z80pack_image.py) at
+`7beae2c8` now installs the matching build on each disk. The
+[PATH builder](../../tools/build_path.py) checks the ROM link records
+against the [writable regions](../../metadata/rom-profile-ram-z80pack.tsv)
+before assembling the protected copy from the shared source.
+
+| Layout | WBOOT | Numeric PATH | BM1 descriptor |
+| --- | --- | --- | --- |
+| Conventional RAM | E994h | E432h | D650h |
+| Protected ROM | F1ACh | D690h | D650h |
+
+Only the WBOOT operand and four PATH operands differed between the
+utilities. The conventional utility and all three ROM boot binaries
+remained byte-identical to the previous builds. Each session placed
+the other layout's utility on a private D disk. `D:PATH $$` reported
+a system mismatch and left the default search intact. Release media
+and the default search policy are unchanged.
+
+### Repeat the PATH checks
+
+Build fresh paired disks from `7beae2c8` using the
+[three development inventories](CPMSIM-ROM-COVERAGE-1.x.md#reproduction).
+Use the same qualification simulator and pinned suite as the drive and
+transient checks. Keep the simulator sources for the observer. Set
+`BUILD` to the complete system build directory and `OUT` to a new path.
+The runner verifies the protected execution receipt for each disk.
+
+```sh
+for IMAGE in "$FOCUSED_332" "$FOCUSED_692" "$DEVELOPMENT_692"
+do
+  for TEST in test_z80pack_rom_xip test_z80pack_rom_identity test_z80pack_boot
+  do
+    python3 -B "tools/$TEST.py" --image-dir "$IMAGE" \
+      --simulator "$GUARD/z80pack/cpmsim/cpmsim" || exit 1
+  done
+done
+python3 -B tools/run_validation_rom_path.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --rcp "$BUILD/cpx/RCP.CPX" \
+  --path-com "$BUILD/utilities/PATH.COM" --output "$OUT"
+```
+
 ## Next evidence
 
-Check drive and user isolation (0493–0494) with a current-only
-`PATH $$` and compare the default A0 fallback separately. Verify
-explicit drive selection across users (0495). Preserve Standard's
-configured search policy and distinguish the two configurations in
-the results. Keep strict diagnostic presentation (0490) separate.
+Check 0501 with a controlled load failure and a marker that detects
+unintended execution. For 0503 and 0504 compare RET, warm boot and
+BDOS termination, including the next usable prompt and restored
+environment. Keep strict diagnostic presentation (0490) separate.
