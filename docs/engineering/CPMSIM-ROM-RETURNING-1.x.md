@@ -1644,9 +1644,8 @@ each measurement, leaving the platform and links unchanged.
 
 The 16-record cpmsim worker slot holds 2,048 bytes. Loaded at 1700h,
 the measured worker ends at 1D95h exclusive, 107 bytes below the
-reloader's 1E00h floor. These measurements cover isolated assembly only.
-The full shifted layout and warm restart with a foreign hook have yet
-to be qualified. No layout, worker limit or shipped utility changed.
+reloader's 1E00h floor. These initial measurements cover isolated assembly only. The paired
+experiment below tests the shifted layout and warm restart separately.
 
 ### Repeat the submission checks
 
@@ -1663,12 +1662,100 @@ python3 -B tools/run_validation_rom_submit.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## Isolated DRI XSUB prototype
+
+**Original DRI XSUB worked with the default owners on all three paired
+cpmsim disk sets.** It still failed with the minimum and maximum owner
+settings on the focused 332 KiB protected disk. The
+[experiment record](evidence/2026-12-15-cpmsim-rom/rom-xsub.json)
+is separate from the D501h ledger. Card 0621 stays open. The maintained
+images, normal 56 KiB cpmsim release and other platform limits are unchanged.
+
+### Shift and ownership checks
+
+The [driver](../../tools/prototype_cpmsim_xsub.py) exports `c06869c3`
+and applies the [layout changes](../../tests/fixtures/conformance/rom-xsub/layout.patch)
+inside that export. The first build shifts the gateway, HISTORY, RSX
+boundary, system and BDOS by five bytes with foreign hooks disabled.
+HISTORY occupies D509h–D5C8h, followed by PD2 at D5C9h–D5D4h. The RAM
+initializer ends at DE82h exclusive, leaving 126 bytes below DF00h.
+Relocation accounts for 786 packed references, 16 template fixups and
+three already-correct words. The boot entry is FE19h with 453 bytes
+left in ROM. A private simulator build moves both stack watches by
+five bytes. CPU and DMA write protection remain enabled for ROM runs.
+
+Only after the first protected qualification does the driver apply the
+[resident changes](../../tests/fixtures/conformance/rom-xsub/resident.patch).
+The paired cpmsim export uses the existing IMSAI capture and rebind
+logic. The 1,685-byte worker leaves 107 bytes below the reloader at
+1E00h. The protected CCP uses 6,630 of 6,656 bytes. The shift-only
+image and all three paired builds passed protected execution, storage,
+CONFIG, capacity, recovery and image identity checks.
+
+### Default lifecycle
+
+With HISTORY 192 and MCL/VAR off, the [lifecycle check](../../tests/fixtures/conformance/rom-xsub/qualify.py)
+ran on focused 332 KiB, focused 692 KiB and development 692 KiB media.
+It repeated the DRI sequence on protected, traced protected and paired
+RAM boots. Plain SUBMIT and native BATCHIO also passed separately on
+each protected image.
+
+1. The original installer saw 06h at 015Bh, reached 0160h and installed
+   its own WBOOT and BDOS targets at CB2Fh and CB06h. IN42 received
+   seven bytes, `BATCH42`, without console input. FINAL ran and the
+   submission file disappeared. The check verified the five reverse
+   records and limited disk changes to the deleted queue.
+2. The worker retained the whole page starting at CB00h. The protected
+   trace showed CB06h at 0050h, CB2Fh at 0052h, flag 1 at 0054h and
+   D506h at 0056h. This range follows the CCP scratch ending at 004Fh
+   and precedes the default FCB at 005Ch. The reservation spans 2,566
+   bytes. It costs 20 complete 128-byte COM records.
+3. A later IN42 waited for console input and returned the six bytes
+   `MANUAL`. XSUB restored WBOOT first. The protected trace showed
+   F1A7h/CB06h at warm entry, then F1A7h/D506h with the flag clear at
+   the next COM entry. A subsequent console command ran normally.
+
+| Default profile | Largest COM run | First COM rejected |
+| --- | ---: | ---: |
+| Before XSUB | 54,272 | 54,400 |
+| XSUB active | 51,712 | 51,840 |
+| After release | 54,272 | 54,400 |
+
+The [active probe](../../tests/fixtures/conformance/rom-xsub/active.mac)
+checks both public vectors, the private ceiling and the payload through
+CAFFh. The original paired STAT MEM could no longer identify the BIOS
+through the intercepted WBOOT. The experimental version checks the
+worker state, active targets, XSUB signature and saved vectors before
+using the saved WBOOT. It reports CB00h–D505h separately and restores
+the ordinary map after release. The harness compares every map row.
+
+### Nondefault failures
+
+With all three owners disabled the bare gateway is D5C6h. With HISTORY
+384, MCL 128 and VAR 512 it is D1C6h. Both protected traces showed C6h
+at 015Bh and 015Dh, then 0179h and `Xsub Already Present`. Neither
+installed the hook. IN42 waited for the console, consumed `MANUAL` and
+the CCP treated BATCH42 as a command. FINAL never ran. The runner
+requires these exact failures as controls.
+
+### Repeat the prototype
+
+Use the guarded simulator source tree and pinned Investigation 042
+suite from the [submission checks](#repeat-the-submission-checks).
+Run in a checkout containing the pinned commit with a fresh output path.
+The driver builds its own images and simulator copies there.
+
+```sh
+python3 -B tools/prototype_cpmsim_xsub.py \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
 ## Next evidence
 
-Prototype the five-byte adjustment in an isolated cpmsim build. Verify
-the RAM ownership map, template fixups, worker and CCP bounds, page-zero
-scratch ownership and default 54,272-byte protected COM capacity before
-trying the IMSAI capture and rebind sequence. Keep other platforms'
-limits intact. Require unmodified DRI XSUB to supply BATCH42, continue
-to FINAL, release on a later console read and restore the full COM
-capacity. Keep 0027, 0503 and 0509 separate.
+Enumerate the gateway low byte and COM record cost for every supported
+HISTORY, MCL and VAR combination before choosing an alignment policy.
+Test foreign hook capture with a native RSX already loaded and check
+recovery from stale page-zero state before considering integration.
+Keep 0027, 0503 and 0509 separate. Any Banked adaptation would need an
+independent review of gateway ownership and warm reconstruction.

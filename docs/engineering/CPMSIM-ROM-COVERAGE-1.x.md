@@ -376,6 +376,12 @@ The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.
 
+The [isolated D506h experiment](CPMSIM-ROM-RETURNING-1.x.md#isolated-dri-xsub-prototype)
+passed the original XSUB sequence with the default owners on all three
+paired disk sets. The minimum and maximum settings still failed on the
+focused 332 KiB protected disk. These experimental results leave the
+D501h totals above unchanged.
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the

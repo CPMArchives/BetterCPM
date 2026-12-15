@@ -179,6 +179,41 @@ def check(image, simulator, observed, files, dest):
                 observed_transcript_sha256=watched["transcript_sha256"])
 
 
+def nondefault(image, simulator, binary, files, work, profile, gate):
+    # Reproduce the installer's early exit on two deliberately incompatible
+    # owner layouts. The control supplies MANUAL only once IN42 is blocked.
+    choices, lengths, _ = capacity.PROFILES[profile]
+    initial = work / "configured.dsk"
+
+    def install(geometry, disks):
+        disk = disks / A_DISK
+        capacity.select_profile(disk, geometry.raw_record_map(), choices)
+        shutil.copyfile(disk, initial)
+        return submit.prepare(disks, "dri", files)
+
+    base = dict(retry.inputs(image, simulator), simulator_sha256=sha(binary))
+    g, _, report = tables.session(image, binary, work, base, "LAST42", install, {A_DISK},
+                                  submit.script("dri"), install_drive="b")
+    submit.check_terminal((work / "transcript.bin").read_bytes(), "dri")
+    disk = work / "disks" / A_DISK
+    media = submit.check_media(g, initial, disk, "dri")
+    expected = []
+    for name in ("SUBMIT.COM", "LAST42.COM", "XSUB.COM", "IN42.COM", "LAST42.COM", "BYE.COM"):
+        code = tables.readback(disk, name) if name == "BYE.COM" else (work / name).read_bytes()
+        expected.extend([f"owner {gate} 00", f"entry F1A7 {gate} {code[:16].hex().upper()}"])
+        if name == "XSUB.COM":
+            expected.extend(f"test {pc} C6 {gate}" for pc in ("015B", "015D", "0179"))
+        if name == "IN42.COM":
+            expected.extend([f"input F1A7 {gate} 20", "returned 6 4D414E55414C"])
+        if name != "BYE.COM":
+            expected.append(f"warm F1A7 {gate}")
+    trace_file = work / "submit.trace"
+    if trace_file.read_text().splitlines() != expected:
+        raise AssertionError(f"unexpected {gate} installation path")
+    return dict(report, gateway=gate, owner_lengths=lengths, media=media, trace_sha256=sha(trace_file),
+                outcome="Xsub Already Present at 0179h, MANUAL consumed, FINAL skipped")
+
+
 def metrics(image):
     rom = image / "rom"
     receipt = json.loads((rom / "rom-xip-qualification.json").read_text())
@@ -209,7 +244,10 @@ def main(out, original, suite, revision):
             raise ValueError("unexpected protected layout")
         results[name] = dict(metrics(image), **check(image, sim, observed, files, out / name))
         print(name, "DRI SUBMIT, XSUB, native BATCHIO, active and recovered capacity PASS")
-    report = dict(scope="Isolated D506h prototype only. No change to the D501h cumulative ledger.",
+    negatives = {label: nondefault(build / "pair", sim, observed, files, out / label, profile, gate)
+                 for label, profile, gate in (("minimum", 1, "D5C6"), ("maximum", 2, "D1C6"))}
+    print("Minimum and maximum DRI XSUB rejections reproduced")
+    report = dict(nondefault_failures=negatives, scope="Isolated D506h prototype only. No change to the D501h cumulative ledger.",
                   revision=revision, suite_revision=returning.SUITE, shift_only=metrics(build / "shift"),
                   files={name: tables.digest(data) for name, data in files.items()},
                   inputs={p.name: sha(p) for p in [Path(__file__), HERE / "active.mac", HERE / "layout.patch",
