@@ -13,7 +13,8 @@ reran the earlier groups and brought coverage to 290. The
 [BIOS console checks](#bios-console-status-input-and-output) added three
 more. The [reader and layering checks](#reader-and-direct-bios-calls)
 repeated these cases after the PTR parity fix and brought coverage to
-**295 of 430**. Release scope is unchanged.
+295. The [CCP input checks](#ccp-prompts-and-command-input) brought
+coverage to **298 of 430**. Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -596,8 +597,66 @@ python3 -B tools/run_validation_rom_layers.py \
   --boot-record "$BOOT_RECORD" --output "$OUT"
 ```
 
+## CCP prompts and command input
+
+On 15 December 2026 the [CCP runner](../../tools/run_validation_rom_ccp.py)
+at `0ba99c53` added three controlled passes on each of the same protected
+images built at `b1f7f153`. It verified the previous input hashes and
+reconstructed the reader campaign ledger before adding the new results.
+It carried forward the earlier 295 passes without rerunning them. The
+[combined record](evidence/2026-12-15-cpmsim-rom/rom-ccp-input.json)
+counts 273 returning passes and 25 controlled passes. Of the 132 required
+cases still open per set, 70 were skipped and 62 have no captured row.
+
+Each sequence ran on the qualification simulator and again with a
+[private observer](../../tools/cpmsim_ccp_trace.h). Both builds passed
+the ROM guard checks. The observer reads the current CCP base at runtime
+and uses offsets from the matching assembly listing. It records the BDOS
+drive and user at line acquisition, the accepted keys, the counted text at
+editor completion and dispatch, and the command paths taken.
+
+- **0475.** The prompt followed the default drive from A to D, B, C,
+  back to B and finally A. At `D0>`, an unqualified
+  [WHERE](../../tests/fixtures/conformance/rom-where.mac) on D reported
+  `<DEFAULT D0>` using BDOS Functions 25 and 32. An unqualified `DIR`
+  on B and C listed only the corresponding BONLY.DAT or CONLY.DAT.
+- **0477.** The host sent `DIX`, Backspace and `R`, then waited 100 ms
+  after the editor displayed `DIR` before sending Enter. The trace showed
+  the carriage return before editor completion. Both counted buffers
+  held exactly the three bytes of `DIR`, and the listing showed BONLY.DAT.
+  [Specification 107](107%20CCP%20Command-Line%20Editor.md) gives Standard
+  its own CCP editor. This checks buffered command behavior. Applications
+  retain the separate BDOS Function 10 interface.
+- **0479.** Enter alone, one space and two spaces reached dispatch with
+  counts of zero, one and two respectively. Each returned to the prompt
+  before verb lookup, without a diagnostic. A fresh `DIR` after each
+  blank line succeeded on B.
+
+All four private disks in each run retained their post-installation
+hashes. Loader, system and BDOS stacks had 44, 20 and 12 bytes free
+respectively. The same console sequence passed on all three conventional
+RAM boots. The instruction traces cover protected execution only. Prompt
+styling and the DRI-CCP capacity profile remain separate.
+
+### Repeat the CCP input checks
+
+Use the images and qualification simulator from the
+[reader campaign](#repeat-the-reader-and-layering-checks). Keep the
+simulator source tree for the observer build. Set `CCP_LISTING` to
+`build/ccp/ccp.lst` from that image build. Use the pinned suite checkout
+and a new output directory. The runner reads the committed reader record.
+
+```sh
+python3 -B tools/run_validation_rom_ccp.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$CCP_LISTING" --output "$OUT"
+```
+
 ## Next evidence
 
-Check how the CCP identifies the current drive in the prompt (0475),
-accepts buffered command lines (0477), and handles empty and space-only
-commands (0479). Keep the DRI-CCP command capacity profile separate.
+Check TAB versus SPACE in command tokens (0480) and ASCII case
+normalization of the command and tail (0481). Then check the six
+standard command names, exact matching and precedence over same-name
+COM files (0482–0484).

@@ -343,8 +343,10 @@ repeated all preceding cases after the CCP drive handoff fix and added
 verified 0468–0470 on the same protected images. The
 [reader and layering checks](CPMSIM-ROM-RETURNING-1.x.md#reader-and-direct-bios-calls)
 replayed the earlier groups after the cpmsim reader parity correction
-and added 0471 and 0473. Coverage stands at **295 of 430** required
-cases per disk set.
+and added 0471 and 0473. The
+[CCP input checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-prompts-and-command-input)
+added 0475, 0477 and 0479 on the same images. Coverage stands at
+**298 of 430** required cases per disk set.
 Profile requirements remain open.
 
 ## Reproduction
