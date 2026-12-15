@@ -30,7 +30,7 @@ def profiles():
         yield ids, lengths, gate, plan["unloaded_com"]
 
 
-def boundary(image, simulator, work, ids, lengths, gateway, maximum, rsx):
+def boundary(image, simulator, work, ids, lengths, gateway, maximum, rsx, *, gap=0):
     _, boot = capacity.verified_boot(image)
     fmt = json.loads((image / "boot-format.json").read_text())
     g = capacity.select_fdf(Path(fmt["fdf"]), fmt["format"])
@@ -47,8 +47,10 @@ def boundary(image, simulator, work, ids, lengths, gateway, maximum, rsx):
     sign = bytes(3) if any(lengths) else directory[:3]
     if lengths[0]:
         sign = b"BH\x01"
-    gate = gateway - rsx
+    gate = gateway - rsx - gap
     limit = 0x100 + maximum - rsx
+    if not 0 <= gate - limit < 128:
+        raise AssertionError("alignment changed the complete COM record count")
     source = (f"LIMIT EQU {limit}\nGATE EQU {gate}\nOWNER EQU {gateway + 3}\n"
               + (capacity.FIXTURES / "rom-com-limit.mac").read_text())
     source = source.replace("@HEADER@", ",".join(map(str, directory))).replace("@SIGN@", ",".join(map(str, sign)))

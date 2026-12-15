@@ -17,7 +17,7 @@ BASE = "c06869c3ce4f055e4f984d59c43d571f411d56e4"
 LARGE = "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)"
 
 
-def experiment(output, simulator, suite, *, recovery=False):
+def experiment(output, simulator, suite, *, recovery=False, alignment=False):
     output.mkdir(parents=True)
     source = output / "source"
     source.mkdir()
@@ -69,8 +69,10 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
 
     # Enabling capture and rebinding is conditional on the plain shifted build.
     apply("resident")
-    if recovery:
+    if recovery or alignment:
         apply("recovery")
+    if alignment:
+        apply("alignment")
     run("command", "tools/build_ccp.py")
     run("search", "tools/build_search.py")
     run("ted", "tools/build_ted.py")
@@ -80,7 +82,9 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
     image("pair692", ["--rom-qualification", "--format", LARGE])
     image("full692", ["--format", LARGE])
     run("lifecycle", FIXTURES / "qualify.py", output, simulator, suite, BASE)
-    if recovery:
+    if alignment:
+        run("alignment", FIXTURES / "alignment.py", "--prototype", output, "--output", output / "checks")
+    elif recovery:
         run("recovery", FIXTURES / "recovery.py", "--prototype", output, "--output", output / "checks")
 
 
@@ -88,7 +92,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("output", "simulator", "suite"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--recovery", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--alignment", action="store_true",
+                      help="include recovery and test the 64-byte alignment gap in xx46h layouts")
+    mode.add_argument("--recovery", action="store_true",
                         help="derive the native gateway on warm boot and test mixed RSX ownership")
     args = parser.parse_args()
-    experiment(args.output.resolve(), args.simulator.resolve(), args.suite.resolve(), recovery=args.recovery)
+    experiment(args.output.resolve(), args.simulator.resolve(), args.suite.resolve(), recovery=args.recovery,
+               alignment=args.alignment)
