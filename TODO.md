@@ -1064,9 +1064,10 @@ reconciliation gate precede the corresponding implementation program.
   Review [ED input, saves and recovery](docs/engineering/2.0-CONSOLE-ED.md).
   Review [ED save failure and cold recovery](docs/engineering/2.0-CONSOLE-ED-RECOVERY.md).
   Review [random I/O and the grouped-extent fix](docs/engineering/2.0-CONSOLE-RANDOM.md).
-  Test missing extents, disk and directory exhaustion, and failed
-  random writes across cold restart. Coordinate the EXM overwrite
-  correction with Standard maintenance.
+  Review [random record retries and cold recovery](docs/engineering/2.0-RANDOM-RECOVERY.md).
+  Test dirty extent switches and failed seeks across an S2 boundary.
+  Coordinate the EXM overwrite and failed activation fixes with Standard
+  maintenance.
   Preserve the directory, 62 KiB, console and history checks. Keep the
   production TPA gate open. Track base and live NDR profiles separately
   against the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).

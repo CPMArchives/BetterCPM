@@ -1,0 +1,105 @@
+; Private diagnostic. Reuse one FCB for every request up to Close.
+; Print function, status, one uniform DMA byte and all 36 FCB bytes.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD HL,NAME
+        LD DE,BLOCK
+        LD BC,36
+        LDIR
+        LD DE,BUFFER
+        LD C,26
+        CALL 5
+        LD A,0C3H
+        LD (BLOCK-1),A
+        LD (BLOCK+36),A
+        LD (BUFFER-1),A
+        LD (BUFFER+128),A
+        INCLUDE steps.inc
+        JP 0
+STEP:   LD (BLOCK+33),HL
+        LD HL,BUFFER
+        LD B,128
+PAINT:  LD (HL),A
+        INC HL
+        DJNZ PAINT
+        LD A,C
+        LD (FUNC),A
+        LD DE,BLOCK
+        CP 19
+        JR NZ,REQUEST
+        LD DE,RELEASE
+REQUEST:
+        CALL 5
+        CP L
+        JP NZ,BAD
+        LD (STATUS),A
+        LD A,H
+        OR B
+        JP NZ,BAD
+        LD A,(BLOCK-1)
+        CP 0C3H
+        JP NZ,BAD
+        LD A,(BLOCK+36)
+        CP 0C3H
+        JP NZ,BAD
+        LD A,(BUFFER-1)
+        CP 0C3H
+        JP NZ,BAD
+        LD A,(BUFFER+128)
+        CP 0C3H
+        JP NZ,BAD
+        LD HL,BUFFER
+        LD B,128
+        LD A,(HL)
+UNIFORM:
+        CP (HL)
+        JR NZ,BAD
+        INC HL
+        DJNZ UNIFORM
+        LD DE,LINE
+        LD A,(FUNC)
+        CALL HEX
+        LD A,(STATUS)
+        CALL HEX
+        LD A,(BUFFER)
+        CALL HEX
+        LD HL,BLOCK
+        LD B,36
+DUMP:   LD A,(HL)
+        CALL HEX
+        INC HL
+        DJNZ DUMP
+        LD DE,LINE
+        LD C,9
+        JP 5
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,STORE
+        ADD A,7
+STORE:  LD (DE),A
+        INC DE
+        RET
+BAD:    LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+NAME:   DB 2,'GROW    DAT'
+        DS 24,0
+RELEASE:
+        DB 2,'RELEASE DAT'
+        DS 24,0
+FUNC:   DB 0
+STATUS: DB 0
+LINE:   DS 78,0
+        DB 13,10,'$'
+ERROR:  DB 'Bad aliases, guard or DMA',13,10,'$'
+        END
