@@ -25,8 +25,10 @@ brought those totals to 315 and 317. The
 [disk limits and drive resource checks](#disk-limits-and-drive-resources)
 brought those totals to 321 and 323. The
 [controller and operator checks](#controller-retries-and-bad-sector-recovery)
-brought cumulative coverage per disk set to **330 of 430** with the
-default A0 fallback and **332 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 330 and 332. The
+[load rejection and recovery checks](#load-rejection-and-the-next-command)
+brought cumulative coverage per disk set to **335 of 430** with the
+default A0 fallback and **337 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1191,9 +1193,78 @@ python3 -B tools/run_validation_rom_retry.py \
   --output "$OUT"
 ```
 
+## Load rejection and the next command
+
+The [runner](../../tools/run_validation_rom_reject.py) at `0844ac54`
+verified the two previous ledger hashes and added five controlled
+passes per disk set on the [retry builds](#repeat-the-retry-checks).
+The [record](evidence/2026-12-15-cpmsim-rom/rom-reject.json) leaves
+95 required cases open by default and 93 in the combined ledger.
+The earlier cases carry forward from their recorded builds.
+
+### Rejected images
+
+For 0540, every candidate began with the same [entry marker](../../tests/fixtures/conformance/rom-reject.mac).
+The valid C:FIT printed `ENTER` and returned via 0000h. From B0,
+each rejection below was followed by a fresh SHOW invocation on B.
+The runner checked the full console exchange under both default lookup
+and `PATH $$`.
+
+| Command | Expected and observed behavior |
+| --- | --- |
+| `C:FIT` | The 54,272-byte control ran at the default paired development limit. |
+| `FIT` | Missing on B0. Only default lookup also tried A0. Both returned `?` directly to the CCP loop. |
+| `D:FIT` | Only D was searched. The copy on C never ran. |
+| `D:SHORT old.bin` | One 2,048-byte block loaded. Record 17 lacked an allocation. Status FEh led to warm restart and `READ ERROR`. |
+| `C:OVER old.bin` | FIT plus one 128-byte record exceeded the limit. Status FFh led to warm restart and `FILE WILL NOT FIT`. |
+
+On the observed protected boots the [instruction observer](../../tools/cpmsim_lookup_trace.h)
+captured memory starting at 0100h before warm restart. The runner
+matched all 2,048 bytes of SHORT and all 54,272 loaded bytes of OVER
+against FIT. Both FEh and FFh skipped the gateway's transient jump.
+The next fetch at 0100h matched the first 16 bytes of the reloader.
+Missing files never reached argument preparation. Exact DRI diagnostic
+presentation (0490) remains a separate question.
+
+### Recovery arguments
+
+SHOW printed both 12-byte default FCB fields and the counted command
+tail. The protected trace independently captured them at entry with
+DMA at 0080h. Each command below immediately followed the corresponding
+failure above.
+
+| Command | Checked result |
+| --- | --- |
+| `SHOW c:MiX.t d:q` | Drive codes 03h and 04h appeared at 005Ch and 006Ch (0013). |
+| `SHOW a:ab*.c*` | The name expanded to `AB??????` and the type to `C??` (0014). |
+| `SHOW x?z.?m b:?.d?t` | Each literal question mark occupied one position. Unused positions held spaces (0014, 0015). |
+| `SHOW MiXeD.TxT` | The name held MIXED and three spaces, the type held TXT and the tail contained a leading space and `MIXED.TXT` (0015, 0020). |
+
+All nine sessions ran 26 commands each across stock protected, observed
+protected and paired RAM boots. Disk hashes stayed unchanged after setup.
+The three protected traces matched all 252 expected events each. The
+minimum protected stack margins were 44 bytes for the loader and 12
+each for the system and BDOS. The COM ceiling and the reloader identity
+are specific to this Standard configuration.
+
+### Repeat the load rejection checks
+
+Use the three new paired image directories and XIP receipts from the
+[retry checks](#repeat-the-retry-checks), their CCP listing and the same
+pinned suite and qualification simulator sources. Use a fresh OUT directory.
+
+```sh
+python3 -B tools/run_validation_rom_reject.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-For 0540, check missing, failed and oversized transient loads on the
-retry builds. Verify that rejected bytes never execute and that the
-next command works. Keep 0027, 0503 and 0509 open for entry RET and
-assess exact diagnostic presentation (0490) separately.
+For 0569, put marker COM files beside the resident DIR, ERA, TYPE,
+SAVE, REN and USER commands and check which implementation runs.
+For 0570, compare blank DIR with the all-files wildcard, then check
+exact names, patterns, system attributes, user areas and explicit drives.
+Keep the entry RET requirements (0027, 0503 and 0509) separate.
