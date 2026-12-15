@@ -113,7 +113,7 @@ def compare_profile(image, simulator, observed, files, root, previous, profile):
     return label, dict(logs, **result)
 
 
-def main(prototype, output):
+def main(prototype, output, *, alignment=None):
     previous = json.loads(matrix.RECORD.read_text())
     prior_matrix = matrix.RECORD.with_name("rom-xsub-matrix.json")
     prior_owners = matrix.RECORD.with_name("rom-xsub-ownership.json")
@@ -139,7 +139,11 @@ def main(prototype, output):
     inputs = [matrix.HERE / name for name in ("matrix.py", "ownership.py", "qualify.py", "mixed.mac",
                                                "recovery.py", "recovery.patch")]
     inputs += [prior_matrix, prior_owners, prior_list]
-    report = dict(scope="Private D506h recovery experiment only", source=previous["revision"],
+    scope = "Private D506h recovery experiment only"
+    if alignment:
+        inputs += [matrix.HERE / "alignment.py", matrix.HERE / "alignment.patch"]
+        scope = "Private alignment experiment, no complete record sacrificed"
+    report = dict(scope=scope, source=previous["revision"],
                   inputs={p.name: sha(p) for p in inputs}, lifecycle_sha256=sha(receipt),
                   stale_script_sha256=diagnostic["script_sha256"], images={})
     output.mkdir(parents=True)
@@ -150,7 +154,7 @@ def main(prototype, output):
         if (base["source_disks"][A_DISK] != evidence["system_disk_sha256"]
                 or base["source_disks"][A_DISK] == previous["runs"][name]["system_disk_sha256"]
                 or base["image_sha256"] != previous["runs"][name]["image_sha256"]
-                or evidence["pds_bytes"] != 1712 or evidence["ccp_bytes"] != 6630):
+                or evidence["pds_bytes"] != (1726 if alignment else 1712) or evidence["ccp_bytes"] != 6630):
             raise ValueError("unexpected image or component size")
         cases = check(image, simulator, observed, files, output / name)
         if (cases["stale"]["program_sha256"] != original["program_sha256"]
@@ -163,12 +167,19 @@ def main(prototype, output):
         raise ValueError("missing PDS profiles")
     # Each independent boot has its own disk copies, assembler and trace directory.
     def compare(pair):
-        return compare_profile(build / "pair", simulator, observed, files, output / "profiles", *pair)
+        run = alignment or compare_profile
+        return run(build / "pair", simulator, observed, files, output / "profiles", *pair)
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         report["profiles"] = dict(pool.map(compare, zip(baseline["runs"], profiles)))
-    (output / "recovery.json").write_text(json.dumps(report, indent=2) + "\n")
-    print("PASS stale and mixed ownership on three disk sets, 32 unchanged PDS profiles")
+    results = report["profiles"]
+    accepted = sum(row["outcome"] == "BATCH42 and release" for row in results.values())
+    moved = sum("gap" in row for row in results.values())
+    if (len(results), accepted, moved) != ((32, 16, 12) if alignment else (32, 4, 0)):
+        raise AssertionError("unexpected profile coverage")
+    name = "alignment.json" if alignment else "recovery.json"
+    (output / name).write_text(json.dumps(report, indent=2) + "\n")
+    print(f"PASS three disk sets, 32 profiles, {moved} moved, {accepted} XSUB installations")
 
 
 if __name__ == "__main__":

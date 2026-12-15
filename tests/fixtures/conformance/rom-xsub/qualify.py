@@ -55,15 +55,19 @@ def prepare(disks, files):
     return marker
 
 
-def memory(output, fixed, active, rsx=0):
+def memory(output, fixed, active, rsx=0, *, lengths=(192, 0, 0), gap=0):
     # The saved native gateway remains above the entire foreign reservation.
     # Compare complete, contiguous rows, including both reconstructible owners.
-    rows = [*fixed, (0xd509, "PDS (persistent command data)")]
+    pds = 0xd5d5 - 12 - sum(lengths)
+    gateway = pds - rsx - gap - 3
+    rows = [*fixed, (pds, "PDS (persistent command data)")]
     if rsx:
-        rows.append((0xd509 - rsx, "Loaded RSX allocation"))
-    rows.append((0xd506 - rsx, "Dynamic CP/M gateway"))
+        rows.append((pds - rsx, "Loaded RSX allocation"))
+    if gap:
+        rows.append((gateway + 3, "Gateway alignment gap"))
+    rows.append((gateway, "Dynamic CP/M gateway"))
     if active:
-        rows.append((0xcb00 - rsx, "DRI XSUB reservation"))
+        rows.append((gateway - 0xa06, "DRI XSUB reservation"))
     ceiling = rows[-1][0]
     rows.extend(((ceiling - 8448, "Loaded CPX allocation"), (ceiling - 8448 - 8704, "CCP image"),
                  (256, "Transient area below CCP"), (0, "CP/M page zero")))
@@ -72,8 +76,9 @@ def memory(output, fixed, active, rsx=0):
     for low, label in rows:
         expected.append(f"{end-1:04X}-{low:04X} {end-low:05d} {label}")
         end = low
-    expected.extend(["PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0",
-                     f"Maximum loadable COM: {(51712 if active else 54272) - rsx} bytes"])
+    h, m, v = lengths
+    expected.extend([f"PDS bytes: total {12+h+m+v}; metadata 12; HISTORY {h}; MCL {m}; VAR {v}",
+                     f"Maximum loadable COM: {(ceiling - 256) // 128 * 128} bytes"])
     if output.decode("ascii").strip().splitlines() != expected:
         raise AssertionError(f"incorrect STAT MEM with active={active}: {output!r}")
 
