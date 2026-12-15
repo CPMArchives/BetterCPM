@@ -14,12 +14,13 @@ from build_rom_relocated_image import build
 EXPECTED_COMPONENTS = {
     "bdos": 491,
     "bios": 122,
-    "disk": 82,
+    "disk": 80,
     "extensions": 58,
     "fileloader": 13,
     "gateway": 22,
 }
-EXPECTED_CLASSES = {"immutable-rom": 465, "live-ram": 323}
+# Z_TRANSFER keeps its command in C, removing two ZP_COMMAND loads.
+EXPECTED_CLASSES = {"immutable-rom": 465, "live-ram": 321}
 
 
 def digest(data: bytes) -> str:
@@ -56,12 +57,12 @@ def main() -> None:
     if (manifest["boot_integrated"] is not False or
             manifest["protected_xip_qualified"] is not False):
         raise AssertionError("relocation artifact overclaims later qualification")
-    if (manifest["relocation_words"] != 788 or
-            manifest["changed_words"] != 776 or
+    if (manifest["relocation_words"] != 786 or
+            manifest["changed_words"] != 774 or
             manifest["unchanged_final_words"] != 12 or
-            manifest["changed_bytes"] != 1553):
+            manifest["changed_bytes"] != 1549):
         raise AssertionError("accepted relocation totals changed")
-    if (manifest["accounted_layout_words"] != 807 or
+    if (manifest["accounted_layout_words"] != 805 or
             manifest["mutable_template_fixups"] != 16 or
             manifest["mutable_already_final_words"] != 3):
         raise AssertionError("mutable layout-word accounting changed")

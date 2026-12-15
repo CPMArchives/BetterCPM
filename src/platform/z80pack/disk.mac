@@ -507,6 +507,8 @@ Z_WRITE:                                ; write physical sector
 ; -------------------------------------------------------------------------------
 
 Z_TRANSFER:                             ; perform CPMSIM physical transfer
+        PUSH BC
+        LD C,A
         LD (ZP_COMMAND),A
         LD (ZP_BUFFER),HL
 
@@ -520,22 +522,21 @@ Z_TRANSFER:                             ; perform CPMSIM physical transfer
         LD A,H
         OUT (16),A
 
-        LD A,(ZP_COMMAND)
+  ; The synchronous controller retains the drive, geometry and DMA.
+  ; Retry seek/read/write errors (04h..06h) up to ten times. Never
+  ; replay the deblocking step or retry invalid requests.
+        LD B,11
+Z_TRY:
+        LD A,C
         OUT (13),A
         IN A,(14)
-        PUSH AF
-
-        LD A,(ZP_COMMAND)
-        OR A
-        JR NZ,Z_WRESTORE
-        POP AF
-        OR A
-        RET NZ
-        XOR A
-        RET
-
-Z_WRESTORE:                             ; restore write-side state
-        POP AF
+        CP 4
+        JR C,Z_RESULT
+        CP 7
+        JR NC,Z_RESULT
+        DJNZ Z_TRY
+Z_RESULT:
+        POP BC
         OR A
         RET
 
