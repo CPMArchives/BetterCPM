@@ -1,0 +1,61 @@
+; Isolated cpmsim with TEST and DRI XSUB active. Verify the live native
+; boundary, foreign vectors, saved gateway and last complete COM record.
+        ORG 100H
+        LD HL,(0D65DH)                  ; ECB RSX low
+        LD DE,0CF09H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(0C52BH)                  ; DRI saved BDOS
+        LD DE,0CF06H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(0C52DH)                  ; DRI saved WBOOT
+        LD DE,0F1A7H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(6)
+        LD DE,0C506H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(1)
+        LD DE,0C52FH
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(0D665H)                  ; ECB TPA ceiling
+        LD DE,0C500H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,0200H
+LOOP:   LD A,H
+        XOR L
+        CP (HL)
+        JR NZ,BAD
+        INC HL
+        LD A,H
+        CP 0C5H
+        JR NZ,LOOP
+        LD DE,OK
+        LD C,9
+        CALL 5
+; Erase only the worker's scratch. The next warm boot must rediscover
+; XSUB from the live vectors without losing the native TEST allocation.
+        LD HL,0
+        LD (0050H),HL
+        LD (0052H),HL
+        LD (0056H),HL
+        XOR A
+        LD (0054H),A
+        JP 0
+BAD:    LD DE,FAIL
+        LD C,9
+        CALL 5
+        RET
+OK:     DB 'MIXED FIT PASS',13,10,'$'
+FAIL:   DB 'MIXED FAIL',13,10,'$'
+        END

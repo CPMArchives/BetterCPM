@@ -53,7 +53,7 @@ def stale(image, binary, work, base, flag):
     return report, [NORMAL] + (["owner D486 00"] if flag else [NORMAL]) * 3
 
 
-def mixed(image, binary, work, base, files):
+def mixed(image, binary, work, base, files, *, probes=None):
     commands = ("RSX LOAD TEST", "SVCTEST", "B:SUBMIT B:RUN42", "DIR $$$.SUB", "STAT MEM",
                 "SVCTEST", "B:IN42", "STAT MEM", "SVCTEST", "RSX UNLOAD TEST", "STAT MEM",
                 "B:LAST42 CONSOLE")
@@ -61,18 +61,35 @@ def mixed(image, binary, work, base, files):
     script = script.replace("line {DIR $$$.SUB} A", "line {DIR $$$.SUB} A\nline {STAT MEM} A\nline {SVCTEST} A")
     script = script.replace("line {B:LAST42 CONSOLE} A", "line {STAT MEM} A\nline {SVCTEST} A\n"
                             "line {RSX UNLOAD TEST} A\nline {STAT MEM} A\nline {B:LAST42 CONSOLE} A")
-    _, _, report = tables.session(image, binary, work, base, "LAST42",
-                                  lambda g, d: submit.prepare(d, "dri", files), {A_DISK},
-                                  script, install_drive="b")
-    load, before, stream, search, active, during, manual, restored, after, unload, final, console = frames(work, commands)
+    if probes:
+        commands = commands[:4] + ("B:MIXED", "B:EXCESS") + commands[4:]
+        script = script.replace("line {DIR $$$.SUB} A", "line {DIR $$$.SUB} A\nline {B:MIXED} A\nline {B:EXCESS} A")
+
+    def install(g, disks):
+        if probes:
+            probes(disks)
+        return submit.prepare(disks, "dri", files)
+
+    _, _, report = tables.session(image, binary, work, base, "LAST42", install, {A_DISK}, script, install_drive="b")
+    replies = frames(work, commands)
+    if probes:
+        if replies[4:6] != [b"MIXED FIT PASS\r\n\r\n(xsub active)\r",
+                            b"\r\n(xsub active)\r\nFILE WILL NOT FIT\r\n\r"]:
+            raise AssertionError(f"unexpected mixed COM boundary: {replies[4:6]!r}")
+        del replies[4:6]
+    load, before, stream, search, active, during, manual, restored, after, unload, final, console = replies
     matrix.check_positive([stream, search, manual, console])
     service = b"Function 182 found TEST\r\nTEST service returned 5253h\r\n\r"
-    if (load != b"\r" or unload != b"\r" or before != service or during != service or after != service
-            or active != b"\r\nSTAT MEM cannot identify the BIOS layout\r\n\r"):
-        raise AssertionError("unexpected TEST service or active map")
+    if load != b"\r" or unload != b"\r" or before != service or during != service or after != service:
+        raise AssertionError("unexpected TEST service")
+    if probes:
+        from qualify import memory as check_owners
+        check_owners(active, capacity.ROM, True, rsx=1536)
+    elif active != b"\r\nSTAT MEM cannot identify the BIOS layout\r\n\r":
+        raise AssertionError("unexpected active map")
     memory(restored, 1536)
     memory(final, 0)
-    return report, [NORMAL] + [TEST]*4 + [ACTIVE]*5 + [TEST]*3 + [NORMAL]*3
+    return report, [NORMAL] + [TEST]*4 + [ACTIVE]*(6 if probes else 5) + [TEST]*3 + [NORMAL]*3
 
 
 def main(prototype, output):
