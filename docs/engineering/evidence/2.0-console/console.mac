@@ -45,7 +45,7 @@ STARTCCP:
         CALL UB_ENTRY
         JP CCP_ENTRY
 BANNER: DB 'BetterCP/M Banked 1.0   cpmsim console trial',13,10
-        DB 'Try DIR B0:, BIG, KEYS or EXIT. Enter B0: for COPY and DUMP.',13,10,'$'
+        DB 'Try STAT, DIR B0:, BIG or EXIT. B0: for COPY, MOVE, DUMP.',13,10,'$'
 CANCEL: LD SP,07400H
         LD A,1
         LD (STATE),A
@@ -55,6 +55,11 @@ AGAIN:  LD SP,07400H
         JP NZ,FAIL
         CALL PDSWARM
         JP NZ,FAIL
+        ; Standard resets disk state on warm entry. Reset just B here
+        ; since Function 13 would select the raw bootstrap on A.
+        LD DE,2
+        LD C,37
+        CALL UB_ENTRY
         CALL CLEAN
         ; PW_BIND patched the retained CCP on cold entry. Do not apply
         ; the fixups twice. The empty CPX profile has no callbacks.

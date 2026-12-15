@@ -1,0 +1,39 @@
+; Banked B-only fixture. A protected attribute write must abort to the CCP.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD C,24
+        CALL 5
+        CALL ONLYB
+        LD C,29
+        CALL 5
+        CALL ZERO
+        LD C,28
+        CALL 5
+        CALL ZERO
+        LD C,29
+        CALL 5
+        CALL ONLYB
+        LD DE,FLAG
+        LD C,30
+        CALL 5
+BAD:    LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+ONLYB:  CP 2
+        JR NZ,BAD
+        CP L
+        JR NZ,BAD
+        LD A,H
+        OR B
+        JR NZ,BAD
+        RET
+ZERO:   OR L
+        OR H
+        OR B
+        JR NZ,BAD
+        RET
+FLAG:   DB 0,'TEST    ',0C4H,'AT'
+ERROR:  DB 'BAD DRIVE PROTECTION',13,10,'$'
+        END

@@ -16,7 +16,7 @@ def program(work):
 def inventory(image, fmt):
     """Decode dense EXM=1 files independently of guest BDOS and the DIR output."""
     check((fmt.dsm, fmt.drm, fmt.block_bytes, len(image)) == (165, 63, 2048, fmt.image_bytes),
-          'COPY needs CCS geometry')
+          'expected CCS geometry')
     start = fmt.reserved_records*RECORD
     data = bytearray()
     for track in range(start, len(image), fmt.raw_track_bytes):
@@ -53,7 +53,7 @@ def inventory(image, fmt):
     return files, (fmt.dsm+1-len(used))*2
 
 
-class CopyTrial:
+class DiskTrial:
     """Inspect the disposable B disk at each recovered prompt, before further writes."""
 
     def __init__(self, drive, fmt):
@@ -61,7 +61,7 @@ class CopyTrial:
         self.fmt = fmt
         self.image = drive.read_bytes()
         self.expected, free = inventory(self.image, fmt)
-        check(len(self.expected) == 9 and free == 166, 'unexpected initial copy disk')
+        check((len(self.expected), free) == self.initial, 'unexpected initial disk')
         self.steps = []
 
     def snapshot(self, action, free, unchanged=False):
@@ -72,6 +72,10 @@ class CopyTrial:
             check(image == self.image, f'{action}: declined operation changed the disk')
         self.image = image
         self.steps.append(dict(action=action, free_kib=available, disk_sha256=digest(image)))
+
+
+class CopyTrial(DiskTrial):
+    initial = (9, 166)
 
     def exercise(self, exchange, prompt, banked):
         exchange(b'B0:\r', b' \r\n'+prompt)
