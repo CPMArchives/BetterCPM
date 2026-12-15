@@ -1,0 +1,133 @@
+--- a/src/system/pds-worker.mac
++++ b/src/system/pds-worker.mac
+@@ -439,38 +439,68 @@
+         IF PL_IMSAI+PL_XSUB EQ 1
+ LG_CAPTURE:
++; Rebuild scratch on every pass. Only the live native owner sets the
++; unhooked ceiling, including the WBOOT where XSUB has released itself.
++        XOR A
++        LD (0054H),A
+         LD A,(LY_SYS+095H)
+         BIT 1,A
+-        JR Z,LG_CLEAR
+-        LD A,(0054H)
+-        OR A
+-        JR Z,LG_NEW
+-        LD HL,(0001H)
+-        LD DE,(0052H)
+-        OR A
+-        SBC HL,DE
+         RET Z
+-        LD HL,(0056H)
+-        LD (LY_SYS+090H),HL
+-LG_CLEAR:
+-        XOR A
+-        LD (0054H),A
+-        RET
+-LG_NEW:
++        LD DE,(LY_PDSF)
++        DEC DE
++        DEC DE
++        DEC DE
++        LD (LY_SYS+090H),DE
++; Recognize the pinned DRI pair from its two public targets and its
++; own saved gateway. On release WBOOT changes before BDOS is restored.
+         LD HL,(0006H)
+         LD A,H
+         CP 040H
+-        RET C                          ; protect reconstruction scratch below 4000h
+-        LD DE,(LY_SYS+090H)
+-        OR A
+-        SBC HL,DE
+-        RET NC                         ; ordinary gateway or an invalid high hook
++        RET C
++        LD A,L
++        CP 6
++        RET NZ
++        OR A
++        SBC HL,DE
++        RET NC
+         ADD HL,DE
+         LD A,(HL)
+         CP 0C3H
+         RET NZ
++        LD L,9
++        LD A,(HL)
++        CP 'x'
++        RET NZ
++        INC HL
++        LD A,(HL)
++        CP 's'
++        RET NZ
++        INC HL
++        LD A,(HL)
++        CP 'u'
++        RET NZ
++        INC HL
++        LD A,(HL)
++        CP 'b'
++        RET NZ
++        LD L,02BH
++        LD A,(HL)
++        CP E
++        RET NZ
++        INC HL
++        LD A,(HL)
++        CP D
++        RET NZ
++        LD L,02FH
++        LD BC,(0001H)
++        LD A,H
++        CP B
++        RET NZ
++        LD A,L
++        CP C
++        RET NZ
+         LD (0056H),DE
++        LD (0052H),HL
++        LD L,6
+         LD (0050H),HL
+-        LD HL,(0001H)
+-        LD (0052H),HL
+         LD A,1
+         LD (0054H),A
+--- a/src/utilities/stat.mac
++++ b/src/utilities/stat.mac
+@@ -2389,6 +2389,19 @@
+         DEC     A
+         JR      NZ,SM_NORMAL
++        LD      HL,(ECB+8)
++        LD      BC,(PM_LOW)
++        LD      A,H
++        CP      B
++        JR      NZ,SM_NATIVE
++        LD      A,L
++        CP      C
++        JR      Z,SM_GATE
++SM_NATIVE:
++        DEC     BC
++        LD      DE,MRSX
++        CALL    MAPLINE
++SM_GATE:
+         LD      HL,(0056H)
+-        LD      BC,(PM_LOW)
++        LD      BC,(ECB+8)
+         DEC     BC
+         LD      DE,MGATE
+@@ -2485,5 +2498,5 @@
+         IF SM_DUAL EQ 1
+ ; Paired cpmsim prototype only. Recognize the pinned DRI layout only when
+-; the worker, active vectors and both saved jumps agree. No stacked RSX.
++; the worker, active vectors and both saved jumps agree with live owners.
+ SM_BIOS:
+         LD      HL,(0001H)
+@@ -2507,4 +2520,9 @@
+         JP      NC,SM_UNKNOWN
+         LD      HL,(PM_LOW)
++        LD      BC,(ECB+8)
++        OR      A
++        SBC     HL,BC
++        JP      C,SM_UNKNOWN
++        LD      HL,(ECB+8)
+         DEC     HL
+         DEC     HL

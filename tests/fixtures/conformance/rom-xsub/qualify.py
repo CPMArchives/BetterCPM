@@ -55,12 +55,15 @@ def prepare(disks, files):
     return marker
 
 
-def memory(output, fixed, active):
+def memory(output, fixed, active, rsx=0):
     # The saved native gateway remains above the entire foreign reservation.
     # Compare complete, contiguous rows, including both reconstructible owners.
-    rows = [*fixed, (0xd509, "PDS (persistent command data)"), (0xd506, "Dynamic CP/M gateway")]
+    rows = [*fixed, (0xd509, "PDS (persistent command data)")]
+    if rsx:
+        rows.append((0xd509 - rsx, "Loaded RSX allocation"))
+    rows.append((0xd506 - rsx, "Dynamic CP/M gateway"))
     if active:
-        rows.append((0xcb00, "DRI XSUB reservation"))
+        rows.append((0xcb00 - rsx, "DRI XSUB reservation"))
     ceiling = rows[-1][0]
     rows.extend(((ceiling - 8448, "Loaded CPX allocation"), (ceiling - 8448 - 8704, "CCP image"),
                  (256, "Transient area below CCP"), (0, "CP/M page zero")))
@@ -70,7 +73,7 @@ def memory(output, fixed, active):
         expected.append(f"{end-1:04X}-{low:04X} {end-low:05d} {label}")
         end = low
     expected.extend(["PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0",
-                     f"Maximum loadable COM: {51712 if active else 54272} bytes"])
+                     f"Maximum loadable COM: {(51712 if active else 54272) - rsx} bytes"])
     if output.decode("ascii").strip().splitlines() != expected:
         raise AssertionError(f"incorrect STAT MEM with active={active}: {output!r}")
 
