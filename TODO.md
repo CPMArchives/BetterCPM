@@ -1054,9 +1054,9 @@ reconciliation gate precede the corresponding implementation program.
   Review the [Banked STAT MEM checks](docs/engineering/2.0-CONSOLE.md#banked-stat-mem).
   Review the [integrated stack measurements and memory ledger](docs/engineering/2.0-CONSOLE-STACKS.md).
   Review the [entry stack boundary and deliberate guard failure](docs/engineering/2.0-CONSOLE-STACKS.md#entry-stack-boundary).
-  Check for guard damage on warm entry before showing the prompt.
-  Retain the handoff check and distinguish entry stack damage from NDR
-  damage. Preserve the directory, 62 KiB, console and history checks.
+  Review [warm entry guard checks](docs/engineering/2.0-CONSOLE-STACKS.md#warm-entry-guard-checks).
+  Compare packed NDR names and caller-owned buffers for the integrated
+  console. Preserve the directory, 62 KiB, console and history checks.
   Keep the production TPA gate open. Track base and live NDR profiles
   separately against the
   [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md).

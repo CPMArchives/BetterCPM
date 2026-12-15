@@ -1,10 +1,10 @@
 {
-  "scope": "Polling, 11 ordinary and 2 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.",
+  "scope": "Polling, 11 ordinary and 3 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.",
   "sources": {
-    "tools/check_banked_stacks.py": "a3b8c76d9f286c397cd0f14fb72a7cb21b0a37c1f12ecbd6e17d5a3f7f691ef7",
+    "tools/check_banked_stacks.py": "9ff81c83e7b3591eb57320e69e908f8cab4d8bac1da1675ab1ad7099097ad5c1",
     "tools/cpmsim_banked_stacks.h": "d258cc07572656b007039c5f2fb2044deed8d92b2e8e0452f24677aaeb891be2",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
-    "docs/engineering/evidence/2.0-console/results.json": "fe40ebb653f99e8bfe88f2c6dac773cd6b7886f3b72c5a770319502c94a3b126"
+    "docs/engineering/evidence/2.0-console/results.json": "92c207b6d04884ee870187195365c8f3b93b95602edf6634ef6b0b1391d0446a"
   },
   "observer": {
     "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
@@ -153,7 +153,7 @@
         "entry": 4
       },
       "distinct_transient_sp": 0,
-      "trace_sha256": "251987bc72467d0fdea349a1ec77946bf7eb5784d769d619a8648a61fe9a28b8"
+      "trace_sha256": "de41002f7739fd8b60c61c95a43bc39eab2f9eaa9951a623a0be9bce97d06171"
     },
     "demo": {
       "depths": {
@@ -223,7 +223,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 0,
-      "trace_sha256": "03056b8f1b5d060b41f3ceaf8ee5d9fd998ffb0c7b7b3b7dc737d966fbd64464"
+      "trace_sha256": "161eac0db0eb85c31a0a7be951b82fc59897271399883dff99059dd7198a0fce"
     },
     "move-faults": {
       "depths": {
@@ -251,7 +251,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 11,
-      "trace_sha256": "6ee2441e0e029f0dfd7c11b5da1f19135244f7eba1e4aab248c46e1728cca21d"
+      "trace_sha256": "006cf32edbc6462f8757c300f6bbc6a0f7eccd8b4daa617a2edcfdb3f954bd3a"
     },
     "memory": {
       "depths": {
@@ -265,7 +265,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 11,
-      "trace_sha256": "7f7a8fc8d72ea81c0ec00c73956c960f8dee6a55c879c4e3b677f82bf136507f"
+      "trace_sha256": "6b78a048e70574e7db65aad9ee10b7de3c908c1f95f328b1fac5d4c0e3c5c8f1"
     },
     "stale": {
       "depths": {
@@ -293,7 +293,7 @@
         "entry": 31
       },
       "distinct_transient_sp": 8,
-      "trace_sha256": "e035e8a41331ca3e3acb70419b9c8bfc8cf0490e4539fb8cf43648d6fad658e9",
+      "trace_sha256": "70d196180f82ef67320ad62ea2c0bcd23e75ebff90b544d021f1f44061982566",
       "boundary": {
         "entry_peak": {
           "bytes": 31,
@@ -309,7 +309,7 @@
           "F8FE",
           "6FFE"
         ],
-        "guard_touched": false
+        "entry_guard_touched": false
       }
     },
     "stack-guard": {
@@ -324,20 +324,47 @@
         "entry": 32
       },
       "distinct_transient_sp": 2,
-      "trace_sha256": "aca510a76ee34b697fd0a6222f4fa0377473c601fd1818271a920909475cb6aa",
+      "trace_sha256": "7aa623a9067b088384c1f93255721087fb4f06f486edd22362b836dcc98588cb",
       "boundary": {
         "entry_peak": {
           "bytes": 32,
           "sp": "FFB0",
           "bank": 1,
-          "pc": "02DD"
+          "pc": "02F1"
         },
         "return_words": [
           "FFB2",
           "FFB1",
           "FFB0"
         ],
-        "guard_touched": true
+        "entry_guard_touched": true
+      }
+    },
+    "ndr-guard": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 31
+      },
+      "distinct_transient_sp": 0,
+      "trace_sha256": "ee275666be0fb81d54e47d222a459d188afad7de6f640d384af0b263f2caa62a",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 31,
+          "sp": "FFB1",
+          "bank": 1,
+          "pc": "0154"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1"
+        ],
+        "entry_guard_touched": false
       }
     }
   }

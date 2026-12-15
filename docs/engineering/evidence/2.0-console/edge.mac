@@ -82,6 +82,8 @@ UNWIND: POP DE
         JP NZ,BAD
 
         LD A,(MODE)
+        CP 'N'
+        JP Z,DAMAGE
         CP 'G'
         JP Z,GUARD
         CP 'R'
@@ -132,6 +134,13 @@ ABANDON:
         CALL 5
         CHECKSP 07000H
         JP 0
+; Change only the last reserved name byte. The entry guard stays intact.
+DAMAGE: XOR A
+        LD (FLOOR-1),A
+        LD DE,DAMAGED
+        LD C,9
+        CALL 5
+        JP 0
 ; Deliberate one-byte overrun, only on the disposable negative boot.
 ; Leave the guard damaged and return via page zero on a private stack.
 GUARD:  LD SP,FLOOR+2
@@ -162,6 +171,7 @@ RETMSG: DB 'Entry RET',13,10,'$'
 ZEROMSG: DB 'Entry BDOS 0',13,10,'$'
 OWNMSG: DB 'Own RET',13,10,'$'
 WARMMSG: DB 'Own JP 0',13,10,'$'
+DAMAGED: DB 'View touched',13,10,'$'
 TRIPPED: DB 'Guard touched',13,10,'$'
 ERROR:  DB 'BAD STACK',13,10,'$'
         END

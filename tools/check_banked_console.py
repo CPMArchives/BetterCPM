@@ -230,7 +230,7 @@ def media(work, args, split, case):
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),
              (7, b'XL      COM', 65, big+bytes(RECORD))]
-    if case in ('stack', 'stack-guard'):
+    if case in ('stack', 'stack-guard', 'ndr-guard'):
         source = equates(INITSP=commands.INITSP)+(DATA/'edge.mac').read_text()
         code, _ = assemble(work, args.assembler, 'edge', source, 256)
         check(len(code) <= args.fmt.block_bytes, 'EDGE.COM exceeds one block')
@@ -343,8 +343,13 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'vol', b'\r\nDisk R/O\r\n', user=0)
         line(b'attr', b'Attributes OK\r\n', user=0)
         line(b'big', b'62 KiB COM passed\r\n', user=0)
-    elif case == 'stack-guard':
-        line(b'edge g', b'Guard touched\r\n')
+    elif case in ('stack-guard', 'ndr-guard'):
+        # Require the diagnostic immediately on warm return, with no prompt.
+        if case == 'stack-guard':
+            cmd, reply = b'edge g', b'Guard touched\r\nENTRY STACK GUARD'
+        else:
+            cmd, reply = b'edge n', b'View touched\r\nNDR GUARD'
+        exchange(cmd+b'\r', cmd+b' \r\n'+reply+b'!]\r\nSystem halted', b'System halted')
     elif case == 'stack':
         for mode, message in ((b'r', b'Entry RET'), (b's', b'Own RET'),
                               (b'z', b'Entry BDOS 0'), (b'w', b'Own JP 0')):
@@ -376,10 +381,7 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'bIg', b'62 KiB COM passed\r\n')
         line(b'b0:xl', b'\r\nFILE WILL NOT FIT\r\n')
         line(b'big', b'62 KiB COM passed\r\n')
-    if case == 'stack-guard':
-        # The next handoff must stop at FAIL before BIG executes.
-        exchange(b'big\r', b'big \r\n!]\r\nSystem halted', b'System halted')
-    else:
+    if case not in ('stack-guard', 'ndr-guard'):
         exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
     check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
     # Keep the original trace hash. Compare splits again with only the two
@@ -506,7 +508,7 @@ def main():
                     for case in ('applications', 'copy', 'move', 'stat', 'memory')}
         runs = []
         cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes', 'move', 'move-faults',
-                 'stat', 'memory', 'stale', 'stack', 'stack-guard')
+                 'stat', 'memory', 'stale', 'stack', 'stack-guard', 'ndr-guard')
         for split in (0xc000, 0x8000):
             disk = boots[split][0]
             for case in cases:
