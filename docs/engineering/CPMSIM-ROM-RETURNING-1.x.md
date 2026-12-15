@@ -14,7 +14,9 @@ reran the earlier groups and brought coverage to 290. The
 more. The [reader and layering checks](#reader-and-direct-bios-calls)
 repeated these cases after the PTR parity fix and brought coverage to
 295. The [CCP input checks](#ccp-prompts-and-command-input) brought
-coverage to **298 of 430**. Release scope is unchanged.
+coverage to 298. The [command recognition checks](#ccp-command-recognition)
+repeated the input checks and brought coverage to **303 of 430**.
+Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -654,9 +656,114 @@ python3 -B tools/run_validation_rom_ccp.py \
   --ccp-listing "$CCP_LISTING" --output "$OUT"
 ```
 
+## CCP command recognition
+
+On 15 December 2026 the [CCP runner](../../tools/run_validation_rom_ccp.py)
+at `31e011fc` repeated 0475, 0477 and 0479 and added 0480–0484 on each
+protected image built at `b1f7f153`. The
+[command record](evidence/2026-12-15-cpmsim-rom/rom-ccp-commands.json)
+carries forward the 295 reader campaign passes. The combined ledger has
+273 returning and 30 controlled passes. Of the remaining 127 required
+cases, 65 were skipped and 62 have no captured row.
+
+The qualification simulator and the [observer](../../tools/cpmsim_ccp_trace.h)
+both passed the ROM guard checks. On each set they ran the original
+input sequence and a separate command sequence with private media.
+The observer records the counted bytes again at `V_COMMAND`, after
+case conversion. It distinguishes entry to the core SAVE handler,
+a CPX returning with carry set, and a transient load attempt.
+[Marker programs](../../tests/fixtures/conformance/ccpmark.mac)
+report their own identity, drive, user and counted tail.
+
+- **0480.** A literal 09h before `DIR` and between `NAME` and `MIXED`
+  produced `?` and a usable B0 prompt. The observer saw 09h at dispatch
+  even though the editor expanded it on screen. With 20h between the
+  tokens the NAME marker ran and reported `TAIL[ MIXED]`.
+- **0481.** Lowercase `dir` listed the private B disk. The CCP received
+  `nAmE mIxEd aZz-09` and presented `NAME MIXED AZZ-09` to the command
+  recognizer. NAME reported `TAIL[ MIXED AZZ-09]` on B, user zero.
+- **0482.** With six same-name COM files present, DIR, ERA, REN, TYPE
+  and USER were handled by a CPX. SAVE reached the core handler. ERA and
+  REN named nonexistent files. SAVE used an invalid page count to
+  avoid writing to disk. These checks cover recognition of the six standard
+  names. Standard also supports additional commands.
+- **0483.** DI and DIRX executed distinct markers. DIRECTORY produced
+  `?` and returned to the prompt.
+- **0484.** None of the six unqualified commands ran its marker.
+  Each corresponding `B:` command ran the expected marker, confirming
+  that all six COM files were usable.
+
+Disk hashes stayed unchanged after fixture installation. Loader, system
+and BDOS stack margins remained 44, 20 and 12 bytes. The same command
+sequence passed on all three conventional RAM boots.
+
+A separate comparison on all six boots found that a leading SPACE
+before `DIR`, `DIR ONE.TXT` or `NAME MIXED` produced `?`. DRI's parser
+skips leading spaces. The commands worked without the leading space,
+and `NAME  MIXED` preserved both separator spaces. Keep this difference
+open for parser review. The 0480 result covers TAB rejection and the
+SPACE separator control.
+
+### Resident ERA and TYPE on an empty selection
+
+A fresh `ERA MISSING.TXT` could print `NO FILE` twice. The trace showed
+two BDOS Search First calls and no delete. The
+[assembled DIR path](../../tools/system_layout.py) advances to `RD_NEXT`
+after reporting an empty directory. [ERA](../../src/cpx/era-resident.inc)
+and [TYPE](../../src/cpx/type-select.inc) entered that same path after
+finishing their own searches. A previous DIR could leave its iterator
+exhausted and hide the defect.
+
+Commit `fac51234` routes those exits through the
+[existing REN return path](../../src/cpx/ren-select.inc), which prints
+once and restores the caller's drive and user. Only three jump operands
+changed. The payload remains 8,195 bytes with 744 relocations and an
+8,448-byte allocation. Review this shared RCP correction when integrating
+Standard changes into BetterCP/M Banked.
+
+Before the change, each command searched B3 and C5 twice. The
+[relocation test](../../tools/test_rcp_shared_selector.py) now verifies
+a single search per selected directory and caller restoration at 4000h,
+8101h and A000h. DIR still reports once per empty directory. The
+[selector record](evidence/2026-12-15-cpmsim-rom/rcp-empty-selection.json)
+identifies the corrected RCP.CPX. The resident ERA and TYPE media tests
+also passed on cpmsim.
+
+### Repeat the command checks
+
+Follow the [CCP input procedure](#repeat-the-ccp-input-checks) with
+`--commands` and a fresh output directory. The resulting
+`rom-ccp-commands.json` identifies the original images and module media.
+For the separate RCP regression, build at `fac51234` and run
+
+```sh
+python3 -B tools/build_rcp_cpx.py
+python3 -B tools/test_rcp_shared_selector.py --report "$SELECTOR_OUT"
+python3 -B tools/test_resident_type.py
+```
+
+For the corrected-module comparison, use private copies of each set's
+input and command disks. On each A disk replace user zero's RCP.CPX
+with the rebuilt module and verify its readback. Repeat the two console
+sequences on protected and conventional boots. In a third fresh session
+on the command disks, select B and run
+
+```text
+ERA MISSING.TXT
+TYPE MISSING.TXT
+ERA [B3,C5]:MISSING.TXT
+TYPE [B3,C5]:MISSING.TXT
+DIR [B3,C5]:MISSING.TXT
+DIR ONE.TXT
+```
+
+Each of the first four commands printed one `NO FILE`. The fifth printed
+two and the last listed ONE.TXT on B0. All 18 sessions passed with
+unchanged disks after setup. These comparisons add no ledger rows.
+
 ## Next evidence
 
-Check TAB versus SPACE in command tokens (0480) and ASCII case
-normalization of the command and tail (0481). Then check the six
-standard command names, exact matching and precedence over same-name
-COM files (0482–0484).
+Verify persistent drive selection, prefixed transient lookup and the
+primary-name rule (0485–0487). Then check transient preparation and
+ordinary command-error recovery (0488–0489). Keep the strict diagnostic
+presentation profile separate.

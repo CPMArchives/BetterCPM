@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "transactional_parser": true,
+  "carrier_sha256": "8f319a384524311f03bdc0cd5e9adde785248d44f89823ab0e0c0e40a669f65e",
+  "bytes": 8195,
+  "header": 1536,
+  "relocations": 744,
+  "origins": [
+    {
+      "base": 16384,
+      "result": "PASS",
+      "iterator_positions": 512,
+      "empty_selection": true
+    },
+    {
+      "base": 33025,
+      "result": "PASS",
+      "iterator_positions": 512,
+      "empty_selection": true
+    },
+    {
+      "base": 40960,
+      "result": "PASS",
+      "iterator_positions": 512,
+      "empty_selection": true
+    }
+  ]
+}
