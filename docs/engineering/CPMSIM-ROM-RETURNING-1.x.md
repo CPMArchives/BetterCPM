@@ -1861,13 +1861,94 @@ CPMSIM_ROM_START=DF00 PATH="$(dirname "$CPU")/srctools:$PATH" \
   expect test.exp "$CPU" STALE
 ```
 
+## Recovering the native gateway
+
+The [follow-up patch](../../tests/fixtures/conformance/rom-xsub/recovery.patch)
+fixes the stale ceiling and mixed STAT MEM failures in a **private
+cpmsim export**. The maintained D501h build and the IMSAI port are
+unchanged. The results cover the pinned DRI XSUB binary. Other foreign
+resident programs have not been qualified.
+
+The [cold worker](../../src/system/pds-worker.mac) publishes the PDS
+low address as the empty RSX chain's lower bound. The
+[RSX finalizer](../../src/system/r3final.mac) hands the same field to
+[RC_PUBLISH](../../src/system/r3comit.mac). It publishes the low address
+of the packed chain, or the PDS low address on unload, and sets the
+native gateway three bytes below that address. The lower bound remains
+valid while XSUB temporarily reduces the COM ceiling.
+
+On warm entry the revised worker clears the active flag and recovers
+the native gateway from that bound. It checks the current public vectors,
+the DRI jump and signature and the saved native BDOS target before
+rebuilding page-zero scratch. When XSUB restores WBOOT, the two public
+targets no longer describe the DRI pair. The next reconstruction retains
+the native ceiling even if the BDOS jump still points into XSUB.
+The worker grew from 1,685 to 1,712 bytes, leaving 80 bytes before
+1E00h. The protected CCP remained 6,630 bytes. The ROM image hashes
+matched the preceding experiment. The worker and STAT changed on disk.
+
+### Recovery results
+
+The [recovery checks](../../tests/fixtures/conformance/rom-xsub/recovery.py)
+ran on the focused 332 KiB, focused 692 KiB and development 692 KiB
+protected images, each with and without tracing. All five cases passed
+on each disk set. The [run record](evidence/2026-12-15-cpmsim-rom/rom-xsub-recovery.json)
+links the source, image components, scripts, traces and capacity logs
+by hash. The [paired lifecycle record](evidence/2026-12-15-cpmsim-rom/rom-xsub-recovery-lifecycle.json)
+also covers the normal RAM boot of each paired disk, original SUBMIT
+and the separate native BATCHIO control.
+
+- The original stale COM and RSX LIST script matched the previous
+  diagnostic hashes. The inactive control, stale saved ceiling and
+  stale data with a matching WBOOT all returned a normal empty list
+  and two consistent 54,272-byte maps. Five additional pairs of fresh
+  332 KiB replays also passed with unchanged disk contents.
+- With TEST loaded, the same stale saved ceiling left TEST listed and
+  callable. Both maps reported 52,736 bytes. Unload restored 54,272.
+- With TEST and original XSUB together, the
+  [mixed probe](../../tests/fixtures/conformance/rom-xsub/mixed.mac)
+  checked the native lower bound, both DRI saved targets, live vectors,
+  private ceiling and payload through C4FFh. It then cleared the worker
+  scratch before warm boot. XSUB was rediscovered, the next record was
+  rejected and STAT MEM reported the two allocations separately.
+  TEST returned 5253h before, during and after XSUB. The submitted
+  BATCH42 and FINAL completed, and MANUAL released XSUB.
+
+| Default PDS state | Native gateway | Exclusive COM ceiling | Largest COM | First rejected |
+| --- | --- | --- | ---: | ---: |
+| No extensions | D506h | D506h | 54,272 | 54,400 |
+| TEST alone | CF06h | CF06h | 52,736 | 52,864 |
+| XSUB alone | D506h | CB00h | 51,712 | 51,840 |
+| TEST and XSUB | CF06h | C500h | 50,176 | 50,304 |
+
+The focused 332 KiB matrix repeated all 32 configurations. Each of
+the 64 capacity checks matched the prior gateway bytes, COM limits
+and stack margins. The four successful DRI installations and 28
+early rejections also matched. These results leave 0621 open.
+
+### Repeat the recovery experiment
+
+Use the [prototype inputs](#repeat-the-prototype) and a fresh output
+directory. Omit `--recovery` to reproduce the earlier experiment.
+
+```sh
+python3 -B tools/prototype_cpmsim_xsub.py --recovery \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The lifecycle results are in `$OUT/rom-xsub.json` and the recovery
+results in `$OUT/checks/recovery.json`. A passing run requires the
+known nondefault installation failures to remain reproducible.
+
 ## Next evidence
 
-First verify the native gateway against the live RSX lower bound
-published by the [worker](../../src/system/pds-worker.mac) and
-[RSX commit path](../../src/system/r3final.mac). In a private build,
-test whether reconstructing from that bound prevents a stale 0056h
-from changing the ceiling. Require a normal RSX LIST, consistent maps
-and intact TEST service across XSUB release. Keep alignment decisions
-separate until recovery is reliable. Keep 0027, 0503 and 0509 separate.
-Any Banked adaptation needs an independent gateway and ownership review.
+Evaluate gateway alignment in a separate export. First test whether
+the 12 configurations ending in 46h can use 64 bytes of existing
+partial-record space without changing the PDS boundary, RSX packing
+or COM capacity. Account for any gap separately in STAT MEM and verify
+the gateway after RSX load and unload. The 16 settings ending in 86h
+or C6h would lose a full record under unconditional downward alignment.
+No such tradeoff has been accepted. Keep 0027, 0503 and 0509 separate.
+Banked would need its own review of the native boundary, extension
+lifetime and warm vector handling.

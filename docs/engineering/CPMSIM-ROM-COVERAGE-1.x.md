@@ -381,8 +381,10 @@ passed the original XSUB sequence with the default owners on all three
 paired disk sets. The [32-setting matrix](CPMSIM-ROM-RETURNING-1.x.md#xsub-across-all-32-pds-configurations)
 on the focused 332 KiB protected disk found four working configurations.
 [Warm reconstruction checks](CPMSIM-ROM-RETURNING-1.x.md#xsub-and-warm-reconstruction)
-exposed stale-state and mixed RSX reporting failures. These experimental
-results leave the D501h totals above unchanged.
+exposed stale-state and mixed RSX reporting failures. A follow-up
+[recovery experiment](CPMSIM-ROM-RETURNING-1.x.md#recovering-the-native-gateway)
+resolved both in the private export. All 32 installer decisions and
+64 COM boundaries stayed the same. The D501h totals remain unchanged.
 
 ## Reproduction
 
