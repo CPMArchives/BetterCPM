@@ -5,7 +5,7 @@ BC_ERA:
         JP C,BC_DBAD
         LD A,B
         OR A
-        JP Z,BC_DNOFILE
+        JP Z,BC_RNOFILE
         ; Validate the entire selected drive domain before the first deletion.
         CALL RE_DVALID
         JP C,BC_BDERR
@@ -124,7 +124,7 @@ RE_DELETE:
 RE_END:
         LD A,(RF_ANY)
         OR A
-        JP Z,BC_DNOFILE
+        JP Z,BC_RNOFILE
         JP BC_DURST
 ; Query and parse without changing caller DU. Preserve the input registers.
 RE_VALIDATE:

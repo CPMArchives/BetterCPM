@@ -10,6 +10,49 @@ from test_bios import Z80
 from test_disk_utilities import ROOT
 
 
+def check_empty_selection(cpu, addr, base, verb):
+    """ERA and TYPE finish once. Only DIR continues to the next directory."""
+    command = verb + ' [B3,C5]:MISSING.TXT'
+    c = cpu(base, command)
+    c.de = 0x2000
+    c.mem[5:8] = b'\xdb\xfe\xc9'
+    current = [0, 2]
+    searches, messages = [], []
+
+    def bdos(port):
+        assert port & 255 == 254
+        if c.c == 25:
+            return current[0]
+        if c.c == 32:
+            if c.e != 255:
+                current[1] = c.e
+            return current[1]
+        if c.c == 14:
+            current[0] = c.e
+            return 0
+        if c.c == 26:
+            # Empty searches never write the selected DMA buffer.
+            return 0
+        if c.c == 31:
+            c.hl = 0x3000
+            return 0
+        if c.c == 17:
+            searches.append(tuple(current))
+            return 255
+        if c.c == 9:
+            messages.append(bytes(c.mem[c.de:c.de + 12]))
+            return 0
+        raise AssertionError((command, 'unexpected BDOS call', c.c))
+
+    c.port_read = bdos
+    c.run(addr('BC_COMMAND'), limit=1000000)
+    assert c.carry and current == [0, 2], (command, current)
+    assert searches == [(1, 3), (2, 5)], (command, searches)
+    assert messages == [b'\r\nNO FILE\r\n$'] * (2 if verb == 'DIR' else 1), (command, messages)
+    if verb != 'DIR':
+        assert c.word(addr('RD_INDEX')) == 0, command
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--report',type=Path,required=True);args=p.parse_args()
     report=args.report.resolve();report.mkdir(parents=True,exist_ok=False)
@@ -33,6 +76,8 @@ def main():
     results=[]
     for base in (0x4000,0x8101,0xA000):
         a=lambda name:address(name,base)
+        for verb in ('DIR', 'ERA', 'TYPE'):
+            check_empty_selection(cpu, a, base, verb)
         # Pure shared lexer: independent oracle for the frozen bounded grammar.
         def field_ok(field,width,mode):
             if not field:return False
@@ -114,7 +159,7 @@ def main():
         for text,valid in [('F?*.DAT',True),('F***.DAT',True),('F*A.DAT',False),('F**?.DAT',False),('TOOLONGNM.COM',False)]:
             c=cpu(base,text);c.a=1;c.run(a('FP_VALIDATE'),limit=10000)
             assert (not c.carry)==valid,text
-        results.append({'base':base,'result':'PASS','iterator_positions':512})
+        results.append({'base':base,'result':'PASS','iterator_positions':512,'empty_selection':True})
         for text,accepted in [('',True),('B3:F?*.DAT',True),('F***.DAT',True),
                               ('B:*.BAK',True),('F*A.DAT',False),('F**?.DAT',False),
                               ('TOOLONGNM.COM',False),('F.COM[$RO]',True),
