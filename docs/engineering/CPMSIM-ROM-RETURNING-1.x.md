@@ -21,8 +21,10 @@ brought coverage to 308. The
 [PATH checks](#ccp-drive-and-user-lookup-under-two-path-settings)
 brought coverage to 309 under the default policy and 311 when 0493
 and 0494 use `PATH $$`. The [termination checks](#partial-loads-and-transient-termination)
-brought those cumulative totals to **315 of 430** and **317 of 430**
-respectively on each disk set.
+brought those totals to 315 and 317. The
+[disk limits and drive resource checks](#disk-limits-and-drive-resources)
+brought cumulative coverage per disk set to **321 of 430** with the
+default A0 fallback and **323 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1019,9 +1021,99 @@ python3 -B tools/run_validation_rom_exit.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## Disk limits and drive resources
+
+On 15 December 2026 the [disk runner](../../tools/run_validation_rom_limits.py)
+at `c6bc297c` added six controlled passes to each
+[ledger](evidence/2026-12-15-cpmsim-rom/rom-drive-resources.json).
+The runner reproduced the prior ledger hashes. There are 109 required
+cases open under the default policy and 107 in the combined ledger.
+The three RET cases remain open.
+
+### Independent directory and block limits
+
+For 0516 and 0405, the [guest probe](../../tests/fixtures/conformance/rom-limits.mac)
+used SOURCE.DAT with one full physical extent on each scratch disk.
+Zero-length files consumed the remaining directory slots on one disk.
+On the other, filler files occupied every remaining data block. The
+332 KiB format uses byte allocation pointers and groups two logical
+extents per physical extent. Both 692 KiB sets use word pointers and
+one logical extent per physical extent.
+
+| Disk geometry | SOURCE.DAT records | Free blocks with full directory | Free directory slots with full allocation before Make |
+| --- | ---: | ---: | ---: |
+| 332 KiB | 256 | 149 | 44 of 64 |
+| 692 KiB | 128 | 333 | 277 of 320 |
+
+The two conditions traded places between B and C on fresh copies. Each
+assignment ran on protected ROM and conventional RAM for all three disk
+pairs. All 12 sessions gave the same results by condition.
+
+| Operation | Directory full | Allocation full |
+| --- | --- | --- |
+| Overwrite an allocated record, Function 21 | 00h | 00h |
+| Grow into another extent, Function 21 | 01h | 02h |
+| Grow to the same record, Function 34 | 05h | 02h |
+| Make NEW.DAT, Function 22 | FFh | 00h on 332 KiB, 03h on 692 KiB |
+| First sequential write to NEW.DAT | Skipped | 02h |
+
+The two successful Make values identify the available slot within a
+directory record. The last FF in a directory-full WRITE row marks a
+skipped call. A rejected sequential growth left all 36 FCB bytes intact.
+The successful overwrite changed one 128-byte record. Successful Make
+also added one empty directory entry. Exact disk comparisons excluded
+other changes. The runner checked SOURCE.DAT through cpmtools and ran
+`fsck.cpm -n` before and after the protected sessions. RAM scratch disks
+matched their protected counterparts before and after execution.
+
+### Drive selection and DMA
+
+For 0519, [COREMORE](../../tests/fixtures/conformance/coremore.mac)
+selected A through D with BDOS Function 14. For each selection it
+obtained the DPH through BIOS SELDSK and compared the pointers at
+offsets 10 and 14 with BDOS Functions 31 and 27 respectively. The test
+assumes no fixed pointer addresses. LIMITS checked the 15 DPB bytes and
+the complete allocation vector before and after exercising each disk
+and after returning to B. The vectors followed the media when swapped.
+
+For 0420, COREMORE read AB through the Function 10 line buffer while
+a separate 128-byte DMA buffer retained its fill pattern. A subsequent
+read of BTONE.DAT used the same DMA without another Function 26.
+Protected loader, system and BDOS stack margins were 44, 20 and 10 bytes.
+As a negative control, a disposable COREMORE build read the ALV field
+in place of the DPB field. All three protected disk sets reported a
+0519 mismatch while the line-buffer check still passed.
+
+### Physical error controls
+
+For 0390 and 0391 the runner repeated the
+[direct BIOS fault checks](#dma-transfers-and-write-types) on separate
+private disks. Stock and observed protected boots ran on all three
+sets. A short backing file produced BIOS READ status 05h. A read-only
+file produced WRITE status 06h with no media changes. After access
+was restored, read, write and readback each returned zero. The complete
+BIOS traces matched the earlier 0457 hashes. The six sessions cover
+the BIOS boundary. BDOS operator interaction remains separate.
+
+### Repeat the disk checks
+
+Use the same paired media as the [termination checks](#repeat-the-termination-checks).
+Retain the pinned qualification simulator's source and build environment.
+Run as an unprivileged user on a filesystem that enforces write permissions.
+The runner uses cpmtools and creates a fresh output directory. Only the
+runner's private scratch disks are suitable for LIMITS.
+
+```sh
+python3 -B tools/run_validation_rom_limits.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
 ## Next evidence
 
-For 0516, exhaust directory slots and allocation blocks independently
-on disposable disks. For 0519, compare BDOS drive resources with the
-selected BIOS tables across drive changes. Keep the RET requirements
-and strict diagnostic presentation (0490) separate.
+For 0392–0394, count controller retries for a recoverable error and
+follow a permanent error from BIOS through the BDOS Bad Sector prompt.
+Compare it with the logical file-call results above. Keep the RET
+requirements and strict diagnostic presentation (0490) separate.
