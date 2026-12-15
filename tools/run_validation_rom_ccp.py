@@ -172,8 +172,7 @@ LINES = (("A", b"D:"), ("D", b"WHERE"), ("D", b"B:"), ("B", b"DIR"),
          ("B", b"  "), ("B", b"DIR"), ("B", EDIT), ("B", b"A:"), ("A", b"BYE /Y"))
 
 
-def check_terminal(data, commands=False):
-    lines = COMMAND_LINES if commands else LINES
+def terminal_frames(data, lines):
     # Separate real prompts after LF from the editor's CR-only redraws.
     frames = re.split(rb"\n([A-P]0)> \r\1> _ ", data)
     if len(frames) != 1 + 2 * len(lines) or b"Booting..." not in frames[0]:
@@ -204,6 +203,12 @@ def check_terminal(data, commands=False):
             if not output.startswith(b"\r\r\nSystem halted"):
                 raise AssertionError("unexpected shutdown")
             continue
+        yield drive, keys, command, output
+
+
+def check_terminal(data, commands=False):
+    lines = COMMAND_LINES if commands else LINES
+    for drive, keys, command, output in terminal_frames(data, lines):
         expected_output = b"\r"
         if commands and command in COMMANDS:
             expected_output = COMMANDS[command][1]
