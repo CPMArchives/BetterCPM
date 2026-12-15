@@ -1,0 +1,138 @@
+; Private paired cpmsim export. Check the surviving provider before
+; another BDOS call or WBOOT can reconstruct its disk-free resolver.
+LOW     EQU @LOW@
+GATE    EQU @GATE@
+REJECT  EQU @REJECT@
+HOOK    EQU @HOOK@
+HEAD    EQU 0D659H
+BOUND   EQU 0D65DH
+LIMIT   EQU 0D665H
+GEN     EQU 0D667H
+        ORG 100H
+        POP HL
+        LD SP,STACK
+        PUSH HL
+        CALL SERVICE
+        LD HL,(GEN)
+        LD (SAVED),HL
+        LD HL,(6)
+        LD (REQUEST+16),HL
+        LD DE,JUMP
+        LD BC,3
+        LDIR
+        LD DE,REQUEST
+        LD C,177
+        CALL 5
+        CP 255
+        JP NZ,FAIL
+        LD HL,(GEN)
+        LD DE,(SAVED)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(6)
+        LD DE,JUMP
+        LD B,3
+CHECK:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ CHECK
+        IF REJECT EQ 1
+; The damaged byte must have reached transaction scratch from B0.
+        LD HL,(REQUEST+14)
+        LD DE,512
+        ADD HL,DE
+        LD A,(HL)
+        CP @MARK@
+        JP NZ,FAIL
+        ENDIF
+        CALL SERVICE
+        LD DE,OK
+        LD C,9
+        JP 5
+
+; Check the native allocation and the public and private ceilings.
+; Resolve TEST afresh each time, then call its service.
+SERVICE:
+        LD HL,(BOUND)
+        LD DE,LOW
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(HEAD)
+        LD DE,LOW
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(GATE)
+        CP 0C3H
+        JP NZ,FAIL
+        LD HL,(GATE+1)
+        LD DE,LOW+8
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        IF HOOK EQ 1
+        LD HL,(0056H)
+        LD DE,GATE
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD DE,GATE-0A00H
+        ELSE
+        LD DE,GATE
+        ENDIF
+        LD HL,(6)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        IF HOOK EQ 1
+        LD DE,GATE-0A06H
+        ENDIF
+        LD HL,(LIMIT)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,TEMPLATE
+        LD DE,LOOKUP
+        LD BC,20
+        LDIR
+        LD DE,LOOKUP
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD HL,(LOOKUP+12)
+        LD DE,LOW+12
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,(LOOKUP+12)
+        LD DE,RESULT
+        PUSH DE
+        JP (HL)
+RESULT: LD DE,05253H
+        OR A
+        SBC HL,DE
+        RET Z
+FAIL:   JP 0
+REQUEST:
+        IF REJECT EQ 1
+        DB 3,1,0,0,'HELLO   ',0,0
+        DW STACK,0
+        DB 1,0
+        ELSE
+        DB 2,1,0,0,'MISSING ',0,0
+        DW STACK,0
+        ENDIF
+TEMPLATE: DB 1,20,0,0,'TEST',1,0
+        DW 0,0,0,0,0
+LOOKUP: DS 20
+JUMP:   DS 3
+SAVED:  DW 0
+OK:     DB 'TEST 5253h BEFORE AND AFTER',13,10,'$'
+        DS 256
+STACK:
+        END
