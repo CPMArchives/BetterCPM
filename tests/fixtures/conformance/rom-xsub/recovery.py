@@ -113,7 +113,7 @@ def compare_profile(image, simulator, observed, files, root, previous, profile):
     return label, dict(logs, **result)
 
 
-def main(prototype, output, *, alignment=None):
+def main(prototype, output, *, alignment=None, restore=False):
     previous = json.loads(matrix.RECORD.read_text())
     prior_matrix = matrix.RECORD.with_name("rom-xsub-matrix.json")
     prior_owners = matrix.RECORD.with_name("rom-xsub-ownership.json")
@@ -143,9 +143,18 @@ def main(prototype, output, *, alignment=None):
     if alignment:
         inputs += [matrix.HERE / "alignment.py", matrix.HERE / "alignment.patch"]
         scope = "Private alignment experiment, no complete record sacrificed"
+    if restore:
+        sizes = {name: (build / "system" / (name + ".bin")).stat().st_size
+                 for name in ("rsxloader", "r3cache", "r3commit")}
+        if sizes != {"rsxloader": 1000, "r3cache": 2886, "r3commit": 1011}:
+            raise ValueError(f"unexpected transaction build {sizes}")
+        inputs.append(matrix.HERE / "restore.patch")
+        scope = "Private cpmsim export with failed first-load gateway restoration"
     report = dict(scope=scope, source=previous["revision"],
                   inputs={p.name: sha(p) for p in inputs}, lifecycle_sha256=sha(receipt),
                   stale_script_sha256=diagnostic["script_sha256"], images={})
+    if restore:
+        report["transaction_bytes"] = sizes
     output.mkdir(parents=True)
     for name in ("pair", "pair692", "full692"):
         image = build / name
@@ -168,7 +177,8 @@ def main(prototype, output, *, alignment=None):
     # Each independent boot has its own disk copies, assembler and trace directory.
     def compare(pair):
         run = alignment or compare_profile
-        return run(build / "pair", simulator, observed, files, output / "profiles", *pair)
+        kwargs = {"restore": restore} if alignment else {}
+        return run(build / "pair", simulator, observed, files, output / "profiles", *pair, **kwargs)
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         report["profiles"] = dict(pool.map(compare, zip(baseline["runs"], profiles)))
