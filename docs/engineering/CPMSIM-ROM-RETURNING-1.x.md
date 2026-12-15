@@ -35,8 +35,10 @@ brought those totals to 343 and 345. The
 [restart checks](#ccp-overlay-and-cold-boot)
 brought those totals to 345 and 347. The
 [device checks](#raw-disk-and-character-devices)
-brought cumulative coverage per disk set to **349 of 430** with the
-default A0 fallback and **351 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 349 and 351. The
+[DRI SUBMIT check](#original-dri-submit-and-xsub)
+brought cumulative coverage per disk set to **350 of 430** with the
+default A0 fallback and **352 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1556,11 +1558,117 @@ python3 -B tools/run_validation_rom_devices.py \
   --output "$OUT"
 ```
 
+## Original DRI SUBMIT and XSUB
+
+The [runner](../../tools/run_validation_rom_submit.py) at `d2755bcd`
+reproduced both device ledgers and added **0620**. **0621 failed** with
+the original XSUB and remains open. The [record](evidence/2026-12-15-cpmsim-rom/rom-submit.json)
+keeps this failure separate from the passing BetterCP/M control. There
+are 80 open required cases under the default PATH and 78 in the combined
+ledger. Earlier passes retain their original inputs.
+
+Each of three cases ran on stock protected ROM, observed protected ROM
+and conventional RAM on all three disk sets. Of 27 sessions, nine verified
+original SUBMIT, nine reproduced the original XSUB failure and nine
+verified the native input provider. Every session started from fresh
+private disks. The [observer](../../tools/cpmsim_submit_trace.h) followed
+COM entry, warm restart, the XSUB entry decision and the actual Function 10
+return buffer on protected ROM.
+
+### Utility identity and command stream
+
+The runner verifies SUBMIT.COM, XSUB.COM and IN42.COM against Git objects
+in Investigation 042 of the pinned suite. The original SUBMIT and XSUB
+are 1,280 and 768 bytes. For the separate native control it extracts the
+1,024-byte BetterCP/M XSUB and BATCHIO.RSX from the protected development
+disk. All hashes are in the record. Each case installs and reads back its
+own B0 files and starts with `B:SUBMIT B:RUN42` from A0, avoiding PATH
+fallback. The short scripts are specific to this check.
+
+- **0620 passed.** A0 received three counted records in reverse order in
+  `$$$.SUB`. LAST42 ran with FIRST, MIDDLE and FINAL in order, returning
+  through BIOS WBOOT between commands. A directory search confirmed
+  removal of the queue. The subsequent interactive command supplied
+  CONSOLE to the same transient.
+- **0621 failed.** In the five-record stream, XSUB reported
+  `Xsub Already Present` on a clean system. IN42 blocked. After one
+  second of silence the harness sent MANUAL. The returned count was six
+  and the data was MANUAL. The CCP then tried to execute BATCH42 as a
+  command, reported an error and discarded FINAL. The harness requires
+  this exact failure to reproduce the diagnosis.
+- **Native control passed.** With the same submitted records and DRI
+  SUBMIT, BetterCP/M XSUB loaded BATCHIO. Without keyboard input, IN42
+  returned seven bytes containing BATCH42 and the CCP executed FINAL.
+  The protected gateway changed from D501h to CE01h. Explicit
+  `RSX UNLOAD BATCHIO` restored D501h before the console marker.
+  This confirms the [native lifecycle](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
+  independently of the original utility's ability to install itself.
+
+The media check reads the deleted queue's counted records directly. It
+allows only the deleted scratch entries and their previously free data
+records to differ on A. The native case also retires its RSX cache. All
+pre-existing live entries and other bytes stayed intact. B, C and D
+matched their installed hashes.
+
+### Why DRI XSUB stops
+
+At 0158h the pinned XSUB loads the low byte of the 0005h jump destination
+from 0006h. At 015Bh it compares that byte with 06h. The protected trace
+showed 01h from D501h. The conditional jump at 015Dh went straight to
+0179h, which prints the already-present diagnostic. The signature check
+at 0160h never ran. WBOOT and BDOS remained F1ACh and D501h. This
+failure occurs before the installer can reserve memory or hook either
+vector.
+
+The [IMSAI fix](IMSAI-6-Compatibility-Fixes.txt) addresses both the
+gateway and the foreign hook's lifetime. The [cpmsim RAM map](../../metadata/rom-profile-ram-z80pack.tsv)
+places HISTORY at D504h–D5C3h and the 12-byte PD2 directory immediately
+above it. A three-byte jump at D506h would overwrite HISTORY. A gateway
+at D406h would lose two whole COM records. The existing five-byte
+[profile adjustment](../../tools/build_profiles.py) moves the gateway,
+HISTORY, RSX boundary, system and BDOS together. The protected build
+also checks fixed descriptor operands in the
+[relocated image](../../tools/build_rom_relocated_image.py).
+
+For an isolated size check, apply the current ROM CCP link values from
+`rom-ccp.json` in a disposable source export, as in the
+[ROM builder](../../tools/build_z80pack_rom_boot.py). The unchanged
+CCP carrier and PDS worker matched the original ROM inputs byte for byte.
+Enable only the IMSAI conditional blocks in the indicated file for
+each measurement, leaving the platform and links unchanged.
+
+| Component | Baseline | With foreign hooks | Measured constraint |
+| --- | ---: | ---: | --- |
+| [CCP](../../src/ccp/ccp.mac) via build_ccp.py | 6,611 | 6,629 | 27 bytes remain in the 6,656-byte carrier |
+| [PDS worker](../../src/system/pds-worker.mac) via build_pds_worker.py | 1,591 | 1,685 | Build rejects the worker at the current 1,598-byte limit |
+
+The 16-record cpmsim worker slot holds 2,048 bytes. Loaded at 1700h,
+the measured worker ends at 1D95h exclusive, 107 bytes below the
+reloader's 1E00h floor. These measurements cover isolated assembly only.
+The full shifted layout and warm restart with a foreign hook have yet
+to be qualified. No layout, worker limit or shipped utility changed.
+
+### Repeat the submission checks
+
+Use the [restart check inputs](#repeat-the-restart-checks), the pinned
+suite including its Investigation 042 reference files, and a new output
+directory. A successful runner exit verifies the recorded outcomes,
+including the negative case for 0621.
+
+```sh
+python3 -B tools/run_validation_rom_submit.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-For 0620 and 0621, check the pinned ledger's requirements for standard
-DRI SUBMIT and XSUB against protected cpmsim. Establish utility identity
-first. The [existing z80pack qualification](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
-covers BetterCP/M's BATCHIO path. Check command order across warm
-restarts, removal of the exhausted submission file, Function 10 input
-and return to console acquisition. Keep 0027, 0503 and 0509 open.
+Prototype the five-byte adjustment in an isolated cpmsim build. Verify
+the RAM ownership map, template fixups, worker and CCP bounds, page-zero
+scratch ownership and default 54,272-byte protected COM capacity before
+trying the IMSAI capture and rebind sequence. Keep other platforms'
+limits intact. Require unmodified DRI XSUB to supply BATCH42, continue
+to FINAL, release on a later console read and restore the full COM
+capacity. Keep 0027, 0503 and 0509 separate.
