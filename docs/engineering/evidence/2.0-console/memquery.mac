@@ -1,0 +1,39 @@
+; Console fixture only. F3h checks two 16-byte build identifiers in
+; application RAM. It returns the active split in HL or 00FFh on failure.
+        ASEG
+        ORG 0540H
+MEMQUERY:
+        LD A,D
+        OR A
+        JR Z,FAILID
+        EX DE,HL
+        LD C,32
+        CALL GET
+        OR A
+        JR NZ,FAILID
+        IF SPLIT EQ 0C000H
+        LD HL,WINDOW+16
+        ELSE
+        LD HL,WINDOW
+        ENDIF
+        LD DE,MAPID
+        LD B,16
+COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JR NZ,FAILID
+        INC DE
+        INC HL
+        DJNZ COMPARE
+        IN A,(22)
+        CP SPLIT/256
+        JR NZ,FAILID
+        LD H,A
+        LD L,0
+        JR RESULT
+FAILID: LD HL,255
+RESULT: LD B,H
+        LD A,L
+        RET
+MAPID:  DS 16
+        END

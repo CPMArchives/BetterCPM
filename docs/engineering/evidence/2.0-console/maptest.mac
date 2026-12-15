@@ -1,0 +1,61 @@
+; Disposable diagnostic. The builder appends both valid identifiers.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD DE,07FF0H
+        CALL VALID
+        LD DE,0BFF0H
+        CALL VALID
+        LD DE,0F8E0H
+        CALL VALID
+        LD DE,0F8E1H
+        CALL REFUSE
+        LD DE,0FFFFH
+        CALL REFUSE
+        LD DE,00080H
+        CALL REFUSE
+        LD DE,OK
+        JR SHOW
+VALID:  PUSH DE
+        LD HL,IDS
+        LD BC,32
+        LDIR
+        POP DE
+        PUSH DE
+        LD C,0F3H
+        CALL 5
+        OR L
+        JR NZ,BAD
+        LD A,H
+        CP B
+        JR NZ,BAD
+        IN A,(22)
+        CP H
+        JR NZ,BAD
+        POP DE
+        LD HL,IDS
+        LD B,32
+VERIFY: LD A,(DE)
+        CP (HL)
+        JR NZ,BAD
+        INC DE
+        INC HL
+        DJNZ VERIFY
+        RET
+REFUSE: LD C,0F3H
+        CALL 5
+        CP 0FFH
+        JR NZ,BAD
+        CP L
+        JR NZ,BAD
+        LD A,H
+        OR B
+        RET Z
+BAD:    LD DE,ERROR
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'Map bounds OK',13,10,'$'
+ERROR:  DB 'BAD MAP QUERY',13,10,'$'
+IDS:
+        END

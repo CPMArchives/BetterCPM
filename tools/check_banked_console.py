@@ -16,6 +16,7 @@ import tty
 
 import banked_console_apps as apps
 import banked_console_copy as copies
+import banked_console_mem as mem
 import banked_console_move as moves
 import banked_console_stat as stats
 import check_banked_ccp as launch
@@ -86,6 +87,8 @@ class Interactive:
         JP Z,UB_ENTRY
         CP 14
         JP Z,SELECTB
+        CP 0F3H                     ; private console fixture only
+        JP Z,0540H
         CP 24
         JP Z,UB_ENTRY
         CP 27
@@ -196,11 +199,12 @@ def build(work, args, layout, item, linked, split, *, faults=False):
     struct.pack_into('<HHHBBH', disk, p['RECORDS']-RECORD, 0, 0, fs.position(end-p['PROVCOUNT']), 0, 1, 0)
     if faults:
         moves.inject(work, args, disk, ub, (DATA/'movefault.mac').read_text(), 0x4600+sizes['files'])
+    tag = mem.install(work, args, disk, p, sizes)
     first, _ = fs.boot.build(work, args, 'first.mac', 0, CORELEN=commands.CORELEN,
                             CORECRC=crc(disk[RECORD:RECORD+commands.CORELEN]))
     check(len(first) <= RECORD and len(disk) == fs.boot.DISKSIZE, 'boot image size')
     disk[:len(first)] = first
-    return disk, sizes
+    return disk, sizes, tag
 
 
 def media(work, args, split, case):
@@ -233,9 +237,12 @@ def media(work, args, split, case):
         check(len(vol) <= RECORD, 'VOL.COM too large')
         extra.append((4, b'VOL     COM', 9, vol.ljust(RECORD, b'\0')))
     # Keep the earlier COPY and MOVE disks unchanged for full-image comparisons.
-    demo = case in ('demo', 'stat')
+    demo = case in ('demo', 'stat', 'memory', 'stale')
     if demo:
-        extra.append((17, b'STAT    COM', 53, stats.program(work)))
+        stat = stats.program(work) if case == 'stat' else mem.program(work, case == 'stale')
+        extra.append((17, b'STAT    COM', 53, stat))
+    if case == 'stale':
+        extra.append((2, b'MAPTEST COM', 3, (work/'mem-bin/maptest.com').read_bytes()))
     with_move = demo or case in ('move', 'move-faults')
     if with_move:
         extra.append((16, b'MOVE    COM', 45, moves.program(work)))
@@ -266,10 +273,11 @@ def prompt(user=31):
     return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
 
 
-def exercise(proc, master, case, banked, transfer=None):
+def exercise(proc, master, case, banked, transfer=None, split=None):
     """Wait for the editor's complete redraw before sending the next keys."""
     transcript = bytearray()
     steps = []
+    map_output = None
 
     def exchange(keys, suffix, marker=None):
         check(os.write(master, keys) == len(keys), 'short tty write')
@@ -302,12 +310,27 @@ def exercise(proc, master, case, banked, transfer=None):
 
     if banked:
         exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
-                      b'Try STAT, DIR B0:, BIG or EXIT. B0: for COPY, MOVE, DUMP.\r\n'+prompt())
+                      b'Try STAT MEM, DIR B0:, BIG or EXIT. B0: COPY, MOVE, DUMP.\r\n'+prompt())
     else:
         exchange(b'', b'\r\nA0> \rA0> _ \rA0> ')
     comparison = None
     if transfer:
         comparison = transfer.exercise(exchange, prompt(0), banked)
+        if case == 'stat' and banked:
+            line(b'stat mem', b'Private utility build mismatch.\r\n', user=0)
+            line(b'big', b'62 KiB COM passed\r\n', user=0)
+        if case == 'memory':
+            if banked:
+                map_output = mem.expected(split)
+                line(b'stat mem', map_output, user=0)
+                line(b'big', b'62 KiB COM passed\r\n', user=0)
+                line(b'stat mem', map_output, user=0)
+            else:
+                line(b'stat mem', mem.REFUSED, user=0)
+    elif case == 'stale':
+        line(b'maptest', b'Map bounds OK\r\n')
+        line(b'stat mem', mem.REFUSED)
+        line(b'big', b'62 KiB COM passed\r\n')
     elif case == 'applications':
         comparison = apps.exercise(exchange, prompt(0), banked)
     elif case == 'attributes':
@@ -341,7 +364,14 @@ def exercise(proc, master, case, banked, transfer=None):
         line(b'big', b'62 KiB COM passed\r\n')
     exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
     check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
-    return steps, digest(transcript), comparison
+    # Keep the original trace hash. Compare splits again with only the two
+    # independently verified, split-specific MEM reports removed.
+    details = {}
+    if map_output:
+        check(transcript.count(map_output) == 2, 'missing memory reports')
+        details['outside_map_sha256'] = digest(transcript.replace(map_output, b''))
+        details['memory_map'] = map_output.decode('ascii').strip().splitlines()
+    return steps, digest(transcript), comparison, details
 
 
 def trial(work, args, disk, split, case):
@@ -350,7 +380,8 @@ def trial(work, args, disk, split, case):
     drivea.write_bytes(disk)
     before = media(work, args, split, case)
     trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
-                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial}.get(case)
+                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
+                   'memory': stats.StatTrial}.get(case)
     transfer = trial_class(driveb, args.fmt) if trial_class else None
     master, slave = pty.openpty()
     try:
@@ -358,7 +389,8 @@ def trial(work, args, disk, split, case):
         with subprocess.Popen([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
                               stdin=slave, stdout=slave, stderr=slave) as proc:
             try:
-                keys, trace, comparison = exercise(proc, master, case, bool(split), transfer)
+                keys, trace, comparison, details = exercise(
+                    proc, master, case, bool(split), transfer, split)
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -397,6 +429,7 @@ def trial(work, args, disk, split, case):
     return dict(split=f'{split:04X}' if split else 'Standard', case=case, keys=keys,
                 transcript_sha256=trace, **({'comparison_sha256': comparison} if comparison else {}),
                 **({'checkpoints': transfer.steps} if transfer else {}),
+                **details,
                 boot_sha256=digest(disk), before_sha256=digest(before), after_sha256=digest(after),
                 changed_bytes=sum(x != y for x, y in zip(before, after)))
 
@@ -447,18 +480,24 @@ def main():
               'gateway drift')
         check(digest(linked[1]) == baseline['ccp_sha256'], 'CCP drift')
         standard = apps.standard(work, args)
-        controls = {case: trial(work, args, standard, 0, case) for case in ('applications', 'copy', 'move', 'stat')}
+        boots = {s: build(work, args, layout, item, linked, s) for s in mem.SPLITS}
+        sizes = boots[0x8000][1]
+        check(sizes == boots[0xc000][1], 'different private layouts')
+        meminfo = mem.build(work, args, layout, linked, sizes, {s: v[2] for s, v in boots.items()})
+        controls = {case: trial(work, args, standard, 0, case)
+                    for case in ('applications', 'copy', 'move', 'stat', 'memory')}
         runs = []
-        cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes', 'move', 'move-faults', 'stat')
+        cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes', 'move', 'move-faults',
+                 'stat', 'memory', 'stale')
         for split in (0xc000, 0x8000):
-            disk, sizes = build(work, args, layout, item, linked, split)
+            disk = boots[split][0]
             for case in cases:
                 boot = disk
                 if case == 'move-faults':
-                    boot, _ = build(work, args, layout, item, linked, split, faults=True)
+                    boot, _, _ = build(work, args, layout, item, linked, split, faults=True)
                 result = trial(work, args, boot, split, case)
                 if case == 'demo':
-                    check(result['before_sha256'] == controls['stat']['before_sha256'], 'STAT demo drift')
+                    check(result['before_sha256'] == controls['memory']['before_sha256'], 'STAT demo drift')
                 if case == 'move-faults':
                     check(result['before_sha256'] == controls['move']['before_sha256'], 'MOVE diagnostic disk drift')
                 if case in controls:
@@ -467,12 +506,14 @@ def main():
                               f'{split:04X} {case}: {field} differs from Standard')
                 runs.append(result)
     for left, right in zip(runs[:len(cases)], runs[len(cases):]):
-        for field in ('case', 'transcript_sha256', 'checkpoints'):
+        trace = 'outside_map_sha256' if left['case'] == 'memory' else 'transcript_sha256'
+        check(left[trace] == right[trace], f"console {left['case']} output differs between splits")
+        for field in ('case', 'checkpoints'):
             check(left.get(field) == right.get(field), f'console {field} differs between splits')
     if args.export:
         launcher(args)
     paths = [Path(__file__).resolve(), Path(copies.__file__).resolve(), Path(moves.__file__).resolve(),
-             Path(stats.__file__).resolve(), *proofs, *apps.SOURCES, DATA/'movefault.mac', DATA/'vol.mac',
+             Path(stats.__file__).resolve(), *mem.SOURCES, *proofs, *apps.SOURCES, DATA/'movefault.mac', DATA/'vol.mac',
              DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac',
              fs.PLATFORM/'biosplat.inc', fs.BIOS, SYSTEM/'pds-worker.mac', SYSTEM/'mcl-worker.inc',
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
@@ -480,13 +521,13 @@ def main():
                           sources={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in paths},
                           ccp_sha256=digest(linked[1]), dir_sha256=apps.DIR_SHA256,
                           copy_sha256=copies.COPY_SHA256, move_sha256=moves.MOVE_SHA256,
-                          stat_sha256=stats.STAT_SHA256, sizes=sizes,
+                          stat_sha256=stats.STAT_SHA256, banked_stat=meminfo, sizes=sizes,
                           common_bytes=len(layout.common)+launch.STACK,
                           free_common=65536-layout.sym['BOUND']-launch.STACK,
                           simulator_sha256=baseline['simulator_sha256'],
                           assembler_sha256=baseline['assembler_sha256'], control=controls['applications'],
                           copy_control=controls['copy'], move_control=controls['move'],
-                          stat_control=controls['stat'], runs=runs), indent=2))
+                          stat_control=controls['stat'], memory_control=controls['memory'], runs=runs), indent=2))
 
 
 if __name__ == '__main__':

@@ -1051,9 +1051,10 @@ reconciliation gate precede the corresponding implementation program.
   Review the [COPY and Function 30 tests](docs/engineering/2.0-CONSOLE.md#copy-and-file-attributes).
   Review the [MOVE and source preservation checks](docs/engineering/2.0-CONSOLE.md#move-and-source-preservation).
   Review the [STAT disk and file reports](docs/engineering/2.0-CONSOLE.md#stat-disk-and-file-reports).
-  Assess how STAT MEM can report public, common and private bank usage
-  while retaining private build validation. Preserve the directory,
-  62 KiB, console and history checks. Keep the production TPA gate open.
+  Review the [Banked STAT MEM checks](docs/engineering/2.0-CONSOLE.md#banked-stat-mem).
+  Measure stack use across the integrated console and recovery tests.
+  Preserve the directory, 62 KiB, console and history checks. Keep the
+  production TPA gate open.
   Reconcile the [split common-memory map](docs/engineering/2.0-COMMON-REVIEW.md)
   with integrated private stacks and scratch space. Track base and NDR
   profiles separately at 62 KiB.

@@ -101,8 +101,4 @@ class StatTrial(DiskTrial):
         self.expected['0:TEST.DAT'] = (self.expected['0:TEST.DAT'][0], 2)
         self.snapshot('write after warm boot', free)
         report(b'stat b:*.dat', self.row('0:TEST.DAT'))
-        if banked:
-            # Standard's private memory map cannot describe this build.
-            run(b'stat mem', b'Private utility build mismatch.\r\n', False)
-            run(b'big', b'62 KiB COM passed\r\n', False)
         return digest(observed)
