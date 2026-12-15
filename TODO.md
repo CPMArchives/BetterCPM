@@ -1065,7 +1065,9 @@ reconciliation gate precede the corresponding implementation program.
   Review [ED save failure and cold recovery](docs/engineering/2.0-CONSOLE-ED-RECOVERY.md).
   Review [random I/O and the grouped-extent fix](docs/engineering/2.0-CONSOLE-RANDOM.md).
   Review [random record retries and cold recovery](docs/engineering/2.0-RANDOM-RECOVERY.md).
-  Test dirty extent switches and failed seeks across an S2 boundary.
+  Review [dirty random seeks and S2 rollover](docs/engineering/2.0-RANDOM-S2.md).
+  Check sequential rollover after a failed random seek, including a
+  source write that acquired the last free block.
   Coordinate the EXM overwrite and failed activation fixes with Standard
   maintenance.
   Preserve the directory, 62 KiB, console and history checks. Keep the
