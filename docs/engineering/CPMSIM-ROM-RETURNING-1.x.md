@@ -15,7 +15,9 @@ more. The [reader and layering checks](#reader-and-direct-bios-calls)
 repeated these cases after the PTR parity fix and brought coverage to
 295. The [CCP input checks](#ccp-prompts-and-command-input) brought
 coverage to 298. The [command recognition checks](#ccp-command-recognition)
-repeated the input checks and brought coverage to **303 of 430**.
+repeated the input checks and brought coverage to 303. The
+[drive and transient checks](#ccp-drive-selection-and-transient-entry)
+brought coverage to **308 of 430** required cases per disk set.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -761,9 +763,87 @@ Each of the first four commands printed one `NO FILE`. The fifth printed
 two and the last listed ONE.TXT on B0. All 18 sessions passed with
 unchanged disks after setup. These comparisons add no ledger rows.
 
+## CCP drive selection and transient entry
+
+On 15 December 2026 the [lookup runner](../../tools/run_validation_rom_lookup.py)
+at `3c7f9587` added five controlled passes on each disk set. It verified
+the command campaign ledger and carried forward its 303 passes. The
+[combined record](evidence/2026-12-15-cpmsim-rom/rom-ccp-lookup.json)
+has 273 returning and 35 controlled passes. Among the 122 open required
+cases, 60 were skipped and 62 have no captured row.
+
+The runner used the same protected ROMs and replaced RCP.CPX on each
+private A disk with the [corrected module](#resident-era-and-type-on-an-empty-selection).
+The qualification simulator and [observer](../../tools/cpmsim_lookup_trace.h)
+passed the guard checks. Both ran the same commands as the conventional
+RAM boots. None of the nine sessions changed a disk after setup.
+Protected loader, system and BDOS stack margins were 44, 20 and 12
+bytes respectively.
+
+- **0485.** The prompt and BDOS drive followed A, B, C, B and A at user
+  zero. Bare NAME ran distinct B and C markers as the current drive changed.
+- **0486.** From A, `B:CCPTEST /0002` ran the pinned test on B and returned
+  to A. From B, `C:DIR` bypassed resident DIR and ran the C marker.
+  `C:NAME` also ran on C. Both reported drive C via BDOS and returned
+  to B. `C:CCPTEST` failed after a single C lookup despite the copy on B.
+- **0487.** NAME opened NAME.COM. Both `NAME.COM` and `NAME.TXT` produced
+  `?` before reaching the Open call.
+- **0488.** A CPX handled `DIR ONE.TXT` without invoking the transient
+  preparation routine. Both qualified and local `CCPTEST /0002` reported
+  successful entry. At 0100h for `NAME c:one.txt two.dat`, DMA was
+  0080h. The FCBs at 005Ch and 006Ch named C:ONE.TXT and default-drive
+  TWO.DAT. The counted tail contained an initial space followed by
+  `C:ONE.TXT TWO.DAT` and a zero outside the count.
+- **0489.** Malformed `B::NAME`, missing `C:NOEXIST` and missing
+  unqualified `NOEXIST` returned to a usable B prompt. The last search
+  tried B and then A0 under the [default PATH](Numeric-PATH-1.1.md).
+  This verifies recovery. Default lookup policy remains a separate
+  question for 0493 and 0494.
+
+### Distinguishing transient entry from recovery
+
+0488 covers the state exposed to a running transient. Standard
+[builds the FCBs and tail](FULL-TPA-COM-LOADING.md) after Open while
+the CCP still owns its command buffer. The protected reader can then
+overwrite the CCP. Only successful EOF takes the gateway's jump to the
+transient. This differs in internal timing from the DRI sequence.
+
+A 65,536-byte C:BIG.COM began with an executable marker. From B,
+`C:BIG one two` produced `FILE WILL NOT FIT`. The reader returned FFh
+and the gateway took the jump to 0000h. WBOOT also uses 0100h, so the
+observer checked the first 16 bytes there against the ROM reloader.
+No BIG marker ran. The B marker succeeded on the next command.
+
+The [CCP tests](../../tools/test_ccp.py) and
+[loader tests](../../tools/test_ccp_load_results.py) at `a03f3700`
+also passed. These fixtures now use the folded command tail, perform
+the prompt snapshot before invoking the loader and read the status
+address from the assembled listing. The loader tests cover EOF, two
+error returns and overflow under both local and fallback lookup.
+The comment correction left the assembled CCP and relocatable module
+byte-identical.
+
+### Repeat the drive and transient checks
+
+Use the [CCP input build](#repeat-the-ccp-input-checks) and its
+conventional disk sets. Use the pinned suite with its tracked
+`suite/build/CCPTEST.COM`. Build the corrected RCP in a separate
+Standard checkout at `a03f3700` and set `RCP` to its `build/cpx/RCP.CPX`.
+The runner compares the module with the selector record and the CCP
+offsets with the previous campaign. Use a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_lookup.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$CCP_LISTING" --rcp "$RCP" --output "$OUT"
+```
+
 ## Next evidence
 
-Verify persistent drive selection, prefixed transient lookup and the
-primary-name rule (0485–0487). Then check transient preparation and
-ordinary command-error recovery (0488–0489). Keep the strict diagnostic
-presentation profile separate.
+Check drive and user isolation (0493–0494) with a current-only
+`PATH $$` and compare the default A0 fallback separately. Verify
+explicit drive selection across users (0495). Preserve Standard's
+configured search policy and distinguish the two configurations in
+the results. Keep strict diagnostic presentation (0490) separate.

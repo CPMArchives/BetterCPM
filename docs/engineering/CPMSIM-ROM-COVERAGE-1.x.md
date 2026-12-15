@@ -347,7 +347,9 @@ and added 0471 and 0473. The
 [CCP input checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-prompts-and-command-input)
 added 0475, 0477 and 0479 on the same images. The
 [command recognition checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-command-recognition)
-repeated those cases and added 0480–0484. Coverage stands at **303 of 430**
+repeated those cases and added 0480–0484. The
+[drive and transient checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-drive-selection-and-transient-entry)
+added 0485–0489 with the corrected RCP. Coverage stands at **308 of 430**
 required cases per disk set.
 Profile requirements remain open.
 
