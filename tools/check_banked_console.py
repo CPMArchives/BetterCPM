@@ -170,9 +170,9 @@ def worker(work, args, ly):
     return make(relocated)
 
 
-def build(work, args, layout, item, linked, split, *, faults=False):
+def build(work, args, layout, item, linked, split, *, faults=False, profile=Interactive):
     ly, _, ccp, _, ub = linked
-    disk, p, sizes, end, _, _ = commands.prepare(work, args, layout, item, linked, split, profile=Interactive)
+    disk, p, sizes, end, _, _ = commands.prepare(work, args, layout, item, linked, split, profile=profile)
     check(ly['LY_SYS'] == 0x1800 and ly['LY_EXT'] == 0x6d8f and ly['LY_BIOS'] == 0x600,
           'private map drift')
     check(fs.recipes.POOL+sizes['pool'] <= WORKER, 'catalog overlaps PDS worker')
@@ -186,7 +186,10 @@ def build(work, args, layout, item, linked, split, *, faults=False):
                  PD2=ly['LY_SYS']-12, COMPOSE=pw['PW_COMPOSE'], PDSWARM=pw['PW_WARM'],
                  UB_LISTE=ub['UB_LISTE'])
     links.update({k: ccp[k] for k in ('CCP_BOOTCMD', 'CCP_MTOOBIG', 'CCP_MREAD')})
-    source = equates(**links)+(DATA/'console.mac').read_text()
+    source = (DATA/'console.mac').read_text()
+    if profile is not Interactive:
+        source = profile.console(source)
+    source = equates(**links)+source
     support, labels = assemble(work, args.assembler, 'console', source, CONSOLE)
     check(ly['LY_BUF']+RECORD <= CONSOLE, 'console overlaps loader buffer')
     check(labels['LINEBUF']+257 <= 0x5000, 'private input workspace')
@@ -199,6 +202,8 @@ def build(work, args, layout, item, linked, split, *, faults=False):
     struct.pack_into('<HHHBBH', disk, p['RECORDS']-RECORD, 0, 0, fs.position(end-p['PROVCOUNT']), 0, 1, 0)
     if faults:
         moves.inject(work, args, disk, ub, (DATA/'movefault.mac').read_text(), 0x4600+sizes['files'])
+    if profile is not Interactive:
+        profile.install(disk, sizes)
     tag = mem.install(work, args, disk, p, sizes)
     first, _ = fs.boot.build(work, args, 'first.mac', 0, CORELEN=commands.CORELEN,
                             CORECRC=crc(disk[RECORD:RECORD+commands.CORELEN]))
@@ -207,7 +212,7 @@ def build(work, args, layout, item, linked, split, *, faults=False):
     return disk, sizes, tag
 
 
-def media(work, args, split, case):
+def media(work, args, split, case, *, additions=()):
     # Keep the state-dependent diagnostic pair off the hands-on disk.
     com, warm, fault = b'', None, 'missing'
     if case in ('gap', 'service'):
@@ -257,18 +262,19 @@ def media(work, args, split, case):
         extra.extend(apps.programs(work, args, case == 'applications'))
     if case == 'applications':
         extra.append(apps.scan_program(work, args, extra))
+    extra.extend(additions)
     _, raw = fs.media(work, args.fmt, com, fault, None, warm=warm, extra=extra)
     return raw
 
 
-def setup(work, args):
+def setup(work, args, provider='STATEFUL'):
     (work/'disks').mkdir()
     for drive in 'cd':
         (work/f'disks/drive{drive}.dsk').write_bytes(bytes(fs.boot.DISKSIZE))
     layout = fs.common.Layout(work, args, False)
     modules, _ = fs.model.layouts(args.workspace)
     pinned = json.loads((fs.integrity.DATA/'results.json').read_text())
-    item = fs.recipes.compile_item(work, args, modules['STATEFUL'], pinned['modules']['STATEFUL'])
+    item = fs.recipes.compile_item(work, args, modules[provider], pinned['modules'][provider])
     linked = launch.link(work, args, True)
     return layout, item, linked
 
@@ -278,7 +284,7 @@ def prompt(user=31):
     return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
 
 
-def exercise(proc, master, case, banked, transfer=None, split=None):
+def exercise(proc, master, case, banked, transfer=None, split=None, scenario=None):
     """Wait for the editor's complete redraw before sending the next keys."""
     transcript = bytearray()
     steps = []
@@ -309,6 +315,11 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         if keys:
             steps.append(keys.decode('ascii'))
         return bytes(buff)
+
+    if scenario:
+        scenario.exercise(exchange)
+        check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
+        return steps, digest(transcript), None, {}
 
     def line(keys, reply=b'', user=31):
         exchange(keys+b'\r', b' \r\n'+reply+prompt(user))
@@ -394,11 +405,11 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
     return steps, digest(transcript), comparison, details
 
 
-def trial(work, args, disk, split, case):
+def trial(work, args, disk, split, case, *, scenario=None):
     drivea = work/'disks/drivea.dsk'
     driveb = work/'disks/driveb.dsk'
     drivea.write_bytes(disk)
-    before = media(work, args, split, case)
+    before = media(work, args, split, case, additions=scenario.extra if scenario else ())
     trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
                    'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
                    'memory': stats.StatTrial}.get(case)
@@ -410,7 +421,7 @@ def trial(work, args, disk, split, case):
                               stdin=slave, stdout=slave, stderr=slave) as proc:
             try:
                 keys, trace, comparison, details = exercise(
-                    proc, master, case, bool(split), transfer, split)
+                    proc, master, case, bool(split), transfer, split, scenario)
             finally:
                 if proc.poll() is None:
                     proc.kill()

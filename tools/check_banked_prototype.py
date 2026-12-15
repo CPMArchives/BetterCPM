@@ -31,17 +31,19 @@ def build(work, args, name, origin, **params):
     return assemble(work, args.assembler, name, prefix+(DATA/(name+'.mac')).read_text(), origin)
 
 
-def prepare(work, args, layout, item, corrupt_pointer=False, *, stage=STAGE):
+def prepare(work, args, layout, item, corrupt_pointer=False, *, stage=STAGE, ndr_leaf=None):
     s = layout.sym
-    roots = [recipes.catalog({'STATEFUL': item}, high) for high in (False, True)]
+    name = 'NDR' if ndr_leaf else 'STATEFUL'
+    check(item.module.name == name, 'wrong provider for boot profile')
+    roots = [recipes.catalog({name: item}, high) for high in (False, True)]
     primary, pool, slots = roots[0]
     secondary, other, candidates = roots[1]
-    _, _, base = slots['STATEFUL']
-    fresh = candidates['STATEFUL'][2]
+    _, _, base = slots[name]
+    fresh = candidates[name][2]
     check(pool == other and len(primary) == len(secondary) == 60 and
           base+len(item.raw) <= fresh and fresh+len(item.raw) <= model.STOP,
           'directory or placement drift')
-    check(item.module.exports == ((b'STAT', 1, 0, 12, 0),), 'unreviewed service')
+    check(item.module.exports == ((b'NDR ' if ndr_leaf else b'STAT', 1, 0, 12, 0),), 'unreviewed service')
     shared = {k: s[k] for k in ('STATE','WINDOW','TRIAL','XTOP','MOVEBYTES','LEAF')}
     manager, _ = recipes.build(work, args, 'manager.mac', MANAGER, PRIMARY=DIRECTORY,
                                SECOND=SECOND, DIRLEN=len(primary), POOL=POOL, SLOTS=POOL,
@@ -53,8 +55,12 @@ def prepare(work, args, layout, item, corrupt_pointer=False, *, stage=STAGE):
     receiver, _ = recipes.build(work, args, 'receiver.mac', RECEIVE, PLAN=PLAN,
                                 VERIFY=WORKER, SHA256=SHA, HASH=symbols['HASH'])
     stat = base+item.module.exports[0][3]
-    leaf, _ = build(work, args, 'leaf', s['DOLEAF'], KIND=s['KIND'], RECEIVE=RECEIVE,
-                    STAT=stat, WINDOW=s['WINDOW'], DAMAGED=base+(item.module.live[0]+1 if corrupt_pointer else 8))
+    if ndr_leaf:
+        check(not corrupt_pointer, 'STAT fault in NDR boot')
+        leaf = ndr_leaf(work, args, s, base, item)
+    else:
+        leaf, _ = build(work, args, 'leaf', s['DOLEAF'], KIND=s['KIND'], RECEIVE=RECEIVE,
+                        STAT=stat, WINDOW=s['WINDOW'], DAMAGED=base+(item.module.live[0]+1 if corrupt_pointer else 8))
     # Paint the private leaf stack before the first bank 2 call.
     bridge_source = (boot.DATA/'bridge.mac').read_text().replace(
         '        XOR A', '''        LD HL,07300H

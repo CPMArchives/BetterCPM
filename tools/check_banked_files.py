@@ -100,8 +100,9 @@ def unified(work, args, base, bios, system, stack=STOCK_STACK):
 
 
 def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
-            stage=STAGE, sector=0x2400, bios_source=None, interactive=False):
-    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage)
+            stage=STAGE, sector=0x2400, bios_source=None, interactive=False, ndr_leaf=None):
+    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage,
+                                             ndr_leaf=ndr_leaf)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
     good = 1+CORELEN//RECORD

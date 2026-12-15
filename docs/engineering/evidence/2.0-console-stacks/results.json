@@ -1,10 +1,10 @@
 {
   "scope": "Polling, 11 ordinary and 3 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.",
   "sources": {
-    "tools/check_banked_stacks.py": "9ff81c83e7b3591eb57320e69e908f8cab4d8bac1da1675ab1ad7099097ad5c1",
+    "tools/check_banked_stacks.py": "b3e8674cb54a5949790158ad6f5f4d336fe7427a9a314608fb3e9089703ed58a",
     "tools/cpmsim_banked_stacks.h": "d258cc07572656b007039c5f2fb2044deed8d92b2e8e0452f24677aaeb891be2",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
-    "docs/engineering/evidence/2.0-console/results.json": "92c207b6d04884ee870187195365c8f3b93b95602edf6634ef6b0b1391d0446a"
+    "docs/engineering/evidence/2.0-console/results.json": "86186b1b0c68db695edb7c1c7ec331552c779e832c56af670193ef839bc18a1a"
   },
   "observer": {
     "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",

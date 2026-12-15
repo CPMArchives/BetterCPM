@@ -43,7 +43,10 @@ def install(work, args, disk, params, sizes):
 def listing(layout, linked, sizes, split):
     s = layout.sym
     gate, bound = s['GATE'], s['BOUND']
-    stack = bound+launch.NAMES
+    abi = sizes.get('ndr_abi')
+    check(abi in (None, 1, 2), 'unsupported NDR profile')
+    names = 0 if abi == 2 else launch.NAMES
+    stack = bound+names
     margin = 65536-bound-launch.STACK
     ccp = linked[2]['CCP_ENTRY']
     bdos = linked[0]['LY_BDOS']
@@ -60,11 +63,14 @@ def listing(layout, linked, sizes, split):
             + row(0, 256, 'Bank 1 page zero')
             + row(256, split-256, 'TPA in bank 1')
             + row(split, gate-split, 'TPA in shared RAM'))
+    view = row(bound, names, 'Packed NDR names' if abi else 'Guard for optional NDR names') if names else ''
+    summary = (f'NDR ABI {abi}, {margin-names} bytes free in common RAM' if abi else
+               f'Common margin {margin} bytes, {margin-names} after NDR guard')
     body = (row(gate, bound-gate, 'Common gateway and data')
-            + row(bound, launch.NAMES, 'Guard for optional NDR names')
+            + view
             + row(stack, launch.STACK, 'Application entry stack')
-            + row(stack+launch.STACK, margin-launch.NAMES, 'Unassigned common RAM')
-            + f'Common margin {margin} bytes, {margin-launch.NAMES} after NDR guard\r\n'
+            + row(stack+launch.STACK, margin-names, 'Unassigned common RAM')
+            + summary+'\r\n'
             + '\r\nAddress    Bytes  Selected private allocations\r\n'
             + row(ccp, sizes['ccp'], 'Bank 0 CCP')
             + row(s['OSBASE'], len(layout.os), 'Bank 0 gateway continuation')

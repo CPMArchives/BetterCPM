@@ -54,14 +54,16 @@ class Stack:
         return self.bank in (bank, None) and self.low+self.guard <= sp <= self.top
 
 
-def placement(layout, linked, sizes):
+def placement(layout, linked, sizes, *, names=console.launch.NAMES):
     s = layout.sym
     ly, _, ccp, _, ub = linked
     gate, bound = s['GATE'], s['BOUND']
-    entry = bound+console.launch.NAMES
+    entry = bound+names
     end = entry+console.launch.STACK
     check(gate-256 == 62*1024 and gate+len(layout.common) == bound and
-          s['XTOP'] == s['WINDOW'] == bound-128 and end == console.commands.INITSP,
+          s['XTOP'] == s['WINDOW'] == bound-128 and
+          names in (0, console.launch.NAMES) and
+          bound+console.launch.NAMES+console.launch.STACK == console.commands.INITSP,
           'common map drift')
     # The fill routine runs above the one-record bootstrap, before CP/M page zero.
     # The three 256-byte paint windows are observation limits, not allocations.

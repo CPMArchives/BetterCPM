@@ -87,14 +87,19 @@ def loader(work, args, params, profile=None):
 
 def prepare(work, args, layout, item, linked, split, *, profile=None):
     ly, ccp, labels, bdos, ub = linked
+    stage = COMMAND-len(item.raw)
+    check(stage in (STAGE, STAGE-256), 'unsupported provider size')
     disk, params, sizes, end = fs.prepare(work, args, layout, item, args.fmt, fs.BANKED_STACK,
-                                          stage=STAGE, sector=SECTOR,
+                                          stage=stage, sector=SECTOR, ndr_leaf=getattr(profile, 'ndr_leaf', None),
                                           bios_source=profile.bios() if profile else None,
                                           interactive=profile is not None)
     check(0x800+sizes['mapper'] <= SECTOR and SECTOR+1024 <= 0x1000, 'physical buffer')
-    check(0x4600+sizes['files'] <= ly['LY_FILE'] and STAGE+len(item.raw) <= COMMAND, 'private slots')
+    check(0x4600+sizes['files'] <= ly['LY_FILE'] and stage+len(item.raw) <= COMMAND, 'private slots')
     check(labels['CCP_ENTRY'] == COMMAND and len(ccp) <= 0x4000-COMMAND, 'CCP placement')
-    check(layout.sym['BOUND']+launch.NAMES+launch.STACK == INITSP <= 65536, 'common stack')
+    bound = layout.sym['BOUND']
+    floor = getattr(profile, 'floor', bound+launch.NAMES)
+    check(floor in (bound, bound+launch.NAMES) and
+          bound+launch.NAMES+launch.STACK == INITSP <= 65536, 'common stack')
     check(ub['UB_STACK'] == params['UB_STACK'] and len(bdos) == sizes['bdos'], 'mixed BDOS')
     # Boot at zero only once. Link a second copy of READ and CRC for all
     # later raw reads, including the refused service replacement.
@@ -124,12 +129,12 @@ def prepare(work, args, layout, item, linked, split, *, profile=None):
     params.update(SYS=ly['LY_SYS'], LY_SYS=ly['LY_SYS'], LY_LERR=ub['COM_ERR'],
                   LY_FCB=ly['LY_FILE']+109, LY_BUF=ly['LY_BUF'], COREBDOS=ub['UB_ENTRY'],
                   CCPDISK=position(end), CCPRECS=len(padded)//128, CCPCRC=crc(padded),
-                  INITSP=INITSP, WARMCRC=0x1108, FAULT=0x110a,
+                  INITSP=floor+launch.STACK, WARMCRC=0x1108, FAULT=0x110a,
                   READJP=ly['LY_BIOS']+40, INJP=ly['LY_BIOS']+10, OUTJP=ly['LY_BIOS']+13)
     for key in ('READJP','INJP','OUTJP'):
         check(disk[params[key]-1-RECORD] == 0xc3, 'private BIOS vector drift')
     adapter, entry = loader(work, args, params, profile)
-    put(disk, LOADER, adapter, STAGE)
+    put(disk, LOADER, adapter, stage)
     put(disk, ly['LY_SYS']+0x74, launch.jump(LOADER+9), params['HEAD'])
     check(ly['LY_BUF']+128 <= 0x5000, 'record buffer overlap')
     for i, label in enumerate(('INSTALL','RESUME','COMTRANSFER','LOAD','REJECTEDCOM')):
