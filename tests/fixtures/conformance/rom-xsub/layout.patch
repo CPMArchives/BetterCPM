@@ -1,0 +1,434 @@
+--- a/src/system/layout.inc
++++ b/src/system/layout.inc
+@@ -17,6 +17,6 @@
+ ; -------------------------------------------------------------------------------
+
+-LY_SYS          EQU     0D5D0H          ; 12 recovered bytes below the resident core
+-LY_BDOS         EQU     0D6C8H          ; unified BDOS base
++LY_SYS          EQU     0D5D5H          ; 12 recovered bytes below the resident core
++LY_BDOS         EQU     0D6CDH          ; unified BDOS base
+ ; Qualified memory savings reserve BIOS routing/monitor space at unchanged TPA.
+ ; Rebuild all layout-dependent components together after these bases change.
+@@ -29,5 +29,5 @@
+ LY_DIR          EQU     0EF80H          ; directory buffer address
+ LY_BUF          EQU     0F000H          ; shared sector/overlay buffer
+-LY_RSX          EQU     0D104H          ; optional protected RSX region
++LY_RSX          EQU     0D109H          ; optional protected RSX region
+
+ ; -------------------------------------------------------------------------------
+@@ -45,6 +45,6 @@
+ LY_TOPRSV       EQU     00C00H          ; bytes above resident RAM (STAT count)
+ LY_RAMEND       EQU     0F400H          ; available RAM end
+-LY_HIST         EQU     0D504H          ; default HISTORY owner, 192 bytes
+-LY_TPA          EQU     0D501H          ; default exclusive TPA upper bound
++LY_HIST         EQU     0D509H          ; default HISTORY owner, 192 bytes
++LY_TPA          EQU     0D506H          ; default exclusive TPA upper bound
+ LY_SECTS        EQU     0000DH          ; resident system sector count
+
+--- a/metadata/rom-ram-ownership.tsv
++++ b/metadata/rom-ram-ownership.tsv
+@@ -2,11 +2,11 @@
+ page-zero	all	0000	00FF	256	CP/M low-memory ABI	boot session	initialize vectors, drive, I/O byte and DMA defaults	preserve ABI; reconstruct vectors as required	fixed subsystem state	none	gateway and low-memory defaults	already RAM
+ transient-loader-stack	all	04C0	04FF	64	command reconstruction	one reconstruction pass	discarded	fresh for each reconstruction	stack	transient TPA borrow	none	already RAM
+-dynamic-bdos-gateway	all	D501	D503	3	system gateway and RSX chain	boot session	install JP to BDOS or active RSX head	rebuild after command-environment reconstruction	fixed subsystem state	none	none	retain in ROM-profile RAM
+-command-history	all	D504	D5C3	192	built-in command history	cold boot through warm boots	create canonical empty v1 object	preserve valid object	bounded PDS state	none	none	relocate to ROM-profile RAM
+-system-stack	all	D624	D643	32	system gateway	one system-entry pass	fresh stack	fresh stack	stack	none	none	relocate to ROM-profile RAM
+-extension-control-live	all	D653	D663	17	system gateway	boot session	copy descriptor defaults then publish live values	preserve or reconstruct by field	fixed subsystem state	none	gateway descriptor defaults	relocate to ROM-profile RAM
+-cpx-profile	all	D664	D68C	41	command reconstruction	boot session	copy default profile	preserve across warm boot	fixed subsystem state	none	default CPX profile	relocate to ROM-profile RAM
+-bdos-live-state	all	E3BF	E401	67	BDOS	boot session and individual calls	initialize CP/M defaults	preserve persistent fields; reset call-local fields	fixed subsystem state	none	BDOS state defaults	relocate to ROM-profile RAM
+-bdos-stack	all	E402	E429	40	BDOS	one public BDOS call	fresh stack	fresh stack	stack	none	none	relocate to ROM-profile RAM
++dynamic-bdos-gateway	all	D506	D508	3	system gateway and RSX chain	boot session	install JP to BDOS or active RSX head	rebuild after command-environment reconstruction	fixed subsystem state	none	none	retain in ROM-profile RAM
++command-history	all	D509	D5C8	192	built-in command history	cold boot through warm boots	create canonical empty v1 object	preserve valid object	bounded PDS state	none	none	relocate to ROM-profile RAM
++system-stack	all	D629	D648	32	system gateway	one system-entry pass	fresh stack	fresh stack	stack	none	none	relocate to ROM-profile RAM
++extension-control-live	all	D658	D668	17	system gateway	boot session	copy descriptor defaults then publish live values	preserve or reconstruct by field	fixed subsystem state	none	gateway descriptor defaults	relocate to ROM-profile RAM
++cpx-profile	all	D669	D691	41	command reconstruction	boot session	copy default profile	preserve across warm boot	fixed subsystem state	none	default CPX profile	relocate to ROM-profile RAM
++bdos-live-state	all	E3C4	E406	67	BDOS	boot session and individual calls	initialize CP/M defaults	preserve persistent fields; reset call-local fields	fixed subsystem state	none	BDOS state defaults	relocate to ROM-profile RAM
++bdos-stack	all	E407	E42E	40	BDOS	one public BDOS call	fresh stack	fresh stack	stack	none	none	relocate to ROM-profile RAM
+ com-read-result	all	E431	E431	1	protected COM reader	one return	clear	consume after CCP reconstruction	fixed subsystem state	none	zero	relocate to ROM-profile RAM
+ numeric-path	all	E432	E43E	13	command-search policy	boot session	select default	preserve across warm boot	fixed subsystem state	none	zero	relocate to ROM-profile RAM
+@@ -28,5 +28,5 @@
+ trs80-monitor-binding	trs80	EC83	EC84	2	BIOS monitor dispatch	boot session	select basic backend before console use	preserve binding	fixed subsystem state	none	none	relocate to ROM-profile RAM
+ z80pack-monitor-binding	z80pack	EBFD	EBFE	2	BIOS monitor dispatch	boot session	select basic backend before console use	preserve binding	fixed subsystem state	none	none	relocate to ROM-profile RAM
+-pds-directory	all	D5C4	D5CF	12	PDS cold composer	cold boot through warm reconstruction	compose and publish once	preserve active layout	bounded PDS state	none	none	relocate to ROM-profile RAM
++pds-directory	all	D5C9	D5D4	12	PDS cold composer	cold boot through warm reconstruction	compose and publish once	preserve active layout	bounded PDS state	none	none	relocate to ROM-profile RAM
+ rsx-call-target	all	E4AA	E4AB	2	extension dispatcher	cold boot through warm reconstruction	compose and publish once	preserve active layout	fixed subsystem state	none	none	relocate to ROM-profile RAM
+ rsx-service-target	all	E4E2	E4E3	2	extension dispatcher	cold boot through warm reconstruction	compose and publish once	preserve active layout	fixed subsystem state	none	none	relocate to ROM-profile RAM
+--- a/metadata/rom-profile-ram-z80pack.tsv
++++ b/metadata/rom-profile-ram-z80pack.tsv
+@@ -1,29 +1,29 @@
+ entry	kind	source_object	ram_start	ram_end	bytes	init_policy	template_start	purpose
+-dynamic-bdos-gateway	object	dynamic-bdos-gateway	D501	D503	3	runtime	none	stable writable BDOS and RSX-chain jump
+-command-history	object	command-history	D504	D5C3	192	runtime	none	fixed bounded-PDS history object
+-pds-directory	object	pds-directory	D5C4	D5CF	12	runtime	none	PD ABI 2 fixed owner directory
+-gateway-entry-reserve	reserved	none	D5D0	D623	84	zero	none	stable system entry and future ROM trampolines
+-system-stack	object	system-stack	D624	D643	32	zero	none	system reconstruction stack
+-gateway-handoff-reserve	reserved	none	D644	D64F	12	zero	none	stable COM handoff and descriptor alignment
+-descriptor-header	reserved	none	D650	D652	3	copy	D650	live descriptor magic and version copied from ROM template
+-extension-control-live	object	extension-control-live	D653	D663	17	copy	D653	live extension-control descriptor fields
+-cpx-profile	object	cpx-profile	D664	D68C	41	copy	D664	persistent CPX reconstruction profile
+-monitor-binding	object	z80pack-monitor-binding	D68D	D68E	2	zero	none	BIOS-owned monitor target initialized by cold BOOT
+-com-read-result	object	com-read-result	D68F	D68F	1	zero	none	protected loader result for CCP reentry
+-numeric-path	object	numeric-path	D690	D69C	13	zero	none	live numeric command search policy
+-gateway-tail-reserve	reserved	none	D69D	D6C7	43	zero	none	fixed gateway growth and ROM-entry trampolines
+-bdos-live-state	object	bdos-live-state	D6C8	D70A	67	copy	E3BF	BDOS persistent and call-local state
+-bdos-stack	object	bdos-stack	D70B	D732	40	zero	none	private BDOS stack
+-extension-live-state	object	extension-live-state	D733	D737	5	zero	none	extension dispatcher call state
+-rsx-call-target	object	rsx-call-target	D738	D739	2	runtime	none	cold-fixed RX_CALL helper entry for the ROM trampoline
+-rsx-service-target	object	rsx-service-target	D73A	D73B	2	runtime	none	cold-fixed RX_BASE service entry for the ROM trampoline
+-rsx-stack-target	object	rsx-stack-target	D73C	D73D	2	runtime	none	cold-fixed RX_STACK stack pointer for the ROM trampoline
+-physical-drive-profiles	object	z80pack-physical-drive-profiles	D73E	D755	24	copy	E951	live z80pack physical-drive profiles
+-disk-session-state	object	z80pack-disk-session-state	D756	D763	14	copy	E969	z80pack disk transfer state
+-bios-disk-state	object	z80pack-bios-disk-state	D764	D76F	12	copy	EB63	BIOS logical and physical disk state
+-file-stream-fcb	object	file-stream-fcb	D770	D793	36	zero	none	protected carrier-stream FCB
+-live-disk-tables	object	z80pack-live-disk-tables	D794	D9D3	576	copy-fixup	ED17	live DPH bindings, ALV and CSV records
+-rsx-profile	object	rsx-profile	D9D4	D9FC	41	zero	none	active RSX reconstruction profile
+-directory-buffer	object	directory-buffer	D9FD	DA7C	128	zero	none	BDOS directory transfer buffer
+-physical-sector-buffer	object	physical-sector-buffer	DA7D	DC7C	512	zero	none	lower workspace for module staging, full-sector transfers and control overlays
+-module-config-buffer	object	module-config-buffer	DC7D	DE7C	512	zero	none	upper workspace for small-sector staging, full-sector transfers and control overlays
++dynamic-bdos-gateway	object	dynamic-bdos-gateway	D506	D508	3	runtime	none	stable writable BDOS and RSX-chain jump
++command-history	object	command-history	D509	D5C8	192	runtime	none	fixed bounded-PDS history object
++pds-directory	object	pds-directory	D5C9	D5D4	12	runtime	none	PD ABI 2 fixed owner directory
++gateway-entry-reserve	reserved	none	D5D5	D628	84	zero	none	stable system entry and future ROM trampolines
++system-stack	object	system-stack	D629	D648	32	zero	none	system reconstruction stack
++gateway-handoff-reserve	reserved	none	D649	D654	12	zero	none	stable COM handoff and descriptor alignment
++descriptor-header	reserved	none	D655	D657	3	copy	D655	live descriptor magic and version copied from ROM template
++extension-control-live	object	extension-control-live	D658	D668	17	copy	D658	live extension-control descriptor fields
++cpx-profile	object	cpx-profile	D669	D691	41	copy	D669	persistent CPX reconstruction profile
++monitor-binding	object	z80pack-monitor-binding	D692	D693	2	zero	none	BIOS-owned monitor target initialized by cold BOOT
++com-read-result	object	com-read-result	D694	D694	1	zero	none	protected loader result for CCP reentry
++numeric-path	object	numeric-path	D695	D6A1	13	zero	none	live numeric command search policy
++gateway-tail-reserve	reserved	none	D6A2	D6CC	43	zero	none	fixed gateway growth and ROM-entry trampolines
++bdos-live-state	object	bdos-live-state	D6CD	D70F	67	copy	E3C4	BDOS persistent and call-local state
++bdos-stack	object	bdos-stack	D710	D737	40	zero	none	private BDOS stack
++extension-live-state	object	extension-live-state	D738	D73C	5	zero	none	extension dispatcher call state
++rsx-call-target	object	rsx-call-target	D73D	D73E	2	runtime	none	cold-fixed RX_CALL helper entry for the ROM trampoline
++rsx-service-target	object	rsx-service-target	D73F	D740	2	runtime	none	cold-fixed RX_BASE service entry for the ROM trampoline
++rsx-stack-target	object	rsx-stack-target	D741	D742	2	runtime	none	cold-fixed RX_STACK stack pointer for the ROM trampoline
++physical-drive-profiles	object	z80pack-physical-drive-profiles	D743	D75A	24	copy	E951	live z80pack physical-drive profiles
++disk-session-state	object	z80pack-disk-session-state	D75B	D768	14	copy	E969	z80pack disk transfer state
++bios-disk-state	object	z80pack-bios-disk-state	D769	D774	12	copy	EB63	BIOS logical and physical disk state
++file-stream-fcb	object	file-stream-fcb	D775	D798	36	zero	none	protected carrier-stream FCB
++live-disk-tables	object	z80pack-live-disk-tables	D799	D9D8	576	copy-fixup	ED17	live DPH bindings, ALV and CSV records
++rsx-profile	object	rsx-profile	D9D9	DA01	41	zero	none	active RSX reconstruction profile
++directory-buffer	object	directory-buffer	DA02	DA81	128	zero	none	BDOS directory transfer buffer
++physical-sector-buffer	object	physical-sector-buffer	DA82	DC81	512	zero	none	lower workspace for module staging, full-sector transfers and control overlays
++module-config-buffer	object	module-config-buffer	DC82	DE81	512	zero	none	upper workspace for small-sector staging, full-sector transfers and control overlays
+--- a/tools/build_rom_pack.py
++++ b/tools/build_rom_pack.py
+@@ -17,5 +17,5 @@
+ ROM_END = 0x10000
+ # Unrelocated 1.x input split. The three boot-written RSX operands are mutable.
+-EXPECTED_IMMUTABLE = 5488
++EXPECTED_IMMUTABLE = 5483
+ EXPECTED_MUTABLE = 886
+
+--- a/tools/test_rom_pack.py
++++ b/tools/test_rom_pack.py
+@@ -71,11 +71,11 @@
+     if image[used:] != b"\xFF" * manifest["spare_bytes"]:
+         raise AssertionError("ROM packing padding is not erased-state FFh")
+-    if manifest["used_bytes"] != 7966 or manifest["spare_bytes"] != 482:
++    if manifest["used_bytes"] != 7961 or manifest["spare_bytes"] != 487:
+         raise AssertionError("accepted ROM packing budget changed")
+     if manifest["candidate_entry_inputs"] != {
+-            "template": 0xF476, "cold_initializer": 0xFDF2, "bdos": 0xDF9E}:
++            "template": 0xF471, "cold_initializer": 0xFDED, "bdos": 0xDF9E}:
+         raise AssertionError("accepted candidate entry addresses changed")
+-    print("ROM packing verified: 5488 immutable-source + 2428 template + "
+-          "25 initializer + 6 operand + 19 trampoline bytes; 482 spare; relocation still required")
++    print("ROM packing verified: 5483 immutable-source + 2428 template + "
++          "25 initializer + 6 operand + 19 trampoline bytes; 487 spare; relocation still required")
+
+
+--- a/tools/test_rom_profile_ram_map.py
++++ b/tools/test_rom_profile_ram_map.py
+@@ -44,5 +44,5 @@
+     header = next(row for row in placement if row["entry"] == "descriptor-header")
+     if (header["init_policy"], header["template_start"], header["ram_start"],
+-            header["bytes"]) != ("copy", f"{LAYOUT['PDS_DESCRIPTOR']:04X}", "D650", "3"):
++            header["bytes"]) != ("copy", f"{LAYOUT['PDS_DESCRIPTOR']:04X}", "D655", "3"):
+         raise AssertionError("descriptor header must copy the BM1 signature and version")
+
+--- a/tools/test_rom_ram_template.py
++++ b/tools/test_rom_ram_template.py
+@@ -30,9 +30,9 @@
+     if hashlib.sha256(actual).hexdigest() != manifest["sha256"]:
+         raise AssertionError("RAM initialization hash does not describe the template")
+-    if manifest["immutable_source_bytes"] != 5488:
++    if manifest["immutable_source_bytes"] != 5483:
+         raise AssertionError("current immutable-source measurement changed")
+-    if manifest["rom_used_before_initializer"] != 7916:
++    if manifest["rom_used_before_initializer"] != 7911:
+         raise AssertionError("current pre-initializer ROM budget changed")
+-    if manifest["rom_spare_before_initializer"] != 532:
++    if manifest["rom_spare_before_initializer"] != 537:
+         raise AssertionError("current pre-initializer ROM headroom changed")
+
+@@ -45,12 +45,12 @@
+             raise AssertionError(f"{row['entry']} is not zero before cold initialization")
+
+-    table = 0xD794 - RAM_BASE
++    table = 0xD799 - RAM_BASE
+     for drive in range(4):
+         record = table + drive * 80
+         expected_words = (
+-            0xD9FD,
+-            0xD794 + drive * 80 + 17,
+-            0xD794 + 448 + drive * 32,
+-            0xD794 + 320,
++            0xDA02,
++            0xD799 + drive * 80 + 17,
++            0xD799 + 448 + drive * 32,
++            0xD799 + 320,
+         )
+         actual_words = tuple(
+@@ -59,5 +59,5 @@
+             raise AssertionError(
+                 f"drive {drive} DPH pointers {actual_words!r}, expected {expected_words!r}")
+-    header = actual[0xD650 - RAM_BASE:0xD653 - RAM_BASE]
++    header = actual[0xD655 - RAM_BASE:0xD658 - RAM_BASE]
+     if header != b"BM\x01":
+         raise AssertionError(f"live descriptor header is {header!r}, expected b'BM\\x01'")
+--- a/tools/test_rom_reference_inventory.py
++++ b/tools/test_rom_reference_inventory.py
+@@ -146,5 +146,5 @@
+                          row["old_target"] == LAYOUT["EXTENSIONS"] and
+                          "LY_EXT" in row["source"]]
+-    if (sorted(row["new_target"] for row in stack_tops) != [0xD644, 0xD644, 0xD733] or
++    if (sorted(row["new_target"] for row in stack_tops) != [0xD649, 0xD649, 0xD738] or
+             any(row["target_class"] != "live-ram" for row in stack_tops)):
+         raise AssertionError("exclusive stack-top references lost RAM semantics")
+--- a/tools/build_rom_relocated_image.py
++++ b/tools/build_rom_relocated_image.py
+@@ -54,5 +54,5 @@
+     if len(ram_manifest["fixups"]) != 16:
+         raise ValueError("RAM template no longer records sixteen DPH fixups")
+-    stable_words = {0xD658: 0xD504, 0xD65A: 0xD501, 0xD660: 0xD501}
++    stable_words = {0xD65D: 0xD509, 0xD65F: 0xD506, 0xD665: 0xD506}
+     for address, value in stable_words.items():
+         offset = address - int(ram_manifest["base"])
+--- a/tools/test_rom_relocated_image.py
++++ b/tools/test_rom_relocated_image.py
+@@ -61,5 +61,5 @@
+             manifest["changed_words"] != 774 or
+             manifest["unchanged_final_words"] != 12 or
+-            manifest["changed_bytes"] != 1549):
++            manifest["changed_bytes"] != 1548):
+         raise AssertionError("accepted relocation totals changed")
+     if (manifest["accounted_layout_words"] != 805 or
+@@ -74,8 +74,8 @@
+             "system_init": 0xDF00,
+             "system_boot": 0xDF20,
+-            "bios_boot": 0xf1a9,
++            "bios_boot": 0xf1a4,
+             "bdos": 0xDF9E,
+-            "ram_template": 0xF476,
+-            "cold_initializer": 0xFDF2}:
++            "ram_template": 0xF471,
++            "cold_initializer": 0xFDED}:
+         raise AssertionError("accepted executable entry inputs changed")
+
+@@ -83,7 +83,7 @@
+     # Verify the instruction streams independently of the generated pack map.
+     for address, expected in (
+-        (0xED00, "C3 0B FE"), (0xED06, "CD 12 FE"), (0xED3E, "CD 18 FE"),
+-        (0xFE0B, "ED 7B 3C D7 C3 03 ED"),
+-        (0xFE12, "E5 2A 38 D7 E3 C9"), (0xFE18, "E5 2A 3A D7 E3 C9"),
++        (0xECFB, "C3 06 FE"), (0xED01, "CD 0D FE"), (0xED39, "CD 13 FE"),
++        (0xFE06, "ED 7B 41 D7 C3 FE EC"),
++        (0xFE0D, "E5 2A 3D D7 E3 C9"), (0xFE13, "E5 2A 3F D7 E3 C9"),
+     ):
+         code = bytes.fromhex(expected)
+--- a/tools/test_z80pack_rom_boot.py
++++ b/tools/test_z80pack_rom_boot.py
+@@ -67,8 +67,8 @@
+             manifest["protected_xip_qualified"] is not False):
+         raise AssertionError("ROM boot manifest overclaims or omits boot status")
+-    if (manifest["entry"] != 0xFE1E or manifest["stub_bytes"] != 34 or
++    if (manifest["entry"] != 0xFE19 or manifest["stub_bytes"] != 34 or
+             manifest["reloader_reference_count"] != 47 or
+             manifest["ccp_external_reference_count"] != 89 or
+-            manifest["spare_bytes"] != 448):
++            manifest["spare_bytes"] != 453):
+         raise AssertionError("accepted ROM boot layout changed")
+     payload = (image / "rom/rom-boot.bin").read_bytes()
+@@ -103,6 +103,6 @@
+         "loader": (LAYOUT["STACK_LOW"], LAYOUT["STACK_TOP"],
+                    LAYOUT["STACK_TOP"] - LAYOUT["STACK_LOW"]),
+-        "system": (0xD624, 0xD644, 32),
+-        "bdos": (0xD70B, 0xD733, 40),
++        "system": (0xD629, 0xD649, 32),
++        "bdos": (0xD710, 0xD738, 40),
+     }
+     if set(stacks) != set(expected):
+--- a/tools/test_z80pack_rom_identity.py
++++ b/tools/test_z80pack_rom_identity.py
+@@ -37,5 +37,5 @@
+     report = json.loads(previous)
+     if (report["protected_xip_qualified"] is not True or
+-            report["entry"] != 0xFE1E or report["entry"] != json.loads(manifest)["entry"] or
++            report["entry"] != 0xFE19 or report["entry"] != json.loads(manifest)["entry"] or
+             report["image_sha256"] != hashlib.sha256(payload).hexdigest() or
+             report["hex_sha256"] != hashlib.sha256(boot_hex).hexdigest() or
+--- a/tools/test_z80pack_rom_xip.py
++++ b/tools/test_z80pack_rom_xip.py
+@@ -51,5 +51,5 @@
+     ]
+     if (len(selector_gateway) != 1 or
+-            selector_gateway[0]["new_target"] != 0xDAFA or
++            selector_gateway[0]["new_target"] != 0xDAFF or
+             selector_gateway[0]["target_class"] != "live-ram"):
+         raise AssertionError("ROM RSX selector retained its conventional gateway")
+--- a/tools/test_cpmsim_stat_maps.py
++++ b/tools/test_cpmsim_stat_maps.py
+@@ -20,31 +20,31 @@
+ # reservations so a table-generation error cannot validate its own output.
+ ROM = (
+-    (0xFE40, "Unused ROM"),
+-    (0xFE1E, "ROM boot entry"),
+-    (0xFE0B, "ROM RSX trampolines"),
+-    (0xFDF2, "ROM cold initializer"),
+-    (0xF476, "ROM RAM initialization template"),
+-    (0xF409, "ROM file services"),
+-    (0xF1A9, "ROM BIOS"),
+-    (0xEE3B, "ROM disk services"),
+-    (0xEC9C, "ROM extension services"),
++    (0xFE3B, "Unused ROM"),
++    (0xFE19, "ROM boot entry"),
++    (0xFE06, "ROM RSX trampolines"),
++    (0xFDED, "ROM cold initializer"),
++    (0xF471, "ROM RAM initialization template"),
++    (0xF404, "ROM file services"),
++    (0xF1A4, "ROM BIOS"),
++    (0xEE36, "ROM disk services"),
++    (0xEC97, "ROM extension services"),
+     (0xDF9E, "ROM BDOS"),
+     (0xDF00, "ROM system gateway"),
+-    (0xDE7D, "Unused RAM below ROM"),
+-    (0xDA7D, "Shared physical/module buffers"),
+-    (0xD9FD, "Directory transfer buffer"),
+-    (0xD9D4, "Active RSX reconstruction table"),
+-    (0xD794, "Drive tables and disk workspace"),
+-    (0xD770, "File service FCB"),
+-    (0xD764, "BIOS disk state"),
+-    (0xD73E, "Drive profiles and disk state"),
+-    (0xD733, "Extension state and RSX targets"),
+-    (0xD6C8, "BDOS state and private stack"),
+-    (0xD69D, "Gateway tail reserve"),
+-    (0xD68D, "Monitor, COM result and PATH"),
+-    (0xD650, "ECB and CPX profile"),
+-    (0xD644, "Gateway handoff reserve"),
+-    (0xD624, "System stack"),
+-    (0xD5D0, "Gateway entry reserve"),
++    (0xDE82, "Unused RAM below ROM"),
++    (0xDA82, "Shared physical/module buffers"),
++    (0xDA02, "Directory transfer buffer"),
++    (0xD9D9, "Active RSX reconstruction table"),
++    (0xD799, "Drive tables and disk workspace"),
++    (0xD775, "File service FCB"),
++    (0xD769, "BIOS disk state"),
++    (0xD743, "Drive profiles and disk state"),
++    (0xD738, "Extension state and RSX targets"),
++    (0xD6CD, "BDOS state and private stack"),
++    (0xD6A2, "Gateway tail reserve"),
++    (0xD692, "Monitor, COM result and PATH"),
++    (0xD655, "ECB and CPX profile"),
++    (0xD649, "Gateway handoff reserve"),
++    (0xD629, "System stack"),
++    (0xD5D5, "Gateway entry reserve"),
+ )
+ RAM = (
+--- a/tools/run_validation_rom_transfers.py
++++ b/tools/run_validation_rom_transfers.py
+@@ -74,4 +74,12 @@
+         target.parent.mkdir(parents=True, exist_ok=True)
+         shutil.copyfile(root / name, target)
++    memory = work / "cpmsim/srcsim/simmem.c"
++    source = memory.read_text()
++    for old, new in (("0xd624, 0xd644, 0xd644", "0xd629, 0xd649, 0xd649"),
++                     ("0xd70b, 0xd733, 0xd733", "0xd710, 0xd738, 0xd738")):
++        if source.count(old) != 1:
++            raise ValueError("unexpected simulator stack table")
++        source = source.replace(old, new)
++    memory.write_text(source)
+     if private_reader:
+         # Isolate the reader from other cpmsim instances. Retain the same
+--- a/tests/fixtures/conformance/rom-com-limit.mac
++++ b/tests/fixtures/conformance/rom-com-limit.mac
+@@ -8,9 +8,9 @@
+         SBC HL,DE
+         JP NZ,FAIL
+-        LD HL,(0D660H)                 ; fixed ROM-profile TPA ceiling
++        LD HL,(0D665H)                 ; fixed ROM-profile TPA ceiling
+         OR A
+         SBC HL,DE
+         JP NZ,FAIL
+-        LD HL,0D5C4H
++        LD HL,0D5C9H
+         LD DE,HEADER
+         LD B,12
+--- a/tests/fixtures/conformance/rom-config-dph.mac
++++ b/tests/fixtures/conformance/rom-config-dph.mac
+@@ -13,5 +13,5 @@
+         INC HL
+         LD D,(HL)
+-        LD HL,0D794H
++        LD HL,0D799H
+         OR A
+         SBC HL,DE
+@@ -35,5 +35,5 @@
+         INC A
+         JP NZ,FAIL
+-        LD A,(0D794H+80+16)
++        LD A,(0D799H+80+16)
+         INC A
+         JP NZ,FAIL
+@@ -77,10 +77,10 @@
+         LD B,64
+         CALL MATCH
+-        LD HL,0D794H+80+16              ; inspect the live binding too
++        LD HL,0D799H+80+16              ; inspect the live binding too
+         LD DE,EXPECTED
+         LD B,64
+         CALL MATCH
+ POINTERS:
+-        LD HL,0D794H+8
++        LD HL,0D799H+8
+         LD DE,WORDS
+         LD C,4
+@@ -104,8 +104,8 @@
+ MAGIC:  DB 'BDCF',5,4,4,64
+ ; DIR, DPB, CSV, ALV for A through D in the fixed ROM profile.
+-WORDS:  DW 0D9FDH,0D7A5H,0D954H,0D8D4H
+-        DW 0D9FDH,0D7F5H,0D974H,0D8D4H
+-        DW 0D9FDH,0D845H,0D994H,0D8D4H
+-        DW 0D9FDH,0D895H,0D9B4H,0D8D4H
++WORDS:  DW 0DA02H,0D7AAH,0D959H,0D8D9H
++        DW 0DA02H,0D7FAH,0D979H,0D8D9H
++        DW 0DA02H,0D84AH,0D999H,0D8D9H
++        DW 0DA02H,0D89AH,0D9B9H,0D8D9H
+ GOOD:   DB 'ROM CONFIG 181 PASS',13,10,'$'
+ BAD:    DB 'ROM CONFIG 181 FAIL',13,10,'$'
+--- a/tests/fixtures/conformance/rom-history-reset.mac
++++ b/tests/fixtures/conformance/rom-history-reset.mac
+@@ -3,16 +3,16 @@
+ ; signature. The next warm entry must repair it before the CCP runs.
+         ORG 100H
+-HISTORY EQU 0D1C4H                       ; D5D0 - 12 - 384 - 128 - 512
+-        LD HL,(0D5C8H)
++HISTORY EQU 0D1C9H                       ; D5D5 - 12 - 384 - 128 - 512
++        LD HL,(0D5CDH)
+         LD DE,384
+         OR A
+         SBC HL,DE
+         JR NZ,FAIL
+-        LD HL,(0D5CAH)
++        LD HL,(0D5CFH)
+         LD DE,128
+         OR A
+         SBC HL,DE
+         JR NZ,FAIL
+-        LD HL,(0D5CCH)
++        LD HL,(0D5D1H)
+         LD DE,512
+         OR A

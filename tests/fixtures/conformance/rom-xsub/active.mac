@@ -1,0 +1,35 @@
+; Active DRI XSUB. Verify every byte past the first page through CAFFh.
+        ORG 100H
+        LD HL,(6)
+        LD DE,0CB06H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(1)
+        LD DE,0CB2FH
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,(0D665H)
+        LD DE,0CB00H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        LD HL,0200H
+LOOP:   LD A,H
+        XOR L
+        CP (HL)
+        JR NZ,BAD
+        INC HL
+        LD A,H
+        CP 0CBH
+        JR NZ,LOOP
+        LD DE,OK
+        JR SHOW
+BAD:    LD DE,FAIL
+SHOW:   LD C,9
+        CALL 5
+        RET
+OK:     DB 'ACTIVE FIT PASS',13,10,'$'
+FAIL:   DB 'ACTIVE FAIL',13,10,'$'
+        END
