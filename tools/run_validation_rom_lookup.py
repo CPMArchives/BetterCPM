@@ -228,10 +228,10 @@ def run(image, simulator, traced, work, base, test, module):
                 image_sha256=base["image_sha256"], hex_sha256=base["hex_sha256"])
 
 
-def observer(simulator, output, fields):
+def observer(simulator, output, fields, *, source=HEADER, callback="observe_lookup"):
     header = "".join(f"#define {key} {value}\n" for key, value in fields.items())
-    traced = ccp.transfers.observer(simulator, output / "observer", header + HEADER.read_text(),
-                                    "observe_lookup")
+    traced = ccp.transfers.observer(simulator, output / "observer", header + source.read_text(),
+                                    callback)
     (traced.parent / "srctools").symlink_to(simulator.parent / "srctools")
     for variant, binary in (("stock", simulator), ("observed", traced)):
         guard = output / f"guard-{variant}"

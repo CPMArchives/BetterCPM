@@ -211,7 +211,9 @@ def run(image, simulator, work, baseline):
                 tables=observations(text, g, live))
 
 
-def supplement(catalog, history, output, cards, *, ccp_cards=()):
+def supplement(catalog, history, output, cards, *, ccp_cards=(), entry_cards=()):
+    if set(ccp_cards) & set(entry_cards):
+        raise ValueError("ambiguous controlled card owner")
     ledger = BASE / "rom-returning-cards.tsv"
     if sha(ledger) != history["combined_cards_sha256"]:
         raise ValueError("returning ledger changed")
@@ -230,7 +232,8 @@ def supplement(catalog, history, output, cards, *, ccp_cards=()):
                 raise ValueError(f"catalog mismatch at {card}")
             status = row["status"]
             if card in cards:
-                owner = "CCPTEST.COM" if card in ccp_cards else "BIOSTEST.COM"
+                owner = ("CCPTEST.COM" if card in ccp_cards else
+                         "ENTRYTST.COM" if card in entry_cards else "BIOSTEST.COM")
                 if (row["executable"], row["classification"], status) != (owner, "REQUIRED", "-"):
                     raise ValueError(f"unexpected controlled card {card}")
                 status = "PASS_CONTROLLED"
