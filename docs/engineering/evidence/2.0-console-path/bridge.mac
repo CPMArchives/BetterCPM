@@ -1,0 +1,105 @@
+; Private console selector F4h, DE -> complete bank 1 request.
+; The CCP and the BDOS share PATHADDR in bank 0. No exported pointer.
+        ASEG
+        ORG BRIDGE
+        LD A,D
+        OR A
+        JP Z,REFUSE
+        PUSH DE
+        EX DE,HL
+        LD C,20
+        CALL GET
+        POP DE
+        OR A
+        JP NZ,REFUSE
+        LD HL,WINDOW
+        LD BC,MAGIC
+        PUSH DE
+        LD D,5
+HEADER: LD A,(BC)
+        CP (HL)
+        JR NZ,BADHEAD
+        INC HL
+        INC BC
+        DEC D
+        JR NZ,HEADER
+        POP DE
+        LD A,(WINDOW+6)
+        CP 13
+        JR NZ,REFUSE
+        LD A,(HL)
+        OR A
+        JR Z,READ
+        DEC A
+        JR NZ,REFUSE
+
+; First validate every active pair, including exact duplicates.
+; Count zero selects the built-in default. Inactive bytes are opaque.
+        LD A,(WINDOW+7)
+        CP 7
+        JR NC,REFUSE
+        OR A
+        JR Z,COMMIT
+        LD B,A
+        LD C,0
+        LD HL,WINDOW+8
+PAIR:   LD D,(HL)
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD A,D
+        CP 17
+        JR NC,REFUSE
+        LD A,E
+        INC A
+        CP 33
+        JR NC,REFUSE
+        LD A,C
+        OR A
+        JR Z,NEXT
+        PUSH BC
+        PUSH HL
+        LD B,C
+        LD HL,WINDOW+8
+SCAN:   LD A,(HL)
+        INC HL
+        CP D
+        LD A,(HL)
+        INC HL
+        JR NZ,SKIP
+        CP E
+        JR Z,DUP
+SKIP:   DJNZ SCAN
+        POP HL
+        POP BC
+NEXT:   INC C
+        DJNZ PAIR
+COMMIT: LD HL,WINDOW+7
+        LD DE,PATHADDR
+        LD BC,13
+        LDIR
+        JR SUCCESS
+READ:   PUSH DE
+        LD HL,PATHADDR
+        LD DE,WINDOW+7
+        LD BC,13
+        LDIR
+        POP HL
+        LD C,20
+        CALL PUT
+        OR A
+        JR NZ,REFUSE
+SUCCESS:LD HL,05042H
+        LD B,H
+        XOR A
+        RET
+DUP:    POP HL
+        POP BC
+        JR REFUSE
+BADHEAD:POP DE
+REFUSE: LD HL,255
+        LD B,H
+        LD A,L
+        RET
+MAGIC:  DB 'BPTH',1
+        END

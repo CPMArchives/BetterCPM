@@ -53,6 +53,19 @@ AGAIN:  LD SP,07400H
         LD A,(UB_STACK)
         CP 05AH
         JP NZ,FAIL
+        ; Check the whole reserved view before the entry guard. The
+        ; independent COMTRANSFER check still protects each new launch.
+        LD HL,BOUND
+        LD B,0
+VIEWCHECK:
+        LD A,(HL)
+        CP 05AH
+        JR NZ,VIEWBAD
+        INC HL
+        DJNZ VIEWCHECK
+        LD A,(HL)
+        CP 05AH
+        JR NZ,STACKBAD
         CALL PDSWARM
         JP NZ,FAIL
         ; Standard resets disk state on warm entry. Reset just B here
@@ -65,6 +78,22 @@ AGAIN:  LD SP,07400H
         ; the fixups twice. The empty CPX profile has no callbacks.
         LD SP,CCP_STKTOP
         JP CCP_BOOTCMD
+; Use the trial's raw diagnostic port. Never run the CCP or BDOS on
+; a failed guard and never repaint evidence to permit another launch.
+VIEWBAD:
+        LD HL,VIEWERR
+        JR GUARDERR
+STACKBAD:
+        LD HL,STACKERR
+GUARDERR:
+        LD A,(HL)
+        OR A
+        JP Z,FAIL
+        OUT (1),A
+        INC HL
+        JR GUARDERR
+VIEWERR: DB 'NDR GUARD',0
+STACKERR: DB 'ENTRY STACK GUARD',0
 CLEAN:  LD HL,CANCEL
         LD (1),HL
         XOR A

@@ -100,8 +100,9 @@ def unified(work, args, base, bios, system, stack=STOCK_STACK):
 
 
 def prepare(work, args, layout, item, fmt, stack, corrupt_pointer=False, *,
-            stage=STAGE, sector=0x2400, bios_source=None, interactive=False):
-    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage)
+            stage=STAGE, sector=0x2400, bios_source=None, interactive=False, ndr_leaf=None):
+    old, params, sizes, _ = proto.prepare(work, args, layout, item, corrupt_pointer, stage=stage,
+                                             ndr_leaf=ndr_leaf)
     disk = bytearray(DISKSIZE)
     disk[:RECORD+boot.CORELEN] = old[:RECORD+boot.CORELEN]
     good = 1+CORELEN//RECORD
@@ -177,7 +178,8 @@ def media(work, fmt, com, fault, mutation, *, warm=None, extra=()):
 
     occupied = {0}
 
-    def entry(index, name, block, chunk, group=0):
+    def entry(index, name, block, chunk, group=0, user=0):
+        check(0 <= user <= 31, 'bad user area')
         count = len(chunk)//RECORD
         blocks = list(range(block, block+2*((count+15)//16), 2))
         check(0 < count <= 256 and count*RECORD == len(chunk) and len(name) == 11,
@@ -185,7 +187,7 @@ def media(work, fmt, com, fault, mutation, *, warm=None, extra=()):
         check(not occupied.intersection(blocks) and blocks[-1] <= fmt.dsm, 'block conflict')
         occupied.update(blocks)
         extent = group*2+int(count > 128)
-        data = struct.pack('<B11s4B16s', 0, name, extent, 0, 0, (count-1)%128+1, bytes(blocks))
+        data = struct.pack('<B11s4B16s', user, name, extent, 0, 0, (count-1)%128+1, bytes(blocks))
         pos = offset(index//4)+(index%4)*32
         check(index <= fmt.drm and raw[pos] == 0xe5, 'directory conflict')
         raw[pos:pos+32] = data
@@ -201,10 +203,12 @@ def media(work, fmt, com, fault, mutation, *, warm=None, extra=()):
         for i in range(0, len(com), 256*RECORD):
             group = i//(256*RECORD)
             entry(10-6*group, b'PROBE   COM', 2+32*group, com[i:i+256*RECORD], group)
-    for index, name, block, data in extra:
+    for index, name, block, data, *area in extra:
+        # Optional user area for same-name commands on the search path.
+        user, = area or [0]
         for i in range(0, len(data), 256*RECORD):
             group = i//(256*RECORD)
-            entry(index+group, name, block+32*group, data[i:i+256*RECORD], group)
+            entry(index+group, name, block+32*group, data[i:i+256*RECORD], group, user)
     if fault == 'gap':
         # Drop record 255 from EX=1. EX=3 still advertises 496 records.
         raw[offset(2)+2*32+15] = 127

@@ -1,0 +1,177 @@
+; EDGE.COM. No private service calls. INITSP is the exclusive stack top.
+; Keep checks inline so the probe never borrows another return word.
+        ASEG
+        ORG 0100H
+FLOOR   EQU INITSP-32
+CHECKSP MACRO EXPECT
+        LD HL,0
+        ADD HL,SP
+        LD DE,EXPECT
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        ENDM
+
+; Verify the actual CALL 5 return word as well as the drive and SP.
+DRIVE   MACRO TARGET
+        LD C,25
+        CALL 5
+        LD DE,$
+        CP 1
+        JP NZ,BAD
+        LD HL,(TARGET-2)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        CHECKSP TARGET
+        ENDM
+
+        CHECKSP INITSP-2
+        LD HL,(INITSP-2)
+        LD DE,(1)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,(0082H)
+        LD (MODE),A
+
+; The warm address and thirteen different words occupy 28 bytes.
+; First reach FFB2h on an even stack, then FFB1h on an odd stack.
+        LD HL,0A501H
+        LD B,13
+SAVE:   PUSH HL
+        INC HL
+        DJNZ SAVE
+        DRIVE FLOOR+4
+        DEC SP
+        LD A,03CH
+        LD (FLOOR+3),A
+        DRIVE FLOOR+3
+        LD A,(FLOOR+3)
+        CP 03CH
+        JP NZ,BAD
+
+; Read all 256 reserved NDR bytes and the low entry guard.
+        LD HL,FLOOR-256
+        LD B,0
+CHECK:  LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+        INC HL
+        DJNZ CHECK
+        LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+        INC SP
+        LD HL,0A50DH
+        LD B,13
+UNWIND: POP DE
+        LD A,H
+        CP D
+        JP NZ,BAD
+        LD A,L
+        CP E
+        JP NZ,BAD
+        DEC HL
+        DJNZ UNWIND
+        CHECKSP INITSP-2
+        LD HL,(INITSP-2)
+        LD DE,(1)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+
+        LD A,(MODE)
+        CP 'N'
+        JP Z,DAMAGE
+        CP 'G'
+        JP Z,GUARD
+        CP 'R'
+        JR Z,NORMAL
+        CP 'Z'
+        JR Z,RESET
+        CP 'S'
+        JR Z,OWN
+        CP 'W'
+        JP NZ,BAD
+        JR OWN
+NORMAL: LD DE,RETMSG
+        LD C,9
+        CALL 5
+        RET
+RESET:  LD SP,FLOOR+3
+        LD DE,ZEROMSG
+        LD C,9
+        CALL 5
+        CHECKSP FLOOR+3
+        LD C,0
+        CALL 5
+        JP BAD
+
+; One word crosses the active private/common split on each machine.
+; Also use the final word of the TPA, then switch to a private stack.
+OWN:    LD (OLDSP),SP
+        LD SP,08001H
+        DRIVE 08001H
+        LD SP,0C001H
+        DRIVE 0C001H
+        LD SP,0F900H
+        DRIVE 0F900H
+        LD SP,07000H
+        DRIVE 07000H
+        LD A,(MODE)
+        CP 'W'
+        JR Z,ABANDON
+        LD DE,OWNMSG
+        LD C,9
+        CALL 5
+        LD SP,(OLDSP)
+        CHECKSP INITSP-2
+        RET
+ABANDON:
+        LD DE,WARMMSG
+        LD C,9
+        CALL 5
+        CHECKSP 07000H
+        JP 0
+; Change only the last reserved name byte. The entry guard stays intact.
+DAMAGE: XOR A
+        LD (FLOOR-1),A
+        LD DE,DAMAGED
+        LD C,9
+        CALL 5
+        JP 0
+; Deliberate one-byte overrun, only on the disposable negative boot.
+; Leave the guard damaged and return via page zero on a private stack.
+GUARD:  LD SP,FLOOR+2
+        DRIVE FLOOR+2
+        LD A,(FLOOR)
+        CP 05AH
+        JP Z,BAD
+        LD HL,FLOOR-256
+        LD B,0
+NAMES:  LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+        INC HL
+        DJNZ NAMES
+        LD SP,07000H
+        LD DE,TRIPPED
+        LD C,9
+        CALL 5
+        JP 0
+BAD:    LD SP,07000H
+        LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+MODE:   DB 0
+OLDSP:  DW 0
+RETMSG: DB 'Entry RET',13,10,'$'
+ZEROMSG: DB 'Entry BDOS 0',13,10,'$'
+OWNMSG: DB 'Own RET',13,10,'$'
+WARMMSG: DB 'Own JP 0',13,10,'$'
+DAMAGED: DB 'View touched',13,10,'$'
+TRIPPED: DB 'Guard touched',13,10,'$'
+ERROR:  DB 'BAD STACK',13,10,'$'
+        END

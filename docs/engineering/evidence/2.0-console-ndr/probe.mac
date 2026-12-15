@@ -1,0 +1,96 @@
+; Diagnostic disk only. Prove stale grants fail, then check the last
+; packed name or a caller-owned buffer at the end of a full TPA.
+        ASEG
+        ORG 0100H
+        LD HL,0
+        ADD HL,SP
+        LD DE,TOP-2
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,(0082H)
+        CP 'G'
+        JP Z,GUARD
+        IF ABI EQ 1
+        CP 'D'
+        JP Z,DAMAGE
+        ENDIF
+        CP 'M'
+        JR Z,MARK
+        CP 'C'
+        JR Z,VERIFY
+        JP BAD
+MARK:   LD HL,TOP
+        LD BC,65536-TOP
+WRITE:  LD A,L
+        XOR 0A5H
+        LD (HL),A
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,WRITE
+        JP GOOD
+VERIFY: LD HL,TOP
+        LD BC,65536-TOP
+READ:   LD A,L
+        XOR 0A5H
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,READ
+        LD HL,0F8F8H
+        LD DE,0200H
+        LD A,1
+        CALL S0
+        CP 255
+        JP NZ,BAD
+        LD DE,REQUEST
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD DE,S0
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,0F8F8H
+        LD DE,0200H
+        LD A,1
+        CALL S0
+        OR A
+        JP NZ,BAD
+        LD DE,RESULT
+        PUSH HL
+        OR A
+        SBC HL,DE
+        POP HL
+        JP NZ,BAD
+        LD DE,NAME
+        LD B,8
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        INC DE
+        DJNZ MATCH
+        JR GOOD
+GUARD:  LD HL,TOP-32
+        JR SPOIL
+DAMAGE: LD HL,TOP-33
+SPOIL:  INC (HL)
+GOOD:   LD DE,OK
+        JR SAY
+BAD:    LD DE,ERR
+SAY:    LD C,9
+        CALL 5
+        RET
+REQUEST: DB 1,20,0,0,'NDR ',ABI,0
+        DW 0,0,0,0,0
+NAME:   DB 'TOOLS   '
+OK:     DB 'Probe OK',13,10,'$'
+ERR:    DB 'NDR FAILED',13,10,'$'
+        END

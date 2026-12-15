@@ -1,0 +1,53 @@
+; Bank 2. The manager and service share the existing private leaf gate.
+; Only bank 0 selects a route. The public adapter bounds service operations.
+        ASEG
+        ORG 02400H
+        PUSH AF
+        LD A,(KIND)
+        OR A
+        JR Z,MANAGER
+        CP 1
+        JR Z,INITIAL
+        CP 2
+        JR Z,SERVICE
+        CP 3
+        JR Z,VERIFY
+        POP AF
+        LD A,255
+        RET
+MANAGER: POP AF
+        JP RECEIVE
+SERVICE: POP AF
+        JP NDRLEAF
+INITIAL: POP AF
+        IF ABI EQ 1
+        CALL PROJECT
+        ENDIF
+        XOR A
+        RET
+VERIFY: POP AF
+        IF ABI EQ 1
+        ; A fill byte no longer proves integrity. Compare all 32 names
+        ; against the live bank 2 table, skipping drive/user pairs.
+        LD HL,NR_TABLE
+        LD DE,NDRVIEW
+        LD C,32
+NEXT:   LD B,8
+BYTE1:  LD A,(DE)
+        CP (HL)
+        JR NZ,INVALID
+        INC HL
+        INC DE
+        DJNZ BYTE1
+        INC HL
+        INC HL
+        DEC C
+        JR NZ,NEXT
+        ENDIF
+        XOR A
+        RET
+INVALID: LD A,255
+        OR A
+        RET
+        INCLUDE leaf.inc
+        END

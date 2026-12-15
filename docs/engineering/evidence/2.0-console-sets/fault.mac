@@ -1,0 +1,28 @@
+; Only in the diagnostic boot. Fail WFAIL.NDR on its second write
+; and CFAIL.NDR on its first close after writing all three records.
+; Emit a marker so an unrelated failure cannot satisfy the test.
+        ASEG
+        ORG 048A0H
+WRITE:  LD A,(IX+1)
+        CP 'W'
+        JP NZ,UB_WRITE
+        LD A,(IX+32)
+        CP 1
+        JP NZ,UB_WRITE
+        LD A,'W'
+        JR REJECT
+CLOSE:  LD A,(IX+1)
+        CP 'C'
+        JP NZ,UB_CLOSE
+        LD A,(IX+32)
+        CP 3
+        JP NZ,UB_CLOSE
+        LD A,(ONCE)
+        OR A
+        JP NZ,UB_CLOSE
+        LD A,'C'
+        LD (ONCE),A
+REJECT: OUT (1),A
+        JP UB_BAD
+ONCE:   DB 0
+        END

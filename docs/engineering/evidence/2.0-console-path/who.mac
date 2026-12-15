@@ -1,0 +1,24 @@
+; Two different commands share the same filename. Report both the
+; selected binary and the user area visible to the running program.
+        ASEG
+        ORG 0100H
+        LD E,255
+        LD C,32
+        CALL 5
+        LD B,'0'
+TENS:   CP 10
+        JR C,UNITS
+        SUB 10
+        INC B
+        JR TENS
+UNITS:  ADD A,'0'
+        LD (USER+1),A
+        LD A,B
+        LD (USER),A
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        RET
+MSG:    DB 'From B',AREA+48,', user '
+USER:   DB '00',13,10,'$'
+        END

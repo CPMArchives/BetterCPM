@@ -1,10 +1,10 @@
 {
-  "scope": "Polling, 11 identical SP witness traces on 8000h and C000h",
+  "scope": "Polling, 11 ordinary and 3 boundary cases paired on 8000h and C000h. Stack maxima cover ordinary cases.",
   "sources": {
-    "tools/check_banked_stacks.py": "ac5f29fd63ff9f97e549e9c42fe8d36d924a07e3164eb98f0b77b54b9b95403b",
+    "tools/check_banked_stacks.py": "b3e8674cb54a5949790158ad6f5f4d336fe7427a9a314608fb3e9089703ed58a",
     "tools/cpmsim_banked_stacks.h": "d258cc07572656b007039c5f2fb2044deed8d92b2e8e0452f24677aaeb891be2",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
-    "docs/engineering/evidence/2.0-console/results.json": "b18c3c1b099750ee36437eb68884e3b6ee1f369d59c7cd3443ecf35742c831a8"
+    "docs/engineering/evidence/2.0-console/results.json": "b649fc546cf9547b2a716059643c06de27f0dfd6bddc93aa125b61e943a9493f"
   },
   "observer": {
     "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
@@ -153,7 +153,7 @@
         "entry": 4
       },
       "distinct_transient_sp": 0,
-      "trace_sha256": "251987bc72467d0fdea349a1ec77946bf7eb5784d769d619a8648a61fe9a28b8"
+      "trace_sha256": "de41002f7739fd8b60c61c95a43bc39eab2f9eaa9951a623a0be9bce97d06171"
     },
     "demo": {
       "depths": {
@@ -223,7 +223,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 0,
-      "trace_sha256": "03056b8f1b5d060b41f3ceaf8ee5d9fd998ffb0c7b7b3b7dc737d966fbd64464"
+      "trace_sha256": "161eac0db0eb85c31a0a7be951b82fc59897271399883dff99059dd7198a0fce"
     },
     "move-faults": {
       "depths": {
@@ -251,7 +251,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 11,
-      "trace_sha256": "6ee2441e0e029f0dfd7c11b5da1f19135244f7eba1e4aab248c46e1728cca21d"
+      "trace_sha256": "006cf32edbc6462f8757c300f6bbc6a0f7eccd8b4daa617a2edcfdb3f954bd3a"
     },
     "memory": {
       "depths": {
@@ -265,7 +265,7 @@
         "entry": 24
       },
       "distinct_transient_sp": 11,
-      "trace_sha256": "7f7a8fc8d72ea81c0ec00c73956c960f8dee6a55c879c4e3b677f82bf136507f"
+      "trace_sha256": "6b78a048e70574e7db65aad9ee10b7de3c908c1f95f328b1fac5d4c0e3c5c8f1"
     },
     "stale": {
       "depths": {
@@ -280,6 +280,92 @@
       },
       "distinct_transient_sp": 8,
       "trace_sha256": "0c34a63cce234d7431e52ea9bce6f03fa9f6d624d64ab1aa4dae04a94620a535"
+    },
+    "stack": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 31
+      },
+      "distinct_transient_sp": 8,
+      "trace_sha256": "70d196180f82ef67320ad62ea2c0bcd23e75ebff90b544d021f1f44061982566",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 31,
+          "sp": "FFB1",
+          "bank": 1,
+          "pc": "0154"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1",
+          "7FFF",
+          "BFFF",
+          "F8FE",
+          "6FFE"
+        ],
+        "entry_guard_touched": false
+      }
+    },
+    "stack-guard": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 32
+      },
+      "distinct_transient_sp": 2,
+      "trace_sha256": "7aa623a9067b088384c1f93255721087fb4f06f486edd22362b836dcc98588cb",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 32,
+          "sp": "FFB0",
+          "bank": 1,
+          "pc": "02F1"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1",
+          "FFB0"
+        ],
+        "entry_guard_touched": true
+      }
+    },
+    "ndr-guard": {
+      "depths": {
+        "os": 8,
+        "cold": 2,
+        "exchange": 4,
+        "boot": 16,
+        "leaf": 24,
+        "bdos": 32,
+        "ccp": 16,
+        "entry": 31
+      },
+      "distinct_transient_sp": 0,
+      "trace_sha256": "ee275666be0fb81d54e47d222a459d188afad7de6f640d384af0b263f2caa62a",
+      "boundary": {
+        "entry_peak": {
+          "bytes": 31,
+          "sp": "FFB1",
+          "bank": 1,
+          "pc": "0154"
+        },
+        "return_words": [
+          "FFB2",
+          "FFB1"
+        ],
+        "entry_guard_touched": false
+      }
     }
   }
 }

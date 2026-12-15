@@ -170,9 +170,9 @@ def worker(work, args, ly):
     return make(relocated)
 
 
-def build(work, args, layout, item, linked, split, *, faults=False):
+def build(work, args, layout, item, linked, split, *, faults=False, profile=Interactive):
     ly, _, ccp, _, ub = linked
-    disk, p, sizes, end, _, _ = commands.prepare(work, args, layout, item, linked, split, profile=Interactive)
+    disk, p, sizes, end, _, _ = commands.prepare(work, args, layout, item, linked, split, profile=profile)
     check(ly['LY_SYS'] == 0x1800 and ly['LY_EXT'] == 0x6d8f and ly['LY_BIOS'] == 0x600,
           'private map drift')
     check(fs.recipes.POOL+sizes['pool'] <= WORKER, 'catalog overlaps PDS worker')
@@ -186,7 +186,10 @@ def build(work, args, layout, item, linked, split, *, faults=False):
                  PD2=ly['LY_SYS']-12, COMPOSE=pw['PW_COMPOSE'], PDSWARM=pw['PW_WARM'],
                  UB_LISTE=ub['UB_LISTE'])
     links.update({k: ccp[k] for k in ('CCP_BOOTCMD', 'CCP_MTOOBIG', 'CCP_MREAD')})
-    source = equates(**links)+(DATA/'console.mac').read_text()
+    source = (DATA/'console.mac').read_text()
+    if profile is not Interactive:
+        source = profile.console(source)
+    source = equates(**links)+source
     support, labels = assemble(work, args.assembler, 'console', source, CONSOLE)
     check(ly['LY_BUF']+RECORD <= CONSOLE, 'console overlaps loader buffer')
     check(labels['LINEBUF']+257 <= 0x5000, 'private input workspace')
@@ -199,6 +202,8 @@ def build(work, args, layout, item, linked, split, *, faults=False):
     struct.pack_into('<HHHBBH', disk, p['RECORDS']-RECORD, 0, 0, fs.position(end-p['PROVCOUNT']), 0, 1, 0)
     if faults:
         moves.inject(work, args, disk, ub, (DATA/'movefault.mac').read_text(), 0x4600+sizes['files'])
+    if profile is not Interactive:
+        profile.install(disk, sizes)
     tag = mem.install(work, args, disk, p, sizes)
     first, _ = fs.boot.build(work, args, 'first.mac', 0, CORELEN=commands.CORELEN,
                             CORECRC=crc(disk[RECORD:RECORD+commands.CORELEN]))
@@ -207,7 +212,7 @@ def build(work, args, layout, item, linked, split, *, faults=False):
     return disk, sizes, tag
 
 
-def media(work, args, split, case):
+def media(work, args, split, case, *, additions=()):
     # Keep the state-dependent diagnostic pair off the hands-on disk.
     com, warm, fault = b'', None, 'missing'
     if case in ('gap', 'service'):
@@ -230,6 +235,11 @@ def media(work, args, split, case):
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),
              (7, b'XL      COM', 65, big+bytes(RECORD))]
+    if case in ('stack', 'stack-guard', 'ndr-guard'):
+        source = equates(INITSP=commands.INITSP)+(DATA/'edge.mac').read_text()
+        code, _ = assemble(work, args.assembler, 'edge', source, 256)
+        check(len(code) <= args.fmt.block_bytes, 'EDGE.COM exceeds one block')
+        extra.append((2, b'EDGE    COM', 3, code.ljust((len(code)+127)//128*128, b'\0')))
     if case == 'attributes':
         code, _ = assemble(work, args.assembler, 'attr', (DATA/'attr.mac').read_text(), 256)
         extra.append((2, b'ATTR    COM', 3, code.ljust(2*RECORD, b'\0')))
@@ -252,18 +262,19 @@ def media(work, args, split, case):
         extra.extend(apps.programs(work, args, case == 'applications'))
     if case == 'applications':
         extra.append(apps.scan_program(work, args, extra))
+    extra.extend(additions)
     _, raw = fs.media(work, args.fmt, com, fault, None, warm=warm, extra=extra)
     return raw
 
 
-def setup(work, args):
+def setup(work, args, provider='STATEFUL'):
     (work/'disks').mkdir()
     for drive in 'cd':
         (work/f'disks/drive{drive}.dsk').write_bytes(bytes(fs.boot.DISKSIZE))
     layout = fs.common.Layout(work, args, False)
     modules, _ = fs.model.layouts(args.workspace)
     pinned = json.loads((fs.integrity.DATA/'results.json').read_text())
-    item = fs.recipes.compile_item(work, args, modules['STATEFUL'], pinned['modules']['STATEFUL'])
+    item = fs.recipes.compile_item(work, args, modules[provider], pinned['modules'][provider])
     linked = launch.link(work, args, True)
     return layout, item, linked
 
@@ -273,7 +284,7 @@ def prompt(user=31):
     return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
 
 
-def exercise(proc, master, case, banked, transfer=None, split=None):
+def exercise(proc, master, case, banked, transfer=None, split=None, scenario=None):
     """Wait for the editor's complete redraw before sending the next keys."""
     transcript = bytearray()
     steps = []
@@ -304,6 +315,11 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         if keys:
             steps.append(keys.decode('ascii'))
         return bytes(buff)
+
+    if scenario:
+        scenario.exercise(exchange)
+        check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
+        return steps, digest(transcript), None, {}
 
     def line(keys, reply=b'', user=31):
         exchange(keys+b'\r', b' \r\n'+reply+prompt(user))
@@ -338,6 +354,20 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'vol', b'\r\nDisk R/O\r\n', user=0)
         line(b'attr', b'Attributes OK\r\n', user=0)
         line(b'big', b'62 KiB COM passed\r\n', user=0)
+    elif case in ('stack-guard', 'ndr-guard'):
+        # Require the diagnostic immediately on warm return, with no prompt.
+        if case == 'stack-guard':
+            cmd, reply = b'edge g', b'Guard touched\r\nENTRY STACK GUARD'
+        else:
+            cmd, reply = b'edge n', b'View touched\r\nNDR GUARD'
+        exchange(cmd+b'\r', cmd+b' \r\n'+reply+b'!]\r\nSystem halted', b'System halted')
+    elif case == 'stack':
+        for mode, message in ((b'r', b'Entry RET'), (b's', b'Own RET'),
+                              (b'z', b'Entry BDOS 0'), (b'w', b'Own JP 0')):
+            line(b'edge '+mode, message+b'\r\n')
+            line(b'big', b'62 KiB COM passed\r\n')
+        # Recall and repeat the full-size COM after the nonlocal return.
+        exchange(b'\x0b\r', b'\rB31> big_ \rB31> big\rB31> big \r\n62 KiB COM passed\r\n'+prompt())
     elif case == 'service':
         first = b'b0:probe b:one.txt two.dat'
         line(first, b'TDL1HR2')
@@ -362,7 +392,8 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
         line(b'bIg', b'62 KiB COM passed\r\n')
         line(b'b0:xl', b'\r\nFILE WILL NOT FIT\r\n')
         line(b'big', b'62 KiB COM passed\r\n')
-    exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+    if case not in ('stack-guard', 'ndr-guard'):
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
     check(proc.wait(timeout=5) == 0, 'cpmsim exit status')
     # Keep the original trace hash. Compare splits again with only the two
     # independently verified, split-specific MEM reports removed.
@@ -374,15 +405,7 @@ def exercise(proc, master, case, banked, transfer=None, split=None):
     return steps, digest(transcript), comparison, details
 
 
-def trial(work, args, disk, split, case):
-    drivea = work/'disks/drivea.dsk'
-    driveb = work/'disks/driveb.dsk'
-    drivea.write_bytes(disk)
-    before = media(work, args, split, case)
-    trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
-                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
-                   'memory': stats.StatTrial}.get(case)
-    transfer = trial_class(driveb, args.fmt) if trial_class else None
+def run_console(work, args, split, case, transfer=None, scenario=None):
     master, slave = pty.openpty()
     try:
         tty.setraw(slave)
@@ -390,13 +413,26 @@ def trial(work, args, disk, split, case):
                               stdin=slave, stdout=slave, stderr=slave) as proc:
             try:
                 keys, trace, comparison, details = exercise(
-                    proc, master, case, bool(split), transfer, split)
+                    proc, master, case, bool(split), transfer, split, scenario)
             finally:
                 if proc.poll() is None:
                     proc.kill()
     finally:
         os.close(master)
         os.close(slave)
+    return keys, trace, comparison, details
+
+
+def trial(work, args, disk, split, case, *, scenario=None):
+    drivea = work/'disks/drivea.dsk'
+    driveb = work/'disks/driveb.dsk'
+    drivea.write_bytes(disk)
+    before = media(work, args, split, case, additions=scenario.extra if scenario else ())
+    trial_class = {'copy': copies.CopyTrial, 'move': moves.MoveTrial,
+                   'move-faults': moves.MoveFaultTrial, 'stat': stats.StatTrial,
+                   'memory': stats.StatTrial}.get(case)
+    transfer = trial_class(driveb, args.fmt) if trial_class else None
+    keys, trace, comparison, details = run_console(work, args, split, case, transfer, scenario)
     target = bytearray(before)
     if case == 'service':
         offset = before.index(fs.TEST)
@@ -488,7 +524,7 @@ def main():
                     for case in ('applications', 'copy', 'move', 'stat', 'memory')}
         runs = []
         cases = ('service', 'gap', 'demo', 'applications', 'copy', 'attributes', 'move', 'move-faults',
-                 'stat', 'memory', 'stale')
+                 'stat', 'memory', 'stale', 'stack', 'stack-guard', 'ndr-guard')
         for split in (0xc000, 0x8000):
             disk = boots[split][0]
             for case in cases:
@@ -514,7 +550,7 @@ def main():
         launcher(args)
     paths = [Path(__file__).resolve(), Path(copies.__file__).resolve(), Path(moves.__file__).resolve(),
              Path(stats.__file__).resolve(), *mem.SOURCES, *proofs, *apps.SOURCES, DATA/'movefault.mac', DATA/'vol.mac',
-             DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac',
+             DATA/'console.mac', DATA/'big.mac', DATA/'hello.mac', DATA/'attr.mac', DATA/'edge.mac',
              fs.PLATFORM/'biosplat.inc', fs.BIOS, SYSTEM/'pds-worker.mac', SYSTEM/'mcl-worker.inc',
              SYSTEM/'pds-directory.inc', SYSTEM/'command-record.inc']
     print(json.dumps(dict(scope='Interactive CCP, history and CCS commands, cpmsim polling',
