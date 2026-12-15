@@ -366,11 +366,21 @@ added 0572, 0577 and 0579. The
 [restart checks](CPMSIM-ROM-RETURNING-1.x.md#ccp-overlay-and-cold-boot)
 added 0590 and 0593. The
 [device checks](CPMSIM-ROM-RETURNING-1.x.md#raw-disk-and-character-devices)
-added 0600, 0606, 0607 and 0612. Cumulative coverage per disk set
-is **349 of 430** with the default A0 fallback and **351 of 430**
-when 0493 and 0494 use current-only `PATH $$`. The observed RET path through BIOS WBOOT leaves
+added 0600, 0606, 0607 and 0612. The
+[original DRI utility checks](CPMSIM-ROM-RETURNING-1.x.md#original-dri-submit-and-xsub)
+added 0620. Original XSUB rejected the D501h gateway, leaving 0621
+open despite the passing native BATCHIO control. Cumulative coverage
+per disk set is **350 of 430** with the default A0 fallback and
+**352 of 430** when 0493 and 0494 use current-only `PATH $$`.
+The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.
+
+The [isolated D506h experiment](CPMSIM-ROM-RETURNING-1.x.md#isolated-dri-xsub-prototype)
+passed the original XSUB sequence with the default owners on all three
+paired disk sets. The minimum and maximum settings still failed on the
+focused 332 KiB protected disk. These experimental results leave the
+D501h totals above unchanged.
 
 ## Reproduction
 

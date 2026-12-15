@@ -1,0 +1,191 @@
+--- a/src/system/layout.inc
++++ b/src/system/layout.inc
+@@ -79,4 +79,5 @@
+ PL_CROM         EQU     0
+ PL_IMSAI        EQU     0
++PL_XSUB         EQU     1               ; isolated cpmsim prototype
+ PL_WBW          EQU     0
+ PL_KP           EQU     0
+--- a/src/system/pds-worker.mac
++++ b/src/system/pds-worker.mac
+@@ -17,5 +17,5 @@
+
+ PW_ENTER:
+-        IF PL_IMSAI EQ 1
++        IF PL_IMSAI+PL_XSUB EQ 1
+         CALL LG_CAPTURE
+         ENDIF
+@@ -154,5 +154,5 @@
+         RES 2,(HL)
+ PW_DONE:
+-        IF PL_IMSAI EQ 1
++        IF PL_IMSAI+PL_XSUB EQ 1
+         CALL LG_BOUND
+         ENDIF
+@@ -437,5 +437,5 @@
+ ; CCP below that reservation until the hook restores the original warm vector.
+ ; 0050h..0057h are private reserved page-zero bytes, below the default FCB.
+-        IF PL_IMSAI EQ 1
++        IF PL_IMSAI+PL_XSUB EQ 1
+ LG_CAPTURE:
+         LD A,(LY_SYS+095H)
+--- a/src/ccp/ccp.mac
++++ b/src/ccp/ccp.mac
+@@ -80,5 +80,5 @@
+ CCP_BOOTCMD:
+         CALL    CCP_RESTART
+-        IF PL_IMSAI EQ 1
++        IF PL_IMSAI+PL_XSUB EQ 1
+         LD A,(0054H)
+         OR A
+--- a/tools/build_pds_worker.py
++++ b/tools/build_pds_worker.py
+@@ -48,7 +48,7 @@
+     (out/'mcl-fixups.inc').write_text('        DB '+str(len(offsets))+'\n'+
+         ''.join('        DW '+str(offset)+'\n' for offset in offsets))
+-    # Model II is the tightest checked stage pair; raw media has 2045 bytes.
++    # The cpmsim export protects 1700h..1DFFh for the worker.
+     from system_layout import CONTEXT
+-    bound = 1792 if CONTEXT and CONTEXT[0]['target']=='imsai' else 1598
++    bound = 0x1e00 - 0x1700  # disposable cpmsim export only
+     if not 0 < len(binary) <= bound:
+         raise ValueError(f'PDS worker exceeds its transient slot: {len(binary)}')
+--- a/src/utilities/stat.mac
++++ b/src/utilities/stat.mac
+@@ -2321,10 +2321,10 @@
+   ; The gateway installs the BIOS WBOOT vector in page zero. Address 0006h
+   ; moves when RSXs load, so it cannot identify the fixed memory layout.
+-        LD      HL,(0001H)
++        CALL    SM_BIOS
+         LD      DE,SM_WBOOT
+         OR      A
+         SBC     HL,DE
+         JP      Z,SM_ROM
+-        LD      HL,(0001H)
++        CALL    SM_BIOS
+         LD      DE,LY_BIOS+3
+         OR      A
+@@ -2385,4 +2385,21 @@
+         LD      DE,MPDS
+         CALL    MAPLINE
++        IF SM_DUAL EQ 1
++        LD      A,(0054H)
++        DEC     A
++        JR      NZ,SM_NORMAL
++        LD      HL,(0056H)
++        LD      BC,(PM_LOW)
++        DEC     BC
++        LD      DE,MGATE
++        CALL    MAPLINE
++        LD      HL,(ECB+16)
++        LD      BC,(0056H)
++        DEC     BC
++        LD      DE,SM_XMSG
++        CALL    MAPLINE
++        JR      SM_COMMAND
++SM_NORMAL:
++        ENDIF
+         LD      HL,(ECB+16)
+         INC     HL
+@@ -2411,4 +2428,5 @@
+         LD      DE,MGATE
+         CALL    MAPLINE
++SM_COMMAND:
+         LD      HL,(ECB+12)
+         LD      DE,(ECB+14)
+@@ -2466,4 +2484,81 @@
+
+         IF SM_DUAL EQ 1
++; Paired cpmsim prototype only. Recognize the pinned DRI layout only when
++; the worker, active vectors and both saved jumps agree. No stacked RSX.
++SM_BIOS:
++        LD      HL,(0001H)
++        LD      A,(0054H)
++        DEC     A
++        RET     NZ
++        LD      DE,(0052H)
++        OR      A
++        SBC     HL,DE
++        JP      NZ,SM_UNKNOWN
++        LD      HL,(ECB+16)
++        LD      A,L
++        OR      A
++        JP      NZ,SM_UNKNOWN
++        LD      A,H
++        CP      040H
++        JP      C,SM_UNKNOWN
++        LD      DE,(0056H)
++        OR      A
++        SBC     HL,DE
++        JP      NC,SM_UNKNOWN
++        LD      HL,(PM_LOW)
++        DEC     HL
++        DEC     HL
++        DEC     HL
++        OR      A
++        SBC     HL,DE
++        JP      NZ,SM_UNKNOWN
++        LD      HL,(ECB+16)
++        LD      L,6
++        LD      DE,(0006H)
++        OR      A
++        SBC     HL,DE
++        JP      NZ,SM_UNKNOWN
++        LD      HL,(0050H)
++        OR      A
++        SBC     HL,DE
++        JP      NZ,SM_UNKNOWN
++        EX      DE,HL
++        LD      A,(HL)
++        CP      0C3H
++        JP      NZ,SM_UNKNOWN
++        LD      L,9
++        LD      DE,SM_SIG
++        LD      B,4
++SM_SIGCHECK:
++        LD      A,(DE)
++        CP      (HL)
++        JP      NZ,SM_UNKNOWN
++        INC     HL
++        INC     DE
++        DJNZ    SM_SIGCHECK
++        LD      L,02FH
++        LD      DE,(0001H)
++        OR      A
++        SBC     HL,DE
++        JP      NZ,SM_UNKNOWN
++        EX      DE,HL
++        LD      L,02BH
++        LD      E,(HL)
++        INC     HL
++        LD      D,(HL)
++        INC     HL
++        PUSH    HL
++        LD      HL,(0056H)
++        OR      A
++        SBC     HL,DE
++        POP     HL
++        JP      NZ,SM_UNKNOWN
++        LD      E,(HL)
++        INC     HL
++        LD      D,(HL)
++        EX      DE,HL
++        RET
++SM_SIG: DB      'xsub'
++SM_XMSG: DB     'DRI XSUB reservation','$'
+ SM_UNKNOWN:
+         LD      DE,SM_BAD
+--- a/tools/cpmsim_submit_trace.h
++++ b/tools/cpmsim_submit_trace.h
+@@ -24,4 +24,11 @@
+             if (!log) { perror("submit.trace"); exit(87); }
+         }
++        fprintf(log, "owner %04X %02X", submit_word(TPATOP), getmem(0x54));
++        if (getmem(0x54)) {
++            fprintf(log, " %04X %04X %04X %04X %04X", submit_word(0x50),
++                    submit_word(0x52), submit_word(0x56), submit_word(0xcb2b),
++                    submit_word(0xcb2d));
++        }
++        fputc('\n', log);
+         entering = 0;
+         running = 1;

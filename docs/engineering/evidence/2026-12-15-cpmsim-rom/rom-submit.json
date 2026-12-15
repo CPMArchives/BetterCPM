@@ -1,0 +1,914 @@
+{
+  "scope": "Default PATH. Only DRI SUBMIT gains credit. The runner requires reproduction of the DRI XSUB failure and a passing native control. Combined includes earlier PATH $$ evidence for 0493 and 0494.",
+  "default": {
+    "cards_sha256": "027f8b174b91901af36af6f7ec80d0b8dba2965d43732e318e9f99be0eed0dc7",
+    "required": {
+      "P": 273,
+      "PASS_CONTROLLED": 77,
+      "-": 18,
+      "NOT_CAPTURED": 62
+    },
+    "controlled_phases": {
+      "0424": "empty_B,seed_C,return_B",
+      "0425": "seed_C,repeat_C",
+      "0426": "empty_B,final_B",
+      "0427": "return_B,closed_B,deleted_B",
+      "0431": "empty_B,seed_C",
+      "0432": "empty_B,seed_C,return_B",
+      "0433": "return_B,changed_B,restored_B,final_B",
+      "0449": "bios.transfers",
+      "0450": "bios.selection_hl,bios.samples",
+      "0453": "translation.boundaries",
+      "0454": "translation.vectors",
+      "0456": "application_dma,directory_dma",
+      "0457": "faults,recovery",
+      "0458": "writes",
+      "0465": "programmed_wboot",
+      "0466": "opcode_repair",
+      "0464": "programmed_boot",
+      "0468": "status",
+      "0469": "input",
+      "0470": "output",
+      "0471": "reader",
+      "0473": "layers",
+      "0475": "prompts",
+      "0477": "edited",
+      "0479": "blank",
+      "0480": "tab",
+      "0481": "case",
+      "0482": "builtins",
+      "0483": "exact",
+      "0484": "precedence",
+      "0485": "selection",
+      "0486": "prefix",
+      "0487": "primary",
+      "0488": "preparation",
+      "0489": "recovery",
+      "0495": "explicit_drive",
+      "0025": "jump_zero",
+      "0028": "entry_word",
+      "0501": "partial_read",
+      "0504": "exit_comparison",
+      "0026": "function_zero",
+      "0595": "reconstruction",
+      "0390": "bios_read",
+      "0391": "bios_write",
+      "0405": "sequential",
+      "0516": "limits",
+      "0420": "line_buffer",
+      "0519": "drive_resources",
+      "0392": "controller",
+      "0393": "eof,operator",
+      "0394": "bad_sector",
+      "0395": "ignore",
+      "0396": "abort",
+      "0397": "ccp_restart",
+      "0581": "wait",
+      "0586": "abandon",
+      "0587": "verify",
+      "0540": "missing,partial,oversized",
+      "0013": "drive_prefix",
+      "0014": "wildcards",
+      "0015": "case_padding",
+      "0020": "uppercase_tail",
+      "0570": "directory",
+      "0574": "rename",
+      "0578": "users",
+      "0569": "precedence",
+      "0575": "save",
+      "0572": "erase",
+      "0577": "type",
+      "0579": "recovery",
+      "0590": "overlay",
+      "0593": "cold",
+      "0600": "raw_disk",
+      "0606": "character_layers",
+      "0607": "device_paths",
+      "0612": "stat",
+      "0620": "submitted_stream"
+    }
+  },
+  "cards_sha256": "66f5f715d76f3008718c78a9da34d60f70980bce87410eedb2407ec7a3bde5f3",
+  "required": {
+    "P": 273,
+    "PASS_CONTROLLED": 79,
+    "-": 16,
+    "NOT_CAPTURED": 62
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output",
+    "0471": "reader",
+    "0473": "layers",
+    "0475": "prompts",
+    "0477": "edited",
+    "0479": "blank",
+    "0480": "tab",
+    "0481": "case",
+    "0482": "builtins",
+    "0483": "exact",
+    "0484": "precedence",
+    "0485": "selection",
+    "0486": "prefix",
+    "0487": "primary",
+    "0488": "preparation",
+    "0489": "recovery",
+    "0493": "current_drive",
+    "0494": "current_user",
+    "0495": "explicit_drive",
+    "0025": "jump_zero",
+    "0028": "entry_word",
+    "0501": "partial_read",
+    "0504": "exit_comparison",
+    "0026": "function_zero",
+    "0595": "reconstruction",
+    "0390": "bios_read",
+    "0391": "bios_write",
+    "0405": "sequential",
+    "0516": "limits",
+    "0420": "line_buffer",
+    "0519": "drive_resources",
+    "0392": "controller",
+    "0393": "eof,operator",
+    "0394": "bad_sector",
+    "0395": "ignore",
+    "0396": "abort",
+    "0397": "ccp_restart",
+    "0581": "wait",
+    "0586": "abandon",
+    "0587": "verify",
+    "0540": "missing,partial,oversized",
+    "0013": "drive_prefix",
+    "0014": "wildcards",
+    "0015": "case_padding",
+    "0020": "uppercase_tail",
+    "0570": "directory",
+    "0574": "rename",
+    "0578": "users",
+    "0569": "precedence",
+    "0575": "save",
+    "0572": "erase",
+    "0577": "type",
+    "0579": "recovery",
+    "0590": "overlay",
+    "0593": "cold",
+    "0600": "raw_disk",
+    "0606": "character_layers",
+    "0607": "device_paths",
+    "0612": "stat",
+    "0620": "submitted_stream"
+  },
+  "baseline_sha256": "b997c9783e6f288cf268dacae044fdc5e23574a04a5c773733b8f73576a19afc",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "suite_ledger_sha256": "2e5cbbd461078867103f24d2012d18fa3c904f092853b91ddb44c4c8d778846e",
+  "controlled": {
+    "0620": "submitted_stream"
+  },
+  "withheld": {
+    "0027": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0503": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0509": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0621": "DRI XSUB rejects the D501h gateway at 015Dh before testing the resident signature"
+  },
+  "outcomes": {
+    "submit": "PASS_CONTROLLED",
+    "dri": "FAIL",
+    "native": "PASS_CONTROL_ONLY"
+  },
+  "inputs_sha256": {
+    "SUBMIT.COM": "58c1bffcd07a52e37939de20ce4799be92018a28846351928f4631ecebd27a5c",
+    "XSUB.COM": "70b2613c61c8ababb972faae71b37d0807d82eabb06f3c42f5b1d3781a00597e",
+    "IN42.COM": "1e6a394edafd0066feb5552f5e5efffe1d8df3b0590a2feac463f08cc31fffb8",
+    "native-XSUB.COM": "81df7eb0eaf08757e3b7e81175a286f456f420be291315bd70650e7b8b0c0720",
+    "native-BATCHIO.RSX": "aed6ff4ec0e84ad814023741a7dc28fbbad69d6a40668b01a0686c216cc63157"
+  },
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "944f734e9a880124106e735daaf4f26a71b5513c808f86dfc861a0f74be0dcc7",
+  "layout": {
+    "CCPBASE": 54876,
+    "DRIVE": 54988,
+    "USERNO": 54989,
+    "CCP_READLN": 328,
+    "CCP_EDFIN": 1599,
+    "CCP_DISPATCH": 93,
+    "CCP_COUNT": 7063,
+    "CCP_DATA": 7064,
+    "V_COMMAND": 6217,
+    "CCP_NAVIGATE": 1865,
+    "CCP_CORE": 1994,
+    "CPX_DISPATCH": 3929,
+    "CCP_LOAD": 4103,
+    "CCP_LOOP": 71,
+    "CCP_SAVE": 3219,
+    "CPX_RETURN": 3957,
+    "EDIT_KEY": 701,
+    "CCP_MKTAIL": 2231,
+    "CCP_LOP": 4367,
+    "CCP_FCB": 5483,
+    "DMA": 54990,
+    "WARM_VECTOR": 61868,
+    "COMDONE": 57091,
+    "COM_JUMP": 57117
+  },
+  "marker_sha256": "15848a697a9665d4b803a5c380281471edb8e6f8e7596689d2a2cbd3bb48c669",
+  "observer_header_sha256": "13d695bd52e003b34c5ac16da1f5946eca0e356106d7c33a326de6a4033c6737",
+  "listing_sha256": "f74c866aadb64cb36f98283418b85dc4304d3e991adf230173e5a2eee5260f3f",
+  "runner_sha256": "8b96e49144c0a05929e224ee087b4b18bc0cf7eb0982e5289da6dcb94466b15a",
+  "helpers": {
+    "run_validation_rom_ccp": "f2f5ca4975eb35a311696f80358df6f427748a8f53e7a9272b301e8dd9cb2019",
+    "run_validation_rom_lookup": "1282a02258fd6c0207bc591676cf0e430a2650b8a47d8232e404ddd941a27f24",
+    "run_validation_rom_exit": "a0abe8efb2f49325e6ad157fbedf4327713756a2846982c3c77545080db2a54e",
+    "run_validation_rom_resident": "95dfd49b3f63276b1de25b0d23bb0ef4f5d84f8efff4c8d2806abd15f65ccffb",
+    "run_validation_rom_devices": "39fb5ae7cd79dc71395bf141f113186df4c7b928123664dd03c76aef4d0ff18d",
+    "run_validation_rom_retry": "1ea9bf41d228a388231c189d9d5fda0a238c6c5a440ac387f959a01872351e56",
+    "run_validation_rom_tables": "95a71030b67c98881fe4ae1a2a2f81c79891c8922c3e2e0022742f5fd85c1a15",
+    "run_validation_rom": "f871a6d2c7589f51c39a874e465a821b602b41001ccbfbd60c21f467a4af1804",
+    "run_validation_rom_transfers": "2603f7ca11a75e3b24487215f366d6c5acfc078145a6dccd883f259bc889db12"
+  },
+  "runs": {
+    "332-focused": {
+      "source_disks": {
+        "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "image_sha256": "06f87ce91bda2efd94fe6c449f162c238c4da64ed37d6317a6b18795b543f43a",
+      "hex_sha256": "ae8f5a0afe3114f4159180e7d8f18204825ede11a31194d239bcef2580abe965",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+          "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        }
+      },
+      "submit": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "California Computer Systems (40T, DS, DD, 332K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "83247824afa47e1067e793aafa3d00befdaf27a80feb253ab8c83f1d3d4c3fac",
+        "initial": {
+          "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+          "driveb.dsk": "d39a30759ca657b15adca33e206afddac48cf17694ec6215094875bc603b1562",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "final": {
+          "drivea.dsk": "3d0a3a944bb82d62ef538827d9ce7c461ce92ca2513a47b764df830583d4448e",
+          "driveb.dsk": "d39a30759ca657b15adca33e206afddac48cf17694ec6215094875bc603b1562",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 80,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "B:LAST42 MIDDLE",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "0e01972cd3f8c8c36bbdb406d81fa48d599c4a664dfdb1dd6136f2414651645f",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+            "driveb.dsk": "d39a30759ca657b15adca33e206afddac48cf17694ec6215094875bc603b1562",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "transcript_sha256": "c6e25d57c9898fbce1ec4a6898e74b143df42cc5eb4a31ea3ae1f889c9ce699b",
+          "final": {
+            "drivea.dsk": "e8ea95aa14829e541e80d73b93e6bd6d4b9f853f5d0b41eb24a250e373db346b",
+            "driveb.dsk": "d39a30759ca657b15adca33e206afddac48cf17694ec6215094875bc603b1562",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "observed_transcript_sha256": "88c5790dfdec6c8e6596e247a74980f66844cb6dd6e7198241dd5a62f00a2336"
+      },
+      "dri": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "California Computer Systems (40T, DS, DD, 332K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "1f8a047bfbdc1fea7f28071fc6157f25dbf09df5b238ab9457940109946911c7",
+        "initial": {
+          "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+          "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "final": {
+          "drivea.dsk": "cddc0bcc5129243e776b2b1cdf84174f176e26857f07a20c22878fb8ec8ebe6e",
+          "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 80,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "caeeefb2a5624e0623b679cf0b86a814343b2430d1e764c37ed75474aa2352e1",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 01BC01C3570120457874656E64656420",
+          "test 015B 01 D501",
+          "test 015D 01 D501",
+          "test 0179 01 D501",
+          "warm F1AC D501",
+          "entry F1AC D501 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC D501 20",
+          "returned 6 4D414E55414C",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+            "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "transcript_sha256": "d583ce3e1985136c0eb10fb02cb4c103a1ceb6349b6ef424ecf9636a771e96fd",
+          "final": {
+            "drivea.dsk": "c6254d6e6e9050f0e03df4a4d27fa3606808f1c2d87a29355f08e25cc1e81b04",
+            "driveb.dsk": "8e6a5ae523ee649218d07ac849d910dcad64cc94c9babbaf35bb3cf848069324",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "observed_transcript_sha256": "50bbf7d6e304b8ac2432875b04848f850dac5c97b2dc8ac59da38aa01e03e6ef"
+      },
+      "native": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "California Computer Systems (40T, DS, DD, 332K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "e43c842a00bb1f4c87e6be0a0ec4b4fa1b26736af6415519443a34ace5fe118f",
+        "initial": {
+          "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+          "driveb.dsk": "1cd3c701e731f9cd6bcb69dbee9b7deee9ec4520e79bc027d8e1e5ed7ac9956f",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "final": {
+          "drivea.dsk": "4137e6876c62ebfe3f1c3fb1ddc7e7832389ff6fedc183a8111d46d836cb2c79",
+          "driveb.dsk": "1cd3c701e731f9cd6bcb69dbee9b7deee9ec4520e79bc027d8e1e5ed7ac9956f",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 10,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 80,
+          "cache_block": 81,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "1b378e9a7d7ffb37dc28c755ec050f3c1bbb3f726dbbc1f227889196851c0e0c",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 CDEE02CD0D023A8000FE803047472181",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC CE01 20",
+          "returned 7 42415443483432",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC CE01",
+          "entry F1AC CE01 C30301E131DD09E5CDC305CDE104CD28",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+            "driveb.dsk": "1cd3c701e731f9cd6bcb69dbee9b7deee9ec4520e79bc027d8e1e5ed7ac9956f",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "transcript_sha256": "28efb1b72ef1e1025fe4e9ebb959b45ba07ae22c2d7bda05393cba9920346974",
+          "final": {
+            "drivea.dsk": "15c26d06f6651e08794c12bcde7dbfdfec34d1ddd242ade5de35786329983041",
+            "driveb.dsk": "1cd3c701e731f9cd6bcb69dbee9b7deee9ec4520e79bc027d8e1e5ed7ac9956f",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          }
+        },
+        "observed_transcript_sha256": "ef1c4c00bd2341c13f769f551ab65c3c98d0721254b198e10d81c5f3e6f2f56b"
+      }
+    },
+    "692-focused": {
+      "source_disks": {
+        "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "submit": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "2fe7b12fce35dc34d5ad9925340b6dbea6deb9ec9c05646ac183d40e9e6aa471",
+        "initial": {
+          "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+          "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "b9216c0252f3eacff1b8b7817debe4b343d5a8cf077b690412f638cca8867431",
+          "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 84,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "B:LAST42 MIDDLE",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "0e01972cd3f8c8c36bbdb406d81fa48d599c4a664dfdb1dd6136f2414651645f",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+            "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "21eb98fdb2ecb4943e5515889ca8fa9dc03ac43a92bc8c042d0e36ff0bf65fd0",
+          "final": {
+            "drivea.dsk": "229c414ac3de2ab7520c32ee7121c432396cac7ce4e66e074795b242161deaa8",
+            "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "88798294ec5503db2670e9ab0b1245fdb4c1689419d9aef704c2336e3ab5ba62"
+      },
+      "dri": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "64f4d83bb05bee4bfc406abcdb371fe52b1dfb98e8fdd70a2a11d96d5ffc9379",
+        "initial": {
+          "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+          "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "45a38150a1ad012b450aad92beeb02915dedc0c3b8aacab79289edce57ce023d",
+          "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 84,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "caeeefb2a5624e0623b679cf0b86a814343b2430d1e764c37ed75474aa2352e1",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 01BC01C3570120457874656E64656420",
+          "test 015B 01 D501",
+          "test 015D 01 D501",
+          "test 0179 01 D501",
+          "warm F1AC D501",
+          "entry F1AC D501 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC D501 20",
+          "returned 6 4D414E55414C",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+            "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "f8069f3fcc9407a23d430111ae659d007d95d591a8084150b3f525a7855c71ac",
+          "final": {
+            "drivea.dsk": "4b0dffb9cedb2e18c83edd50af26e413b278e8b545244fdac53f4d8e8817a14b",
+            "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "424ddccb71b3c886d91169e9d4388cf09ec990e3a27255c9d1027cd571986f7e"
+      },
+      "native": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "fad5cd39ae086f02493f2cae64baf446e7d95e9ecaca0d3fd6a2f75378e5693c",
+        "initial": {
+          "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+          "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "cf3239b6d7326a1b7df8eca165bb448b40e730a51d3d523de9e9f95ff9c7abc0",
+          "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 10,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 84,
+          "cache_block": 85,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "1b378e9a7d7ffb37dc28c755ec050f3c1bbb3f726dbbc1f227889196851c0e0c",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 CDEE02CD0D023A8000FE803047472181",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC CE01 20",
+          "returned 7 42415443483432",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC CE01",
+          "entry F1AC CE01 C30301E131DD09E5CDC305CDE104CD28",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+            "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "4f705c35de646bc9e71bccd689717d95745dd88a8a3a530e49b3f57bdd7088c3",
+          "final": {
+            "drivea.dsk": "c79488e0d75a5d8ad6f92807384cb68c539cb92f64dab9fb19c3b6635cb63c6d",
+            "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "648c44f2c37908cf46ef6fe6a4dcc1566f333689e676aa36114301076946ae29"
+      }
+    },
+    "692-development": {
+      "source_disks": {
+        "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "submit": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "f722ed4612ee7c54b8c4555bc0b5afa1f9c0aeaf4243ed6f67a3d71da4a4a360",
+        "initial": {
+          "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+          "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "98f2d801cf89d237309a708c9ff08f64e74df20d89840c944dae8ce0a6bfdd79",
+          "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 283,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "B:LAST42 MIDDLE",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "0e01972cd3f8c8c36bbdb406d81fa48d599c4a664dfdb1dd6136f2414651645f",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+            "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "92fd9e2c483ef32f226d4f75d40b2e3534cdf17a7c5beced8d00622db7d70663",
+          "final": {
+            "drivea.dsk": "69523ae2350d82daa1c5df101e7d1aef238f90c47ce33a0ae8d31aef88ac79ef",
+            "driveb.dsk": "29af4f054ebfcfb6ab0b78e8fd453af8d9cc14473c68650b1dff74c9c9d5ff3e",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "04e439e8ede369ee6666bc90282325123dc3d62028109835bb631ac15cde11db"
+      },
+      "dri": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "ed1f6567d2b30020ad37902ffea4789fa745c536191adf169e63a8828bde6e40",
+        "initial": {
+          "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+          "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "671ef910ab8169b45788b452d8e8e4da5105c1db09dcc9ccde2ab692be6bae98",
+          "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 283,
+          "cache_block": null,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "caeeefb2a5624e0623b679cf0b86a814343b2430d1e764c37ed75474aa2352e1",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 01BC01C3570120457874656E64656420",
+          "test 015B 01 D501",
+          "test 015D 01 D501",
+          "test 0179 01 D501",
+          "warm F1AC D501",
+          "entry F1AC D501 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC D501 20",
+          "returned 6 4D414E55414C",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+            "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "67efefda508f8635d17895ffe4e8abe43094771e6babef561be5d1eb30f5364f",
+          "final": {
+            "drivea.dsk": "29e21aacb35ddc1ec775514eb6dc860548513d524caaeb9d268022e4207affe4",
+            "driveb.dsk": "355eeabe667e91e3367d9a4f7f8fbf56a9bac3d5f40c96c5802006f57020a990",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "138fff255b492d99d3fc46baf52a641033f5ad03e05bd9e96a08187168cb8e51"
+      },
+      "native": {
+        "command": "B:LAST42",
+        "exit_status": 0,
+        "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+        "program_sha256": "1b75c42bd99de54467d040d0f9b4aa09d0b14fb24e1b13540688d4df519f2a90",
+        "transcript_sha256": "32f1734380cfcfe91af2b9b3e8103a8b48ea93ee5464dc10a768d95c070354a7",
+        "initial": {
+          "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+          "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "final": {
+          "drivea.dsk": "253b077b814390dc5763d0c321d2d0679edc076fdb1077c1ae8c6b28401bdfbb",
+          "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        },
+        "stack_free": {
+          "loader": 44,
+          "system": 10,
+          "bdos": 12
+        },
+        "media": {
+          "queue_block": 283,
+          "cache_block": 284,
+          "reverse_records": [
+            "B:LAST42 FINAL",
+            "BATCH42",
+            "B:IN42",
+            "B:XSUB",
+            "B:LAST42 FIRST"
+          ]
+        },
+        "trace_sha256": "1b378e9a7d7ffb37dc28c755ec050f3c1bbb3f726dbbc1f227889196851c0e0c",
+        "trace": [
+          "entry F1AC D501 C3DF0120636F70797269676874286329",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 CDEE02CD0D023A8000FE803047472181",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1172010E0ACD0500115F010E09CD0500",
+          "input F1AC CE01 20",
+          "returned 7 42415443483432",
+          "warm F1AC CE01",
+          "entry F1AC CE01 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC CE01",
+          "entry F1AC CE01 C30301E131DD09E5CDC305CDE104CD28",
+          "warm F1AC D501",
+          "entry F1AC D501 1161010E09CD05000E19CD0500C641CD",
+          "warm F1AC D501",
+          "entry F1AC D501 ED733905313C06DDE5FDE53A8000FE80"
+        ],
+        "ram": {
+          "disks": {
+            "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+            "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "0d18de6d019042d78e62ce9a06e8bdcc939268cf09342786ac5c6c7dbf6f7a78",
+          "final": {
+            "drivea.dsk": "a3ac3b0ba601a5cc4ba5758aa0b8041e7b2aa037946e36fe7d8dff32d66daad8",
+            "driveb.dsk": "fde53348affb609de9cb1ff68e46dee4785d97597f8484d7ceb52ccf0a3c07de",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          }
+        },
+        "observed_transcript_sha256": "b6abcca633df53aac304f17c5553dba0ed68b712f58cb78a62531f3c2ac93e57"
+      }
+    }
+  }
+}
