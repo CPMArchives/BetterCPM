@@ -1,0 +1,40 @@
+; Non-exported boot only. Intercept the first three queue consumptions,
+; leaving the SUBMIT writer, unrelated files and cleanup untouched.
+        ASEG
+        ORG 048A0H
+READ:   LD A,(IX+1)
+        CP '$'
+        JP NZ,UB_READ
+        LD A,(PHASE)
+        OR A
+        JP NZ,UB_READ
+        LD A,1
+        LD (PHASE),A
+        LD A,'R'
+        JR REJECT
+CLOSE:  LD A,(IX+1)
+        CP '$'
+        JP NZ,UB_CLOSE
+        LD A,(IX+32)
+        CP (IX+15)
+        JP Z,UB_CLOSE               ; writer CR == RC
+        LD A,(PHASE)
+        CP 1
+        JR NZ,KEY
+        INC A
+        LD (PHASE),A
+        LD A,'C'
+REJECT: OUT (1),A
+        JP UB_BAD
+KEY:    CP 2
+        JP NZ,UB_CLOSE
+        INC A
+        LD (PHASE),A
+        LD A,'K'
+        OUT (1),A
+        LD (UB_PENDCH),A
+        LD A,0FFH
+        LD (UB_PENDING),A
+        JP UB_CLOSE
+PHASE:  DB 0
+        END
