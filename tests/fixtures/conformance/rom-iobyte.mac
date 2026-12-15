@@ -1,0 +1,38 @@
+; D:IOCHECK. Compare BDOS Function 7 with page zero around STAT commands.
+        ORG 100H
+        LD SP,3800H
+        LD A,(3)
+        PUSH AF
+        LD C,7
+        CALL 5
+        LD B,A
+        POP AF
+        CP B
+        LD DE,BAD
+        JR NZ,PRINT
+        LD HL,3
+        CP (HL)
+        JR NZ,PRINT
+        PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL NIB
+        POP AF
+        CALL NIB
+        LD DE,NL
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+NIB:    AND 0FH
+        ADD A,'0'
+        CP '9'+1
+        JR C,OUT
+        ADD A,7
+OUT:    LD E,A
+        LD C,2
+        JP 5
+BAD:    DB 'IOBYTE FAIL','$'
+NL:     DB 13,10,'$'
+        END

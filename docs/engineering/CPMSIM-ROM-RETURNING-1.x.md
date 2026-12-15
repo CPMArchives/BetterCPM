@@ -29,8 +29,14 @@ brought those totals to 330 and 332. The
 [load rejection and recovery checks](#load-rejection-and-the-next-command)
 brought those totals to 335 and 337. The
 [resident command checks](#resident-commands-and-dir-visibility)
-brought cumulative coverage per disk set to **340 of 430** with the
-default A0 fallback and **342 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 340 and 342. The
+[ERA, TYPE and recovery checks](#era-type-and-resident-error-recovery)
+brought those totals to 343 and 345. The
+[restart checks](#ccp-overlay-and-cold-boot)
+brought those totals to 345 and 347. The
+[device checks](#raw-disk-and-character-devices)
+brought cumulative coverage per disk set to **349 of 430** with the
+default A0 fallback and **351 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1329,9 +1335,232 @@ python3 -B tools/run_validation_rom_resident.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## ERA, TYPE and resident error recovery
+
+The [recovery runner](../../tools/run_validation_rom_recovery.py) at
+`e88199f6` reproduced both prior ledger hashes and added three controlled
+passes per disk set. The [record](evidence/2026-12-15-cpmsim-rom/rom-recovery.json)
+leaves 87 required cases open by default and 85 in the combined ledger.
+Earlier passes retain their original build identities.
+
+Each of the three disk sets ran 30 commands on stock protected,
+observed protected and conventional RAM boots under each PATH setting.
+The 18 sessions used fresh private disks. The [observer](../../tools/cpmsim_lookup_trace.h)
+paired each selected call at 0005h with its return address and stack
+pointer. It recorded 195 events per default run and 193 with `PATH $$`.
+The two additional events cover the A0 search for NOEXIST.COM.
+The separate load rejection regression reproduced the previous
+252-event traces on all three sets.
+
+### ERA confirmation (0572)
+
+From B0 the runner erased an exact name and then two partial-wildcard
+matches on D0. Neither requested confirmation. Each complete wildcard
+requested one BDOS Function 10 reply. The runner compared the full D
+image after the first two commands and immediately before and after
+each reply, giving eight snapshots per session.
+
+| Selection | Reply | Result |
+| --- | --- | --- |
+| `D:*.*` | `N` | Unchanged |
+| `D:????????.???` | `YY` | Unchanged |
+| `D:*.*` with default PATH or `D:????????.???` with current-only lookup | `Y` | KEEP.TXT and LAST.BIN deleted |
+
+The [resident ERA handler](../../src/cpx/era-resident.inc) accepts one Y.
+The two-byte reply fills its input buffer, so the runner sends YY without
+an additional carriage return. All 144 snapshots matched the expected
+bytes. The D0 read-only and system files, five matching D7 names and
+all data blocks remained intact. A, B and C retained their initial hashes.
+
+### TYPE output (0577)
+
+The runner compared the console bytes and the observed sequential
+read results. ONE.TXT printed two lines. An empty file returned EOF
+on its first read. A file starting with 1Ah produced no text after a
+successful read. A three-record file stopped at 1Ah in the third record
+after 263 bytes. A 256-byte file without 1Ah emitted every byte,
+including a literal dollar sign, bell and backspace. Its third read
+returned EOF. A missing file produced `NO FILE` without a record read.
+
+### Command recovery (0579)
+
+The runner issued `TYPE ONE.TXT` immediately after each of seven errors.
+Every invocation printed the expected bytes from B0. The protected trace
+showed no transient entry for any failed command.
+
+- NOEXIST exhausted the selected lookup path. NAME.TXT was rejected
+  even though NAME.COM was present.
+- TYPE and ERA reported missing files. REN encountered an existing
+  destination.
+- SAVE rejected a count of 256. A valid one-page SAVE on C reached
+  BDOS Make, which returned FFh with every directory slot occupied.
+  The CCP reported `NO SPACE` and the entire C image remained unchanged.
+
+### Repeat the recovery checks
+
+Use the [resident check inputs](#repeat-the-resident-checks), the same
+pinned simulator sources and a new output directory. All ERA and SAVE
+targets are disposable media created by the runner.
+
+```sh
+python3 -B tools/run_validation_rom_recovery.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
+## CCP overlay and cold BOOT
+
+The [restart runner](../../tools/run_validation_rom_restart.py) at
+`b3813143` reproduced both prior ledger hashes and added two controlled
+ENTRYTST passes. The [record](evidence/2026-12-15-cpmsim-rom/rom-restart.json)
+leaves 85 required cases open by default and 83 in the combined ledger.
+The new checks used the default PATH. Earlier results retain their
+original build identities and PATH settings.
+
+The focused 332 and 692 KiB sets and the development 692 KiB set each
+ran the same 21 commands on stock protected ROM, observed protected ROM
+and conventional RAM. All nine sessions passed. A through D matched their
+respective initial hashes after every session. The [read-only observer](../../tools/cpmsim_restart_trace.h)
+checked 52 events per protected trace, distinguishing the packed CCP
+handoff from the running inner CCP at the command prompt.
+
+### Programmed warm restart (0590)
+
+The [RSTART probe](../../tests/fixtures/conformance/rom-restart.mac)
+took a private stack at 3800h on entry, confirmed B with BDOS Function 25
+and compared the first 24 live CCP bytes with the assembled entry code.
+It set DMA to 0200h, complemented those bytes at 9201h–9218h and jumped
+to 0000h. The protected trace showed the full inverted sequence and
+private SP at both 0000h and BIOS WBOOT. The next B0 prompt had the
+original bytes and DMA 0080h. DIR found the probe and a second invocation
+verified the restored prefix and public state. No ordinary RET was attempted.
+
+### Cold BOOT from B (0593)
+
+Before each jump, RSTART saved the address of BIOS BOOT derived from the
+WBOOT vector. It set DMA to 0200h, replaced 0000h–0007h with each pattern
+below in turn and entered BOOT directly with C equal to 0Fh.
+
+- Eight zero bytes
+- Eight FFh bytes
+- `00 AA 55 69 71 00 34 12`
+
+At the first packed CCP instruction after each protected cold start, C,
+the selected drive and 0004h all indicated A. DMA was 0080h and IOBYTE
+was 95h. The jump at 0000h targeted F1ACh. The jump at 0005h targeted
+D501h, which jumped to BDOS at DF9Eh. On all boots at A0, an unqualified
+DIR missed RSTART.COM and an explicit B search found it. Switching to
+B and running the verification command exercised the restored CCP,
+BDOS and WBOOT again.
+
+These checks cover public state on the Standard cpmsim layout. They
+make no claim about clearing private RAM or preserving an application's
+return environment. A Banked port would need its own live CCP location,
+gateway targets and memory ownership checks.
+
+### Repeat the restart checks
+
+Use the [recovery check inputs](#repeat-the-recovery-checks) and a fresh
+output directory. Keep the matching inner `ccp.bin` beside `ccp.lst`.
+Run the destructive probe only through this private disk harness.
+
+```sh
+python3 -B tools/run_validation_rom_restart.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
+## Raw disk and character devices
+
+The [device runner](../../tools/run_validation_rom_devices.py) at
+`748ccbc0` reproduced both restart ledgers and added controlled passes
+for four ENTRYTST cases. The [record](evidence/2026-12-15-cpmsim-rom/rom-devices.json)
+leaves 81 required cases open by default and 79 in the combined ledger.
+The new checks used the default PATH. Previous passes retain their
+original build identities and settings.
+
+The focused 332 and 692 KiB sets and the development 692 KiB set each
+ran ten sessions. The raw disk, TTY and STAT checks ran on stock protected
+ROM, observed protected ROM and conventional RAM. Each set also ran the
+isolated auxiliary test on observed protected ROM. All 30 sessions passed.
+Every private disk matched its initial hash after the session.
+
+### Raw disk access (0600)
+
+The [RAWIO probe](../../tests/fixtures/conformance/rom-raw-disk.mac)
+opened C0 ONE.DAT with its read-only attribute set. The host located the
+first data block independently from the disk geometry. Direct BIOS READ
+returned the same 128 bytes as BDOS Function 20. Direct WRITE complemented
+the record despite the file attribute. BDOS read back all 128 changed bytes.
+A second direct WRITE restored the original record, which BDOS verified.
+
+The host then substituted an empty file for the private C image. The
+[controller trace](../../tools/cpmsim_retry_controller.h) recorded eleven
+attempts with status 05h on each path at the same offset. No error injection
+was enabled. Direct READ returned 05h to the caller without a diagnostic.
+BDOS Function 20 encountered the same BIOS result, printed `Bad Sector`
+and waited. The host restored C before sending Ctrl-C. The CCP returned
+to B0 and a fresh invocation reopened and verified ONE.DAT.
+
+### Character services (0606 and 0607)
+
+The [PORTS probe](../../tests/fixtures/conformance/rom-devices.mac)
+called each BIOS vector directly and then exercised the corresponding
+BDOS function. The [observer](../../tools/cpmsim_devices_trace.h) checked
+the order of calls, IOBYTE, port numbers and data bytes. The terminal
+transcript and output files were checked separately.
+
+| Service | Direct BIOS | BDOS | Destination with IOBYTE 95h |
+| --- | --- | --- | --- |
+| READER | Read R | Function 3 read r | Auxiliary input on port 5 |
+| CONIN | Read C without echo | Function 1 echoed c | Console on port 1 |
+| CONOUT | Literal tab | Function 2 expanded a tab after A to seven spaces | Console on port 1 |
+| PUNCH | Sent P | Function 4 sent p | Auxiliary output on port 5 |
+| LIST | Sent L | Function 5 sent l | Printer on port 3 |
+
+With IOBYTE 81h the TTY handled READER and PUNCH through port 1. For 95h
+the [private simulator builder](../../tools/run_validation_rom_transfers.py)
+redirected both auxiliary FIFO names and rebuilt the matching cpmrecv
+from pinned source. The port handlers stayed unchanged. The private
+receiver captured exactly `Pp`, the printer captured `Ll` and neither
+pair appeared on the console. No test data used the shared auxiliary
+pipes. This establishes delivery to the local simulator receiver only.
+
+### STAT assignments (0612)
+
+The [IOCHECK probe](../../tests/fixtures/conformance/rom-iobyte.mac)
+compared page-zero byte 0003h with BDOS Function 7 before and after each
+STAT command. STAT DEV: displayed all four mappings correctly. Assigning
+CON, RDR and PUN to TTY and LST to CRT in turn produced
+`95 → 94 → 90 → 80 → 40` in hexadecimal. STAT rejected BOGUS for each
+device with `Invalid Assignment`. All four attempts left 40h and the
+displayed assignments intact. Restoring the fields in reverse order
+produced `80 → 90 → 94 → 95`.
+
+### Repeat the device checks
+
+Use the [recovery check inputs](#repeat-the-recovery-checks) with the
+pinned simulator sources including cpmrecv.c. No CCP listing is needed.
+Choose a fresh output directory. Run RAWIO only on the disposable media
+created by the runner.
+
+```sh
+python3 -B tools/run_validation_rom_devices.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
 ## Next evidence
 
-Use disposable disks to check ERA confirmation for complete wildcard
-deletion (0572), TYPE at embedded 1Ah and physical EOF (0577), and
-recovery from resident-command errors including no space (0579).
-Keep the entry RET requirements (0027, 0503 and 0509) separate.
+For 0620 and 0621, check the pinned ledger's requirements for standard
+DRI SUBMIT and XSUB against protected cpmsim. Establish utility identity
+first. The [existing z80pack qualification](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
+covers BetterCP/M's BATCHIO path. Check command order across warm
+restarts, removal of the exhausted submission file, Function 10 input
+and return to console acquisition. Keep 0027, 0503 and 0509 open.
