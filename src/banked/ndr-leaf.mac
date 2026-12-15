@@ -1,0 +1,143 @@
+; Bank 2. The manager and service share the existing private leaf gate.
+; Only bank 0 selects a route. The public adapter bounds service operations.
+        ASEG
+        ORG 02400H
+        PUSH AF
+        LD A,(KIND)
+        OR A
+        JR Z,MANAGER
+        CP 1
+        JR Z,INITIAL
+        CP 2
+        JR Z,SERVICE
+        CP 3
+        JR Z,VERIFY
+        POP AF
+        LD A,255
+        RET
+MANAGER: POP AF
+        JP RECEIVE
+SERVICE: POP AF
+        JP NDRLEAF
+INITIAL: POP AF
+        IF ABI EQ 1
+        CALL PROJECT
+        ENDIF
+        XOR A
+        RET
+VERIFY: POP AF
+        IF ABI EQ 1
+        ; A fill byte no longer proves integrity. Compare all 32 names
+        ; against the live bank 2 table, skipping drive/user pairs.
+        LD HL,NR_TABLE
+        LD DE,NDRVIEW
+        LD C,32
+NEXT:   LD B,8
+BYTE1:  LD A,(DE)
+        CP (HL)
+        JR NZ,INVALID
+        INC HL
+        INC DE
+        DJNZ BYTE1
+        INC HL
+        INC HL
+        DEC C
+        JR NZ,NEXT
+        ENDIF
+        XOR A
+        RET
+INVALID: LD A,255
+        OR A
+        RET
+; Bank 2. Link NR_SERVICE and NR_TABLE from the original provider.
+; No private pointer can be interpreted by the caller as a successful result.
+NDRLEAF:
+        OR A
+        JR Z,FIND2
+        CP 1
+        JR Z,REVERSE2
+        CP 2
+        LD HL,STAGE
+        JP Z,NR_SERVICE
+        CP 3
+        JR Z,REPLACE2
+        ADD HL,DE
+        LD DE,WINDOW
+        CP 4
+        JR Z,COPY2
+        EX DE,HL
+COPY2:  LDIR
+        XOR A
+        RET
+FIND2:  LD HL,WINDOW
+        JP NR_SERVICE
+REVERSE2:
+        CALL NR_SERVICE
+        OR A
+        JR NZ,NORESULT
+        ; Last entry starts at 310. Keep the whole returned name inside the table.
+        PUSH HL
+        LD DE,NR_TABLE
+        OR A
+        SBC HL,DE
+        LD DE,311
+        OR A
+        SBC HL,DE
+        POP HL
+        JR NC,NORESULT
+        IF ABI EQ 1
+        ; Translate a known entry address to its packed eight-byte name.
+        LD DE,NR_TABLE
+        OR A
+        SBC HL,DE
+        LD DE,NDRVIEW
+        LD BC,10
+INDEX:  LD A,H
+        OR L
+        JR Z,FOUND
+        OR A
+        SBC HL,BC
+        JR C,NORESULT
+        PUSH HL
+        LD HL,8
+        ADD HL,DE
+        EX DE,HL
+        POP HL
+        JR INDEX
+FOUND:  EX DE,HL
+        ELSE
+        LD DE,WINDOW
+        LD BC,8
+        LDIR
+        ENDIF
+        XOR A
+        RET
+NORESULT:
+        LD HL,0
+        LD A,255
+        RET
+REPLACE2:
+        CALL NR_SERVICE
+        OR A
+        RET NZ
+        IF ABI EQ 1
+        ; Also run on first installation before publishing the grant.
+PROJECT:
+        LD HL,NR_TABLE
+        LD DE,NDRVIEW
+        LD A,32
+PACK:   LD BC,8
+        LDIR
+        INC HL
+        INC HL
+        DEC A
+        JR NZ,PACK
+        ENDIF
+        LD HL,0
+        LD DE,0
+        RET
+LEAFEND:
+
+WORKEND:
+
+        END

@@ -1,0 +1,334 @@
+; Bank 2 cold admission. SHA-256 specialized for page-sized input.
+; HL addresses the image, BC is the nonzero span in bytes (<= 3000h).
+; No writes to input. All words in the compression function are big endian.
+        ASEG
+        ORG 06500H
+SHA256: PUSH HL
+        PUSH BC
+        LD HL,INITIAL
+        LD DE,HASH
+        LD BC,32
+        LDIR
+        POP BC
+        POP HL
+        PUSH BC
+BLOCK:  PUSH BC
+        LD DE,SCHEDULE
+        LD BC,64
+        LDIR
+        PUSH HL
+        CALL COMPRESS
+        POP HL
+        POP BC
+        LD A,C
+        SUB 64
+        LD C,A
+        LD A,B
+        SBC A,0
+        LD B,A
+        OR C
+        JR NZ,BLOCK
+        ; Each image ends on a block boundary. Append 80h, zeros,
+        ; then a 64-bit big-endian bit count (at most 00018000h).
+        POP BC
+        LD HL,SCHEDULE
+        LD (HL),080H
+        INC HL
+        LD (HL),0
+        LD DE,SCHEDULE+2
+        LD A,B
+        LD BC,62
+        LDIR
+        LD B,A
+        LD C,0
+        XOR A
+        REPT 3
+        SLA C
+        RL B
+        RLA
+        ENDM
+        LD (SCHEDULE+61),A
+        LD A,B
+        LD (SCHEDULE+62),A
+COMPRESS:
+        LD IX,SCHEDULE+64
+        LD B,48
+EXPAND: PUSH BC
+        LD HL,-64
+        CALL INDEX
+        PUSH IX
+        POP DE
+        LD BC,4
+        LDIR
+        ; W[i] = W[i-16] + W[i-7] + s0(W[i-15]) + s1(W[i-2])
+        LD HL,-28
+        CALL INDEX
+        PUSH IX
+        POP DE
+        CALL ADD32
+        LD HL,-60
+        CALL INDEX
+        LD BC,070BH
+        LD D,083H
+        CALL SIGMA
+        PUSH IX
+        POP DE
+        CALL ADD32
+        LD HL,-8
+        CALL INDEX
+        LD BC,1102H
+        LD D,08AH
+        CALL SIGMA
+        PUSH IX
+        POP DE
+        CALL ADD32
+        LD DE,4
+        ADD IX,DE
+        POP BC
+        DJNZ EXPAND
+        LD HL,HASH
+        LD DE,VA
+        LD BC,32
+        LDIR
+        LD IX,SCHEDULE
+        LD IY,CONSTANTS
+        LD B,64
+ROUND:  PUSH BC
+        ; Fold T1 into H, then add it to D before folding in T2.
+        LD HL,VE
+        LD BC,0605H
+        LD D,14
+        CALL SIGMA
+        LD DE,VH
+        CALL ADD32
+        PUSH IX
+        POP HL
+        LD DE,VH
+        CALL ADD32
+        PUSH IY
+        POP HL
+        LD DE,VH
+        CALL ADD32
+        LD HL,VE
+        LD B,4
+CHOOSE: LD A,(HL)
+        LD DE,4
+        ADD HL,DE
+        LD C,(HL)
+        ADD HL,DE
+        LD E,A
+        LD A,C
+        XOR (HL)
+        AND E
+        XOR (HL)
+        LD DE,OUTPUT-VG
+        ADD HL,DE
+        LD (HL),A
+        LD DE,VE+1-OUTPUT
+        ADD HL,DE
+        DJNZ CHOOSE
+        LD HL,OUTPUT
+        LD DE,VH
+        CALL ADD32
+        LD HL,VH
+        LD DE,VD
+        CALL ADD32
+        LD HL,VA
+        LD BC,020BH
+        LD D,9
+        CALL SIGMA
+        LD DE,VH
+        CALL ADD32
+        LD HL,VA
+        LD B,4
+MAJOR:  LD A,(HL)
+        LD DE,4
+        ADD HL,DE
+        LD C,A
+        AND (HL)
+        LD E,A
+        LD A,C
+        XOR (HL)
+        LD C,E
+        LD E,4
+        ADD HL,DE
+        AND (HL)
+        XOR C
+        LD DE,OUTPUT-VC
+        ADD HL,DE
+        LD (HL),A
+        LD DE,VA+1-OUTPUT
+        ADD HL,DE
+        DJNZ MAJOR
+        LD HL,OUTPUT
+        LD DE,VH
+        CALL ADD32
+        LD HL,VH
+        LD DE,OUTPUT
+        LD BC,4
+        LDIR
+        LD HL,VH-1
+        LD DE,VH+3
+        LD BC,28
+        LDDR
+        LD HL,OUTPUT
+        LD DE,VA
+        LD BC,4
+        LDIR
+        LD DE,4
+        ADD IX,DE
+        ADD IY,DE
+        POP BC
+        DEC B
+        JP NZ,ROUND
+        LD HL,VA
+        LD DE,HASH
+        LD B,8
+FOLD:   PUSH BC
+        CALL ADD32
+        POP BC
+        DJNZ FOLD
+        RET
+
+INDEX:  PUSH IX
+        POP DE
+        ADD HL,DE
+        RET
+; Add (HL) to (DE), leaving both pointers advanced by four.
+ADD32:  LD BC,3
+        ADD HL,BC
+        EX DE,HL
+        ADD HL,BC
+        LD B,4
+        OR A
+ADDB:   LD A,(DE)
+        ADC A,(HL)
+        LD (HL),A
+        DEC HL
+        DEC DE
+        DJNZ ADDB
+        LD BC,5
+        ADD HL,BC
+        EX DE,HL
+        ADD HL,BC
+        RET
+
+; XOR three rotations. B and C are successive rotation distances.
+; D bit 7 selects a logical shift of the original for the last term.
+SIGMA:  PUSH HL
+        CALL COPY4
+        CALL ROTATE
+        LD HL,TEMP
+        LD A,D
+        LD DE,OUTPUT
+        LD B,C
+        PUSH BC
+        LD BC,4
+        LDIR
+        POP BC
+        LD D,A
+        CALL ROTATE
+        CALL COMBINE
+        POP HL
+        LD B,D
+        BIT 7,D
+        JR Z,THIRD
+        RES 7,B
+        CALL COPY4
+        LD C,1
+        JR RLOOP
+THIRD:  LD C,0
+RLOOP:  CALL ROTBITS
+COMBINE:
+        LD HL,TEMP
+        PUSH DE
+        LD DE,OUTPUT
+        LD B,4
+XBYTES: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC DE
+        INC HL
+        DJNZ XBYTES
+        POP DE
+        LD HL,OUTPUT
+        RET
+COPY4:  PUSH BC
+        PUSH DE
+        LD DE,TEMP
+        LD BC,4
+        LDIR
+        POP DE
+        POP BC
+        RET
+ROTATE: LD E,C
+        LD C,0
+        CALL ROTBITS
+        LD C,E
+        RET
+ROTBITS:
+        LD A,C
+        OR A
+        JR NZ,SHIFTIN
+        LD A,(TEMP+3)
+        RRCA
+SHIFTIN:
+        LD HL,TEMP
+        REPT 3
+        RR (HL)
+        INC HL
+        ENDM
+        RR (HL)
+        DJNZ ROTBITS
+        RET
+INITIAL:
+        DB 06AH,009H,0E6H,067H,0BBH,067H,0AEH,085H
+        DB 03CH,06EH,0F3H,072H,0A5H,04FH,0F5H,03AH
+        DB 051H,00EH,052H,07FH,09BH,005H,068H,08CH
+        DB 01FH,083H,0D9H,0ABH,05BH,0E0H,0CDH,019H
+CONSTANTS:
+        DB 042H,08AH,02FH,098H,071H,037H,044H,091H
+        DB 0B5H,0C0H,0FBH,0CFH,0E9H,0B5H,0DBH,0A5H
+        DB 039H,056H,0C2H,05BH,059H,0F1H,011H,0F1H
+        DB 092H,03FH,082H,0A4H,0ABH,01CH,05EH,0D5H
+        DB 0D8H,007H,0AAH,098H,012H,083H,05BH,001H
+        DB 024H,031H,085H,0BEH,055H,00CH,07DH,0C3H
+        DB 072H,0BEH,05DH,074H,080H,0DEH,0B1H,0FEH
+        DB 09BH,0DCH,006H,0A7H,0C1H,09BH,0F1H,074H
+        DB 0E4H,09BH,069H,0C1H,0EFH,0BEH,047H,086H
+        DB 00FH,0C1H,09DH,0C6H,024H,00CH,0A1H,0CCH
+        DB 02DH,0E9H,02CH,06FH,04AH,074H,084H,0AAH
+        DB 05CH,0B0H,0A9H,0DCH,076H,0F9H,088H,0DAH
+        DB 098H,03EH,051H,052H,0A8H,031H,0C6H,06DH
+        DB 0B0H,003H,027H,0C8H,0BFH,059H,07FH,0C7H
+        DB 0C6H,0E0H,00BH,0F3H,0D5H,0A7H,091H,047H
+        DB 006H,0CAH,063H,051H,014H,029H,029H,067H
+        DB 027H,0B7H,00AH,085H,02EH,01BH,021H,038H
+        DB 04DH,02CH,06DH,0FCH,053H,038H,00DH,013H
+        DB 065H,00AH,073H,054H,076H,06AH,00AH,0BBH
+        DB 081H,0C2H,0C9H,02EH,092H,072H,02CH,085H
+        DB 0A2H,0BFH,0E8H,0A1H,0A8H,01AH,066H,04BH
+        DB 0C2H,04BH,08BH,070H,0C7H,06CH,051H,0A3H
+        DB 0D1H,092H,0E8H,019H,0D6H,099H,006H,024H
+        DB 0F4H,00EH,035H,085H,010H,06AH,0A0H,070H
+        DB 019H,0A4H,0C1H,016H,01EH,037H,06CH,008H
+        DB 027H,048H,077H,04CH,034H,0B0H,0BCH,0B5H
+        DB 039H,01CH,00CH,0B3H,04EH,0D8H,0AAH,04AH
+        DB 05BH,09CH,0CAH,04FH,068H,02EH,06FH,0F3H
+        DB 074H,08FH,082H,0EEH,078H,0A5H,063H,06FH
+        DB 084H,0C8H,078H,014H,08CH,0C7H,002H,008H
+        DB 090H,0BEH,0FFH,0FAH,0A4H,050H,06CH,0EBH
+        DB 0BEH,0F9H,0A3H,0F7H,0C6H,071H,078H,0F2H
+HASH:   DS 32
+VA:     DS 4
+VB:     DS 4
+VC:     DS 4
+VD:     DS 4
+VE:     DS 4
+VF:     DS 4
+VG:     DS 4
+VH:     DS 4
+TEMP:   DS 4
+OUTPUT: DS 4
+SCHEDULE: DS 256
+        END

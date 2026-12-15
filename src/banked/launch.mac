@@ -1,0 +1,222 @@
+; Bank 0 only. Entry points shared with the cold kernel and the CCP.
+        ASEG
+        ORG 01900H
+        JP INSTALL
+        JP RESUME
+        JP COMTRANSFER
+        JP LOAD
+        JP REJECTEDCOM
+INSTALL:
+        ; The live reader now has a separate copy below DOCOLD. Retire
+        ; the original boot sector before the CCP uses private page zero.
+        XOR A
+        OUT (10),A
+        LD HL,CCP_ENTRY
+        LD DE,CCPDISK
+        LD B,CCPRECS
+        CALL READ
+        JP NZ,FAIL
+        LD HL,0FFFFH
+        LD DE,CCP_ENTRY
+        LD BC,CCPRECS*128
+        CALL CRC16
+        LD DE,CCPCRC
+        OR A
+        SBC HL,DE
+        JR Z,COMMANDOK
+        LD A,'Q'
+        JP FINISH
+COMMANDOK:
+        LD HL,0
+        LD (HL),L
+        LD DE,1
+        LD BC,255
+        LDIR
+        LD A,0C3H
+        LD (0),A
+        LD (5),A
+        LD HL,IOABORT
+        LD (1),HL
+        LD HL,UB_ENTRY
+        LD (6),HL
+        LD HL,GATE
+        LD (SYS+090H),HL
+        XOR A
+        LD (SYS+095H),A
+        LD E,1
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD E,31
+        LD C,32
+        CALL 5
+        LD A,05AH
+        LD (ENTRYGUARD),A
+        JP 04C00H
+RESUME: JP 04C03H
+; CL_NEXT owns the open FCB copied by CCP_LEOF. Size writes only the
+; three random-record bytes. Keep both the preflight and per-copy checks.
+LOAD:   LD SP,07400H
+        LD HL,0FFFFH
+        LD (COMCRC),HL
+        LD DE,LY_FCB
+        LD C,35
+        CALL 5
+        OR A
+        JP NZ,BADFILE
+        LD A,(LY_FCB+35)
+        OR A
+        JR NZ,BIG
+        LD HL,(LY_FCB+33)
+        LD (RECORDS),HL
+        LD A,H
+        OR L
+        JP Z,BADFILE
+        LD DE,MAXREC
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        JR C,BIG
+        LD HL,0100H
+        JP CL_NEXT
+BIG:    JP OVERSIZE
+CL_NEXT:                                ; read next command-module record
+        PUSH HL
+        LD DE,LY_FCB
+        LD C,20
+        CALL COREBDOS
+        OR A
+        JR NZ,CL_END
+        POP HL
+        PUSH HL
+        LD DE,127
+        ADD HL,DE
+        LD DE,(LY_SYS+090H)
+        OR A
+        SBC HL,DE
+        JR NC,CL_BIG
+        POP DE
+        LD HL,LY_BUF
+        LD BC,128
+        JP COPYREC
+
+CL_END:                                 ; finish module read
+        POP HL
+        DEC A                           ; EOF=1 is success; other errors stay nonzero
+        LD (LY_LERR),A                  ; consumed by the rebuilt CCP
+        JP LOADED
+
+CL_BIG:                                 ; reject oversized module through common finish
+        XOR A                          ; DEC in CL_END gives unique size error FFh
+        JR CL_END
+
+
+COPYREC:
+        CALL 04C12H
+        PUSH DE
+        LD DE,WINDOW
+        LDIR
+        POP HL
+        PUSH HL
+        LD C,128
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        POP HL
+        LD DE,128
+        ADD HL,DE
+        JP NEXTREC
+
+LOADED: LD A,(LY_LERR)
+        OR A
+        JP NZ,BADFILE
+        LD DE,(RECORDS)
+        ; Compare the first free byte against 0100h + records * 128.
+        EX DE,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        INC H
+        OR A
+        SBC HL,DE
+        JP NZ,BADFILE
+        LD DE,LY_FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,BADFILE
+        CALL RESTUSER
+        CALL RESETDMA
+        LD HL,0FFFFH
+        LD (RUNCRC),HL
+        JP SWEEPCOM
+NEXTREC: JP CL_NEXT
+IOABORT: JP 04C0FH
+BADFILE:
+        LD A,'F'
+REJECTEDCOM: JP 04C15H
+RESTUSER:
+        LD A,(0046H)
+        LD E,A
+        LD C,32
+        CALL 5
+        XOR A
+        LD (0048H),A
+        RET
+
+COMTRANSFER:
+        LD HL,WARM
+        LD (1),HL
+        CALL CHECKVIEW
+        JP NZ,FAIL
+        LD A,(ENTRYGUARD)
+        CP 05AH
+        JP NZ,FAIL
+        LD A,(4)
+        LD (VECTORS+4),A
+        LD HL,VECTORS
+        LD DE,0
+        LD BC,8
+        CALL SEND
+        LD HL,005CH
+        LD DE,005CH
+        LD BC,36
+        CALL SEND
+        LD HL,0080H
+        LD DE,0080H
+        LD BC,128
+        CALL SEND
+        ; Two words outside page zero. TOUSER consumes the first.
+        LD HL,0100H
+        LD (INITSP-4),HL
+        LD HL,(VECTORS+1)
+        LD (INITSP-2),HL
+        LD HL,INITSP-4
+        LD (USERSP),HL
+        LD SP,XTOP
+        XOR A
+        LD (STATE),A
+        PUSH AF
+        INC A
+        JP TOUSER
+SEND:   PUSH DE
+        PUSH BC
+        LD DE,WINDOW
+        LDIR
+        POP BC
+        POP HL
+        CALL PUT
+        OR A
+        JP NZ,FAIL
+        RET
+VECTORS: JP BIOS+3
+        DB 0,0
+        JP GATE
+
+
+        END

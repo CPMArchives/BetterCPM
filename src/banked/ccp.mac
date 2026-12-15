@@ -1,0 +1,112 @@
+; Resident CCP on raw A. The configured data and submission drive is B.
+        INCLUDE layout.inc
+        INCLUDE editor-layout.inc
+STARTBUF EQU 01C00H
+STARTFLAG EQU LY_SYS+095H
+        ASEG
+        ORG CCPBASE
+        INCLUDE entry.inc
+CCP_STARTUP:
+        LD      A,(STARTFLAG)
+        BIT     0,A
+        RET     NZ
+        ; Keep the console's B0 fallback. Discard any leftover test queue
+        ; before checking Ctrl-C or starting a fresh SUBMIT.
+        LD      A,1
+        LD      (CCP_SUBACTIVE),A
+        CALL    CS_CANCEL
+        LD      HL,STARTFLAG
+        SET     0,(HL)
+        CALL    CCP_SUPPR
+        JR      NC,CCP_STGO
+        OR      A                       ; suppression returns without dispatch
+        RET
+        INCLUDE cold-dispatch.inc
+CCP_STLOAD:
+        ; Raw A has no filesystem BIOS. Borrow the retired provider
+        ; staging area and read two sectors through the boot reader.
+        XOR     A
+        OUT     (10),A
+        LD      HL,STARTBUF
+        LD      DE,BCSTDISK
+        LD      B,2
+        JP      RAWREAD
+        INCLUDE commands.inc
+CS_DATA:                                ; accept SUBMIT record data
+        LD      A,(0080H)
+        OR      A
+        JR      Z,CS_ERROR
+        CP      126                     ; stock SUBMIT never emits more than 125 bytes
+        JR      NC,CS_ERROR
+        LD      C,A
+        LD      B,0
+        LD      HL,0081H
+        LD      DE,CCP_DATA
+        LDIR
+        XOR     A
+        LD      (LY_FCB+14),A           ; mark RC/S2 state dirty for BetterCP/M Close
+        LD      A,(LY_FCB+15)
+        DEC     A
+        LD      (LY_FCB+15),A
+        LD      C,16
+        OR      A
+        JR      NZ,CS_FILE
+        LD      C,19
+        INCLUDE submit.inc
+CS_ZERO:                                ; clear SUBMIT FCB
+        LD      (HL),A
+        INC     HL
+        DJNZ    CS_ZERO
+        LD      A,2                     ; B0 queue on raw A
+        LD      (LY_FCB),A
+        LD      HL,02424H               ; '$$'
+        LD      (LY_FCB+1),HL
+        LD      HL,02024H               ; '$ '
+        LD      (LY_FCB+3),HL
+        LD      HL,02020H
+        LD      (LY_FCB+5),HL
+        LD      (LY_FCB+7),HL
+        LD      HL,05553H               ; 'SU'
+        LD      (LY_FCB+9),HL
+        LD      A,'B'
+        LD      (LY_FCB+11),A
+        RET
+
+  ; Only the queue uses user zero. Restore context and BDOS results on every
+  ; success/failure path; source lookup and submitted commands keep their user.
+        INCLUDE shell.inc
+        INCLUDE ndr-client.inc
+        INCLUDE names.inc
+CN_PROMPT:
+        CALL CN_LOOK
+        RET NZ
+        LD C,25
+        CALL BDOS
+        INC A
+        PUSH AF
+        LD E,255
+        LD C,32
+        CALL BDOS
+        LD E,A
+        POP AF
+        LD D,A
+        LD HL,CN_REQUEST+12
+        LD A,1
+        CALL CN_CALL
+        OR A
+        RET NZ
+        LD A,' '
+        CALL CN_CHAR
+        LD A,'['
+        CALL CN_CHAR
+        LD B,8
+CN_PNAME:
+        LD A,(HL)
+        CP ' '
+        JR Z,CN_PCLOSE
+        CALL CN_CHAR
+        INC HL
+        DJNZ CN_PNAME
+        INCLUDE prompt-end.inc
+        INCLUDE workspace.inc
+        END

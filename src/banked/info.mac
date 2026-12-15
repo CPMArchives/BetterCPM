@@ -1,0 +1,10 @@
+; The recovery image retains its original banner for comparison.
+        ASEG
+        ORG 0100H
+        LD DE,HELP
+        LD C,9
+        CALL 5
+        JP 0
+HELP:   DB 'Minimal B disk. Use EXIT to halt cpmsim.',13,10
+        DB 'RANDOM, BIG and STAT MEM require the demo B disk.',13,10,'$'
+        END
