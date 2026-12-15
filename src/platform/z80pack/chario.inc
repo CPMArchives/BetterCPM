@@ -32,12 +32,8 @@ BIOPUNCH:
 
 BIOLIST:
         LD A,(0003H)
-        RRCA
-        RRCA
-        RRCA
-        RRCA
-        RRCA
-        RRCA
+        RLCA                            ; bits 7:6 to 1:0, masked by IO_JUMP
+        RLCA
         LD HL,IO_LO
         JP IO_JUMP
 
@@ -89,7 +85,9 @@ IO_LS: DW IO_READY,IO_READY,IO_LSTAT,IO_NONE
 
 IO_AUXIN:
         IN A,(5)
+        AND 07FH                        ; READER returns zero-parity ASCII
         RET
+        DB 0,0                          ; keep IO_AUXOT and later BIOS offsets fixed
 IO_AUXOT:
         LD A,C
         OUT (5),A
