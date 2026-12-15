@@ -15,6 +15,15 @@ static void observe_lookup(void)
     static enum { WAIT_LINE, DISPATCHING, READING, FINISHED, RESTART } state;
     if (state == READING && PC == COMDONE) {
         fprintf(log, "result %02X\n", (unsigned)A);
+#ifdef REJECTION_LIMIT
+        /* The command processor may already be overwritten. Sample the
+         * loaded prefix before WBOOT reuses 0100h for the reloader. */
+        if (A == 0xfe || A == 0xff) {
+            fputs("partial ", log);
+            lookup_bytes(log, 0x100, A == 0xfe ? BLOCK_BYTES : REJECTION_LIMIT);
+            fputc('\n', log);
+        }
+#endif
         state = FINISHED;
         return;
     }
