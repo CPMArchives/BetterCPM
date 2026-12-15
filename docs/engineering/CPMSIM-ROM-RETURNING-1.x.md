@@ -29,8 +29,10 @@ brought those totals to 330 and 332. The
 [load rejection and recovery checks](#load-rejection-and-the-next-command)
 brought those totals to 335 and 337. The
 [resident command checks](#resident-commands-and-dir-visibility)
-brought cumulative coverage per disk set to **340 of 430** with the
-default A0 fallback and **342 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 340 and 342. The
+[ERA, TYPE and recovery checks](#era-type-and-resident-error-recovery)
+brought cumulative coverage per disk set to **343 of 430** with the
+default A0 fallback and **345 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1329,9 +1331,85 @@ python3 -B tools/run_validation_rom_resident.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## ERA, TYPE and resident error recovery
+
+The [recovery runner](../../tools/run_validation_rom_recovery.py) at
+`e88199f6` reproduced both prior ledger hashes and added three controlled
+passes per disk set. The [record](evidence/2026-12-15-cpmsim-rom/rom-recovery.json)
+leaves 87 required cases open by default and 85 in the combined ledger.
+Earlier passes retain their original build identities.
+
+Each of the three disk sets ran 30 commands on stock protected,
+observed protected and conventional RAM boots under each PATH setting.
+The 18 sessions used fresh private disks. The [observer](../../tools/cpmsim_lookup_trace.h)
+paired each selected call at 0005h with its return address and stack
+pointer. It recorded 195 events per default run and 193 with `PATH $$`.
+The two additional events cover the A0 search for NOEXIST.COM.
+The separate load rejection regression reproduced the previous
+252-event traces on all three sets.
+
+### ERA confirmation (0572)
+
+From B0 the runner erased an exact name and then two partial-wildcard
+matches on D0. Neither requested confirmation. Each complete wildcard
+requested one BDOS Function 10 reply. The runner compared the full D
+image after the first two commands and immediately before and after
+each reply, giving eight snapshots per session.
+
+| Selection | Reply | Result |
+| --- | --- | --- |
+| `D:*.*` | `N` | Unchanged |
+| `D:????????.???` | `YY` | Unchanged |
+| `D:*.*` with default PATH or `D:????????.???` with current-only lookup | `Y` | KEEP.TXT and LAST.BIN deleted |
+
+The [resident ERA handler](../../src/cpx/era-resident.inc) accepts one Y.
+The two-byte reply fills its input buffer, so the runner sends YY without
+an additional carriage return. All 144 snapshots matched the expected
+bytes. The D0 read-only and system files, five matching D7 names and
+all data blocks remained intact. A, B and C retained their initial hashes.
+
+### TYPE output (0577)
+
+The runner compared the console bytes and the observed sequential
+read results. ONE.TXT printed two lines. An empty file returned EOF
+on its first read. A file starting with 1Ah produced no text after a
+successful read. A three-record file stopped at 1Ah in the third record
+after 263 bytes. A 256-byte file without 1Ah emitted every byte,
+including a literal dollar sign, bell and backspace. Its third read
+returned EOF. A missing file produced `NO FILE` without a record read.
+
+### Command recovery (0579)
+
+The runner issued `TYPE ONE.TXT` immediately after each of seven errors.
+Every invocation printed the expected bytes from B0. The protected trace
+showed no transient entry for any failed command.
+
+- NOEXIST exhausted the selected lookup path. NAME.TXT was rejected
+  even though NAME.COM was present.
+- TYPE and ERA reported missing files. REN encountered an existing
+  destination.
+- SAVE rejected a count of 256. A valid one-page SAVE on C reached
+  BDOS Make, which returned FFh with every directory slot occupied.
+  The CCP reported `NO SPACE` and the entire C image remained unchanged.
+
+### Repeat the recovery checks
+
+Use the [resident check inputs](#repeat-the-resident-checks), the same
+pinned simulator sources and a new output directory. All ERA and SAVE
+targets are disposable media created by the runner.
+
+```sh
+python3 -B tools/run_validation_rom_recovery.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-Use disposable disks to check ERA confirmation for complete wildcard
-deletion (0572), TYPE at embedded 1Ah and physical EOF (0577), and
-recovery from resident-command errors including no space (0579).
-Keep the entry RET requirements (0027, 0503 and 0509) separate.
+For 0590, adopt a private stack, overwrite controlled CCP bytes and
+verify recovery by programmed warm restart. For 0593, exercise cold
+BOOT from deliberately varied public state and check both page-zero
+gateways, IOBYTE, drive A and the working command environment. Keep
+the entry RET cases (0027, 0503 and 0509) separate.
