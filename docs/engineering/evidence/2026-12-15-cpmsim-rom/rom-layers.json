@@ -1,0 +1,387 @@
+{
+  "scope": "Protected READER and direct BIOS character call layering",
+  "baseline_sha256": "9f351d3c8cd4644157037686b64bcd718acfc3f06765c711c858dd0bd2ef40ba",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "boot_replay_sha256": "ddbdc2dfbd967f7be3614573756f2cc5538a1beab6cbcef8346718ae75c4a6b9",
+  "console_replay_sha256": "0c4a892e24dd93bcbe0f240a3cfd10207a4198e8d2867fb0d691df953c3c7981",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "5965ed0d17560d29636faaa4dc8aa4160a1d59d2cba81938d2c7f4f95756c3e7",
+  "observer_cpu_sha256": "8147d5616fadf8456faa8c80093a8c8c454aae3682263647ab6f55239faabc5c",
+  "private_fifo_io_sha256": "9d055cbbd90174da0e7626057dcc77db74812bcd880813c335d2b8c3733785ca",
+  "observer_header_sha256": "efd0ce4ec8c6bf63e24d61a26227b1642a048369d876a540ad74b2c78b7ce56f",
+  "runner_sha256": "8c82249179ed6f9b3d320a5673475d801cdc6185f96a2d66a7d63a3c4ed84bd9",
+  "probe_sha256": "aa5b2ca5578db3e620b2b518a2633b1290971b3e6fadd6dded0d33e14b6df5b7",
+  "cards_sha256": "dcc4843acd86c18d4c11ff20c8fa0d7d87fecc3373bc7091478e6ab8144bbb21",
+  "layout": {
+    "BIOS_ENTRY": 61865,
+    "DMA_ADDR": 54990,
+    "COLUMN_ADDR": 55047,
+    "PENDING_ADDR": 55049,
+    "PENDCH_ADDR": 55050
+  },
+  "required": {
+    "P": 273,
+    "-": 73,
+    "NOT_CAPTURED": 62,
+    "PASS_CONTROLLED": 22
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output",
+    "0471": "reader",
+    "0473": "layers"
+  },
+  "runs": {
+    "332-focused": {
+      "command": "D:LAYERS",
+      "exit_status": 0,
+      "format": "California Computer Systems (40T, DS, DD, 332K)",
+      "program_sha256": "b91b338c03e72a5aa5663eeed66384e8c1adacb0ef800ce61f9e19227aac556f",
+      "transcript_sha256": "b712894a5ce7235dbea2ac2224f088da410eed5956b85e0d731dafdc74e916fe",
+      "initial": {
+        "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "e31963a5ecc37af4c9e41ac0dba77463b770f34639c085870b3e922c8ae87f84"
+      },
+      "final": {
+        "drivea.dsk": "5702f19991fbd50b98bc08bcf315f28277c38c31f74c0ce5e08daa85cb330a71",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "e31963a5ecc37af4c9e41ac0dba77463b770f34639c085870b3e922c8ae87f84"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "9b3407bb0f08577eddc71894a5f6e1a8186431bc46a79cf0f6c77ed90e9b2c07",
+      "reader": {
+        "ptr_bytes": 256,
+        "ptr_eof": 26,
+        "tty": [
+          [
+            82,
+            82
+          ],
+          [
+            210,
+            82
+          ]
+        ],
+        "unassigned_eof": {
+          "99": 26,
+          "9D": 26
+        }
+      },
+      "layers": {
+        "tab_and_column": [
+          [
+            13,
+            0
+          ],
+          [
+            65,
+            0
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            32,
+            1
+          ],
+          [
+            32,
+            2
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            32,
+            5
+          ],
+          [
+            32,
+            6
+          ],
+          [
+            32,
+            7
+          ]
+        ],
+        "pending": [
+          [
+            12,
+            33,
+            81
+          ],
+          [
+            6,
+            0,
+            81
+          ],
+          [
+            9,
+            16,
+            81
+          ]
+        ],
+        "dma": "4000",
+        "sentinel_bytes_per_buffer": 128
+      },
+      "list_cases": 512,
+      "observed_command": "D:LAYERS PTR",
+      "observed_transcript_sha256": "6cc7cce1c4efabcc869b792135b7adb186aa82a65d62d796b21470e694820a85",
+      "image_sha256": "7e9eb6640133bbae685905b2145f32a14d1aa4dc6710954b1bcd5607d572415f",
+      "hex_sha256": "86e49779cb4cb023f77d896fbafdd8bd06daf9c193278eb19d5d8742956c1d23"
+    },
+    "692-focused": {
+      "command": "D:LAYERS",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "b91b338c03e72a5aa5663eeed66384e8c1adacb0ef800ce61f9e19227aac556f",
+      "transcript_sha256": "f350b63091f1b19193b31fcdab35ff109aa29808d7ecb635616ea2a333e32c7d",
+      "initial": {
+        "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "29278c0ca8445a2e4c2d0b9f9364630b61fae34224d5b92be83ce9a53c329e60"
+      },
+      "final": {
+        "drivea.dsk": "91b3960ebe6bacc08026a91f85d864687cb6f7c5e7c8311845e7614b1453e347",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "29278c0ca8445a2e4c2d0b9f9364630b61fae34224d5b92be83ce9a53c329e60"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "d6b24f9a85efbffececede4c514f9ca5042d4bdf686e6c530c908e2c9d0103c1",
+      "reader": {
+        "ptr_bytes": 256,
+        "ptr_eof": 26,
+        "tty": [
+          [
+            82,
+            82
+          ],
+          [
+            210,
+            82
+          ]
+        ],
+        "unassigned_eof": {
+          "99": 26,
+          "9D": 26
+        }
+      },
+      "layers": {
+        "tab_and_column": [
+          [
+            13,
+            0
+          ],
+          [
+            65,
+            0
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            32,
+            1
+          ],
+          [
+            32,
+            2
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            32,
+            5
+          ],
+          [
+            32,
+            6
+          ],
+          [
+            32,
+            7
+          ]
+        ],
+        "pending": [
+          [
+            12,
+            33,
+            81
+          ],
+          [
+            6,
+            0,
+            81
+          ],
+          [
+            9,
+            16,
+            81
+          ]
+        ],
+        "dma": "4000",
+        "sentinel_bytes_per_buffer": 128
+      },
+      "list_cases": 512,
+      "observed_command": "D:LAYERS PTR",
+      "observed_transcript_sha256": "a60056aac71f1c3b2f5d15957d8fcc0772b2e3ccd9e3480c8eae0adf19cdc4de",
+      "image_sha256": "54c80d4a4d4e232d5e95dd663581fa5d12ab1209b0173dfd86dbb8e5cf222753",
+      "hex_sha256": "566df2d57497858309d9ae21f3d2e23f88690f9cf553328f139104022261fc4b"
+    },
+    "692-development": {
+      "command": "D:LAYERS",
+      "exit_status": 0,
+      "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+      "program_sha256": "b91b338c03e72a5aa5663eeed66384e8c1adacb0ef800ce61f9e19227aac556f",
+      "transcript_sha256": "17b9c825980ca541b0d3037aa5f90419a92dd8f1f3e51f4dc28685ee11a679a4",
+      "initial": {
+        "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "29278c0ca8445a2e4c2d0b9f9364630b61fae34224d5b92be83ce9a53c329e60"
+      },
+      "final": {
+        "drivea.dsk": "b5f02c55b97f1860507316ad589d5f59f61501eb926ea056fa49145694e51565",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "29278c0ca8445a2e4c2d0b9f9364630b61fae34224d5b92be83ce9a53c329e60"
+      },
+      "stack_free": {
+        "loader": 44,
+        "system": 20,
+        "bdos": 12
+      },
+      "trace_sha256": "d6b24f9a85efbffececede4c514f9ca5042d4bdf686e6c530c908e2c9d0103c1",
+      "reader": {
+        "ptr_bytes": 256,
+        "ptr_eof": 26,
+        "tty": [
+          [
+            82,
+            82
+          ],
+          [
+            210,
+            82
+          ]
+        ],
+        "unassigned_eof": {
+          "99": 26,
+          "9D": 26
+        }
+      },
+      "layers": {
+        "tab_and_column": [
+          [
+            13,
+            0
+          ],
+          [
+            65,
+            0
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            32,
+            1
+          ],
+          [
+            32,
+            2
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            32,
+            5
+          ],
+          [
+            32,
+            6
+          ],
+          [
+            32,
+            7
+          ]
+        ],
+        "pending": [
+          [
+            12,
+            33,
+            81
+          ],
+          [
+            6,
+            0,
+            81
+          ],
+          [
+            9,
+            16,
+            81
+          ]
+        ],
+        "dma": "4000",
+        "sentinel_bytes_per_buffer": 128
+      },
+      "list_cases": 512,
+      "observed_command": "D:LAYERS PTR",
+      "observed_transcript_sha256": "37567c22ee063ed0534ca250f46de4e64153784b37e4c12f4a32ac0c3a1dff82",
+      "image_sha256": "54c80d4a4d4e232d5e95dd663581fa5d12ab1209b0173dfd86dbb8e5cf222753",
+      "hex_sha256": "566df2d57497858309d9ae21f3d2e23f88690f9cf553328f139104022261fc4b"
+    }
+  }
+}

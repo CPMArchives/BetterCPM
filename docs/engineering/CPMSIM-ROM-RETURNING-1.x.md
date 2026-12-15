@@ -11,7 +11,9 @@ repeated those checks and added two more. The [DMA and transfer checks](#dma-tra
 brought the total to 287. The [boot checks](#boot-wboot-and-gateway-reconstruction)
 reran the earlier groups and brought coverage to 290. The
 [BIOS console checks](#bios-console-status-input-and-output) added three
-more, bringing coverage to **293 of 430**. Release scope is unchanged.
+more. The [reader and layering checks](#reader-and-direct-bios-calls)
+repeated these cases after the PTR parity fix and brought coverage to
+**295 of 430**. Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -514,9 +516,88 @@ python3 -B tools/run_validation_rom_console.py \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" --output "$OUT"
 ```
 
+## READER and direct BIOS calls
+
+On 15 December 2026 the [LAYERS runner](../../tools/run_validation_rom_layers.py)
+at `b1f7f153` verified 0471 and 0473 on rebuilt 332 KiB focused, 692 KiB
+focused and 692 KiB development images. The [run record](evidence/2026-12-15-cpmsim-rom/rom-layers.json)
+identifies the corrected ROMs, boot and console replays, simulator builds,
+traces and private media. All 11 returning groups and 20 earlier controlled
+cases ran again on each set. Only 0471 and 0473 changed in the 627-entry
+ledger. The 273 returning and 22 controlled passes leave **135 required
+cases open**, comprising 73 skips and 62 cases without rows. The 28
+profile requirements remain unassessed, including BIOS-LIST case 0472.
+
+### Reader parity and EOF
+
+The previous cpmsim PTR input path returned port 5 unchanged. It passed
+the ordinary R check but returned D2h for a high-bit R. The
+[cpmsim BIOS change](../../src/platform/z80pack/chario.inc) at `308ee150`
+clears bit 7 after the read. Rotating the LIST selector left twice
+extracts the same two IOBYTE bits as rotating right six times. This
+recovered space for the mask and two padding bytes, preserving the
+offsets from IO_AUXOT onward. The ROM still has 448 spare bytes.
+The runner exercises the assembled LIST vector with L and form feed
+across all 256 IOBYTE values, checking each output port or silent route.
+Review the PTR mask when integrating ports that share this adapter with
+BetterCP/M Banked.
+
+The [guest probe](../../tests/fixtures/conformance/rom-layers.mac) used
+the real page-zero WBOOT operand to find the BIOS. Both the qualification
+simulator and the [observed build](../../tools/cpmsim_layers_trace.h)
+read 52h and D2h through RDR:TTY and returned 52h for each. With IOBYTE
+99h and 9Dh the two unassigned readers returned 1Ah without a data
+port read.
+
+The observed build also ran `D:LAYERS PTR`. The runner redirected the
+three references to the shared auxiliary input FIFO in a private copy of
+cpmsim to a per-session FIFO. The port handler and EOF logic stayed
+intact. The host queued 00h through FFh and closed the writer. The trace
+matched all 256 raw bytes to their seven-bit results in A. A further call
+returned 1Ah from the empty pipe. This extra test exposed the failure on
+the earlier protected image. The stock simulator never received test data
+through the shared pipe.
+
+### BIOS and BDOS comparison
+
+- **Tab handling.** After a carriage return and A, direct CONOUT emitted
+  one literal tab. BDOS Function 2 still saw column one and emitted seven
+  spaces to reach column eight.
+- **Pending input.** BDOS output lookahead buffered Q. Function 11
+  reported ready while BIOS CONST reported empty. Direct CONIN read
+  control-P without echo and left Q pending. Function 1 retrieved and
+  echoed Q.
+- **Cooked input.** Function 1 consumed two control-P toggles and echoed
+  only Z. Neither session wrote a printer file.
+- **DMA.** The probe checked all 128 bytes of both the default and alternate
+  buffers. The observer checked that BDOS DMA stayed at 4000h during the
+  BIOS calls and rejected any SETDMA call in the measured interval.
+
+All four private disks remained unchanged after probe installation. Both
+simulator builds retained loader, system and BDOS stack margins of 44, 20
+and 12 bytes respectively. The same guest probe also passed on each
+conventional RAM boot with the private reader. The coverage totals count
+each required case once.
+
+### Repeat the reader and layering checks
+
+Build all three sets at `b1f7f153` and follow the
+[boot procedure](#repeat-the-boot-checks) on those new images. Set
+`BOOT_RECORD` to the resulting rom-boot-contracts.json. Use a new output
+directory for the following command. It runs the previous console checks
+on the same inputs and verifies the combined ledger before adding the
+two new cases.
+
+```sh
+python3 -B tools/run_validation_rom_layers.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --boot-record "$BOOT_RECORD" --output "$OUT"
+```
+
 ## Next evidence
 
-Check READER input and absent-device EOF (0471) and compare direct BIOS
-calls with BDOS character handling (0473). Keep LISTST (0472) separate.
-The catalog assigns it to the BIOS-LIST profile and the exact status
-encoding remains a policy question.
+Check how the CCP identifies the current drive in the prompt (0475),
+accepts buffered command lines (0477), and handles empty and space-only
+commands (0479). Keep the DRI-CCP command capacity profile separate.
