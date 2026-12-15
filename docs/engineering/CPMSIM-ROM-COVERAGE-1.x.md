@@ -389,7 +389,10 @@ resolved both in the private export. All 32 installer decisions and
 raised successful XSUB installations from four to 16 of 32 with all
 64 COM limits preserved. A [failed first RSX load](CPMSIM-ROM-RETURNING-1.x.md#failed-first-load)
 temporarily exposed a higher BDOS address in the 12 moved settings.
-The D501h totals remain unchanged.
+The [return-path experiment](CPMSIM-ROM-RETURNING-1.x.md#returning-from-a-failed-first-load)
+preserved the operand and jump bytes after missing and rejected
+first loads across all 32 settings. The 16 settings that accept DRI
+XSUB also preserved the active hook. The D501h totals remain unchanged.
 
 ## Reproduction
 
