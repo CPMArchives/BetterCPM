@@ -3,7 +3,7 @@
   "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
   "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
   "sources": {
-    "tools/check_banked_files.py": "2e83857343f0cd6e57854a4e798a841cbc31e94eee0fe14fb35530cac8a8469f",
+    "tools/check_banked_files.py": "a9b22a33704208618c57a40de8c8f600bcce016cf1bd81db0b395baf5574db46",
     "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
     "tools/check_banked_common.py": "007fb3714c2616176235bad5587b0713e55d5449f5f8f63701e71e4394e0b01f",
     "tools/check_banked_rsx_integrity.py": "20cbe872bac827f53d8c4274071cb559ff11417f77bea7c3def8f24e1901fe99",

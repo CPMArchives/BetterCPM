@@ -1,0 +1,136 @@
+; Raw F4h test, deliberately bypassing PATH.COM's parser.
+        ASEG
+        ORG 0100H
+EDGE    EQU 0F8ECH
+        LD DE,SAVED
+        CALL ACCEPT
+        LD HL,SAVED+7
+        LD DE,EXPECT
+        LD B,7
+        CALL SAME
+; Reject bad pointers. Also check the private record after each refusal.
+        LD DE,00FFH
+        CALL REJECT
+        LD DE,0FFFFH
+        CALL REJECT
+; A well-formed write header with its final byte outside the TPA.
+        LD HL,REQUEST
+        LD DE,EDGE+1
+        LD BC,19
+        LDIR
+        LD DE,EDGE+1
+        CALL REJECT
+; Alter just one byte of a valid six-entry write per test.
+        LD HL,FAULTS
+MORE:   LD A,(HL)
+        CP 255
+        JR Z,VALID
+        LD DE,REQUEST
+        LD B,0
+        LD C,A
+        EX DE,HL
+        ADD HL,BC
+        EX DE,HL
+        INC HL
+        LD A,(DE)
+        PUSH AF
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        PUSH HL
+        PUSH DE
+        LD DE,REQUEST
+        CALL REJECT
+        POP DE
+        POP HL
+        POP AF
+        LD (DE),A
+        JR MORE
+
+; Split a request across each MMU boundary, then end exactly at F8FFh.
+VALID:  LD HL,07FF6H
+        CALL ROUNDTRIP
+        LD HL,0BFF6H
+        CALL ROUNDTRIP
+        LD HL,EDGE
+        CALL ROUNDTRIP
+        LD DE,OK
+        JP PRINT
+
+; Write six new pairs, read into a cleared result, compare all 13
+; bytes and restore the original path before the next test.
+ROUNDTRIP:
+        LD (BUFFER),HL
+        EX DE,HL
+        LD HL,REQUEST
+        LD BC,20
+        LDIR
+        LD DE,(BUFFER)
+        CALL ACCEPT
+        LD HL,(BUFFER)
+        LD DE,5
+        ADD HL,DE
+        XOR A
+        LD (HL),A
+        INC HL
+        INC HL
+        LD B,13
+CLEAR:  LD (HL),A
+        INC HL
+        DJNZ CLEAR
+        LD DE,(BUFFER)
+        CALL ACCEPT
+        LD HL,(BUFFER)
+        LD DE,7
+        ADD HL,DE
+        LD DE,REQUEST+7
+        LD B,13
+        CALL SAME
+        LD A,1
+        LD (SAVED+5),A
+        LD DE,SAVED
+        CALL ACCEPT
+        JR VERIFY
+REJECT: LD C,0F4H
+        CALL 5
+        CP 255
+        JR NZ,FAIL
+        LD DE,255
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+VERIFY: LD DE,RESULT
+        CALL ACCEPT
+        LD HL,RESULT+7
+        LD DE,SAVED+7
+        LD B,13
+SAME:   LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ SAME
+        RET
+ACCEPT: LD C,0F4H
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD DE,05042H
+        SBC HL,DE
+        RET Z
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'PATH bridge OK',13,10,'$'
+BAD:    DB 'PATH bridge failed',13,10,'$'
+BUFFER: DW 0
+SAVED:  DB 'BPTH',1,0,13
+        DS 13
+RESULT: DB 'BPTH',1,0,13
+        DS 13
+EXPECT: DB 3,2,1,2,2,2,0
+REQUEST:DB 'BPTH',1,1,13,6,0,255,0,0,2,255,2,0,2,31,16,31
+FAULTS: DB 0,0,4,2,5,2,6,12,6,14,7,7,7,255
+        DB 18,17,19,32,19,254,18,2,255
+        END

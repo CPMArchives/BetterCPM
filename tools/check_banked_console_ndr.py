@@ -210,11 +210,12 @@ class Session:
         exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
 
 
-def qualify(work, args, observer, abi, manager, legacy):
+def qualify(work, args, observer, abi, manager, legacy=None, *,
+            profile_type=Named, session_type=Session, cases=None):
     work.mkdir()
     layout, item, linked = setup(work, args)
     console.apps.standard(work, args)
-    profile = Named(work, args, layout, abi)
+    profile = profile_type(work, args, layout, abi)
     boots = {split: console.build(work, args, layout, item, linked, split, profile=profile)
              for split in console.mem.SPLITS}
     sizes = boots[0x8000][1]
@@ -225,15 +226,17 @@ def qualify(work, args, observer, abi, manager, legacy):
     budget['packed_names'] = budget.pop('ndr_guard')
     check(limits['entry'].low == profile.floor and budget['unassigned'] == (48 if abi == 1 else 304),
           'wrong NDR budget')
-    cases = ['named', 'map', 'live', 'legacy', 'entry']
-    if abi == 1:
-        cases.append('view')
+    if cases is None:
+        cases = ['named', 'map', 'live', 'legacy', 'entry']
+        if abi == 1:
+            cases.append('view')
     results, peaks = {}, {}
     traced = argparse.Namespace(**vars(args))
     traced.simulator = observer
     for split, (disk, _, _) in boots.items():
         for case in cases:
-            session = Session(work, args, profile, layout, legacy if case == 'legacy' else manager, case, split)
+            session = session_type(work, args, profile, layout,
+                                   legacy if case == 'legacy' else manager, case, split)
             result = console.trial(work, args, disk, split, case, scenario=session)
             check(result['changed_bytes'] == 0, 'unexpected write')
             watched = console.trial(work, traced, disk, split, case, scenario=session)
@@ -265,8 +268,8 @@ def qualify(work, args, observer, abi, manager, legacy):
                 ccp_sha256=digest(linked[1]), provider_sha256=digest(item.raw))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('workspace', type=Path)
     parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
     parser.add_argument('--simulator', required=True, type=Path)
@@ -281,6 +284,11 @@ def main():
     args.fmt = fs.fdf_format.select_fdf(fs.CATALOG, fs.boot.CCS)
     if args.export:
         args.export.mkdir(parents=True)
+    return args
+
+
+def main():
+    args = arguments(__doc__)
     proofs = [d/'results.json' for d in (console.DATA, clients.DATA, ndr.DATA, fs.integrity.DATA)]
     base, client, _, _ = [json.loads(p.read_text()) for p in proofs]
     for name, expected in base['sources'].items():
