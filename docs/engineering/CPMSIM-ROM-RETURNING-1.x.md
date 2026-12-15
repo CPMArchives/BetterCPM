@@ -1751,11 +1751,123 @@ python3 -B tools/prototype_cpmsim_xsub.py \
   --output "$OUT"
 ```
 
+## XSUB across all 32 PDS configurations
+
+The [matrix runner](../../tests/fixtures/conformance/rom-xsub/matrix.py)
+used the isolated D506h prototype and private copies of the focused
+332 KiB protected disk. It tested all 32 combinations from the
+[PDS layout](../../tools/pds_layout.py) twice. The
+[measurements](evidence/2026-12-15-cpmsim-rom/rom-xsub-matrix.json)
+include the second run. Capacity, gateway bytes, stack margins and DRI
+decision traces agreed across runs. Card 0621 remains open on D501h.
+
+For each setting the runner checked the full STAT MEM map and actually
+loaded a COM through the last complete record. The next record was
+rejected. Snapshots of the boundary agreed before and after both loads.
+All 64 checks per run passed, half with TEST loaded. TEST moves the
+gateway down 1,536 bytes, preserving its low byte. Its service returned
+5253h after the oversized load. The separate original XSUB checks
+started with no RSX loaded.
+
+### Address and capacity tradeoff
+
+Subtract the three owner lengths from D5C6h to obtain the prototype's
+bare gateway. The corresponding maintained gateway is five bytes lower.
+That five-byte shift preserves the number of complete COM records in
+all 32 layouts. Original XSUB still requires the low byte 06h.
+
+| Low byte | Configurations | Original XSUB | Bytes to move down to xx06h | COM records lost |
+| --- | ---: | --- | ---: | ---: |
+| 06h | 4 | Installed and released | 0 | 0 |
+| 46h | 12 | Rejected | 64 | 0 |
+| 86h | 4 | Rejected | 128 | 1 |
+| C6h | 12 | Rejected | 192 | 1 |
+
+The last two columns model a possible alignment rule. Only the unpadded
+prototype was run. A COM starts at 0100h and loads in 128-byte records.
+For example, D546h and D506h both admit 54,272 bytes. Moving D5C6h down
+to D506h reduces 54,400 bytes to 54,272. Aligning every configuration
+this way costs a record in **16 of 32** settings. No alignment policy
+has been adopted.
+
+| HISTORY | MCL | VAR | Successful gateway | Maximum COM before XSUB |
+| ---: | ---: | ---: | --- | ---: |
+| 192 | 0 | 0 | D506h | 54,272 |
+| 192 | 0 | 256 | D406h | 54,016 |
+| 192 | 0 | 512 | D306h | 53,760 |
+| 192 | 128 | 128 | D406h | 54,016 |
+
+Each success delivered BATCH42, ran FINAL, accepted MANUAL on a later
+console read and restored the original public vectors and private
+ceiling. The other 28 entered 0179h before installation. The observer
+samples CB2Bh and CB2Dh at fixed addresses. Only the default installation
+uses those locations for its saved vectors. The matrix compares the
+worker fields and live vectors independently of those samples.
+
+## XSUB and warm reconstruction
+
+The [ownership checks](../../tests/fixtures/conformance/rom-xsub/ownership.py)
+compare the protected monitor with the traced build on the same focused
+disk. Both reproduced the following [outcomes](evidence/2026-12-15-cpmsim-rom/rom-xsub-ownership.json)
+with default PDS choices. The checks deliberately require the known
+failures for this pinned prototype.
+
+**TEST loaded before XSUB.** TEST moved the gateway to CF06h. XSUB
+installed C52Fh and C506h with a C500h ceiling. TEST returned 5253h
+before, during and after XSUB. BATCH42 and FINAL completed. While both
+were active, STAT MEM reported that it could not identify the BIOS.
+The prototype checks the saved gateway against PDS low minus three,
+which assumes an empty native RSX chain. After MANUAL the map showed
+52,736 bytes and TEST alone. Unloading TEST restored 54,272 bytes.
+
+**Stale page-zero state.** A disposable COM set the saved WBOOT word
+at 0052h to zero and the saved ceiling at 0056h to D486h, then jumped
+to warm boot. No RSX or XSUB was installed. With 0054h clear, two
+successive STAT MEM calls showed D506h and 54,272 bytes. Changing only
+0054h to one made the worker restore D486h. Both calls then reported
+a fictitious 128-byte RSX and 54,144 bytes. The capture path trusts
+the saved ceiling when the current WBOOT differs from the saved one.
+
+**RSX LIST after the stale flag.** In a [separate diagnostic](evidence/2026-12-15-cpmsim-rom/rom-xsub-list.json),
+none of six private replays produced a normal listing. Two returned
+without a listing, two halted early, one lost the prompt and one
+triggered the ROM write guard. The four disk images were unchanged.
+The exact symptom varied. The cause of the differing outcomes is
+unresolved. Keep this experiment isolated from maintained builds.
+
+### Repeat the matrix and ownership checks
+
+Use the output of [the prototype build](#repeat-the-prototype) and two
+fresh output directories. Load the tools from the shifted export so the
+addresses and simulator watches match.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/matrix.py" \
+  --prototype "$OUT" --output "$MATRIX"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/ownership.py" \
+  --prototype "$OUT" --output "$OWNERSHIP"
+```
+
+For the separate RSX LIST diagnostic, use a fresh private copy of
+`$OWNERSHIP/stale/protected` per trial. Insert `line {RSX LIST} A`
+immediately after `line {B:STALE} A` in that copy's `test.exp`. From the
+copy, with absolute paths, run the following once per binary. Set CPU
+to either `$OUT/monitor/cpmsim/cpmsim` or `$OUT/observer/cpmsim/cpmsim`.
+A zero process exit still requires checking the actual listing.
+
+```sh
+CPMSIM_ROM_START=DF00 PATH="$(dirname "$CPU")/srctools:$PATH" \
+  expect test.exp "$CPU" STALE
+```
+
 ## Next evidence
 
-Enumerate the gateway low byte and COM record cost for every supported
-HISTORY, MCL and VAR combination before choosing an alignment policy.
-Test foreign hook capture with a native RSX already loaded and check
-recovery from stale page-zero state before considering integration.
-Keep 0027, 0503 and 0509 separate. Any Banked adaptation would need an
-independent review of gateway ownership and warm reconstruction.
+First verify the native gateway against the live RSX lower bound
+published by the [worker](../../src/system/pds-worker.mac) and
+[RSX commit path](../../src/system/r3final.mac). In a private build,
+test whether reconstructing from that bound prevents a stale 0056h
+from changing the ceiling. Require a normal RSX LIST, consistent maps
+and intact TEST service across XSUB release. Keep alignment decisions
+separate until recovery is reliable. Keep 0027, 0503 and 0509 separate.
+Any Banked adaptation needs an independent gateway and ownership review.

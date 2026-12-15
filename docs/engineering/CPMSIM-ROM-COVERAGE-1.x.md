@@ -378,9 +378,11 @@ Profile requirements remain open.
 
 The [isolated D506h experiment](CPMSIM-ROM-RETURNING-1.x.md#isolated-dri-xsub-prototype)
 passed the original XSUB sequence with the default owners on all three
-paired disk sets. The minimum and maximum settings still failed on the
-focused 332 KiB protected disk. These experimental results leave the
-D501h totals above unchanged.
+paired disk sets. The [32-setting matrix](CPMSIM-ROM-RETURNING-1.x.md#xsub-across-all-32-pds-configurations)
+on the focused 332 KiB protected disk found four working configurations.
+[Warm reconstruction checks](CPMSIM-ROM-RETURNING-1.x.md#xsub-and-warm-reconstruction)
+exposed stale-state and mixed RSX reporting failures. These experimental
+results leave the D501h totals above unchanged.
 
 ## Reproduction
 
