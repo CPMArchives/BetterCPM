@@ -31,10 +31,10 @@ spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 expect_before timeout {exit 1} eof {exit 1} -exact {WHERE FAIL} {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
 expect -exact {A0> _ }
-proc line {cmd drive} {
+proc line {cmd drive {user 0}} {
     send -s -- "$cmd\r"
     expect -exact "\r\n"
-    expect -exact "${drive}0> _ "
+    expect -exact "${drive}${user}> _ "
 }
 '''
 STOP = r'''line A: A
@@ -174,11 +174,11 @@ LINES = (("A", b"D:"), ("D", b"WHERE"), ("D", b"B:"), ("B", b"DIR"),
 
 def terminal_frames(data, lines):
     # Separate real prompts after LF from the editor's CR-only redraws.
-    frames = re.split(rb"\n([A-P]0)> \r\1> _ ", data)
+    frames = re.split(rb"\n([A-P][0-9]{1,2})> \r\1> _ ", data)
     if len(frames) != 1 + 2 * len(lines) or b"Booting..." not in frames[0]:
         raise AssertionError("missing or extra prompts")
     for (drive, keys), prompt, frame in zip(lines, frames[1::2], frames[2::2]):
-        if prompt != (drive + "0").encode():
+        if prompt != (drive + "0" if len(drive) == 1 else drive).encode():
             raise AssertionError(f"wrong prompt {prompt!r} for {keys!r}")
         before, crlf, output = frame.partition(b"\r\n")
         if not crlf or b"\n" in before:

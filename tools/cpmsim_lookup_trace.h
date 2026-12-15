@@ -63,6 +63,13 @@ static void observe_lookup(void)
             if (!log) { perror("lookup.trace"); exit(87); }
         }
         state = DISPATCHING;
+#ifdef LIVE_PATH
+        const unsigned count = getmem(LIVE_PATH);
+        if (count > 6) { fprintf(stderr, "Invalid PATH length\n"); exit(87); }
+        fputs("path ", log);
+        lookup_bytes(log, LIVE_PATH, 1 + 2 * count);
+        fputc('\n', log);
+#endif
         fprintf(log, "read %c %u\n", 'A' + getmem(DRIVE), getmem(USERNO));
         return;
     }
@@ -83,6 +90,9 @@ static void observe_lookup(void)
         break;
     case CCP_LOAD: fputs("load\n", log); break;
     case CCP_LOP:
+#ifdef LIVE_PATH
+        fprintf(log, "context %c %u\n", 'A' + getmem(DRIVE), getmem(USERNO));
+#endif
         fputs("open ", log);
         lookup_bytes(log, base + CCP_FCB, 12);
         fputc('\n', log);

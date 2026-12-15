@@ -22,6 +22,11 @@ SELECTOR = RECORD.with_name("rcp-empty-selection.json")
 CARDS = {"0485": "selection", "0486": "prefix", "0487": "primary",
          "0488": "preparation", "0489": "recovery"}
 TEST = "suite/build/CCPTEST.COM"
+CCPTEST_PASS = (b"\r\nSTATUS: P=Pass F=Fail -=Not-run O=Observed\r\n"
+                b"CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile\r\n\r\n"
+                b"ITEM  S  C  OBSERVED\r\n----  -  -  " + b"-" * 58 + b"\r\n"
+                b"0002  P  R  Transient program entered at 0100h\r\n\r\n"
+                b"Summary: 1 pass, 0 fail, 0 error, 0 observations\r\n\r")
 ARGS = b"NAME c:one.txt two.dat"
 BIG = b"C:BIG one two"
 DIR = b"DIR ONE.TXT"
@@ -82,11 +87,7 @@ def check_terminal(data):
         elif command == DIR:
             expected = b"\r\nB0: ONE      TXT\r\n\r"
         elif command.endswith(b"CCPTEST /0002"):
-            expected = (b"\r\nSTATUS: P=Pass F=Fail -=Not-run O=Observed\r\n"
-                        b"CLASS:  R=Required N=Not-guaranteed S=Out-of-scope X=Profile\r\n\r\n"
-                        b"ITEM  S  C  OBSERVED\r\n----  -  -  " + b"-" * 58 + b"\r\n"
-                        b"0002  P  R  Transient program entered at 0100h\r\n\r\n"
-                        b"Summary: 1 pass, 0 fail, 0 error, 0 observations\r\n\r")
+            expected = CCPTEST_PASS
         else:
             target = "C" if command.startswith(b"C:") else drive
             name = "DIR" if command == b"C:DIR" else "NAME"
@@ -182,8 +183,13 @@ def ram_check(image, simulator, work, stock, module):
     shutil.copyfile(image / "diskdefs", work / "diskdefs")
     shutil.copyfile(image / "disks/drivea.dsk", disks / "drivea.dsk")
     install_rcp(disks / "drivea.dsk", module)
+    return run_ram(simulator, work, SCRIPT, check_terminal)
+
+
+def run_ram(simulator, work, script, validate):
+    disks = work / "disks"
     before = returning.disks_at(disks)
-    script = SCRIPT.replace(" -x rom-boot.hex", "").replace(
+    script = script.replace(" -x rom-boot.hex", "").replace(
         "ROM QUALIFICATION ACTIVE START=DF00 END=FFFF", "Booting...")
     (work / "ram.exp").write_text(script)
     env = dict(os.environ)
@@ -193,7 +199,7 @@ def ram_check(image, simulator, work, stock, module):
     with log.open("wb") as stream:
         subprocess.run(["expect", "ram.exp", str(simulator)], cwd=work, env=env, stdout=stream,
                        stderr=subprocess.STDOUT, check=True, timeout=90)
-    check_terminal(log.read_bytes())
+    validate(log.read_bytes())
     if returning.disks_at(disks) != before:
         raise AssertionError("RAM boot changed test disks")
     return dict(disks=before, transcript_sha256=sha(log))
@@ -220,6 +226,18 @@ def run(image, simulator, traced, work, base, test, module):
     ram = ram_check(image, simulator, work / "ram", work / "stock", module)
     return dict(stock, **trace, ram=ram, observed_transcript_sha256=watched["transcript_sha256"],
                 image_sha256=base["image_sha256"], hex_sha256=base["hex_sha256"])
+
+
+def observer(simulator, output, fields):
+    header = "".join(f"#define {key} {value}\n" for key, value in fields.items())
+    traced = ccp.transfers.observer(simulator, output / "observer", header + HEADER.read_text(),
+                                    "observe_lookup")
+    (traced.parent / "srctools").symlink_to(simulator.parent / "srctools")
+    for variant, binary in (("stock", simulator), ("observed", traced)):
+        guard = output / f"guard-{variant}"
+        guard.mkdir()
+        returning.prove_guard_primitives(binary, guard)
+    return traced
 
 
 def qualify(images, simulator, suite, listing, rcp, output):
@@ -252,14 +270,7 @@ def qualify(images, simulator, suite, listing, rcp, output):
         if (layout(image, listing) != fields
                 or sha(image / "rom/rom-ccp.rlm") != manifest["ccp_sha256"]):
             raise ValueError("inconsistent protected layout or CCP")
-    header = "".join(f"#define {key} {value}\n" for key, value in fields.items())
-    traced = ccp.transfers.observer(simulator, output / "observer", header + HEADER.read_text(),
-                                    "observe_lookup")
-    (traced.parent / "srctools").symlink_to(simulator.parent / "srctools")
-    for variant, binary in (("stock", simulator), ("observed", traced)):
-        guard = output / f"guard-{variant}"
-        guard.mkdir()
-        returning.prove_guard_primitives(binary, guard)
+    traced = observer(simulator, output, fields)
     runs = {}
     for label, image in images.items():
         result = run(image, simulator, traced, output / label, reader["runs"][label],
