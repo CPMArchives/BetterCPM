@@ -186,7 +186,7 @@ def ram_check(image, simulator, work, stock, module):
     return run_ram(simulator, work, SCRIPT, check_terminal)
 
 
-def run_ram(simulator, work, script, validate):
+def run_ram(simulator, work, script, validate, *, expected_writes=None):
     disks = work / "disks"
     before = returning.disks_at(disks)
     script = script.replace(" -x rom-boot.hex", "").replace(
@@ -200,8 +200,11 @@ def run_ram(simulator, work, script, validate):
         subprocess.run(["expect", "ram.exp", str(simulator)], cwd=work, env=env, stdout=stream,
                        stderr=subprocess.STDOUT, check=True, timeout=90)
     validate(log.read_bytes())
-    if returning.disks_at(disks) != before:
-        raise AssertionError("RAM boot changed test disks")
+    expected = dict(before)
+    if expected_writes:
+        expected.update(expected_writes)
+    if returning.disks_at(disks) != expected:
+        raise AssertionError("unexpected RAM boot disk changes")
     return dict(disks=before, transcript_sha256=sha(log))
 
 

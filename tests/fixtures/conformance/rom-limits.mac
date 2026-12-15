@@ -1,0 +1,185 @@
+; D:LIMITS on disposable media only. B and C carry SOURCE.DAT, each
+; filling one physical extent. One disk lacks directory slots and the
+; other lacks data blocks. Report the actual results for the host oracle.
+        ORG 0100H
+        LD SP,4000H
+        LD DE,DMA
+        LD C,26
+        CALL 5
+        LD E,1
+        CALL EXERCISE
+        LD E,2
+        CALL EXERCISE
+        LD E,1
+        CALL SELECT
+        CALL SNAP
+        LD E,0
+        CALL SELECT
+        LD DE,GOOD
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   LD C,9
+        CALL 5
+        JP 0
+
+EXERCISE:
+        CALL SELECT
+        CALL SNAP
+        LD HL,DMA
+        LD DE,DMA+1
+        LD BC,127
+        LD (HL),0A5H
+        LDIR
+; Successful control. Overwrite the first record of the last logical
+; extent without requiring a free block or an additional directory slot.
+        CALL OPEN
+        LD C,21
+        CALL FILE
+        LD (CONTROL),A
+        CALL CLOSE
+; Request one more extent through sequential and random writes. Keep
+; separate open FCBs and check failed sequential rollover is atomic.
+        CALL OPEN
+        LD A,128
+        LD (FCB+32),A
+        LD HL,FCB
+        LD DE,SAVED
+        LD BC,36
+        LDIR
+        LD C,21
+        CALL FILE
+        LD (SEQ),A
+        LD HL,FCB
+        LD DE,SAVED
+        LD B,36
+MATCH:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ MATCH
+        CALL OPEN
+        LD HL,@NEXT@
+        LD (FCB+33),HL
+        LD C,34
+        CALL FILE
+        LD (RANDOM),A
+; Make needs a directory slot only. If it succeeds, try allocating
+; the very first record, then close the empty file.
+        LD HL,NEWFILE
+        CALL INIT
+        LD C,22
+        CALL FILE
+        LD (MADE),A
+        CP 0FFH
+        JR Z,REPORT
+        LD C,21
+        CALL FILE
+        LD (FIRST),A
+        CALL CLOSE
+REPORT: LD DE,RESULT
+        LD HL,CONTROL
+        LD B,5
+        CALL SHOW
+        JP SNAP
+
+SELECT: LD A,E
+        LD (DRIVE),A
+        LD C,14
+        CALL 5
+        LD C,25
+        CALL 5
+        LD HL,DRIVE
+        CP (HL)
+        JP NZ,FAIL
+        RET
+
+OPEN:   LD HL,SOURCE
+        CALL INIT
+        LD A,@LAST@
+        LD (FCB+12),A
+        LD C,15
+        JR REQUIRE
+CLOSE:  LD C,16
+REQUIRE:CALL FILE
+        CP 0FFH
+        JP Z,FAIL
+        RET
+FILE:   LD DE,FCB
+        JP 5
+INIT:   LD DE,FCB
+        LD BC,12
+        LDIR
+        LD A,0FFH                      ; skipped when Make failed
+        LD (FIRST),A
+        XOR A
+        LD B,24
+CLEAR:  LD (DE),A
+        INC DE
+        DJNZ CLEAR
+        RET
+
+; Copy the current public values immediately before any output call.
+SNAP:   LD C,31
+        CALL 5
+        LD DE,DPB
+        LD BC,15
+        LDIR
+        LD C,27
+        CALL 5
+        LD DE,ALV
+        LD BC,@SIZE@
+        LDIR
+        LD DE,STATE
+        LD HL,DRIVE
+        LD B,16+@SIZE@
+SHOW:   PUSH HL
+        PUSH BC
+        LD C,9
+        CALL 5
+        POP BC
+        POP HL
+LOOP:   LD A,(HL)
+        PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+        CALL DIGIT
+        INC HL
+        DJNZ LOOP
+        RET
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,PUT
+        ADD A,7
+PUT:    PUSH HL
+        PUSH BC
+        LD E,A
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        RET
+
+SOURCE: DB 0,'SOURCE  DAT'
+NEWFILE:DB 0,'NEW     DAT'
+RESULT: DB 13,10,'WRITE $'
+STATE:  DB 13,10,'STATE $'
+GOOD:   DB 13,10,'LIMITS COMPLETE',13,10,'$'
+BAD:    DB 13,10,'LIMITS FAIL',13,10,'$'
+CONTROL:DB 0
+SEQ:    DB 0
+RANDOM: DB 0
+MADE:   DB 0
+FIRST:  DB 0
+DRIVE:  DB 0
+DPB:    DS 15
+ALV:    DS @SIZE@
+FCB:    DS 36
+SAVED:  DS 36
+DMA     EQU 2000H
+        END
