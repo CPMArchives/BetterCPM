@@ -224,6 +224,32 @@ profile. RSX 2.0 owns admission, relocation, discovery, binding and retirement
 of independently managed code. The receiving subsystem defines its operations.
 A built-in provider can implement the same contract without a loader.
 
+### Independent third-party extensibility
+
+BetterCP/M Banked shall permit third parties to develop, version and
+distribute compatible RSX 2.0 modules independently of OS releases.
+Published interface definitions, documentation and development tools
+must suffice without access to OS source or private build files. Users
+must be able to install and run those modules without modifying,
+recompiling, relinking or regenerating the operating system. This
+requirement applies equally to cold-boot and runtime loading.
+
+A module may introduce a service unknown when the OS was built. The
+module declares its identity, compatibility, resource needs, dependencies,
+relocation information, entry points, lifetime rules and exported services.
+The manager validates these declarations and registers accepted exports.
+Applications and other modules discover and call them through the published
+service interface. A new service requires neither a dedicated BDOS function
+number nor a change to the OS dispatch code.
+
+The prototype's build-selected catalogue can describe the initial set.
+An installation must also admit compatible additions absent from that
+catalogue. Any required registration or catalogue update must be possible
+independently of the OS build. A cold-only addition may require a restart.
+The existing compatibility, capacity and dependency checks still apply.
+
+### Admission and lifetime
+
 Choose required, default or optional status separately from load time and
 removal policy. A required boot driver can be pinned. A default monitor can
 fall back to the basic console. A service loaded on demand can remain until
