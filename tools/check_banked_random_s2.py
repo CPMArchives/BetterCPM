@@ -1,36 +1,18 @@
 #!/usr/bin/env python3
 """Check dirty random seeks between S2 groups on disposable sparse CCS disks."""
-import argparse
-import json
-from pathlib import Path
-import tempfile
-
-import check_banked_random_recovery as retry
-from check_banked_calls import ROOT, check, digest
+from banked_extent_trial import NAME, call, fcb, recovery, retry, run
+from check_banked_calls import check
 from check_banked_files import RECORD
 
-console, named, recovery = retry.console, retry.named, retry.recovery
-BASELINE = retry.DATA/'results.json'
 # Each source grows into the last or second record of a populated block.
 # The two reverse seeks distinguish the S2-only change and the 24-bit EOF.
 SEEKS = [(4095, 4096), (32767, 32768), (61441, 57344), (65535, 57344)]
 FAULTS = [('missing', 33), ('disk', 34), ('disk', 40), ('directory', 34), ('directory', 40)]
-NAME = b'GROW    DAT'
 FIRST, SECOND, TARGET, ZERO = 0xa1, 0xa2, 0xab, 0x37
 
 
 def requests(n, target, kind, fn):
     """Pair each guest instruction with its expected status, DMA and FCB."""
-    # FCB bytes 0..32. The last three bytes are specific to each request.
-    def fcb(pos, count, blocks, clean=True):
-        return (b'\x02'+NAME+bytes([pos//128 % 32, 0, pos//4096 | (128 if clean else 0), count])
-                +bytes(blocks).ljust(16, b'\0')+bytes([pos % 128]))
-
-    def call(code, pos, state, data=retry.SENTINEL, status=0, result=None, rr=None):
-        row = (bytes([code, status, data if result is None else result])+state+
-               (pos if rr is None else rr).to_bytes(3, 'little'))
-        return (code, pos, data), row
-
     blocks = range(9, 9+2*(n % 256//16+1), 2)
     low = fcb(0, 2, [1])
     previous = fcb(n-1, n % 128, blocks)
@@ -101,75 +83,7 @@ def images(work, args, n, target, kind, fn, plan):
     return before, dict(fail=failed, retry=final, cold=final)
 
 
-def exercise(work, args, watched, boot, split, limits, gate, case):
-    plan = requests(*case)
-    before, expected = images(work, args, *case, plan)
-    stages = {}
-    for name, rows in plan.items():
-        session = retry.Session(name)
-        after, proof = recovery.boot_once(work, args, watched, split, session, boot, before, limits, gate)
-        check(len(session.rows) == len(rows), f'{case} {name} trace length')
-        for i, (row, (_, model)) in enumerate(zip(session.rows, rows)):
-            check(row == model, f'{case} {name} step {i}: {row.hex()} expected {model.hex()}')
-        check(after == expected[name], f'{case} {name} unexpected B disk change')
-        recovery.filesystem(work, 'disks/driveb.dsk')
-        stages[name] = proof
-        before = after
-    return stages
-
-
-def qualify(work, args, observer, abi, baseline, common):
-    work.mkdir()
-    layout, item, linked = named.setup(work, args)
-    linked = retry.ed.cold.link(work, args, linked)
-    profile = retry.SafeRetry(work, args, layout, abi)
-    (work/'diskdefs').write_text(console.fs.diskdefs(args.fmt).replace('os 2.2', 'os p2dos'))
-    watched = argparse.Namespace(**vars(args))
-    watched.simulator = observer
-    proofs = {}
-    for split in console.mem.SPLITS:
-        image, sizes, _ = console.build(work, args, layout, item, linked, split, profile=profile)
-        boot = retry.ed.cold.variant(image, 'disabled')
-        pins = baseline['boots'][f'{split:04X}']
-        check(digest(image) == pins['boot_sha256'] and digest(boot) == pins['comparison_sha256'],
-              'random recovery boot drift')
-        limits, budget = named.stacks.placement(layout, linked, sizes, names=profile.floor-layout.sym['BOUND'])
-        budget['packed_names'] = budget.pop('ndr_guard')
-        check(budget == baseline['budget'] and sizes['files'] == baseline['adapter_bytes'], 'memory drift')
-        for n, target in SEEKS:
-            for kind, fn in FAULTS:
-                case = (n, target, kind, fn)
-                result = exercise(work, args, watched, boot, split, limits, layout.sym['GATE'], case)
-                key = f'{n}-{target}-{kind}-{fn}'
-                # Keep common transcripts and disks once. Stack addresses depend on ABI.
-                traces = [p.pop('trace_sha256') for p in result.values()]
-                check(common.setdefault(key, result) == result, 'configuration drift '+key)
-                check(proofs.setdefault(key, traces) == traces, 'split trace drift '+key)
-    return dict(budget=budget, adapter_bytes=sizes['files'], traces_sha256=digest(json.dumps(proofs).encode()))
-
-
-def main():
-    args = named.arguments(__doc__)
-    check(not args.export, 'use the random recovery launcher for the identical interactive build')
-    baseline = json.loads(BASELINE.read_text())
-    for path in (BASELINE, console.DATA/'results.json'):
-        receipt = json.loads(path.read_text())
-        for name, expected in receipt['sources'].items():
-            check(digest((ROOT/name).read_bytes()) == expected, 'stale evidence for '+name)
-    for tool in ('assembler', 'simulator'):
-        check(digest(getattr(args, tool).read_bytes()) == receipt[tool+'_sha256'], 'unexpected '+tool)
-    common = {}
-    with tempfile.TemporaryDirectory() as folder:
-        work = Path(folder)
-        observer, provenance = named.stacks.instrument(work, args.source.resolve())
-        check(provenance == baseline['observer'], 'stack observer drift')
-        tests = {key: qualify(work/key, args, observer, abi, baseline[key], common)
-                 for abi, key in enumerate(('abi1', 'abi2'), 1)}
-    sources = [Path(__file__).resolve(), BASELINE, Path(recovery.__file__).resolve(), retry.DATA/'probe.mac']
-    print(json.dumps(dict(scope='Dirty random seeks and S2 rollover on sparse CCS media',
-                          sources={str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in sources},
-                          splits=[f'{s:04X}' for s in console.mem.SPLITS], **tests, cases=common), indent=2))
-
-
 if __name__ == '__main__':
-    main()
+    cases = [(n, target, kind, fn) for n, target in SEEKS for kind, fn in FAULTS]
+    run(__file__, __doc__, 'Dirty random seeks and S2 rollover on sparse CCS media',
+        cases, requests, images)

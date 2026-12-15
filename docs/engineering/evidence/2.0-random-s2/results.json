@@ -1,7 +1,8 @@
 {
   "scope": "Dirty random seeks and S2 rollover on sparse CCS media",
   "sources": {
-    "tools/check_banked_random_s2.py": "22a652112d1492b7b53af6c050e98347a018bd47aabce27e02088ae7face350b",
+    "tools/check_banked_random_s2.py": "584456cc88ada0276e0e5a167b60ebe6dc54f1ded2327bba9ef732d271f0ce86",
+    "tools/banked_extent_trial.py": "b3c7953c7877d358289a028a43dc8f2862d6134f76fc5ea9515f5e47b4a248c2",
     "docs/engineering/evidence/2.0-random-recovery/results.json": "16859bd61636a52ed005b8b454c629c0b5121fa97b30114d25f7d07af76bc14c",
     "tools/check_banked_ed_recovery.py": "77cc6d095c19ac4a7b60d159fc46e0fedf9d9b10a08502f8d3cf0bbb8f12d8b4",
     "docs/engineering/evidence/2.0-random-recovery/probe.mac": "d760939ab290839c15f4435a1db5baf0467e27f6300fbaa9c4c0d4590f32fd4c"
