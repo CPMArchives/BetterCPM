@@ -13,6 +13,25 @@ static void observe_lookup(void)
 {
     static FILE *log;
     static enum { WAIT_LINE, DISPATCHING, READING, FINISHED, RESTART } state;
+#ifdef RECOVERY_CALLS
+    /* Only observe calls while the resident handler owns the command.
+     * Pair a BDOS result with the caller's return address and stack. */
+    static unsigned caller, stack;
+    if (caller && PC == caller && SP == stack) {
+        fprintf(log, " %02X\n", A);
+        caller = 0;
+    }
+    if (state == DISPATCHING && PC == 5 && (C == 10 || C == 19 || C == 20 || C == 22)) {
+        if (caller) { fprintf(stderr, "Unfinished resident call\n"); exit(87); }
+        caller = getmem(SP) | ((unsigned)getmem((WORD)(SP + 1)) << 8);
+        stack = (WORD)(SP + 2);
+        fprintf(log, "bdos %u %c%u ", C, 'A' + getmem(DRIVE), getmem(USERNO));
+        if (C == 10)
+            fputs("answer", log);
+        else
+            lookup_bytes(log, (D << 8) | E, 12);
+    }
+#endif
     if (state == READING && PC == COMDONE) {
         fprintf(log, "result %02X\n", (unsigned)A);
 #ifdef REJECTION_LIMIT
