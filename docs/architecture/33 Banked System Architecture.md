@@ -150,6 +150,20 @@ or guarantee that a remote session sees such output.
 
 ## 5. One route per logical drive
 
+**BetterCP/M Banked 1.0 must support all sixteen logical drives, A: through
+P:, simultaneously.** Each letter is independently configurable. An
+installation may leave any letters unassigned, including gaps between
+assigned drives. Logical capacity is independent of the number of physical
+devices, driver instances and filesystem providers.
+
+**Drive tables reside in private banked memory.** Keep the logical drive
+map, native drive records, format bindings and per-drive state there.
+Adding a drive must consume no additional protected common RAM or reduce
+the TPA. Where a CP/M interface returns a pointer, provide a caller-visible
+view for its documented lifetime. Never expose an address that becomes
+inaccessible on return or maintain a second set of drive tables in common
+memory.
+
 The CCP, loader and applications must agree on the effective drive. Validate
 each caller in its own context, then resolve an explicit or default drive
 through one live binding before acquiring the native
