@@ -27,8 +27,10 @@ brought those totals to 321 and 323. The
 [controller and operator checks](#controller-retries-and-bad-sector-recovery)
 brought those totals to 330 and 332. The
 [load rejection and recovery checks](#load-rejection-and-the-next-command)
-brought cumulative coverage per disk set to **335 of 430** with the
-default A0 fallback and **337 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 335 and 337. The
+[resident command checks](#resident-commands-and-dir-visibility)
+brought cumulative coverage per disk set to **340 of 430** with the
+default A0 fallback and **342 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1261,10 +1263,75 @@ python3 -B tools/run_validation_rom_reject.py \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
 
+## Resident commands and DIR visibility
+
+The [resident runner](../../tools/run_validation_rom_resident.py) at
+`8a0165bf` reproduced both previous ledger hashes and added 0569, 0570,
+0574, 0575 and 0578. The [record](evidence/2026-12-15-cpmsim-rom/rom-resident.json)
+leaves 90 required cases open by default and 88 in the combined ledger.
+Earlier passes remain tied to their recorded builds.
+
+Each of the three disk sets ran under the default PATH and current-only
+`PATH $$`. Each setting used fresh private disks for stock protected,
+observed protected and paired RAM boots. All 18 sessions ran 86 commands
+apiece. The [observer](../../tools/cpmsim_ccp_trace.h) recorded the live
+drive and user at command input, dispatch decisions and selected BDOS
+calls through 0005h. It stopped following the command at transient lookup.
+The RAM controls checked console output and media contents.
+
+### Precedence and search
+
+For 0569, B0 held [marker COMs](../../tests/fixtures/conformance/ccpmark.mac)
+named DIR, ERA, REN, TYPE, SAVE and USER. All six ran when prefixed
+with `B:`. With no prefix, the core handled SAVE and the resident CPX
+handled the other five commands. TYPE printed the two lines before 1Ah.
+ERA removed DROP.TXT from D0 and left the other files intact.
+
+For 0570, the runner compared the FCB passed to Search First (17), the
+drive and user, the number of Search Next (18) calls and the console
+output for 20 DIR commands per session.
+
+- Blank DIR and `DIR *.*` agreed in B0 and B7. `DIR C:` kept the
+  current user on C and returned to the original B prompt.
+- B0's `DIR *.TXT` found three entries and displayed two, including
+  the read-only file. `DIR T?O.*` also displayed the archive-marked DAT
+  file. The runner checked the attribute bits directly on disk.
+- An exact search for HIDDEN.TXT found a system entry and displayed no
+  name. A missing name returned `NO FILE`. The tests pin this build's
+  formatting without making a general ordering or spacing promise (0571).
+
+### File effects and user selection
+
+| Case | Evidence |
+| --- | --- |
+| 0574 | REN rejected a collision, an absent source and conflicting drives. Renaming BEFORE.TXT to AFTER.TXT on D0 preserved its contents and both names on D7. |
+| 0575 | SAVE copied two pages from 0100h through 02FFh using four sequential writes. Close returned directory slot 1. Independent readback matched each build's own reloader bytes. |
+| 0578 | USER selected each decimal value from 0 through 15. A transient in each area queried BDOS Function 32 with E=FFh before the next USER command restored B0. |
+
+The runner compared the complete final D image with a separately
+constructed image. The other three disks retained their initial hashes.
+The protected SAVE trace also matched the source bytes at command entry.
+The reloader bytes are specific to each layout. Recheck them independently
+before adapting this test to Banked.
+
+### Repeat the resident checks
+
+Use the [load rejection inputs](#repeat-the-load-rejection-checks),
+including the original CCP listing, the simulator sources and the
+pinned suite. The runner requires cpmtools including cpmchattr. Choose
+a fresh OUT directory.
+
+```sh
+python3 -B tools/run_validation_rom_resident.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
 ## Next evidence
 
-For 0569, put marker COM files beside the resident DIR, ERA, TYPE,
-SAVE, REN and USER commands and check which implementation runs.
-For 0570, compare blank DIR with the all-files wildcard, then check
-exact names, patterns, system attributes, user areas and explicit drives.
+Use disposable disks to check ERA confirmation for complete wildcard
+deletion (0572), TYPE at embedded 1Ah and physical EOF (0577), and
+recovery from resident-command errors including no space (0579).
 Keep the entry RET requirements (0027, 0503 and 0509) separate.
