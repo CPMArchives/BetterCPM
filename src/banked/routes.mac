@@ -1,0 +1,113 @@
+; Stage 5B isolated read-only trial. Bank 0 holds the logical selectors,
+; mapper slots, staging buffer and DMA. Only the raw reader uses unit 0.
+        ASEG
+        ORG 0100H
+        XOR A
+        OUT (23),A
+        LD A,SPLIT/256
+        OUT (22),A
+        LD A,3
+        OUT (20),A
+        IN A,(22)
+        CP SPLIT/256
+        JP NZ,FAILED
+        IN A,(20)
+        CP 3
+        JP NZ,FAILED
+        LD A,'['
+        OUT (1),A
+        LD A,FDFCOUNT
+        OR A
+        JR Z,NEXT
+        LD B,A
+        LD DE,FDFPOS
+        LD HL,FDFBASE
+        CALL READ
+        JP NZ,FAILED
+        LD DE,FDFBASE
+        LD BC,FDFCOUNT*128
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,FDFCRC
+        OR A
+        SBC HL,DE
+        JR Z,BIND
+        LD A,'!'
+        OUT (1),A
+        JR DONE
+; Only after the final raw read may the probe reuse page zero for CALL 5.
+BIND:   LD A,0C3H
+        LD (5),A
+        LD HL,FDFBASE+8
+        LD (6),HL
+
+NEXT:   LD A,(BIO_DRIVE)
+        LD (PREV),A
+        LD A,(LETTER)
+        LD C,A
+        CALL ROUTE
+        LD A,H
+        OR L
+        JR Z,HOLE
+        CALL BIOREAD
+        JR NZ,FAILED
+        LD HL,(BIO_DMA)
+        LD A,(HL)
+        LD B,128
+VERIFY: CP (HL)
+        JR NZ,FAILED
+        INC HL
+        DJNZ VERIFY
+        JR PRINT
+HOLE:   LD A,(PREV)
+        LD HL,BIO_DRIVE
+        CP (HL)
+        JR NZ,FAILED
+        LD A,'-'
+PRINT:  OUT (1),A
+        LD A,(LETTER)
+        CP 0FFH
+        JR Z,DONE
+        INC A
+        CP 17
+        JR C,SAVE
+        LD A,0FFH
+SAVE:   LD (LETTER),A
+        JR NEXT
+FAILED: LD A,'?'
+        OUT (1),A
+DONE:   LD A,']'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+
+; C = logical index. Return HL = DPH or zero without changing selection.
+; In this trial the physical data unit also indexes its private mapper slot.
+ROUTE:  LD A,C
+        CP 16
+        JR NC,ABSENT
+        LD B,0
+        LD HL,SELECTORS
+        ADD HL,BC
+        LD A,(HL)
+        OR A
+        JR Z,ABSENT
+        CP 4
+        JR NC,ABSENT
+        LD C,A
+        JP LY_DISK+6
+ABSENT: LD HL,0
+        RET
+
+LETTER: DB 0
+PREV:   DB 0
+BIO_DRIVE: DB 0
+BIO_TRACK: DW 2
+BIO_SECTOR: DW 5
+BIO_DMA: DW 01500H
+BIO_QUART: DB 0
+        INCLUDE recordio.inc
+        END

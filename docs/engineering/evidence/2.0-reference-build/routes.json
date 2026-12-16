@@ -1,0 +1,424 @@
+{
+  "rejected": {
+    "unbound": "unbound system drive",
+    "missing": "required FDF missing",
+    "optional": "required FDF missing",
+    "hook": "required FDF missing",
+    "duplicate": "duplicate provider",
+    "default import": "missing dependency",
+    "major": "incompatible",
+    "minor": "incompatible",
+    "caps": "incompatible",
+    "cycle": "cycle"
+  },
+  "boots": {
+    "8000/A": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[A-----------------]",
+      "selectors": "01ffffffffffffffffffffffffffffff",
+      "boot": "52b45ae40a77be29c12203d2d7ab83317a0eec166c5d03d72da0a5874de52897",
+      "provider_records": 0
+    },
+    "8000/B": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-B----------------]",
+      "selectors": "ff02ffffffffffffffffffffffffffff",
+      "boot": "8d240f91ba1100a31097000a9e482b43be013f120a71feac69ee955137a3a38c",
+      "provider_records": 0
+    },
+    "8000/C": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--C---------------]",
+      "selectors": "ffff03ffffffffffffffffffffffffff",
+      "boot": "f67ceca6c3031f7c9726669a8bc07461053f082f33a73b27c33b610b7ea14906",
+      "provider_records": 0
+    },
+    "8000/D": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---D--------------]",
+      "selectors": "ffffff01ffffffffffffffffffffffff",
+      "boot": "693029f45c96990a336f634949192048a46a47490cc3e867dadd3db00d0d1fb9",
+      "provider_records": 0
+    },
+    "8000/E": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[----E-------------]",
+      "selectors": "ffffffff02ffffffffffffffffffffff",
+      "boot": "ffca24e72c39f0e8ac197fbb79bee7bfa3a3cf1ff49485bbe5abd37f895db179",
+      "provider_records": 0
+    },
+    "8000/F": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-----F------------]",
+      "selectors": "ffffffffff03ffffffffffffffffffff",
+      "boot": "dd19c2eef3d354c2c46af40888b6e2c3e7b0c728a0b02910cf07e16abc7ae080",
+      "provider_records": 0
+    },
+    "8000/G": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[------G-----------]",
+      "selectors": "ffffffffffff01ffffffffffffffffff",
+      "boot": "52c11db394cd676242f652e41e3d57316c5f9e4eb516777e0a52b03f7cf63466",
+      "provider_records": 0
+    },
+    "8000/H": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-------H----------]",
+      "selectors": "ffffffffffffff02ffffffffffffffff",
+      "boot": "4443965181464aaafeef92cbe1809846eeb241c1b10890e435dd0848a6bde958",
+      "provider_records": 0
+    },
+    "8000/I": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--------I---------]",
+      "selectors": "ffffffffffffffff03ffffffffffffff",
+      "boot": "d688b601ce2a9fdd197d6da32587b9f5dd874e9cdfaef730d9058cc7b8ff266a",
+      "provider_records": 0
+    },
+    "8000/J": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---------J--------]",
+      "selectors": "ffffffffffffffffff01ffffffffffff",
+      "boot": "676feddba3d59b2cbc8f8162b0cd93b8ce7a3a6203e970e4aacf3c8b2a492d57",
+      "provider_records": 0
+    },
+    "8000/K": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[----------K-------]",
+      "selectors": "ffffffffffffffffffff02ffffffffff",
+      "boot": "69bae7b64f368eeaacce681e8221bd422f3575d21c18b3da76b7d65b60d3c918",
+      "provider_records": 0
+    },
+    "8000/L": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-----------L------]",
+      "selectors": "ffffffffffffffffffffff03ffffffff",
+      "boot": "a825a7caefce27f83efcd537d6169232e9454fe7e42ce68b784228120a53c53b",
+      "provider_records": 0
+    },
+    "8000/M": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[------------M-----]",
+      "selectors": "ffffffffffffffffffffffff01ffffff",
+      "boot": "1e01ba1de071c6c7e98b07a1e5c0450b4c507ee0006211d890be0742065f4bb9",
+      "provider_records": 0
+    },
+    "8000/N": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-------------N----]",
+      "selectors": "ffffffffffffffffffffffffff02ffff",
+      "boot": "84e521ed62d7e227797dd93f94e5dd1b5de7091900c54b91e2091a0069fb4501",
+      "provider_records": 0
+    },
+    "8000/O": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--------------O---]",
+      "selectors": "ffffffffffffffffffffffffffff03ff",
+      "boot": "3b54ccbc72fd0a9a9ddf73abd3a74f851c2ac93b3ca948b972ab5cb9603b2bf0",
+      "provider_records": 0
+    },
+    "8000/P": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---------------P--]",
+      "selectors": "ffffffffffffffffffffffffffffff01",
+      "boot": "92cd9a4b6be6f6e5f040bcf3f520f05b6b14dabb37bb5720f3f60614164eb0b0",
+      "provider_records": 0
+    },
+    "8000/sparse": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-B-------------P--]",
+      "selectors": "ff03ffffffffffffffffffffffffff01",
+      "boot": "fb75f8833b624be505ee307ef8d87e89ce864b885840643978ac4f95acee048d",
+      "provider_records": 0
+    },
+    "8000/system": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[AB-------------P--]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "8a4081d4538fe430075c0d51dcc944d8a2147093a8085a2858ed55525e72a082",
+      "provider_records": 6
+    },
+    "8000/damaged": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[!]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "b35a9f526d19bc01d0c1621e9770d6739804c6e4581ca159d8d671f792625ee6",
+      "provider_records": 6
+    },
+    "8000/default": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[AB-------------P--]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "51c39296b0e0e909c7221b1f8d95f95201c532492cc87af60579bdf89698ef5f",
+      "provider_records": 6
+    },
+    "8000/fallback": {
+      "order": [],
+      "withheld": [
+        "A"
+      ],
+      "fallback": "missing dependency",
+      "trace": "[-B-------------P--]",
+      "selectors": "ff03ffffffffffffffffffffffffff01",
+      "boot": "9f89e774b54d59a21e85f8d17d5a3fa5879f02d5f2ff041ab1a3261cf019399a",
+      "provider_records": 0
+    },
+    "C000/A": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[A-----------------]",
+      "selectors": "01ffffffffffffffffffffffffffffff",
+      "boot": "5d86edcd8051ef6e641911ed5d8145df7dac71085ec106a63a16d3addb58a097",
+      "provider_records": 0
+    },
+    "C000/B": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-B----------------]",
+      "selectors": "ff02ffffffffffffffffffffffffffff",
+      "boot": "7578932d58f8c6fbc80b567510a0a24d36a39e4254ffe9a99da160f85202e163",
+      "provider_records": 0
+    },
+    "C000/C": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--C---------------]",
+      "selectors": "ffff03ffffffffffffffffffffffffff",
+      "boot": "f9155b0bab1bc4c953f8ae8bfb6f2fe03e2ce0d951d190999379e3c271b6f72d",
+      "provider_records": 0
+    },
+    "C000/D": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---D--------------]",
+      "selectors": "ffffff01ffffffffffffffffffffffff",
+      "boot": "622d14d395410e61b3ae137c64ba8063c245447aaa1d883cebb54a24a17325b3",
+      "provider_records": 0
+    },
+    "C000/E": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[----E-------------]",
+      "selectors": "ffffffff02ffffffffffffffffffffff",
+      "boot": "6d9affdd63caefad19c0fbbbfaae68e0a31d05121b8a082ad3a6ece203a68b40",
+      "provider_records": 0
+    },
+    "C000/F": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-----F------------]",
+      "selectors": "ffffffffff03ffffffffffffffffffff",
+      "boot": "32edc2d78958026b410718d642493236b35b9d5cb6ffa67d8d77e33334051ae3",
+      "provider_records": 0
+    },
+    "C000/G": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[------G-----------]",
+      "selectors": "ffffffffffff01ffffffffffffffffff",
+      "boot": "ecfbbe7ef9dcce545e0a784331816b16bc60ae05a9d231b0af639dd9d7cf716b",
+      "provider_records": 0
+    },
+    "C000/H": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-------H----------]",
+      "selectors": "ffffffffffffff02ffffffffffffffff",
+      "boot": "029445706e2217c2de450b5d42173c084645043a7be1534209869e8c4f3c5caa",
+      "provider_records": 0
+    },
+    "C000/I": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--------I---------]",
+      "selectors": "ffffffffffffffff03ffffffffffffff",
+      "boot": "397eedfbdb0401e0e7fa8419e35cbc06bb5a8f88f07c58636ce7ae28cd956072",
+      "provider_records": 0
+    },
+    "C000/J": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---------J--------]",
+      "selectors": "ffffffffffffffffff01ffffffffffff",
+      "boot": "55d721bdce5e259c73b5cb4b32e9e6c52e38cc26840a8fa13602ea4c9665ba87",
+      "provider_records": 0
+    },
+    "C000/K": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[----------K-------]",
+      "selectors": "ffffffffffffffffffff02ffffffffff",
+      "boot": "1b3d72cf32792219ad938b5a96e01cd4ac3f66d1c720589d1e588d736aab38b2",
+      "provider_records": 0
+    },
+    "C000/L": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-----------L------]",
+      "selectors": "ffffffffffffffffffffff03ffffffff",
+      "boot": "e85b31c95b77cb9c92f70d9a12031a72235547b33758bea1a716f6e1d6bccc44",
+      "provider_records": 0
+    },
+    "C000/M": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[------------M-----]",
+      "selectors": "ffffffffffffffffffffffff01ffffff",
+      "boot": "3d8c0aafb7eb175a796a63cf54fd401a4f96444e2db8916649e87a560db71af2",
+      "provider_records": 0
+    },
+    "C000/N": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-------------N----]",
+      "selectors": "ffffffffffffffffffffffffff02ffff",
+      "boot": "e29f8a835d9b5c175053f35a1ff6a5e015da7cd3038c4c0596cff354cfbd4b7f",
+      "provider_records": 0
+    },
+    "C000/O": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[--------------O---]",
+      "selectors": "ffffffffffffffffffffffffffff03ff",
+      "boot": "111f73c3533edd47df9bbf027b8ec3bf3c80ca8258798c81ae4804b02d37faf6",
+      "provider_records": 0
+    },
+    "C000/P": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[---------------P--]",
+      "selectors": "ffffffffffffffffffffffffffffff01",
+      "boot": "76d5540ffe24e9ecdffb4382aee50478c06a060dddd1da0c7598e214040c9f99",
+      "provider_records": 0
+    },
+    "C000/sparse": {
+      "order": [],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[-B-------------P--]",
+      "selectors": "ff03ffffffffffffffffffffffffff01",
+      "boot": "74071de50c68aedfd7d1564b8814e383728a5b386ab97f52ffd7db405002d074",
+      "provider_records": 0
+    },
+    "C000/system": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[AB-------------P--]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "67d89b1ba409cb104a083726d9f6443f0efd30453b552b4ddefee95c1ff5a9c9",
+      "provider_records": 6
+    },
+    "C000/damaged": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[!]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "ccdc3912a55deff623b34d2f740a8ddb9c75a1d9408c5ed6d97592edf401ac48",
+      "provider_records": 6
+    },
+    "C000/default": {
+      "order": [
+        "FDF"
+      ],
+      "withheld": [],
+      "fallback": null,
+      "trace": "[AB-------------P--]",
+      "selectors": "0203ffffffffffffffffffffffffff01",
+      "boot": "3670c08935b07a3eb52b9618db90b981aa22a697325eef1325e85df00ffec5d1",
+      "provider_records": 6
+    },
+    "C000/fallback": {
+      "order": [],
+      "withheld": [
+        "A"
+      ],
+      "fallback": "missing dependency",
+      "trace": "[-B-------------P--]",
+      "selectors": "ff03ffffffffffffffffffffffffff01",
+      "boot": "d3dbae653461786c6de3b1d6afc1ed6cf1c0f7da2d999968e31f6bc69ac1cfee",
+      "provider_records": 0
+    }
+  },
+  "sources": {
+    "tools/build_banked.py": "c484e8902db262ea1b3bdb014e32cae83053f32f561521d3fec714e73abca4af",
+    "tools/check_banked_routes.py": "798e6a76fa913e5c39d6537a56bb1e41faa64c43276e7966144c1c712c1f6301",
+    "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
+    "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
+    "src/banked/routes.mac": "f8c70df08c33ff23158cd9f4deb8c255255db51d1bdbab68f1d74b1289e70929",
+    "src/banked/first.mac": "3ae5b449894e21d5b1f158dff3bd1871ae102e5676fe002fa69b18053b7508f6",
+    "src/banked/reader.inc": "ab4623a234f9e1c5474a178b141fc1680f976c874dae7cba122e5a9a82c4323c",
+    "src/banked/crc.inc": "b6e9266f027d87ce34195dadd2235f733b757727d40aaca3f58ecd641f8c868e",
+    "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59",
+    "src/platform/z80pack/recordio.inc": "dd86c89dcf3402c0b4ca49862267a4282a0c342a298103392e127c7e0a47bf77",
+    "src/rsx/fdf.mac": "1a404a371a802b18bff33e5a732d8916dc6a42516101c54616ec4749d51c5f3a",
+    "metadata/DISK.FDF": "adc8fe74ec0435482b574648ec476b366a1f2b826fca28a2a3f439c6d8c9573e"
+  }
+}

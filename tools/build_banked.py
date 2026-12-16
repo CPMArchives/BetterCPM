@@ -34,7 +34,7 @@ DATA_UNITS = install_banked.UNITS
 DEFAULT_BINDINGS = (('B', 'mapper', 1),)
 
 
-def resolve_drives(drivers, bindings):
+def resolve_units(drivers, bindings):
     """Resolve logical letters by driver identity, never by link position."""
     if len(set(drivers)) != len(drivers):
         raise ValueError('duplicate storage driver')
@@ -51,6 +51,11 @@ def resolve_drives(drivers, bindings):
         if unit in routes.values():
             raise ValueError('duplicate physical unit')
         routes[letter] = unit
+    return routes
+
+
+def resolve_drives(drivers, bindings):
+    routes = resolve_units(drivers, bindings)
     # The shared reference BIOS still rejects every SELDSK except B.
     if set(routes) != {'B'}:
         raise ValueError('reference BIOS requires exactly B:')
