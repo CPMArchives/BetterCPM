@@ -64,6 +64,10 @@ FCB:    DB 2,'HELLO   RSX'
 OK:     DB 'B0 SOURCE REMOVED',13,10,'$'
         END
 """
+# A two-record user file. The slot byte matches the filename, but
+# the last byte of the manager signature differs. Cleanup must skip it.
+FOREIGN_NAME = "$$RSX00.RSC"
+FOREIGN = b"USER00\0DAT" + b"BCPMRSC0" + bytes(range(18, 256))
 B_DISK = "driveb.dsk"
 GREETING = b"Hello from HELLO.RSX"
 TAGGED = b"Hello from B0 HELLO!"
@@ -187,7 +191,9 @@ def script(case):
     pending = False
     for cmd in commands(case):
         result += chain.lines([cmd])
-        if case in FAULTS and cmd == "B:" + FAULTS[case].program:
+        if case == "occupied" and cmd == "RSX LOAD TEST":
+            result += f"file copy disks/{A_DISK} test.dsk\n"
+        elif case in FAULTS and cmd == "B:" + FAULTS[case].program:
             pending = True
             result += f"file copy disks/{A_DISK} {FAULTS[case].stage}.dsk\n"
         elif cmd == "B:RESTORE":
@@ -238,14 +244,14 @@ def check_deletion(g, work, initial_b):
     return dict(loaded_b=initial_b, deleted_b=sha(work / "deleted-b.dsk"))
 
 
-def cache_image(carrier, name, slot, original_size):
+def cache_image(carrier, name, drive, original_size, *, slot):
     # TEST comes from A0 and HELLO from B0. Each yields a five-record
     # carrier with a separate footer page charged in the cached header.
     if (len(carrier) != 640 or carrier[:5] != b"BRSX\x02" or carrier[8] & 4
             or carrier[32:40] != name or int.from_bytes(carrier[14:16], "little") != original_size):
         raise AssertionError(f"unexpected {name!r} carrier")
     payload = carrier[:14] + struct.pack("<H", original_size + 256) + carrier[16:]
-    header = struct.pack("<HHBBBBH8s8sH", original_size, crc_hqx(payload, 0xffff), slot, 0, slot,
+    header = struct.pack("<HHBBBBH8s8sH", original_size, crc_hqx(payload, 0xffff), drive, 0, slot,
                          ord("D"), 5, b"BCPMRSC1", name, crc_hqx(payload[:512], 0xffff))
     return header.ljust(128, b"\0") + payload
 
@@ -292,7 +298,9 @@ def check_cache(g, work, case="remove", *, queue=()):
             entries[new[1:12]] = (pos, int.from_bytes(new[16:16+width], "little"))
     positions = []
     records = {}
-    for slot, (name, size) in enumerate(((b"TEST    ", 256), (b"HELLO   ", 1024))):
+    for drive, (name, size) in enumerate(((b"TEST    ", 256), (b"HELLO   ", 1024))):
+        # Source drive and cache slot are independent in the descriptor.
+        slot = drive + 1 if case == "occupied" else drive
         filename = f"$$RSX0{slot} RSC".encode()
         pos, block = entries[filename]
         if block in used or block > g.dsm:
@@ -304,11 +312,13 @@ def check_cache(g, work, case="remove", *, queue=()):
         carrier = tables.readback(work / "disks" / A_DISK, name.decode().strip() + ".RSX")
         if case != "remove" and name == b"HELLO   ":
             carrier = tagged(carrier)
-        data = cache_image(carrier, name, slot, size)
+        data = cache_image(carrier, name, drive, size, slot=slot)
         for i in range(6):
             offset = submit.resident.offset(g, block * (g.block_bytes // 128) + i)
             expected[offset:offset+128] = data[i*128:i*128+128]
         records[name] = (block, data)
+        if case == "occupied" and drive == 0 and (work / "test.dsk").read_bytes() != expected:
+            raise AssertionError(f"wrong first cache or modified user file in {work}")
     if both != expected:
         raise AssertionError(f"wrong cache data or unrelated disk changes in {work}")
     if case in FAULTS:
@@ -385,6 +395,10 @@ def check(work, g, profile, fixed, case, initial_b):
     for data, size in ((both, control.BOTH), (single, HELLO), (final, 0)):
         qualify.memory(data, fixed, False, size, lengths=lengths, gap=gap)
     hashes = check_cache(g, work, case)
+    if case == "occupied":
+        hashes["test"] = sha(work / "test.dsk")
+        if tables.readback(work / "disks" / A_DISK, FOREIGN_NAME) != FOREIGN:
+            raise AssertionError(f"lost user file in {work}")
     if case in FAULTS:
         stage = FAULTS[case].stage
         hashes[stage] = sha(work / f"{stage}.dsk")
@@ -403,6 +417,10 @@ def exercise(image, simulator, observer, base, root, profile, case="remove"):
 
     def configure(g, disks):
         capacity.select_profile(disks / A_DISK, g.raw_record_map(), ids)
+        if case == "occupied":
+            tables.put(disks / A_DISK, FOREIGN_NAME, FOREIGN)
+            if tables.readback(disks / A_DISK, FOREIGN_NAME) != FOREIGN:
+                raise AssertionError("wrong user file before boot")
         shutil.copyfile(disks / A_DISK, disks.parent / "configured.dsk")
 
     def install(g, disks):
@@ -526,6 +544,8 @@ if __name__ == "__main__":
                        help="shorten HELLO's cache by one record, restore its length and retry")
     modes.add_argument("--departing-header", dest="case", action="store_const", const="departing",
                        help="damage the cached allocation of TEST itself, then restore and retry")
+    modes.add_argument("--occupied-cache", dest="case", action="store_const", const="occupied",
+                       help="preserve an unrelated A0 slot 00 file while loading and removing TEST and HELLO")
     parser.set_defaults(case="remove")
     args = parser.parse_args()
     main(args.prototype.resolve(), args.output.resolve(), args.case, args.jobs)
