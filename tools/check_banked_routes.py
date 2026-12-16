@@ -5,6 +5,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
 
@@ -19,6 +20,19 @@ SELECTORS = 0x1100
 FDF_BASE = 0x2000
 FDF_RECORD = 100
 LETTERS = 'ABCDEFGHIJKLMNOP'
+PLAN = 0x1000
+PLAN_RECORD = 15
+PLAN_LENGTH = 7 * 128
+MAP_RECORD = PLAN_RECORD + PLAN_LENGTH // 128
+MAP_LENGTH = 8 * 128
+FDF_LENGTH = 6 * 128
+LINKS = dict(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=SLOTS, LY_BUF=0xc00,
+             LY_TPA=0xf900, LY_CFG=0xc00)
+
+
+def needs_fdf(fmt, unit):
+    binding = fmt.binding(unit)
+    return bool(binding[19] & 15 or binding[52])
 
 
 def plan(drives, system, required, defaults=()):
@@ -37,8 +51,7 @@ def plan(drives, system, required, defaults=()):
     selectors = bytearray([0xff] * 16)
     for letter, unit, key in drives:
         fmt = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', key)
-        binding = fmt.binding(unit)
-        if binding[19] & 15 or binding[52]:
+        if needs_fdf(fmt, unit):
             if letter == system:
                 check(available and 'FDF' in manager.required, 'required FDF missing')
             if not available:
@@ -50,10 +63,33 @@ def plan(drives, system, required, defaults=()):
                                    fallback=report.get('defaults_rejected'))
 
 
-def trial(args, work, split, drives, system, required, defaults, expected, damage=False):
-    selectors, active, info = plan(drives, system, required, defaults)
+def boot_trial(args, work, drives, image, trace):
     disks = work / 'disks'
     disks.mkdir(parents=True)
+    # Seed the requested physical media independently of the plan. Even a
+    # withheld disk remains physically present, with a readable marker.
+    before = {}
+    for letter, unit, key in drives:
+        fmt = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', key)
+        data = bytearray(b'\xe5' * fmt.image_bytes)
+        offset = 2 * fmt.raw_track_bytes + fmt.raw_record_map()[5] * 128
+        data[offset:offset+128] = letter.encode() * 128
+        before[f'drive{"abcd"[unit]}.dsk'] = data
+
+    before['drivea.dsk'] = image
+    for name, data in before.items():
+        (disks / name).write_bytes(data)
+    result = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, timeout=10, check=True)
+    check(trace.encode() + b'\r\nSystem halted' in result.stdout, repr(result.stdout[-300:]))
+    for name, data in before.items():
+        check((disks / name).read_bytes() == data, 'changed disk ' + name)
+
+
+def trial(args, work, split, drives, system, required, defaults, expected, damage=False):
+    selectors, active, info = plan(drives, system, required, defaults)
+    work.mkdir(parents=True)
     builder = build.Builder(args.workspace, work, args.assembler)
     builder.place('selectors', SELECTORS, SLOTS, selectors)
     # Both invalid indices would select a real disk without the guest bound.
@@ -65,16 +101,6 @@ def trial(args, work, split, drives, system, required, defaults, expected, damag
         header = bytearray(16)
         header[10:12] = (slot + 17).to_bytes(2, 'little')
         builder.place(letter, slot, slot + 80, header + fmt.binding(unit))
-    # Seed the requested physical media independently of the plan. Even a
-    # withheld disk remains physically present, with a readable marker.
-    before = {}
-    for letter, unit, key in drives:
-        fmt = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', key)
-        image = bytearray(b'\xe5' * fmt.image_bytes)
-        offset = 2 * fmt.raw_track_bytes + fmt.raw_record_map()[5] * 128
-        image[offset:offset+128] = letter.encode() * 128
-        before[f'drive{"abcd"[unit]}.dsk'] = image
-
     fdf = b''
     if 'FDF' in info['order']:
         check(dict([*required, *defaults])['FDF'] ==
@@ -88,29 +114,151 @@ def trial(args, work, split, drives, system, required, defaults, expected, damag
 
     length = FDF_BASE - 0x100
     _, reader = builder.assemble('first', 0, CORELEN=length, CORECRC=0)
-    links = dict(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=SLOTS, LY_BUF=0xc00,
-                 LY_TPA=0xf900, LY_CFG=0xc00)
-    bios = builder.component('routes', 0x100, 0x600, SPLIT=split, SELECTORS=SELECTORS,
+    bios = builder.component('routes', 0x100, 0x600, INSTALLED=0, SPLIT=split, SELECTORS=SELECTORS,
                              FDFBASE=FDF_BASE, FDFCOUNT=len(fdf)//128, FDFCRC=build.crc(fdf),
                              FDFPOS=build.position(FDF_RECORD), **build.select(reader, 'READ CRC16'),
                              includes={'recordio.inc': (build.PLATFORM / 'recordio.inc').read_text()},
-                             **links)
-    builder.mapper(links, bios)
+                             **LINKS)
+    builder.mapper(LINKS, bios)
     first, _ = builder.assemble('first', 0, CORELEN=length,
                                 CORECRC=build.crc(builder.disk[128:128+length]))
     builder.store('first', 0, first, 128)
-    before['drivea.dsk'] = builder.disk
-    for name, data in before.items():
-        (disks / name).write_bytes(data)
-    result = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, timeout=10, check=True)
     trace = '[!]' if damage else '[' + expected + '--]'
-    check(trace.encode() + b'\r\nSystem halted' in result.stdout, repr(result.stdout[-300:]))
-    for name, data in before.items():
-        check((disks / name).read_bytes() == data, 'changed disk ' + name)
+    boot_trial(args, work, drives, builder.disk, trace)
     return dict(info, trace=trace, selectors=selectors.hex(), boot=digest(builder.disk),
                 provider_records=len(fdf)//128)
+
+
+def route_core(args, work, split):
+    """Seal the core without either executable driver or any drive assignment."""
+    work.mkdir(parents=True)
+    builder = build.Builder(args.workspace, work, args.assembler)
+    length = LINKS['LY_DISK'] - 0x100
+    check(128 + length == PLAN_RECORD*128, 'plan overlaps core')
+    _, reader = builder.assemble('first', 0, CORELEN=length, CORECRC=0)
+    bios = builder.component('routes', 0x100, 0x600, INSTALLED=1, SPLIT=split, SELECTORS=SELECTORS,
+                             PLAN=PLAN, PLANPOS=build.position(PLAN_RECORD), PLANLEN=PLAN_LENGTH,
+                             MAPPOS=build.position(MAP_RECORD), MAPLEN=MAP_LENGTH,
+                             FDFBASE=FDF_BASE, FDFPOS=build.position(FDF_RECORD), FDFCOUNT=FDF_LENGTH//128,
+                             includes={'recordio.inc': (build.PLATFORM / 'recordio.inc').read_text()},
+                             **build.select(reader, 'READ CRC16'), **LINKS)
+    first, _ = builder.assemble('first', 0, CORELEN=length,
+                                CORECRC=build.crc(builder.disk[128:128+length]))
+    builder.store('first', 0, first, 128)
+    return bytes(builder.disk[:128+length]), build.select(
+        bios, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART')
+
+
+def driver_images(args, work, bios):
+    """The mapper uses the probe's BIOS data addresses. FDF needs only the slot base."""
+    work.mkdir()
+    builder = build.Builder(args.workspace, work, args.assembler)
+    builder.mapper(LINKS, bios)
+    part = builder.map['mapper']
+    mapper = bytes(builder.disk[part['offset']:part['offset']+part['size']])
+    fdf = calls.provider(work, args.assembler, 'fdf', 'FD_DISPATCH', FDF_BASE + 8, SLOTS)
+    check(len(mapper) <= MAP_LENGTH and len(fdf) <= FDF_LENGTH, 'driver exceeds fixed slot')
+    return mapper.ljust(MAP_LENGTH, b'\0'), fdf.ljust(FDF_LENGTH, b'\0')
+
+
+def install_routes(core, mapper, fdf, selectors, active, system):
+    """Stage raw records only. No assembler or core fixups during installation."""
+    check(len(core) == PLAN_RECORD*128 and len(mapper) == MAP_LENGTH and
+          len(fdf) in (0, FDF_LENGTH) and len(selectors) == 16, 'invalid route image size')
+    config = bytearray(PLAN_LENGTH)
+    struct.pack_into('<2sBBHH', config, 0, b'R\x01', LETTERS.index(system), int(bool(fdf)),
+                     build.crc(mapper), build.crc(fdf))
+    offset = SELECTORS - PLAN
+    config[offset:offset+16] = selectors
+    for index in (16, 255):
+        config[offset+index] = active[system][0]
+    for unit, fmt in active.values():
+        slot = SLOTS + unit*80
+        struct.pack_into('<H', config, slot-PLAN+10, slot+17)
+        config[slot-PLAN+16:slot-PLAN+80] = fmt.binding(unit)
+    struct.pack_into('<H', config, PLAN_LENGTH-2, build.crc(config[:-2]))
+    image = bytearray(build.install_banked.SIZE)
+    image[:len(core)] = core
+    image[len(core):MAP_RECORD*128] = config
+    image[MAP_RECORD*128:MAP_RECORD*128+MAP_LENGTH] = mapper
+    image[FDF_RECORD*128:FDF_RECORD*128+len(fdf)] = fdf
+    return image
+
+
+def installed_trials(args, root, mixed, sparse, provider):
+    """Exercise the real mapper -> Function 183 edge, including failures after installation."""
+    cores = {}
+    for split in (0x8000, 0xc000):
+        cores[split] = route_core(args, root / f'{split:04X}', split)
+    check(cores[0x8000][1] == cores[0xc000][1], 'split changed private BIOS symbols')
+    mapper, fdf = driver_images(args, root / 'drivers', cores[0x8000][1])
+    result = dict(mapper=digest(mapper), fdf=digest(fdf), cores={}, boots={})
+    for split, (core, _) in cores.items():
+        result['cores'][f'{split:04X}'] = digest(core)
+
+        def run(case, drives, system, expected, *, driver=mapper, service=fdf, fault=None, edit=None):
+            # Preflight the intended set, then simulate missing/replaced media
+            # independently. The guest must infer the dependency from the binding.
+            extended = {letter for letter, unit, key in drives
+                        if needs_fdf(build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', key), unit)}
+            required = provider if system in extended else []
+            defaults = provider if extended and not required else []
+            selectors, active, _ = plan(drives, system, required, defaults)
+            image = install_routes(core, driver, service, selectors, active, system)
+            if edit is not None:
+                offset, value = edit
+                start = PLAN_RECORD*128
+                image[start+offset] = value
+                end = start+PLAN_LENGTH-2
+                struct.pack_into('<H', image, end, build.crc(image[start:end]))
+            if fault is not None:
+                image[fault] ^= 1
+            check(image[:len(core)] == core, 'installation changed sealed boot code')
+            key = f'{split:04X}/{case}'
+            trace = '[' + expected + ']'
+            boot_trial(args, root / key, drives, image, trace)
+            result['boots'][key] = dict(trace=trace, boot=digest(image))
+
+        holes = '-B-------------P--'
+        full = '*AB-------------P--'
+        run('native', sparse, 'B', holes, service=b'')
+        run('required', mixed, 'A', full)
+        run('default', mixed, 'B', full)
+        # Put the FDF drive at the last selector without changing either driver.
+        last = [('A', 1, 'MMI008'), ('B', 3, 'MMF017'), ('P', 2, 'MMF009')]
+        run('last', last, 'P', 'AB-------------*P--')
+        run('last-required', last, 'P', 'F', service=b'')
+        run('last-default', last, 'B', '~AB----------------', service=b'')
+        shared = [('A', 2, 'MMF009'), ('B', 3, 'MMF017'), ('P', 1, 'MMF009')]
+        run('shared', shared, 'B', '*AB-------------*P--')
+        run('shared-required', shared, 'P', 'F', service=b'')
+        run('shared-default', shared, 'B', '~~-B----------------', service=b'')
+        run('bad-plan', mixed, 'A', 'I', fault=PLAN_RECORD*128+2)
+        for name, edit in [('system-gap', (2, 2)), ('system-range', (2, 16)),
+                           ('raw-unit', (SELECTORS-PLAN, 0)),
+                           ('alias', (SELECTORS-PLAN+2, 2)),
+                           ('binding', (SLOTS-PLAN+2*80+16, 1)),
+                           ('dpb', (SLOTS-PLAN+2*80+10, 0))]:
+            run(name, mixed, 'A', 'I', edit=edit)
+        run('bad-mapper', mixed, 'B', 'M', fault=MAP_RECORD*128+MAP_LENGTH-1)
+        # Valid slot checksums distinguish service compatibility from media damage.
+        check(mapper.count(b'BDCF') == 1, 'mapper descriptor drift')
+        wrong = bytearray(mapper)
+        wrong[mapper.index(b'BDCF')+4] += 1
+        run('mapper-version', mixed, 'B', 'M', driver=wrong)
+        wrong = bytearray(mapper)
+        wrong[mapper.index(b'BDCF')+10] ^= 1
+        run('mapper-table', mixed, 'B', 'M', driver=wrong)
+        wrong = bytearray(mapper)
+        wrong[:4] = b'\x21\xf1\x0b\xc9'  # A descriptor here would straddle the slot boundary.
+        run('mapper-overrun', mixed, 'B', 'M', driver=wrong)
+        wrong = bytearray(fdf)
+        wrong[8:12] = b'\x21\x00\x00\xc9'  # Operation 0 returns HL=0.
+        for label, system, expected in [('required', 'A', 'F'), ('default', 'B', '~'+holes)]:
+            run(label+'-absent', mixed, system, expected, service=b'')
+            run(label+'-damaged', mixed, system, expected, fault=FDF_RECORD*128+FDF_LENGTH-1)
+            run(label+'-incompatible', mixed, system, expected, service=wrong)
+    return result
 
 
 def exercise(args, root):
@@ -176,7 +324,8 @@ def exercise(args, root):
         fallback = run('fallback', mixed, 'B', holes, defaults=pack(consumer))
         check(fallback['withheld'] == ['A'] and fallback['fallback'] == 'missing dependency',
               'unavailable data provider')
-    return dict(rejected=rejected, boots=boots)
+    return dict(rejected=rejected, boots=boots,
+                installed=installed_trials(args, root / 'installed', mixed, sparse, pack(fdf)))
 
 
 def main():
@@ -196,7 +345,7 @@ def main():
         results = exercise(args, Path(folder))
     results['sources'] = {path: digest((build.ROOT / path).read_bytes()) for path in (
         'tools/build_banked.py', 'tools/check_banked_routes.py', 'tools/model_banked_rsx.py',
-        'tools/check_banked_calls.py', 'src/banked/routes.mac', 'src/banked/first.mac',
+        'tools/check_banked_calls.py', 'src/banked/routes.mac', 'src/banked/route-install.inc', 'src/banked/first.mac',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/platform/z80pack/disk.mac',
         'src/platform/z80pack/recordio.inc', 'src/rsx/fdf.mac', 'metadata/DISK.FDF')}
     print(json.dumps(results, indent=2))
