@@ -409,7 +409,10 @@ both services before warm boot. In all 16 settings that accept
 [original DRI XSUB](CPMSIM-ROM-RETURNING-1.x.md#rejected-unload-during-a-dri-xsub-batch),
 a rejected unload preserved both services and the pending batch
 input. The retry succeeded after XSUB released control and the
-cache name was restored. The D501h totals remain unchanged.
+cache name was restored. A [readable but damaged HELLO cache](CPMSIM-ROM-RETURNING-1.x.md#retrying-an-unload-with-a-damaged-hello-cache)
+also preserved both providers on rejection. All 288 command runs,
+32 direct calls and 16 XSUB batches passed, including repair and
+retry. The D501h totals remain unchanged.
 
 ## Reproduction
 

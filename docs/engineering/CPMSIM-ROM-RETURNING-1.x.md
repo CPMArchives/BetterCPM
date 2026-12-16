@@ -2407,11 +2407,72 @@ The runners write `chain_retry/chain-retry.json`,
 `cache_return/cache-return.json` and `cache_xsub/cache-xsub.json`
 under `$OUT`.
 
+## Retrying an unload with a damaged HELLO cache
+
+On the private restoration export, the [record editor](../../tests/fixtures/conformance/rom-xsub/cache_swap.mac)
+opens A0:`$$RSX01.RSC` after the marked B0 source has been deleted.
+It swaps the first two letters of the greeting in the sixth 128-byte
+record, closes the file, reopens it and reads back the changed bytes.
+The repair command checks for the swapped pair and reverses the edit.
+
+Only bytes 672 and 673 of the cache file change, counting from zero.
+The swap preserves HELLO's additive payload checksum and the
+four-record header CRC of 4EE9h. The CRC over all five carrier records
+changes from 6C27h to 84DEh. The stored value remains 6C27h. This
+exercises the final comparison in [the cache reader](../../src/system/r3cache.mac)
+with a readable file and an intact header.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-corrupt.json)
+passed across the three disk sets, 32 PDS settings and protected,
+traced protected and paired RAM boots. RSX UNLOAD TEST reported a
+module or profile error. The listing and memory map remained identical
+to the initial two-provider reports. TEST returned 5253h and HELLO
+printed the original B0 greeting and returned 5253h. The damaged
+disk stayed unchanged through the failed request and the service checks.
+
+The repair reproduced the entire two-provider A disk. Retrying removed
+TEST and left HELLO callable. Function 182 confirmed TEST was absent.
+The two successful unloads each retired one cache entry, and the
+final memory map matched the bare system. The B0 source stayed deleted.
+The minimum free stack margins were 44 bytes for the loader and 12
+each for the system and BDOS.
+
+On the focused 332 KiB image, [32 direct callers](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-return-corrupt.json)
+and [16 batches with DRI XSUB](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-xsub-corrupt.json)
+also passed. Function 177 returned FFh with the chain and gateways
+intact. Both providers worked before warm boot. XSUB delivered BATCH42
+and later accepted MANUAL from the console. The only extra disk changes
+in these batches were the retired submission and its six records.
+The repair and successful unloads followed release of the hook.
+
+The 48 missing-cache controls passed again with matching gateway
+traces, disk hashes and stack margins. The revised checker also
+accepted all 288 saved command sessions from the missing-cache run.
+
+### Repeat the damaged cache checks
+
+Start with a completed [restoration export](#repeat-the-restoration-experiment)
+and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/chain_corrupt"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_return.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/return_corrupt"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_xsub.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/xsub_corrupt"
+```
+
+The reports are `chain-corrupt.json`, `cache-return-corrupt.json`
+and `cache-xsub-corrupt.json` in the respective output directories.
+
 ## Next evidence
 
-Exercise a readable HELLO cache with a damaged payload on disposable
-media. Check whether the manager detects the bad data before changing
-either resident provider, then restore the original bytes and retry.
+Check the earlier four-record CRC separately. Change a byte in
+unused carrier header space and verify that the manager rejects
+the request before reading the final record. Restore the original
+byte and repeat the unload.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
