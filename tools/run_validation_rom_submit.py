@@ -79,11 +79,14 @@ def script(case):
         # and a blocked consumer. Never feed input to the positive control.
         result += r'''expect -exact "Xsub Already Present\r\nA0> B:IN42\r\n"
 expect_before
-expect -timeout 1 {
+set saved_timeout $timeout
+set timeout 1
+expect {
     -re {.+} {exit 1}
     eof {exit 1}
     timeout {}
 }
+set timeout $saved_timeout
 expect_before timeout {exit 1} eof {exit 1}
 send -- "MANUAL\r"
 '''

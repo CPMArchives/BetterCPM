@@ -373,9 +373,11 @@ open despite the passing native BATCHIO control. The
 [console character checks](CPMSIM-ROM-RETURNING-1.x.md#console-character-input-and-output)
 added 0052–0062, 0075–0077, 0081–0085 and 0091–0100. The
 [buffered console checks](CPMSIM-ROM-RETURNING-1.x.md#buffered-console-input)
-added 0106–0109 and 0111–0123. Cumulative coverage
-per disk set is **396 of 430** with the default A0 fallback and
-**398 of 430** when 0493 and 0494 use current-only `PATH $$`.
+added 0106–0109 and 0111–0123. The
+[scrolling and printer checks](CPMSIM-ROM-RETURNING-1.x.md#console-scrolling-and-printer-echo)
+added 0063–0066, 0078–0079 and 0101–0102. Cumulative coverage
+per disk set is **404 of 430** with the default A0 fallback and
+**406 of 430** when 0493 and 0494 use current-only `PATH $$`.
 The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.

@@ -89,7 +89,16 @@ expect -exact {A0> _ }
         if key:
             text += f"exact_bytes [binary format H* {prompt.hex()}] {prompt.hex()} 5\n"
             if card == "0092":
-                text += 'expect_before\nexpect -timeout 1 {\n -re {.+} {exit 3}\n eof {exit 4}\n timeout {}\n}\n'
+                text += """expect_before
+set saved_timeout $timeout
+set timeout 1
+expect {
+    -re {.+} {exit 3}
+    eof {exit 4}
+    timeout {}
+}
+set timeout $saved_timeout
+"""
                 text += 'expect_before timeout {exit 1} eof {exit 1}\n'
             text += f"send -- [binary format H* {key.hex()}]\n"
         timeout = 1 if card in ("0081", "0082") else 5

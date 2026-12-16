@@ -18,7 +18,7 @@ from run_validation_returning import sha
 RECORD = limits.RECORD.with_name("rom-drive-resources.json")
 PROBE = tables.FIXTURES / "rom-operator.mac"
 CONTROLLER = Path(__file__).with_name("cpmsim_retry_controller.h")
-SCRIPT = ccp.START + r'''line B: B
+SCRIPT = transfers.disk_trace_start(ccp.START) + r'''line B: B
 set disk disks/drivec.dsk
 send -s -- "D:FAULT @MODE@\r"
 expect -exact "READY\r\n"
@@ -31,11 +31,14 @@ if {"@MODE@" eq "R"} {
 send -- Y
 expect -exact "Bad Sector\r\n"
 expect_before
-expect -timeout 1 {
+set saved_timeout $timeout
+set timeout 1
+expect {
     -re {.+} {exit 1}
     eof {exit 1}
     timeout {}
 }
+set timeout $saved_timeout
 expect_before timeout {exit 1} eof {exit 1}
 if {"@MODE@" eq "R"} {
     if {[file size $disk] != 0} {exit 1}
