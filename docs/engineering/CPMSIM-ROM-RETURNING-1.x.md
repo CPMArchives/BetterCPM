@@ -2350,6 +2350,44 @@ successful retry and cleanup. [All 32 settings](evidence/2026-12-16-cpmsim-rom/r
 passed. These probes use the private export's native addresses with
 no active XSUB hook.
 
+### Rejected unload during a DRI XSUB batch
+
+The [batch runner](../../tests/fixtures/conformance/rom-xsub/cache_xsub.py)
+places B:REJECT between B:XSUB and B:IN42 in the submitted commands.
+This leaves an input request and a final marker pending when Function
+177 tries to remove TEST. The marked B0 source is already deleted
+and the A0 cache for HELLO has the TMP extension.
+
+[All 16 compatible PDS settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-xsub.json)
+passed on the private 332 KiB traced restoration image. The caller
+received FFh. Before its next BDOS call it checked the chain head,
+generation, allocation boundary and ceiling, the page-zero jumps and
+saved hook fields, the three bytes at the public entry and the native
+gateway jump. Both services returned 5253h on each side of the request.
+HELLO printed the marked B0 greeting both times.
+
+XSUB then supplied BATCH42 to IN42 and the final marker ran. After
+the queue emptied, both services still worked. A second IN42 waited
+for MANUAL at the console. The trace showed WBOOT returning to F1A7h
+while CALL 5 still pointed into XSUB. The next transient entered
+through the original two-provider gateway. STAT MEM accounted for
+the release of the 2,566-byte XSUB reservation.
+
+Only the deleted `$$$.SUB` directory entry and six records in a
+previously free block could change on A during submission. The
+runner checked the six commands in reverse order. The disk stayed
+unchanged through release and the subsequent service checks.
+Restoring the cache name changed three bytes. The retry removed
+TEST, Function 182 confirmed its absence, and HELLO still returned
+the marked greeting. Removing HELLO restored the bare memory map.
+Each unload retired one cache entry. The B0 source stayed deleted.
+
+Minimum free stack space was 44 bytes for the loader and 12 each for
+the system and BDOS. The 32 native controls also passed again with
+unchanged gateway traces, console output, stack margins and disk
+hashes. Successful chain changes took place only after XSUB released
+control.
+
 ### Repeat the missing cache checks
 
 Use a completed [restoration export](#repeat-the-restoration-experiment)
@@ -2361,19 +2399,19 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
   --cache-retry --prototype "$OUT" --output "$OUT/chain_retry"
 PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_return.py" \
   --prototype "$OUT" --output "$OUT/cache_return"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_xsub.py" \
+  --prototype "$OUT" --output "$OUT/cache_xsub"
 ```
 
-The runners write `chain_retry/chain-retry.json` and
-`cache_return/cache-return.json` under `$OUT`.
+The runners write `chain_retry/chain-retry.json`,
+`cache_return/cache-return.json` and `cache_xsub/cache-xsub.json`
+under `$OUT`.
 
 ## Next evidence
 
-Repeat the failed unload with original DRI XSUB active in the 16
-settings that accept it on the private focused image. Check the
-public hook, saved native gateway and both providers before warm
-boot. Confirm that submitted input still works, release XSUB, then
-restore the cache and retry. Keep successful changes to the native
-chain outside the active hook in this check.
+Exercise a readable HELLO cache with a damaged payload on disposable
+media. Check whether the manager detects the bad data before changing
+either resident provider, then restore the original bytes and retry.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h

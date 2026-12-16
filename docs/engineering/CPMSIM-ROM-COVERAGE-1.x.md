@@ -405,7 +405,11 @@ and removal of TEST with the A0 cache intact. With the
 [HELLO cache hidden](CPMSIM-ROM-RETURNING-1.x.md#retrying-an-unload-with-a-missing-cache),
 all 288 attempts to unload TEST failed safely and succeeded on
 retry after restoration. Another 32 focused traced boots verified
-both services before warm boot. The D501h totals remain unchanged.
+both services before warm boot. In all 16 settings that accept
+[original DRI XSUB](CPMSIM-ROM-RETURNING-1.x.md#rejected-unload-during-a-dri-xsub-batch),
+a rejected unload preserved both services and the pending batch
+input. The retry succeeded after XSUB released control and the
+cache name was restored. The D501h totals remain unchanged.
 
 ## Reproduction
 
