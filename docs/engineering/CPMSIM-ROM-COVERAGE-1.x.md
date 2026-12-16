@@ -399,7 +399,10 @@ after warm boot in 252 failure cases and 32 additional cases with
 XSUB active. Intact HELLO joined TEST in all 42 positive controls.
 [Removing TEST first](CPMSIM-ROM-RETURNING-1.x.md#removing-test-before-hello)
 preserved HELLO and retired each cache separately in all 288 runs
-across the three disk sets. The D501h totals remain unchanged.
+across the three disk sets. In 288 more runs, the marked B0 HELLO
+remained callable after [deletion of its source file](CPMSIM-ROM-RETURNING-1.x.md#removing-the-b0-source-after-loading)
+and removal of TEST with the A0 cache intact. The D501h totals
+remain unchanged.
 
 ## Reproduction
 

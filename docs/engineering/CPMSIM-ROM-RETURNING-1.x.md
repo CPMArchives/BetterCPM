@@ -2254,14 +2254,59 @@ PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/ch
 
 The runner writes `$OUT/chain_remove/chain-remove.json`.
 
+## Removing the B0 source after loading
+
+The [reverse removal runner](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+also tests whether HELLO survives losing its source file. On a disposable
+B disk it changes the greeting to `Hello from B0 HELLO!` and recomputes the
+BRSX payload checksum. A0 keeps the original HELLO.RSX. Both files
+offer Function 198 and return 5253h, so the greeting identifies which
+code actually ran.
+
+The probe deletes B0 HELLO.RSX through Function 19, checks that
+Function 15 cannot reopen it and returns to the CCP. The test calls
+HELLO at three points.
+
+- With both providers loaded and both source files present.
+- After the deletion and warm boot, while TEST remains loaded.
+- After unloading TEST and reconstructing HELLO alone.
+
+The [source deletion results](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-source.json)
+cover all 32 PDS settings on each of the three private restoration
+images in protected, traced protected and paired RAM modes. All 288
+runs returned the B0 greeting and 5253h at all three points. The
+traced sessions checked the two additional transient entries and warm
+boots against the unchanged two-provider gateway.
+
+The B disk changed by one byte, the HELLO directory entry's user
+number from 00h to E5h. It stayed deleted through final cleanup.
+The entire A disk matched its pre-deletion snapshot, including the
+marked B0 payload in slot 01. Unloading TEST and then HELLO retired
+one cache entry at a time and restored the original memory map.
+These results cover ordinary file deletion with an intact A0 cache.
+The freed B0 records were neither erased nor reused.
+
+### Repeat the source deletion check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/chain_remove.py \
+  --source-loss --prototype "$OUT" --output "$OUT/chain_source"
+```
+
+The runner writes `$OUT/chain_source/chain-source.json`.
+
 ## Next evidence
 
-Check whether an installed B0 provider survives loss of its original
-source file during reconstruction. Use a disposable copy, keep the
-A0 cache intact and remove the B0 copy of HELLO.RSX after loading.
-Check HELLO before and after removing TEST, then verify final cleanup.
-Distinguish the B0 source from the other HELLO.RSX on A0 so a silent
-fallback cannot pass the test.
+Check the complementary failure case in the private export. With
+the marked B0 source deleted, temporarily rename HELLO's A0 cache
+on a disposable disk. Confirm that unloading TEST fails without
+changing either live provider or the memory map. Restore the cache
+name, retry the unload and verify the marked HELLO service and final
+cleanup. The [manager tests](../../tools/test_rsx_disk_cache.py)
+already exercise missing cache and retry with simulated disk calls.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
