@@ -148,7 +148,17 @@ file copy $disk after-write.dsk
 file attributes $disk -permissions 0600
 send -- Y
 '''
-SCRIPT = tables.SCRIPT.replace('expect -exact "$name COMPLETE"', GATES + 'expect -exact "$name COMPLETE"')
+
+
+def disk_trace_start(script):
+    # Random power-up RAM can already contain the A9h trace flag at
+    # 3FFEh. Keep these disk fixtures disarmed until the guest sets it.
+    if script.count(" -z -x rom-boot.hex") != 1:
+        raise ValueError("unexpected cpmsim launch")
+    return script.replace(" -z -x rom-boot.hex", " -mE5 -z -x rom-boot.hex")
+
+
+SCRIPT = disk_trace_start(tables.SCRIPT).replace('expect -exact "$name COMPLETE"', GATES + 'expect -exact "$name COMPLETE"')
 
 
 def prepare(g, disks):
