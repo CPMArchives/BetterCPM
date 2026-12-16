@@ -2298,15 +2298,82 @@ PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/ch
 
 The runner writes `$OUT/chain_source/chain-source.json`.
 
+## Retrying an unload with a missing cache
+
+On the private restoration export, removing TEST requires the cache
+for HELLO, the provider that will remain. The
+[retry check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+deletes the marked B0 source as above. It then uses Function 23 to
+rename `$$RSX01.RSC` to `$$RSX01.TMP` on the disposable A disk.
+The original A0 HELLO.RSX remains available throughout.
+
+[All 288 runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-retry.json)
+passed across the 32 PDS settings, three disk sets and three boot modes.
+The following sequence took place within each boot.
+
+1. `RSX UNLOAD TEST` reported `RSX module or profile error`.
+   After warm boot, RSX LIST and STAT MEM matched the original
+   two-provider output byte for byte. SVCTEST found TEST and returned
+   5253h. Function 198 printed the B0 greeting and returned 5253h.
+2. Only the three extension bytes differed on A after the rename,
+   immediately after rejection and after the service and memory checks.
+   The B0 source stayed deleted. Restoring the cache name reproduced
+   the complete two-provider A disk image.
+3. The same unload command then succeeded. Function 182 reported
+   TEST absent and HELLO still printed the B0 greeting. Removing
+   HELLO restored the bare map. Both cache entries retired in order.
+
+Minimum free stack space on protected boots was 44 bytes for the
+loader and 12 each for the system and BDOS. The original reverse
+removal and source deletion controls also passed again on 576 boots.
+Their command output, gateway traces, stack margins and disk hashes
+matched the earlier records.
+
+### Before warm boot
+
+A [direct caller](../../tests/fixtures/conformance/rom-xsub/cache_return.mac)
+replaces the first unload command on the focused 332 KiB traced image.
+It asks Function 177 to unload TEST and requires FFh on return.
+Before another BDOS call, it compares the generation, chain head,
+allocation boundary, private ceiling, public operand and three gateway
+bytes with their saved values. The caller saves the operand separately
+because [the manager](../../src/system/r3entry.mac) can lower the
+workspace ceiling in the request at offset 16.
+
+The caller resolves TEST again through Function 182, checks that
+the service pointer is unchanged and calls both providers within the
+same transient. Both must return 5253h and HELLO must print the B0
+greeting before and after the failed request. The
+[traced runner](../../tests/fixtures/conformance/rom-xsub/cache_return.py)
+checks that no intervening warm boot occurred. It then verifies the
+successful retry and cleanup. [All 32 settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-return.json)
+passed. These probes use the private export's native addresses with
+no active XSUB hook.
+
+### Repeat the missing cache checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-retry --prototype "$OUT" --output "$OUT/chain_retry"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_return.py" \
+  --prototype "$OUT" --output "$OUT/cache_return"
+```
+
+The runners write `chain_retry/chain-retry.json` and
+`cache_return/cache-return.json` under `$OUT`.
+
 ## Next evidence
 
-Check the complementary failure case in the private export. With
-the marked B0 source deleted, temporarily rename HELLO's A0 cache
-on a disposable disk. Confirm that unloading TEST fails without
-changing either live provider or the memory map. Restore the cache
-name, retry the unload and verify the marked HELLO service and final
-cleanup. The [manager tests](../../tools/test_rsx_disk_cache.py)
-already exercise missing cache and retry with simulated disk calls.
+Repeat the failed unload with original DRI XSUB active in the 16
+settings that accept it on the private focused image. Check the
+public hook, saved native gateway and both providers before warm
+boot. Confirm that submitted input still works, release XSUB, then
+restore the cache and retry. Keep successful changes to the native
+chain outside the active hook in this check.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
