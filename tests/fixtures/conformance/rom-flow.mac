@@ -1,0 +1,78 @@
+; A character is queued *before* the output under test. Function 11
+; observes readiness without removing the key. The host supplies the
+; resume key only after checking for premature output.
+        ORG 100H
+        LD DE,TWO
+        CALL READY
+        LD E,'T'
+        LD C,2
+        CALL 5
+        LD DE,NINE
+        CALL READY
+        LD DE,STRING
+        CALL PRINT
+; The host sends X and Ctrl-S together. Ctrl-S must delay the echo
+; of X inside this same Function 1 call.
+        LD DE,ONE
+        CALL PRINT
+        LD C,1
+        CALL 5
+        CP 'X'
+        RET NZ
+; Ctrl-S remains available to direct input after direct output.
+        LD DE,SIX
+        CALL READY
+        LD E,'.'
+        CALL DIRECT
+        CP 13H
+        RET NZ
+; Enable echo with Ctrl-P and read G. Mark each output path with
+; a distinct string. N must appear only on the console.
+        LD DE,LISTON
+        CALL PRINT
+        LD C,1
+        CALL 5
+        CP 'G'
+        RET NZ
+        LD E,'2'
+        LD C,2
+        CALL 5
+        LD DE,LEFT
+        CALL READY
+; A pending Ctrl-P must neither toggle echo nor be consumed by 6.
+        LD E,'N'
+        CALL DIRECT
+        CP 10H
+        RET NZ
+        LD DE,RIGHT
+        CALL PRINT
+; Ctrl-P and H turn off echo and verify the console still works.
+        LD C,1
+        CALL 5
+        CP 'H'
+        RET NZ
+        LD DE,DONE
+        JP PRINT
+DIRECT: LD C,6
+        CALL 5
+        LD E,0FFH
+        LD C,6
+        JP 5
+READY:  CALL PRINT
+POLL:   LD C,11
+        CALL 5
+        OR A
+        JR Z,POLL
+        RET
+PRINT:  LD C,9
+        JP 5
+TWO:    DB '2>','$'
+NINE:   DB ' 9>','$'
+STRING: DB 'STR','$'
+ONE:    DB ' 1>','$'
+SIX:    DB ' 6>','$'
+LISTON: DB ' L>','$'
+LEFT:   DB 'PRINT[','$'
+RIGHT:  DB ']OFF>','$'
+DONE:   DB ' OK',13,10,'$'
+        END

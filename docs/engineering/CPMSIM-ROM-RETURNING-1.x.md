@@ -40,8 +40,10 @@ brought those totals to 349 and 351. The
 brought coverage to 350 and 352. The [console character checks](#console-character-input-and-output)
 brought those totals to 379 and 381. The
 [buffered console checks](#buffered-console-input)
-brought cumulative coverage per disk set to **396 of 430** with the
-default A0 fallback and **398 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 396 and 398. The
+[scrolling and printer checks](#console-scrolling-and-printer-echo)
+brought cumulative coverage per disk set to **404 of 430** with the
+default A0 fallback and **406 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1787,6 +1789,82 @@ python3 -B tools/run_validation_rom_buffered.py \
 The runner writes `rom-buffered.json`, `default/cards.tsv` and
 `cards.tsv`. Each disk set retains the three transcripts and the
 observer's `observed/buffer.trace`.
+
+## Console scrolling and printer echo
+
+The [flow runner](../../tools/run_validation_rom_flow.py) measured eight
+required cases on the same three D501h images. Each ran under the stock
+and observed protected simulators and on its paired RAM system. The
+[FLOW transient](../../tests/fixtures/conformance/rom-flow.mac) makes
+the calls directly. In the pinned CONSTEST source, 0063 sends its stream
+through PUTS, which selects Function 9. Counting that stream as Function
+2 would leave the single-character output path untested.
+
+| Cards | BDOS path | Result |
+| --- | --- | --- |
+| 0063, 0064 | Function 2 character and Function 9 string | With Ctrl-S queued, T and STR each waited for Ctrl-Q. |
+| 0101 | Function 1 echo | The BIOS supplied X, Ctrl-S and Ctrl-Q in that order. Only then did X appear and the call return X. |
+| 0078 | Function 6 direct output | A dot appeared without a resume key. Direct input then returned the pending Ctrl-S. |
+| 0102, 0065, 0066 | Functions 1, 2 and 9 with echo enabled | The logical printer captured the echoed G, the digit 2 and the formatted text around the direct marker. |
+| 0079 | Function 6 during printer echo | The console showed `PRINT[N]` and LIST received `PRINT[]`. Direct input returned the queued Ctrl-P. Echo remained active through the closing bracket and OFF prompt. |
+
+Function 11 checks that a key is available before the formatted and
+direct output trials. For Function 1 the host sends X and Ctrl-S
+together. The [observer](../../tools/cpmsim_flow_trace.h) records the
+BDOS selector and BIOS byte order. It also distinguishes Function 6
+output from its subsequent input call. Only the latter checked status
+and read a key. The final Ctrl-P disabled echo before H. The complete
+printer capture was `G2PRINT[]OFF>` in every session.
+
+Across the nine sessions the host measured 27 silent intervals of
+1,000–1,005 ms before sending Ctrl-Q. These are host observation
+windows. The runner repeats the three pause checks on separate
+332 KiB copies, substituting K for Ctrl-S one check at a time. Each
+run must detect the premature byte and exit with status 2 at the
+correct position. All three did.
+
+The [record](evidence/2026-12-17-cpmsim-rom/rom-flow.json) contains
+the observed event sequence checked against the fixture, measured
+intervals, console and printer bytes, negative controls and hashes.
+Disk contents stayed unchanged after installation. The minimum spare
+stack margins were 44 bytes for the loader, 20 for the system and 12
+for BDOS. Both buffered ledgers reproduced before eight rows moved
+from `NOT_CAPTURED` to `PASS_CONTROLLED`. This leaves 26 open by default
+and 24 when the two earlier current-only PATH checks are included.
+
+### Checking the earlier timing tests
+
+An early-output control exposed a problem with the multiline Expect
+pattern block when combined with an inline timeout option. The retry,
+submission and character runners now set the timeout before entering
+the block and restore it afterwards. The device runner inherits the
+retry check. All three blocks rejected deliberately early output.
+
+The transfer and operator fixtures now start cpmsim with `-mE5`.
+A random power-up byte at 3FFEh had matched the A9h trace flag and
+recorded 404 boot operations before the transfer probe began.
+Initializing RAM keeps the flag clear until the guest enables tracing.
+Rerunning the retry, device, submission and character campaigns reproduced
+both ledger hashes for each campaign. The original DRI XSUB result
+remains open on D501h.
+
+### Repeat the flow checks
+
+Use the [buffered check inputs](#repeat-the-buffered-checks) and
+a fresh directory. The runner uses the pinned catalog and ledger
+to verify the ownership and classification of the eight cases.
+
+```sh
+python3 -B tools/run_validation_rom_flow.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-flow.json`, `default/cards.tsv` and `cards.tsv`.
+Each session keeps its transcript, `printer.txt` and `pauses.txt`. The
+observed sessions also keep `flow.trace`.
 
 ## Isolated DRI XSUB prototype
 
