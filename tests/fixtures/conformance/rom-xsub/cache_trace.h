@@ -5,7 +5,8 @@ static void observe_cache(void)
 {
     static FILE *trace;
     static WORD caller, caller_sp, worker;
-    static int checking;
+    static int checking, payload;
+    static WORD read_sp;
     observe_submit();
     if (PC == 5 && C == 177) {
         WORD request = ((WORD)D << 8) | E;
@@ -35,13 +36,30 @@ static void observe_cache(void)
             if (getmem(0xd776 + i) != name[i])
                 return;
         worker = submit_word(SP) - 0x469;
-        fprintf(trace, "read %u\n", getmem(0xd775 + 32));
+        unsigned record = getmem(0xd775 + 32);
+        fprintf(trace, "read %u\n", record);
+        if (record == 5) {
+            payload = 1;
+            read_sp = SP + 2;
+        }
     }
     if (!worker)
         return;
+    /* Observe the BDOS result before DISKCALL saves A. On EOF the
+     * worker must take the cached-file error path, never source padding. */
+    if (payload && PC == worker + 0x469 && SP == read_sp) {
+        fprintf(trace, "payload status %02X\n", A);
+        payload = 0;
+    }
     if (checking) {
         fprintf(trace, "next %04X\n", (WORD)(PC - worker));
         checking = 0;
+    }
+    if (PC == worker + 0x200)
+        fprintf(trace, "readerr %02X\n", A);
+    if (PC == worker + 0x20a) {
+        fprintf(trace, "cached %02X\n", A);
+        checking = 1;
     }
     if (PC == worker + 0x1bb || PC == worker + 0x1d8) {
         WORD expected = worker + (PC == worker + 0x1bb ? 0x56b : 0x56f);
