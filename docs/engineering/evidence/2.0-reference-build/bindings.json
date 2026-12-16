@@ -1,0 +1,67 @@
+{
+  "boots": 24,
+  "units": [
+    1,
+    2,
+    3
+  ],
+  "drivers": [
+    "mapper",
+    "reader"
+  ],
+  "sources": {
+    "build_banked.py": "12ac68820eddf84758cabc41b1b56c1f5ef1424fc514b47c39da6a413a65c7d8",
+    "check_banked_bindings.py": "271dbc6b48dd40a8d1eef7effb06c1f65e8ff54f1a462384e11feade814e4ce3",
+    "test_build_banked.py": "8ccfe1621b4369a1c212a0707137f05f4bf619e3dda69a1e3c8a67c787f40527"
+  },
+  "sha256": {
+    "1/abi1/8000": {
+      "boot": "4defd14655bb73e7ab955a012f96bcab44616511f10e32d19a585c7ca0695a9a",
+      "map": "7ba826d593f510a27d7273525ddbe3f3483fe1d1909b6b2cb82d221cf1baef08"
+    },
+    "1/abi1/C000": {
+      "boot": "d83cc160269439f482e3cae21c9cdf0308bc155e37a8b7a1d33a650fb9a912fb",
+      "map": "52fdfa33fa3778adf21217987131734fdf2cb4e5a24d598df6c003d1eabb7bff"
+    },
+    "1/abi2/8000": {
+      "boot": "7ee894cf4c9445eac8ec4febf0a42922a52227c0e6dcbfb6904c40cbff6c4972",
+      "map": "2275472b61d30eeeb10ee946199c7eeffbf6ea68bd6d80ea8823d9f41887eed5"
+    },
+    "1/abi2/C000": {
+      "boot": "11fcd3ab8508b61e7eec3627ee4e0242da8b65637a290a3470bf5dda695624d2",
+      "map": "b227167dcc7d90fac326d0c4a09586aa41636e712c25afe8912e8595facc3f1d"
+    },
+    "2/abi1/8000": {
+      "boot": "7d2bc5712f14f50a4e3eab3454ca33d74a0ed91ed9526b9c824275cba4451bed",
+      "map": "7c21f16c337c2b269c80f6fd7e2288fc61637976160d7d53c1b5d3ee03534421"
+    },
+    "2/abi1/C000": {
+      "boot": "da7acfd4172db92ef4478d570607865395065c208bbcbeefe0d937a5c03a04c0",
+      "map": "f91b7efa2489c4321298c41044c78dd1abac25222b2b140001e21307d03ad56b"
+    },
+    "2/abi2/8000": {
+      "boot": "60ccd72b99a0534c00895b5f308878b4e7a7e0ecba94acb74b0a744834871ef4",
+      "map": "831bfb293c2bc50844f97c6f1701494400f8314137a084c9a81294e3c1afef5a"
+    },
+    "2/abi2/C000": {
+      "boot": "1089f3d424e8afa39c91995d07ce240ad56c87debb280fa9687025741373445a",
+      "map": "a759ba262b59e37da88df1666da536bdfe87b447043d8aa5f463a493b0c340c5"
+    },
+    "3/abi1/8000": {
+      "boot": "47deb47eb9732dd569e3e3fbdc52c167cd204b8e8b477900375dfa003571e754",
+      "map": "a10e65b7de27c27ca72283383918441b881a41b2c4a3e852206d9608bb157ec4"
+    },
+    "3/abi1/C000": {
+      "boot": "0fca103d501e89e86560ce515511926657f966fa4ef12e7d3fac3c0b74cc0972",
+      "map": "441148299ecc649f830952e59d2edc52ef4c858171d2dcc997fffa1dda903f36"
+    },
+    "3/abi2/8000": {
+      "boot": "9ef7ac9f33124716c14c5cbe1403804159c37d83e11a333ca2e1cf8f0cfc9419",
+      "map": "b6f377ed02a610cbcf967ffc704c64ba41763453c591d69b82df53443a18b1f9"
+    },
+    "3/abi2/C000": {
+      "boot": "0494d3aad7e23aeba7833bfc21742c3e3378b8e250162766ef7125e16842b7c7",
+      "map": "c9185c97b2945217c8920cdd99f0b385d547c3cee7996df0bd7b32f5b4d522ea"
+    }
+  }
+}

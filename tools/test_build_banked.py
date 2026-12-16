@@ -1,9 +1,55 @@
 """Negative tests for the Stage 5B raw disk linker. No simulator required."""
 from pathlib import Path
+import struct
 from tempfile import TemporaryDirectory
 import unittest
 
 import build_banked as build
+
+
+class DriveBindings(unittest.TestCase):
+    def test_orders_and_units(self):
+        for order in (build.DRIVERS, build.DRIVERS[::-1]):
+            for unit in (1, 2, 3):
+                self.assertEqual(build.resolve_drives(order, [('B', 'mapper', unit)]), {'B': unit})
+
+    def test_required_drivers(self):
+        for order in (('reader',), ('mapper',), ('reader', 'foreign'),
+                      ('reader', 'mapper', 'mapper')):
+            with self.subTest(order=order), self.assertRaises(ValueError):
+                build.resolve_drives(order, build.DEFAULT_BINDINGS)
+
+    def test_unsupported_bindings(self):
+        for bindings in ([], [('C', 'mapper', 1)], [('B', 'reader', 1)],
+                         [('B', 'unknown', 2)], [('B', 'mapper', 1), ('P', 'mapper', 3)]):
+            with self.subTest(bindings=bindings), self.assertRaises(ValueError):
+                build.resolve_drives(build.DRIVERS, bindings)
+        for unit in (0, -1, 4, 15, True, 1.0):
+            with self.subTest(unit=unit), self.assertRaisesRegex(ValueError, 'physical unit'):
+                build.resolve_drives(build.DRIVERS, [('B', 'mapper', unit)])
+
+    def test_collisions(self):
+        for other, reason in [(('B', 'mapper', 2), 'duplicate drive'),
+                              (('C', 'mapper', 1), 'duplicate physical unit')]:
+            with self.assertRaisesRegex(ValueError, reason):
+                build.resolve_drives(build.DRIVERS, [*build.DEFAULT_BINDINGS, other])
+
+    def test_decode_linked_binding(self):
+        fmt = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', build.FORMAT)
+        parts = {'mapper': dict(offset=0, size=64, address=0x800),
+                 'common': dict(offset=64, size=576)}
+        disk = bytearray(640)
+        struct.pack_into('<4s4BHH', disk, 0, b'BDCF', 5, 4, 4, 64, 0x810, build.COMMON)
+        disk[28:34] = bytes((5, fmt.cylinders, fmt.sides, 0, 0, 0))
+        dph = 64 + 80
+        struct.pack_into('<H', disk, dph+10, build.COMMON + 97)
+        disk[dph+16:dph+80] = fmt.binding(2)
+        self.assertEqual(build.decode_data_unit(disk, parts, fmt, build.COMMON), 2)
+        for offset in (0, 4, 9, 11, 29, dph+10, dph+16, dph+17, dph+68):
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                broken = disk.copy()
+                broken[offset] ^= 1
+                build.decode_data_unit(broken, parts, fmt, build.COMMON)
 
 
 class Placement(unittest.TestCase):
