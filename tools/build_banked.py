@@ -28,6 +28,60 @@ CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
 STARTUP = 77 * 26 - 2
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
+DRIVERS = ('mapper', 'reader')
+DATA_UNITS = (1, 2, 3)  # Unit zero is reserved for raw boot and recovery.
+DEFAULT_BINDINGS = (('B', 'mapper', 1),)
+
+
+def resolve_drives(drivers, bindings):
+    """Resolve logical letters by driver identity, never by link position."""
+    if len(set(drivers)) != len(drivers):
+        raise ValueError('duplicate storage driver')
+    if set(drivers) != set(DRIVERS):
+        raise ValueError('reference boot requires the raw reader and native mapper')
+    routes = {}
+    for letter, driver, unit in bindings:
+        if not isinstance(letter, str) or len(letter) != 1 or not 'A' <= letter <= 'P' or letter in routes:
+            raise ValueError('invalid or duplicate drive')
+        if driver != 'mapper':
+            raise ValueError('drive requires native mapper')
+        if type(unit) is not int or unit not in DATA_UNITS:
+            raise ValueError('unavailable or reserved physical unit')
+        if unit in routes.values():
+            raise ValueError('duplicate physical unit')
+        routes[letter] = unit
+    # The shared reference BIOS still rejects every SELDSK except B.
+    if set(routes) != {'B'}:
+        raise ValueError('reference BIOS requires exactly B:')
+    return routes
+
+
+def decode_data_unit(disk, parts, fmt, expected_tables):
+    """Follow the emitted z80pack BDCF pointer into the staged common image."""
+    mapper, common = parts['mapper'], parts['common']
+    start = mapper['offset']
+    code = disk[start:start + mapper['size']]
+    if code.count(b'BDCF') != 1:
+        raise ValueError('missing or ambiguous mapper descriptor')
+    info = code.index(b'BDCF')
+    if code[info:info+8] != b'BDCF\x05\x04\x04\x40' or info + 16 > len(code):
+        raise ValueError('unsupported mapper descriptor')
+    physical, tables = struct.unpack_from('<HH', code, info + 8)
+    if not (mapper['address'] <= physical <= mapper['address'] + len(code) - 4*6):
+        raise ValueError('physical table outside mapper')
+    if tables != expected_tables or not (COMMON <= tables <= COMMON + common['size'] - 576):
+        raise ValueError('invalid drive table address')
+    # The private installer copies this section to COMMON before the first call.
+    dph = common['offset'] + tables - COMMON + 80
+    if struct.unpack_from('<H', disk, dph + 10)[0] != tables + 80 + 17:
+        raise ValueError('invalid B: disk parameter pointer')
+    unit = disk[dph + 16]
+    if unit not in DATA_UNITS or disk[dph+16:dph+80] != fmt.binding(unit):
+        raise ValueError('invalid B: disk binding')
+    profile = physical - mapper['address'] + 6*unit
+    if code[profile:profile+6] != bytes((5, fmt.cylinders, fmt.sides, 0, 0, 0)):
+        raise ValueError('physical geometry mismatch')
+    return unit
 
 
 def crc(data):
@@ -130,14 +184,17 @@ class Builder:
         self.place(name, start, limit, data)
         return symbols
 
-    def gates(self):
+    def gates(self, data_unit):
         data, g = self.assemble('gates', 0x4000, TIMER=0, NDRSPACE=0)
         self.place('os', 0x4000, 0x4300, data[:g['OSEND']-0x4000])
         self.place('provider', 0x3400, 0x3500, data[g['PROVBASE']-0x4000:g['PROVEND']-0x4000])
         common = bytearray(data[COMMON-0x4000:])
         tables = g['TABLES']
-        for drive in range(4):
-            binding = self.format.binding(drive)
+        # Keep unused DPH slots distinct without making them selectable.
+        units = list(range(4))
+        units[1], units[data_unit] = units[data_unit], units[1]
+        for drive, unit in enumerate(units):
+            binding = self.format.binding(unit)
             if len(binding) != 64 or binding[19] & 15 or binding[52]:
                 raise ValueError('unsupported disk binding')
             address = tables + 80 * drive
@@ -203,7 +260,7 @@ class Builder:
                                 SHA256=0x6500, HASH=labels['HASH'])
         self.place('receiver', 0x3200, 0x3400, data)
 
-    def storage(self, g):
+    def storage(self, g, drivers):
         bdos = (SRC / 'bdos/unified.mac').read_text()
         shared = {'vectors.inc': section(bdos, 'UB_BASE ', '        CSEG'),
                   'core.inc': section(bdos, 'UB_ENTRY:', 'UB_PUBLISH:'),
@@ -232,6 +289,16 @@ class Builder:
                      LY_TPA=COMMON, LY_CFG=0xc00, STOPIO=ub['STOPIO'])
         bs = self.component('bios', 0x600, 0x800, includes=shared, PL_IMSAI=0,
                             BP_CHECKED=1, CMDFLAGS=0x1895, **links)
+        linked = {}
+        for driver in drivers:
+            if driver == 'reader':
+                linked[driver] = self.component('reader', 0x1180, 0x1200,
+                                                absolute('        INCLUDE reader.inc', 0x1180))
+            else:
+                linked[driver] = self.mapper(links, bs)
+        return ub, linked
+
+    def mapper(self, links, bs):
         mapper = (PLATFORM / 'disk.mac').read_text()
         for inc in ('layout.inc', 'profile.inc', 'bioslinks.inc', 'bootfmt.inc'):
             mapper = mapper.replace('        INCLUDE ' + inc, '')
@@ -241,9 +308,8 @@ class Builder:
         mapper = mapper.replace('        DB ZB_MAP_BYTES', directives(slots))
         mapper = mapper.replace('        DB 8,80,2,0,0,0',
                                 f'        DB 5,{self.format.cylinders},{self.format.sides},0,0,0')
-        self.component('mapper', 0x800, 0xc00, mapper, BP_CHECKED=0, ZB_SLOTS=len(slots),
-                       **links, **select(bs, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART'))
-        return ub
+        return self.component('mapper', 0x800, 0xc00, mapper, BP_CHECKED=0, ZB_SLOTS=len(slots),
+                              **links, **select(bs, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART'))
 
     def ccp(self):
         source = (SRC / 'ccp/ccp.mac').read_text()
@@ -305,7 +371,6 @@ class Builder:
         resolver = resolver.replace('        .PHASE  RRBASE', '        ORG RRBASE')
         self.component('resolver', 0x1400, 0x1700, resolver.replace('        .DEPHASE', ''),
                        {'layout.inc': ''}, LY_SYS=0x1800, LY_BDOS=5, LY_RSX=0x1400)
-        reader = self.component('reader', 0x1180, 0x1200, absolute('        INCLUDE reader.inc', 0x1180))
         links = dict(ABI=abi, **select(g, 'GATE LEAF GET PUT KIND SAVEA S0 WINDOW'))
         self.component('ndr-adapter', 0x1203, 0x1300, absolute('        INCLUDE ndr-adapter.inc', 0x1203),
                        **links)
@@ -316,10 +381,10 @@ class Builder:
                        **select(g, 'GET PUT WINDOW'))
         batch = self.component('batchinput', 0x5600, 0x5900, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
                                **select(g, 'WARM GET WINDOW'))
-        return reader, dispatch, batch
+        return dispatch, batch
 
-    def system(self, g, ub, abi, split):
-        reader, dispatch, batch = self.services(g, ub, abi)
+    def system(self, g, ub, abi, split, reader):
+        dispatch, batch = self.services(g, ub, abi)
         ccp, checksum = self.ccp()
         worker = self.worker()
         guard = g['BOUND'] + (256 if abi == 1 else 0)
@@ -388,13 +453,14 @@ class Builder:
                            cwd=self.work, check=True)
         return disk.read_bytes()
 
-    def build(self, abi, split, startup):
+    def build(self, abi, split, startup, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS):
         if abi not in (1, 2) or split not in (0x8000, 0xc000):
             raise ValueError('unsupported cpmsim profile')
-        g = self.gates()
+        routes = resolve_drives(drivers, bindings)
+        g = self.gates(routes['B'])
         self.catalogue(g, abi)
-        ub = self.storage(g)
-        guard, ccp = self.system(g, ub, abi, split)
+        ub, linked = self.storage(g, drivers)
+        guard, ccp = self.system(g, ub, abi, split, linked['reader'])
         self.store('startup', STARTUP*128, startup_record.build(startup, system_base=0x1800), 256)
         query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
         if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
@@ -405,17 +471,26 @@ class Builder:
         core = self.disk[128:CORE_END-128]
         first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
         self.store('boot', 0, first, 128)
+        # The published table must be the one used by the live DPH lookup.
+        dph = linked['mapper']['Z_DPH'] - 128
+        if self.disk[dph:dph+3] != struct.pack('<BH', 0x21, g['TABLES']):
+            raise ValueError('mapper drive table reference changed')
+        actual = decode_data_unit(self.disk, self.map, self.format, g['TABLES'])
+        if actual != routes['B']:
+            raise ValueError('linked B: unit differs from installation request')
         symbols = dict(gates=select(g, 'GATE BOUND XTOP WINDOW OSSP BOOTSP LEAFSP XSTACK '
                                         'OSBASE OSEND PROVBASE PROVEND CBSP SVSP BIOS S0'),
                        ccp=ccp, bdos=select(ub, 'UB_STACK UB_STKTOP UB_TABLE UB_USERNO '
                                                             'UB_BAD UB_CLOSE UB_RENAME FCB'))
-        return dict(symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
+        return dict(storage=dict(raw_boot=dict(driver='reader', unit=0),
+                                 drives={'B': dict(driver='mapper', unit=actual, format=FORMAT)}),
+                    symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
                     map_id=tag.hex(), components=self.map, sources=self.sources,
                     assembler_sha256=sha256(self.assembler.read_bytes()).hexdigest(),
                     boot_sha256=sha256(self.disk).hexdigest())
 
 
-def build_set(workspace, assembler, output):
+def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if output.exists():
         raise FileExistsError(output)
@@ -428,10 +503,12 @@ def build_set(workspace, assembler, output):
                 dest.mkdir(parents=True)
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler)
-                    report = builder.build(abi, split, 'B0:SUBMIT STARTUP')
+                    report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
+                                           bindings=bindings, drivers=drivers)
                     data = builder.data_disk()
                     report['data_sha256'] = sha256(data).hexdigest()
-                    (dest / 'driveb.dsk').write_bytes(data)
+                    unit = report['storage']['drives']['B']['unit']
+                    (dest / f'drive{"abcd"[unit]}.dsk').write_bytes(data)
                     (dest / 'drivea.dsk').write_bytes(builder.disk)
                     (dest / 'map.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
         stage.rename(output)
@@ -442,10 +519,13 @@ def main():
     parser.add_argument('workspace', type=Path)
     parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
     parser.add_argument('--output', type=Path, required=True, help='new directory for the four builds')
+    parser.add_argument('--data-unit', type=int, choices=DATA_UNITS, default=1,
+                        help='cpmsim physical unit for logical B: (default 1, raw boot stays on 0)')
     args = parser.parse_args()
     if not args.assembler:
         parser.error('z80asm required')
-    build_set(args.workspace.resolve(), args.assembler.resolve(), args.output)
+    build_set(args.workspace.resolve(), args.assembler.resolve(), args.output,
+              bindings=(('B', 'mapper', args.data_unit),))
 
 
 if __name__ == '__main__':
