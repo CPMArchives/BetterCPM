@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 import build_banked as build
 import check_banked_installation as installation
@@ -15,8 +16,10 @@ from check_banked_calls import check, digest
 
 BASE = 0x7000
 RECORD = build.CCP_RECORD + build.CCP_COUNT
-MENU = b'\r\n[V]erify  [B]oot  [H]alt > '
-TITLE = b'BetterCP/M recovery - raw unit 0'
+HINT = b'\r\nR for recovery, Enter to boot\r\n'
+MENU = b'\r\n[V]erify  [B]oot  [R]estart  [H]alt > '
+TITLE = b'BetterCP/M recovery - raw unit 0\r\n'
+STACK = b'Stack bytes (hex) 06'
 
 
 def prepare(args, folder, source):
@@ -53,7 +56,7 @@ def prepare(args, folder, source):
                                BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
                                ABI=report['abi'], **build.select(symbols, 'READ CRC16 FAIL'), **spans)
     padded = code + bytes(-len(code) % 128)
-    check(BASE + len(padded) <= 0x8000, 'recovery outside low memory')
+    check(len(padded) <= 8*128, 'recovery exceeds eight reserved records')
     loader, final = builder.assemble('recovery-boot', 0, RECLEN=len(padded),
                                      RECCRC=build.crc(padded), **first)
     for key in ('READ', 'CRC16', 'FAIL'):
@@ -80,13 +83,22 @@ def damaged(image, parts):
 
 
 class Dialogue:
-    def __init__(self, step=None, correction=None, limits=False):
+    def __init__(self, case, step=None, correction=None, limits=False):
+        self.case = case
         self.step = step
         self.correction = correction
         self.limits = limits
 
     def exercise(self, exchange):
-        exchange(b'', TITLE + MENU)
+        exchange(b'', HINT)
+        if self.step and not self.correction:
+            failure = TITLE + self.step.encode() + b' failed\r\n' + STACK + MENU
+            # Let the missing provider time out unaided. Accelerate the
+            # other faults with Enter through the same automatic path.
+            key = b'' if self.case == 'missing-ndr' else b'\r'
+            check(exchange(key, MENU if key else failure) == failure, 'wrong failure stage')
+        else:
+            check(exchange(b'r', MENU) == TITLE + MENU, 'late recovery request')
         check(exchange(b'?', MENU) == MENU, 'unexpected recovery action')
         if self.step:
             for key in (b'v', b'B'):
@@ -104,14 +116,14 @@ class Dialogue:
 
         status = (b'B: unit 3\r\nStartup disabled' if self.limits else
                   b'B: unit 1\r\nStartup enabled')
-        passed = status + b'\r\nChecks passed\r\nStack bytes (hex) 06\r\n'
+        passed = status + b'\r\nChecks passed\r\n' + STACK + b'\r\n'
         check(exchange(b'V', MENU) == passed + MENU[2:], 'verification or stack drift')
         if self.correction:
             # The operator's last verification must not authorize a later boot.
             changed = bytearray(clean)
             changed[installer.OFFSET+126] ^= 1
             self.replace_setting(path, changed)
-            check(exchange(b'B', MENU) == b'Installation failed\r\nStack bytes (hex) 06' + MENU,
+            check(exchange(b'B', MENU) == b'Installation failed\r\n' + STACK + MENU,
                   'stale verification reused')
             self.replace_setting(path, clean)
         prompt = reference.console.prompt()
@@ -133,6 +145,46 @@ class Dialogue:
         with path.open('r+b') as stream:
             stream.seek(installer.OFFSET)
             stream.write(image[installer.OFFSET:installer.OFFSET+128])
+
+
+class Automatic:
+    def __init__(self, case):
+        self.case = case
+
+    def exercise(self, exchange):
+        prompt = reference.console.prompt()
+        started = installation.BANNER + b'\r\nB31> B0:INFO\r\n' + installation.INFO + prompt
+        if self.case == 'unattended':
+            begin = time.monotonic()
+            exchange(b'', HINT + started)
+            check(time.monotonic() - begin >= 0.5, 'startup skipped the request window')
+        else:
+            exchange(b'', HINT)
+            if self.case == 'restart':
+                for key in (b'R', b'\x1b', b'\x03'):
+                    check(exchange(key, MENU) == TITLE + MENU, 'early request failed')
+                    check(exchange(b'R', HINT) == HINT, 'restart failed')
+            check(exchange(b'\r', prompt) == started, 'automatic startup changed')
+        reply = exchange(b'info\r', prompt)
+        check(reply.count(installation.INFO) == 1 and HINT not in reply and
+              installation.BANNER not in reply and b'B0:INFO' not in reply, 'cold entry repeated')
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+class Reload:
+    """A restart must reread the dialogue, even after a failed check."""
+    def __init__(self, path):
+        self.path = path
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        check(exchange(b'r', MENU) == TITLE + MENU, 'request did not precede checks')
+        check(exchange(b'V', MENU) == b'B: unit 1\r\nStartup enabled\r\nNDR failed\r\n'
+              + STACK + MENU, 'lost diagnostic without OS components')
+        with self.path.open('r+b') as stream:
+            stream.seek(RECORD*128)
+            stream.write(b'\0')
+        exchange(b'R', b'!\r\nSystem halted', b'System halted')
 
 
 def qualify(args, work, key, label, pins):
@@ -158,7 +210,10 @@ def qualify(args, work, key, label, pins):
         elif not step or correct:
             disk = disks / 'driveb.dsk'
             disk.write_bytes(data)
-        scenario = Dialogue(step, (path, image) if correct else None, limits)
+        if name in ('unattended', 'enter', 'restart'):
+            scenario = Automatic(name)
+        else:
+            scenario = Dialogue(name, step, (path, image) if correct else None, limits)
         _, trace, _, _ = reference.console.run_console(
             root, args, int(label, 16), name, scenario=scenario)
         check(path.read_bytes() == (image if correct else boot), 'boot media changed')
@@ -168,7 +223,8 @@ def qualify(args, work, key, label, pins):
             check(digest(disk.read_bytes()) == pins['minimal']['after_sha256'], 'unexpected writes')
         traces[name] = trace
 
-    run('submit', image)
+    for name in ('enter', 'restart', 'unattended', 'submit'):
+        run(name, image)
     for name, raw, step in damaged(image, report['components']):
         run(name, raw, step)
         if name == 'crc':
@@ -186,6 +242,16 @@ def qualify(args, work, key, label, pins):
                           stderr=subprocess.STDOUT, timeout=10, check=True)
     check(b'!\r\nSystem halted' in proc.stdout and TITLE not in proc.stdout and
           (disks / 'drivea.dsk').read_bytes() == broken, 'bad recovery image')
+    # Disable the core (including the mapper and monitor), NDR and CCP
+    # together. Only sector zero, recovery and the two settings survive.
+    bare = bytearray(image)
+    bare[128:RECORD*128] = bytes((RECORD-1)*128)
+    path = disks / 'drivea.dsk'
+    path.write_bytes(bare)
+    _, traces['reload'], _, _ = reference.console.run_console(
+        disks.parent, args, int(label, 16), 'reload', scenario=Reload(path))
+    bare[RECORD*128] = 0
+    check(path.read_bytes() == bare, 'restart wrote boot media')
     if args.export:
         dest = work / 'export'
         dest.mkdir()
