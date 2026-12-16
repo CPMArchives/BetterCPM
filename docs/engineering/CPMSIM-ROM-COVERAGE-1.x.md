@@ -419,7 +419,10 @@ read the payload before rejecting a damaged greeting. With
 [premature EOF](CPMSIM-ROM-RETURNING-1.x.md#premature-eof-after-a-valid-hello-header),
 all 288 command runs and 48 focused checks preserved both providers
 and recovered after repair. The traces distinguished EOF on the
-payload read from either CRC failure. The D501h totals remain unchanged.
+payload read from either CRC failure. A [damaged TEST allocation](CPMSIM-ROM-RETURNING-1.x.md#validating-the-departing-test-allocation)
+also stopped removal before the manager copied that size. All 288
+command runs and 48 traced checks passed, including the successful
+retry after repair. The D501h totals remain unchanged.
 
 ## Reproduction
 
