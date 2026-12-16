@@ -1,0 +1,242 @@
+; Stage 5B cpmsim dialogue. Enter before the MMU, core, installed drivers
+; or profile have run. All disk reads use the copy of READ in sector zero.
+        ASEG
+        ORG RECBASE
+        LD HL,HINT
+        CALL SAY
+; cpmsim seconds register. Count changes, independent of BCD or decimal.
+; Bound polling even if the clock stops. No timer interrupts are enabled.
+        XOR A
+        OUT (25),A
+        IN A,(26)
+        LD C,A
+        LD B,2
+        LD DE,08000H
+WAITKEY:
+        CALL PL_CONST
+        JR Z,TICK
+        IN A,(1)
+        CP 13
+        JR Z,AUTO
+        CP 3
+        JR Z,ENTER
+        CP 27
+        JR Z,ENTER
+        AND 0DFH
+        CP 'R'
+        JR Z,ENTER
+TICK:   IN A,(26)
+        CP C
+        JR Z,LIMIT
+        LD C,A
+        DEC B
+        JR Z,AUTO
+LIMIT:  DEC DE
+        LD A,D
+        OR E
+        JR NZ,WAITKEY
+AUTO:   XOR A                       ; 0 auto, B boot, M minimal, V verify
+        JR CHECK
+ENTER:  LD HL,TITLE
+        CALL SAY
+PROMPT: LD HL,MENU
+        CALL SAY
+        CALL PL_CONIN
+        AND 0DFH
+        CP 'H'
+        JP Z,HALTCPU
+; Page zero still contains the original loader. Restart before any
+; mapping changes, rereading and verifying the raw dialogue itself.
+        CP 'R'
+        JP Z,0
+        CP 'M'
+        JR Z,CHECK
+        CP 'B'
+        JR Z,CHECK
+        CP 'V'
+        JR NZ,PROMPT
+CHECK:  LD (ACTION),A
+        CALL PROFILE
+        JP NZ,ERROR
+        LD HL,UNIT
+        LD A,(STAGE+7)
+        ADD A,'0'
+        LD (NUMBER),A
+        CALL REPORT
+; BCST supplies only the optional command in this profile. Minimal
+; startup still requires the installation, NDR, CCP and core.
+        LD A,(ACTION)
+        CP 'M'
+        LD HL,SKIPPED
+        JR Z,SHOW
+        LD DE,BCSTPOS
+        LD HL,STAGE
+        LD B,2
+        CALL READ
+        LD HL,STARTERR
+        JP NZ,ERROR
+        LD IX,STAGE
+        CALL PC_VALIDATE
+        LD HL,STARTERR
+        JP NZ,ERROR
+        LD A,(STAGE+8)
+        OR A
+        LD HL,DISABLED
+        JR Z,SHOW
+        LD HL,ENABLED
+SHOW:   CALL REPORT
+        LD IX,SPANS
+AGAIN:  LD D,(IX+1)
+        LD E,(IX+0)
+        LD B,(IX+2)
+        LD HL,STAGE
+        CALL READ
+        JR NZ,FAILED
+        LD DE,STAGE
+        LD B,(IX+2)
+        LD C,0
+        SRL B
+        RR C
+        LD HL,0FFFFH
+        CALL CRC16
+        LD D,(IX+4)
+        LD E,(IX+3)
+        OR A
+        SBC HL,DE
+        JR NZ,FAILED
+        LD DE,7
+        ADD IX,DE
+        LD A,(IX+2)
+        OR A
+        JR NZ,AGAIN
+        LD HL,OK
+        CALL REPORT
+        CALL STACK
+        LD A,(ACTION)
+        OR A
+        JP Z,STAGE
+        CP 'V'
+        JP Z,PROMPT
+; The checked core reloads SKIPCMD as zero on every attempt. Publish
+; only after all required spans have passed, never into saved media.
+        CP 'M'
+        JR NZ,LAUNCH
+        LD (SKIPCMD),A
+LAUNCH: LD A,13
+        OUT (1),A
+        LD A,10
+        OUT (1),A
+        JP STAGE
+
+FAILED: LD L,(IX+5)
+        LD H,(IX+6)
+ERROR:  LD A,(ACTION)
+        OR A
+        JR NZ,REASON
+        PUSH HL
+        LD HL,TITLE
+        CALL SAY
+        POP HL
+        LD A,'V'
+        LD (ACTION),A
+REASON: CALL SAY
+        LD HL,FAILMSG
+        CALL SAY
+        CALL STACK
+        JP PROMPT
+
+; Reuse the cold installer's read and validation only. No live tables
+; are changed. The real installer repeats its checks on a normal boot.
+PROFILE:
+        INCLUDE check-install.inc
+        XOR A
+        RET
+INVALID:
+        LD HL,INSTALLERR
+        LD A,1
+        OR A
+        RET
+        INCLUDE match.inc
+MAPID:
+        INCLUDE map.inc
+        INCLUDE command-record.inc
+        INCLUDE sum.inc
+        INCLUDE input.inc
+
+REPORT: LD A,(ACTION)
+        OR A
+        RET Z
+SAY:    LD A,(HL)
+        OR A
+        RET Z
+        OUT (1),A
+        INC HL
+        JR SAY
+
+; Count touched stack bytes in hex. Guard the lowest eight bytes.
+STACK:  LD HL,RECBASE-64
+        LD B,64
+SCAN:   LD A,(HL)
+        CP 05AH
+        JR NZ,USED
+        INC HL
+        DJNZ SCAN
+USED:   LD A,B
+        CP 57
+        JP NC,FAIL
+        LD A,(ACTION)
+        OR A
+        RET Z
+        LD HL,STACKMSG
+        CALL SAY
+        LD A,B
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,B
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+HALTCPU:
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+
+; Raw position, record count, CRC, error. Core must be last because
+; every candidate is staged at the same address. Zero count terminates.
+SPANS:  DW NDRPOS
+        DB NDRCOUNT
+        DW NDRCRC,NDRERR
+        DW CCPPOS
+        DB CCPCOUNT
+        DW CCPCRC,CCPERR
+        DW 2
+        DB CORECOUNT
+        DW CORECRC,COREERR
+        DB 0,0,0
+ACTION: DB 0
+HINT:   DB 13,10,'R for recovery, Enter to boot',13,10,0
+TITLE:  DB 'BetterCP/M recovery',13,10,0
+MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [R]estart [H]alt > ',0
+UNIT:   DB 'B: unit '
+NUMBER: DB '0',13,10,0
+ENABLED: DB 'Startup enabled',13,10,0
+DISABLED: DB 'Startup disabled',13,10,0
+OK:     DB 'Checks passed',13,10,0
+INSTALLERR: DB 'Installation',0
+STARTERR: DB 'Startup',0
+NDRERR: DB 'NDR',0
+CCPERR: DB 'CCP',0
+COREERR: DB 'Core',0
+FAILMSG: DB ' failed',13,10,0
+SKIPPED: DB 'Startup skipped',13,10,0
+STACKMSG: DB 'Stack (hex) ',0
+        END
