@@ -284,38 +284,48 @@ class Admission:
         self.image[start:start+len(data)] = data
 
     def exercise(self, exchange):
-        start = build.NDR_RECORD * 128
-        good = self.image[start:start+512]
-        bad = self.image[start+512:start+1024]
-        check(good != bad, 'missing negative candidate')
+        if self.case.startswith('ccp-'):
+            # The original raw checks have already covered the entire
+            # padded CCP. Change only the last byte before the second read.
+            start = RECORD * 128 - 1
+            good = self.image[start:start+1]
+            bad = bytes([good[0] ^ 1])
+            step = b'CCP'
+            rejected = b'CCP install failed\r\n'
+        else:
+            start = build.NDR_RECORD * 128
+            good = self.image[start:start+512]
+            bad = self.image[start+512:start+1024]
+            check(good != bad, 'missing negative candidate')
+            step = b'NDR'
+            rejected = b'NDR admission failed\r\n'
         exchange(b'', HINT)
         check(exchange(b'\r', b'~') == b'~', 'handoff pause')
-        rejected = b'NDR admission failed\r\n'
         self.replace(start, bad)
-        if self.case == 'late-reload':
+        if self.case.endswith('-reload'):
             self.replace(RECORD*128, b'\0')
             exchange(b' ', rejected + b'!\r\nSystem halted', b'System halted')
             return
         menu = rejected + TITLE + MENU
-        check(exchange(b' ', MENU) == menu, 'late NDR rejection')
+        check(exchange(b' ', MENU) == menu, 'late rejection: ' + self.case)
         # The new dialogue must read the disk again, even for minimal boot.
-        check(exchange(b'M', MENU) == b'B: unit 1\r\nStartup skipped\r\nNDR failed\r\n'
-              + STACK + MENU, 'minimal bypassed the required provider')
+        check(exchange(b'M', MENU) == b'B: unit 1\r\nStartup skipped\r\n' + step + b' failed\r\n'
+              + STACK + MENU, 'minimal bypassed a required image')
         self.replace(start, good)
         minimal = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'~'
         check(exchange(b'M', b'~') == minimal, 'minimal retry blocked')
-        if self.case == 'late-normal':
+        if self.case.endswith('-normal'):
             # A failed minimal attempt must not suppress a later normal boot.
             self.replace(start, bad)
-            check(exchange(b' ', MENU) == b'\r\n' + menu, 'repeat NDR rejection')
+            check(exchange(b' ', MENU) == b'\r\n' + menu, 'repeat handoff rejection')
             self.replace(start, good)
             check(exchange(b'B', b'~') == b'B: unit 1\r\nStartup enabled\r\nChecks passed\r\n'
                   + STACK + b'~', 'normal retry blocked')
         prompt = reference.console.prompt()
-        startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO if self.case == 'late-normal' else b''
+        startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO if self.case.endswith('-normal') else b''
         check(exchange(b' ', prompt) == b'\r\n' + installation.BANNER + startup + prompt,
               'cold startup after rejection')
-        exercise_ccp(exchange, self.case == 'late-minimal')
+        exercise_ccp(exchange, self.case.endswith('-minimal'))
 
 
 def admission_trials(args, work, source, image, report, data, pins, traces):
@@ -326,26 +336,109 @@ def admission_trials(args, work, source, image, report, data, pins, traces):
     end = start + stats['records'] * 128
     check(paused[128:start] == image[128:start] and paused[end:] == image[end:],
           'test pause changed the core, providers or configuration')
-    for case in ('late-normal', 'late-minimal', 'late-reload'):
+    for case in ('late-normal', 'late-minimal', 'late-reload',
+                 'ccp-normal', 'ccp-minimal', 'ccp-reload'):
         root = folder / case
         disks = root / 'disks'
         disks.mkdir(parents=True)
         boot = disks / 'drivea.dsk'
         boot.write_bytes(paused)
         disk = disks / 'driveb.dsk'
-        if case == 'late-normal':
+        if case.endswith('-normal'):
             disk.write_bytes(data)
-        elif case == 'late-minimal':
+        elif case.endswith('-minimal'):
             demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
             disk.write_bytes(demo)
         expected = bytearray(paused)
         _, traces[case], _, _ = reference.console.run_console(
             root, args, report['split'], case, scenario=Admission(boot, expected, case))
         check(boot.read_bytes() == expected, 'admission retry wrote raw media')
-        if case != 'late-reload':
-            check(expected == paused, 'provider not restored')
-            target = digest(demo) if case == 'late-minimal' else pins['minimal']['after_sha256']
+        if not case.endswith('-reload'):
+            check(expected == paused, 'required image not restored')
+            target = digest(demo) if case.endswith('-minimal') else pins['minimal']['after_sha256']
             check(digest(disk.read_bytes()) == target, 'unexpected writes after retry')
+    return stats['image']
+
+
+class SetupBuilder(build.Builder):
+    """Vary inputs to real cold checks only in a disposable guest."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'launch':
+            source = (build.BANK / 'launch.mac').read_text()
+            check(source.count('        LD DE,CCPDISK\n') == 1 and
+                  source.count('        LD E,1\n') == 1, 'CCP installation inputs moved')
+            source = source.replace('        LD DE,CCPDISK\n', """        LD A,'~'
+        OUT (1),A
+WAITSET: IN A,(0)
+        RRCA
+        JR NC,WAITSET
+        IN A,(1)
+        LD (CHOICE),A
+        LD DE,CCPDISK
+        CP '1'
+        JR NZ,TRACKOK
+        LD D,77                    ; one track beyond the raw boot disk
+TRACKOK:
+""").replace('        LD E,1\n', """        LD E,1
+        LD A,(CHOICE)
+        CP '2'
+        JR NZ,DRIVEOK
+        INC E                      ; C is unavailable on this profile
+DRIVEOK:
+""").replace('        END\n', 'CHOICE: DB 0\n        END\n')
+            labels = super().component(name, start, limit, *args, source=source, **kwargs)
+            self.choice = labels['CHOICE']
+            return labels
+        if name == 'console':
+            source = (build.BANK / 'console.mac').read_text()
+            default = '        LD HL,192\n'
+            check(source.count(default) == 1, 'CCP history default moved')
+            kwargs['CHOICE'] = self.choice
+            kwargs['source'] = source.replace(default, """        LD A,(CHOICE)
+        LD HL,192
+        CP '3'
+        JR NZ,CHECKSIZE
+        DEC HL                     ; 191 is not an allowed history size
+CHECKSIZE:
+        CP '4'
+        JR NZ,SETPDS
+        LD HL,128                  ; valid size but wrong Banked boundary
+SETPDS:
+""")
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class Setup:
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        check(exchange(b'\r', b'~') == b'~', 'missed CCP setup')
+        rejected = b'CCP install failed\r\n' + TITLE + MENU
+        retry = b'\r\nChecks passed\r\n' + STACK + b'\r\n~'
+        for key, cause in ((b'1', 'raw track'), (b'2', 'drive'), (b'3', 'history size'),
+                           (b'4', 'private boundary')):
+            check(exchange(key, MENU) == rejected, 'missed CCP failure: ' + cause)
+            if key != b'4':
+                check(exchange(b'M', b'~') == b'B: unit 1\r\nStartup skipped' + retry, 'minimal setup')
+        check(exchange(b'B', b'~') == b'B: unit 1\r\nStartup enabled' + retry, 'normal setup')
+        prompt = reference.console.prompt()
+        check(exchange(b'0', prompt) == installation.BANNER + b'\r\nB31> B0:INFO\r\n'
+              + installation.INFO + prompt, 'startup after CCP setup failure')
+        exercise_ccp(exchange, False)
+
+
+def setup_trial(args, work, source, data, pins, traces):
+    root = work / 'ccp-setup'
+    disks = root / 'disks'
+    disks.mkdir(parents=True)
+    image, _, report, stats = prepare(args, root, source, builder_class=SetupBuilder)
+    boot = disks / 'drivea.dsk'
+    boot.write_bytes(image)
+    disk = disks / 'driveb.dsk'
+    disk.write_bytes(data)
+    _, traces['ccp-setup'], _, _ = reference.console.run_console(
+        root, args, report['split'], 'ccp-setup', scenario=Setup())
+    check(boot.read_bytes() == image and digest(disk.read_bytes()) == pins['minimal']['after_sha256'],
+          'unexpected CCP setup writes')
     return stats['image']
 
 
@@ -494,6 +587,7 @@ def qualify(args, work, key, label, pins):
     run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
     minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
     stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
+    stats['setup_fixture'] = setup_trial(args, work, source, data, pins, traces)
     stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
     stats['warm_bytes'] = report['components']['recovery-warm']['size']
     stats['shadow_bytes'] = report['components']['loader-shadow']['size']
@@ -555,6 +649,7 @@ def main():
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
         'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
+        'src/banked/launch.mac', 'src/banked/console.mac', 'src/system/pds-worker.mac',
         'src/banked/recovery-warm.mac', 'src/banked/system.mac',
         'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',

@@ -15,7 +15,7 @@ INSTALL:
         LD DE,CCPDISK
         LD B,CCPRECS
         CALL READ
-        JP NZ,FAIL
+        INCLUDE ccp-check.inc
         LD HL,0FFFFH
         LD DE,CCP_ENTRY
         LD BC,CCPRECS*128
@@ -24,8 +24,7 @@ INSTALL:
         OR A
         SBC HL,DE
         JR Z,COMMANDOK
-        LD A,'Q'
-        JP FINISH
+        INCLUDE ccp-crc.inc
 COMMANDOK:
         LD HL,0
         LD (HL),L
@@ -47,7 +46,7 @@ COMMANDOK:
         LD C,14
         CALL 5
         OR A
-        JP NZ,FAIL
+        INCLUDE ccp-check.inc
         LD E,31
         LD C,32
         CALL 5

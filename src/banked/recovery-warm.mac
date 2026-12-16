@@ -3,7 +3,7 @@
         ORG WARMKIT
         JP KEEP
         JP CHECK
-        JP LOST
+        JP RESTORE
 
 ; Snapshot sector zero on each verified cold entry, before CCP installation.
 KEEP:   LD HL,0
@@ -38,16 +38,11 @@ CHECK:  LD HL,(ACTIVE)
         RET NZ
         JP VALIDATE
 
-; RECOVER has already closed dispatch. Discard the caller's stack and
-; restore only a checked loader. Its own reader reloads the raw dialogue.
-LOST:   DI
-        IN A,(21)
-        OR A
-        JP NZ,FAIL
+; Dispatch is closed. Retain the diagnostic across the checked restore
+; on a fresh stack, independent of the CCP and the previous caller.
+RESTORE:
         LD SP,07000H
-        LD (STATE),A
-        LD HL,0
-        LD (ACTIVE),HL
+        PUSH DE
         CALL SUM
         LD DE,(SEAL)
         OR A
@@ -59,5 +54,6 @@ LOST:   DI
         LDIR
         XOR A
         OUT (17),A
-        JP NDRFAIL+3
+        POP DE
+        JP REPORT
         END

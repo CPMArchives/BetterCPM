@@ -428,23 +428,34 @@ class Builder:
             mmu = (BANK / 'mmu-retry.inc').read_text().rstrip()
             reject = '        JP NZ,NDRFAIL'
             validate = '        CALL WARMKIT+3'
-            lost = '        JP WARMKIT+6'
+            lost = '        JP NDRFAIL+3'
         k = self.component('system', 0x100, 0x540,
                            includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject,
                                      'warm-validate.inc': validate, 'invalid-live.inc': lost},
                            **({'NDRFAIL': NDR_FAIL, 'WARMKIT': WARM_KIT} if self.recovery else {}), **links)
+        ccp_checks = {'ccp-check.inc': '        JP NZ,FAIL',
+                      'ccp-crc.inc': "        LD A,'Q'\n        JP FINISH"}
         cold = k['START']
         if install_id:
             cold = 0x5800
             if self.recovery:
-                self.component('recovery-warm', WARM_KIT, LOADER_COPY,
-                               WARMKIT=WARM_KIT, SHADOW=LOADER_COPY, NDRFAIL=NDR_FAIL,
-                               **select(k, 'ACTIVE VALIDATE FAIL'),
-                               **select(links, 'CRC16 PRIMARY SECOND KIND MANAGE STATE'))
+                retry = self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD,
+                                       NDRFAIL=NDR_FAIL, WARMKIT=WARM_KIT,
+                                       **select(k, 'OPENED GRANT ACTIVE FAIL'),
+                                       **select(links, 'STATE HEAD'))
+                if retry['WARMFAIL'] != NDR_FAIL + 3:
+                    raise ValueError('warm recovery entry moved')
+                warm = self.component('recovery-warm', WARM_KIT, LOADER_COPY,
+                                      WARMKIT=WARM_KIT, SHADOW=LOADER_COPY, REPORT=retry['REPORT'],
+                                      **select(k, 'ACTIVE VALIDATE FAIL'),
+                                      **select(links, 'CRC16 PRIMARY SECOND KIND MANAGE'))
+                expected = b''.join(jump(warm[name]) for name in ('KEEP', 'CHECK', 'RESTORE'))
+                if self.disk[WARM_KIT-128:WARM_KIT-128+len(expected)] != expected:
+                    raise ValueError('warm recovery jump table drift')
                 self.place('loader-shadow', LOADER_COPY, 0x1100, bytes(128))
-                self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD, NDRFAIL=NDR_FAIL,
-                               **select(k, 'OPENED GRANT ACTIVE FAIL'),
-                               **select(links, 'STATE HEAD'))
+                ccp_checks = {'ccp-check.inc': '        JP NZ,CCPFAIL',
+                              'ccp-crc.inc': '        JP CCPFAIL'}
+                links['CCPFAIL'] = retry['CCPFAIL']
             self.component('install', cold, NDR_FAIL if self.recovery else 0x5900,
                            INSTALLBASE=cold, ABI=abi, MAPID=install_id,
                            RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
@@ -459,8 +470,9 @@ class Builder:
                      LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
                      CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],
                      CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
-        launch = self.component('launch', 0x1900, 0x1b00, **links)
-        console = self.component('console', 0x4c00, 0x4eff, MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
+        launch = self.component('launch', 0x1900, 0x1b00, includes=ccp_checks, **links)
+        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
+                       MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
                        COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
                        XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],
                        **select(ccp, 'CCP_STKTOP CCP_BOOTCMD CCP_MTOOBIG CCP_MREAD CS_CANCEL'), **links)

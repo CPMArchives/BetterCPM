@@ -24,12 +24,12 @@ STARTCCP:
         LD (PD2+6),HL
         LD (PD2+8),HL
         CALL COMPOSE
-        JP NZ,FAIL
+        INCLUDE ccp-check.inc
         LD HL,(SYS+088H)
         LD DE,PD2-192
         OR A
         SBC HL,DE
-        JP NZ,FAIL
+        INCLUDE ccp-check.inc
         ; PW_COMPOSE also emits the private CALL 5 trampoline. Its
         ; address is not the public TPA boundary.
         LD HL,GATE

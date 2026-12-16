@@ -1,9 +1,9 @@
 ; Stage 5B cpmsim dialogue. The raw loader runs before configuration
-; or reloads us after cold NDR rejection. READ is still in sector zero.
+; or reloads us on failure. READ is in the original or restored sector zero.
         ASEG
         ORG RECBASE
         EX AF,AF'
-        JR NZ,ENTER                 ; never auto-retry a rejected provider
+        JR NZ,ENTER                 ; never auto-retry a failed handoff
         LD HL,HINT
         CALL SAY
 ; cpmsim seconds register. Count changes, independent of BCD or decimal.
@@ -115,7 +115,7 @@ AGAIN:  LD D,(IX+1)
         CALL STACK
         IF PAUSE EQ 1
         ; Test image only. Let the harness change removable media after
-        ; verification but before the core reads the installed provider.
+        ; verification but before the core loads the NDR or CCP.
         LD A,'~'
         OUT (1),A
         CALL PL_CONIN
