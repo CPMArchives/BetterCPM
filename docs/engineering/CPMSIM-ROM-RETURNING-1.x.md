@@ -2601,13 +2601,131 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
 The reports are `chain_eof/chain-eof.json` and
 `cache_eof/cache-trace-eof.json` under `$OUT`.
 
+## Validating the departing TEST allocation
+
+The private restoration build checks the header of the provider it
+is about to remove. A bad TEST header stopped removal before the
+manager copied TEST's allocation size or read HELLO's cache.
+
+The [disk cache tests](../../tools/test_rsx_disk_cache.py) exercise
+this rule with an isolated manager. On cpmsim the
+[record editor](../../tests/fixtures/conformance/rom-xsub/cache_swap.mac)
+changes byte 142 of A0:`$$RSX00.RSC`, counting from zero. This is
+the low byte of the allocation word at offset 14 in TEST's carrier
+header. Including the footer page, TEST occupies 0200h bytes.
+Changing the low byte to 01h leaves a claim of 0201h. The descriptor,
+stored CRCs, program and HELLO cache stay intact.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-departing.json)
+passed on three disk sets, 32 PDS settings and three boot modes.
+After rejection the two-provider listing, memory map and both service
+results matched their initial values. Only the one edited byte
+differed on A. Restoring it reproduced the original two-provider
+disk. The retry removed TEST, Function 182 confirmed its absence and
+HELLO returned the marked B0 greeting. Removing HELLO restored the
+bare map. The minimum free stack margins on protected boots were
+44 bytes for the loader and 12 each for the system and BDOS.
+
+### Where removal stopped
+
+The [observer](../../tests/fixtures/conformance/rom-xsub/cache_trace.h)
+distinguishes slots 00 and 01. It locates the relocated
+[removal coordinator](../../src/system/r3drop.mac) from the return
+address of NEXT, checks the jump and call targets and records the
+allocation in DE at the call to RD_PUTDE. It stops tracking that
+scan after rejection or the allocation call because another helper
+can reuse the same addresses.
+
+[All 48 focused checks](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-trace-departing.json)
+on the 332 KiB image produced the same sequence.
+
+1. The manager read TEST records 0 through 4. The computed header
+   CRC was 9318h and the saved value was 7C99h. The cache worker took
+   POP2BAD at +022Eh. The coordinator jumped to RD_BAD at +038Eh
+   before RD_HEADER or the allocation call. Function 177 returned FFh.
+2. Both services answered before warm boot. All 16 XSUB settings
+   also preserved submitted and manual input. The batch checks
+   released XSUB before retrying.
+3. After repair, the header CRC matched 7C99h. The coordinator took
+   the path through RD_HEADER at the call site +0154h, then supplied
+   0200h for TEST and 0500h for HELLO. It reconstructed HELLO from
+   its cache and read TEST's descriptor again during cleanup.
+   It never requested TEST record 5. Function 177 returned 00h.
+
+The three HELLO controls per setting repeated the header, payload
+and EOF failures on separate boots. All 144 controls retained the
+earlier gateway traces, disk hashes and stack margins.
+
+### Repeat the departing provider checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment),
+the original qualification simulator and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --departing-header --prototype "$OUT" --output "$OUT/chain_departing"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
+  --departing-header --prototype "$OUT" --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --output "$OUT/cache_departing"
+```
+
+The reports are `chain_departing/chain-departing.json` and
+`cache_departing/cache-trace-departing.json` under `$OUT`.
+
+## Preserving an occupied cache name
+
+On the private restoration build, a user file named `$$RSX00.RSC`
+survived both loads and both removals in
+[all 288 runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-occupied.json).
+The [fixture](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+placed two records in A0 before boot. Byte 6 was zero, the correct
+slot number. Bytes 10 through 17 contained `BCPMRSC0`, differing
+from the [cache worker's signature](../../src/system/r3cache.mac)
+only in the last byte. This tests whether cleanup distinguishes a
+close match from a file it owns.
+
+| After command | Slot 00 | Slot 01 | Slot 02 |
+| --- | --- | --- | --- |
+| Before boot | User file | Free | Free |
+| `RSX LOAD TEST` | User file | TEST | Free |
+| `B:APPEND` | User file | TEST | HELLO |
+| `B:DROPFILE` | User file | TEST | HELLO |
+| `RSX UNLOAD TEST` | User file | Free | HELLO |
+| `RSX UNLOAD HELLO` | User file | Free | Free |
+
+The descriptor checks distinguish source drive from slot number.
+TEST retained A0 in slot 01 and HELLO retained B0 in slot 02.
+After deletion of the B0 source and removal of TEST, HELLO still
+returned the marked B0 greeting. Each unload changed only the user
+byte of its own directory entry to E5h. Whole-disk comparisons
+covered the user file at each stage. A final cpmtools extraction
+also recovered all 256 original bytes.
+
+Each disk set ran 32 PDS settings on protected ROM, observed ROM
+and paired RAM. All 96 observed gateway traces and all protected
+stack margins matched the earlier [source deletion runs](#removing-the-b0-source-after-loading)
+with slot 00 free. Minimum spare stack space was 44 bytes in the
+loader and 12 bytes each for the system and BDOS.
+
+### Repeat the occupied cache check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --occupied-cache --prototype "$OUT" --output "$OUT/chain_occupied"
+```
+
+The report is `$OUT/chain_occupied/chain-occupied.json`.
+
 ## Next evidence
 
-Check the cache of TEST itself during removal. The
-[disk cache tests](../../tools/test_rsx_disk_cache.py) require
-validation of the departing provider's header before the manager
-uses its allocation. Trace the same case on the private export,
-then restore the header and retry.
+Fill the four remaining slots with unrelated files while TEST is
+installed. Check that a failed HELLO append preserves TEST and
+all five files, then release one slot and retry the same request.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
