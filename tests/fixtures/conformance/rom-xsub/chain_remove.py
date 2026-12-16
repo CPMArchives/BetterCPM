@@ -175,7 +175,31 @@ def cache_image(carrier, name, slot, original_size):
     return header.ljust(128, b"\0") + payload
 
 
-def check_cache(g, work, case="remove"):
+def add_submission(g, expected, submitted, used, queue):
+    # DRI SUBMIT leaves a deleted $$$.SUB extent and its records in
+    # reverse order. Allow only that scratch space on the hidden disk.
+    width = 1 if g.dsm < 256 else 2
+    for slot in range(g.drm + 1):
+        pos = submit.resident.offset(g, slot // 4) + slot % 4 * 32
+        entry = submitted[pos:pos+32]
+        if expected[pos] == 0xe5 and entry[:12] == b"\xe5" + submit.QUEUE and entry != expected[pos:pos+32]:
+            break
+    else:
+        raise AssertionError("missing retired submission")
+    block = int.from_bytes(entry[16:16+width], "little")
+    if (block in used or block > g.dsm or len(queue) * 128 > g.block_bytes
+            or entry[12:16] != bytes((0, 0, 0, 1)) or any(entry[16+width:])):
+        raise AssertionError("wrong submission allocation")
+    expected[pos:pos+32] = entry
+    for i, command in enumerate(reversed(queue)):
+        start = submit.resident.offset(g, block * (g.block_bytes // 128) + i)
+        record = submitted[start:start+128]
+        if not record.startswith(bytes([len(command)]) + command.encode("ascii") + b"\0"):
+            raise AssertionError(f"wrong submission record {i}")
+        expected[start:start+128] = record
+
+
+def check_cache(g, work, case="remove", *, queue=()):
     original = (work / "configured.dsk").read_bytes()
     both = (work / "both.dsk").read_bytes()
     expected = bytearray(original)
@@ -216,10 +240,16 @@ def check_cache(g, work, case="remove"):
         hidden = expected.copy()
         ext = positions[1] + 9
         hidden[ext:ext+3] = b"TMP"
-        for stage in ("hidden", "rejected", "checked"):
-            if (work / f"{stage}.dsk").read_bytes() != hidden:
-                raise AssertionError(f"wrong disk at {stage} in {work}")
-        if ((work / "restored.dsk").read_bytes() != both
+        if (work / "hidden.dsk").read_bytes() != hidden:
+            raise AssertionError(f"wrong hidden cache in {work}")
+        rejected = (work / "rejected.dsk").read_bytes()
+        if queue:
+            add_submission(g, hidden, rejected, used, queue)
+            expected = hidden.copy()
+            expected[ext:ext+3] = b"RSC"
+        if rejected != hidden or (work / "checked.dsk").read_bytes() != hidden:
+            raise AssertionError(f"unexpected changes during rejection in {work}")
+        if ((work / "restored.dsk").read_bytes() != expected
                 or (work / "rejected-b.dsk").read_bytes() != (work / "deleted-b.dsk").read_bytes()):
             raise AssertionError(f"cache restoration or B0 source changed in {work}")
     # Each removal may change exactly one directory user byte to E5h.

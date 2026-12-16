@@ -1,5 +1,6 @@
 ; Private cpmsim --restore export only. Compare the live two-provider
 ; state immediately across Function 177, before another BDOS call.
+HOOK    EQU @HOOK@
 HEAD    EQU 0D659H
 BOUND   EQU 0D65DH
 LIMIT   EQU 0D665H
@@ -17,9 +18,14 @@ GEN     EQU 0D667H
         LD DE,JUMP
         LD BC,3
         LDIR
+        IF HOOK EQ 1
+        CALL HOOKSTATE
+        LD (NATIVE),DE
+        ELSE
         LD HL,(LIMIT)
         LD DE,(OLDGATE)
         CALL SAME
+        ENDIF
         LD HL,(HEAD)
         LD (OLDHEAD),HL
         LD HL,(BOUND)
@@ -40,11 +46,17 @@ GEN     EQU 0D667H
         LD HL,(BOUND)
         LD DE,(OLDBOUND)
         CALL SAME
+        IF HOOK EQ 1
+        CALL HOOKSTATE
+        LD HL,(NATIVE)
+        CALL SAME
+        ELSE
         LD HL,(LIMIT)
         LD DE,(OLDGATE)
         CALL SAME
         LD HL,(6)
         CALL SAME
+        ENDIF
         LD HL,(6)
         LD DE,JUMP
         LD B,3
@@ -61,6 +73,55 @@ CHECK:  LD A,(DE)
         LD DE,OK
         LD C,9
         JP 5
+
+        IF HOOK EQ 1
+; The private ceiling is the base of the XSUB page. The public
+; BDOS and WBOOT hooks are at +6 and +47. XSUB saves the native
+; gateway at 0056h, ten pages above its public BDOS address.
+HOOKSTATE:
+        LD A,(0054H)
+        CP 1
+        JP NZ,FAIL
+        LD A,(0)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,(5)
+        CP 0C3H
+        JP NZ,FAIL
+        LD HL,(6)
+        LD DE,(OLDGATE)
+        CALL SAME
+        LD HL,(0050H)
+        CALL SAME
+        LD HL,(OLDGATE)
+        LD DE,6
+        OR A
+        SBC HL,DE
+        LD DE,(LIMIT)
+        CALL SAME
+        LD HL,(OLDGATE)
+        LD DE,41
+        ADD HL,DE
+        LD DE,(1)
+        CALL SAME
+        LD HL,(0052H)
+        CALL SAME
+        LD HL,(OLDGATE)
+        LD DE,0A00H
+        ADD HL,DE
+        LD DE,(0056H)
+        CALL SAME
+; Return the operand of the native JP in DE.
+        LD HL,(0056H)
+        LD A,(HL)
+        CP 0C3H
+        JP NZ,FAIL
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        RET
+        ENDIF
 
 ; Resolve TEST afresh, call its service, then dispatch HELLO via BDOS.
 SERVICES:
@@ -96,6 +157,9 @@ TEMPLATE: DB 1,20,0,0,'TEST',1,0
         DW 0,0,0,0,0
 LOOKUP: DS 20
 JUMP:   DS 3
+        IF HOOK EQ 1
+NATIVE: DW 0
+        ENDIF
 OLDGATE: DW 0
 OLDHEAD: DW 0
 OLDBOUND: DW 0

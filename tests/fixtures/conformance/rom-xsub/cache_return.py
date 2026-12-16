@@ -24,13 +24,42 @@ STEPS = [("RSX LOAD TEST",), ("B:APPEND", "both", "loaded-b"),
 COMMANDS = [row[0] for row in STEPS]
 
 
-def script():
-    result = ccp.START
-    for cmd, *snapshots in STEPS:
+def lines(steps):
+    result = ""
+    for cmd, *snapshots in steps:
         result += chain.lines([cmd])
         for disk, name in zip((A_DISK, remove.B_DISK), snapshots):
             result += f"file copy disks/{disk} {name}.dsk\n"
-    return result + ccp.STOP.removeprefix("line A: A\n")
+    return result
+
+
+def script():
+    return ccp.START + lines(STEPS) + ccp.STOP.removeprefix("line A: A\n")
+
+
+def put_files(disk, files):
+    for name, data in files.items():
+        tables.put(disk, name, data)
+        if tables.readback(disk, name) != data:
+            raise AssertionError(f"wrong {name} on {disk}")
+
+
+def prepare(g, disks, ids, *, hook):
+    work = disks.parent
+    capacity.select_profile(disks / A_DISK, g.raw_record_map(), ids)
+    shutil.copyfile(disks / A_DISK, work / "configured.dsk")
+    disk = disks / remove.B_DISK
+    files = {"HELLO.RSX": remove.tagged(tables.readback(disks / A_DISK, "HELLO.RSX"))}
+    for name, code in (("DROPFILE", remove.DROPFILE), ("PROVE", control.PROVE),
+                       ("HIDE", remove.rename_cache("RSC", "TMP")),
+                       ("RESTORE", remove.rename_cache("TMP", "RSC")),
+                       ("REJECT", SOURCE.read_text().replace("@HOOK@", str(int(hook))))):
+        files[name + ".COM"] = capacity.assemble_probe(work, name, code)
+    put_files(disk, files)
+
+
+DIRECT = (b"\r\n" + remove.TAGGED + b"\r\n") * 2 + b"UNLOAD FFh TEST AND HELLO 5253h\r\n"
+PROOF = remove.PROOF.replace(remove.GREETING, remove.TAGGED)
 
 
 def exercise(image, observer, base, work, profile):
@@ -38,27 +67,13 @@ def exercise(image, observer, base, work, profile):
     bare = old - (64 if old & 255 == 0x46 else 0)
 
     def install(g, disks):
-        capacity.select_profile(disks / A_DISK, g.raw_record_map(), ids)
-        shutil.copyfile(disks / A_DISK, work / "configured.dsk")
-        disk = disks / remove.B_DISK
-        files = {"HELLO.RSX": remove.tagged(tables.readback(disks / A_DISK, "HELLO.RSX"))}
-        for name, code in (("DROPFILE", remove.DROPFILE), ("PROVE", control.PROVE),
-                           ("HIDE", remove.rename_cache("RSC", "TMP")),
-                           ("RESTORE", remove.rename_cache("TMP", "RSC")),
-                           ("REJECT", SOURCE.read_text())):
-            files[name + ".COM"] = capacity.assemble_probe(work, name, code)
-        for name, data in files.items():
-            tables.put(disk, name, data)
-            if tables.readback(disk, name) != data:
-                raise AssertionError(f"wrong {name} in {work}")
+        prepare(g, disks, ids, hook=False)
         return control.APPEND
 
     g, _, report = tables.session(image, observer, work, base, "APPEND", install,
                                   {A_DISK, remove.B_DISK}, script(), install_drive="b")
-    proof = remove.PROOF.replace(remove.GREETING, remove.TAGGED)
-    direct = (b"\r\n" + remove.TAGGED + b"\r\n") * 2 + b"UNLOAD FFh TEST AND HELLO 5253h\r\n\r"
-    expected = [b"\r", b"\r", b"B0 SOURCE REMOVED\r\n\r", b"RENAMED TMP\r\n\r", direct,
-                proof, b"RENAMED RSC\r\n\r", b"\r", proof, b"\r"]
+    expected = [b"\r", b"\r", b"B0 SOURCE REMOVED\r\n\r", b"RENAMED TMP\r\n\r", DIRECT + b"\r",
+                PROOF, b"RENAMED RSC\r\n\r", b"\r", PROOF, b"\r"]
     frames = ownership.frames(work, COMMANDS)
     if frames != expected:
         raise AssertionError(f"wrong return or retry in {work}: {frames!r}")
@@ -76,7 +91,7 @@ def exercise(image, observer, base, work, profile):
                 stack_free=report["stack_free"], disks=disks)
 
 
-def main(prototype, output):
+def inputs(prototype):
     simulator = prototype / "monitor/cpmsim/cpmsim"
     observer = prototype / "observer/cpmsim/cpmsim"
     image = prototype / "source/build/pair"
@@ -88,10 +103,14 @@ def main(prototype, output):
             or base["source_disks"][A_DISK] != prior["system_disk_sha256"]
             or base["image_sha256"] != prior["image_sha256"] or base["hex_sha256"] != prior["hex_sha256"]):
         raise ValueError("wrong simulator or --restore export")
+    return image, observer, dict(base, simulator_sha256=sha(observer)), reference
+
+
+def main(prototype, output):
+    image, observer, base, _ = inputs(prototype)
     output.mkdir(parents=True)
     files = [Path(__file__), SOURCE, chain.REFERENCE, Path(remove.__file__), Path(control.__file__),
              Path(chain.__file__), Path(matrix.__file__), Path(ownership.__file__)]
-    base = dict(base, simulator_sha256=sha(observer))
 
     def run(profile):
         label = "".join(map(str, profile[0]))
