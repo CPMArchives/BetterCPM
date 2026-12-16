@@ -1,0 +1,107 @@
+; Private cpmsim --restore export only. Compare the live two-provider
+; state immediately across Function 177, before another BDOS call.
+HEAD    EQU 0D659H
+BOUND   EQU 0D65DH
+LIMIT   EQU 0D665H
+GEN     EQU 0D667H
+        ORG 100H
+        POP HL
+        LD SP,STACK
+        PUSH HL
+        CALL SERVICES
+        LD HL,(LOOKUP+12)
+        LD (POINTER),HL
+        LD HL,(6)
+        LD (OLDGATE),HL
+        LD (REQUEST+16),HL
+        LD DE,JUMP
+        LD BC,3
+        LDIR
+        LD HL,(LIMIT)
+        LD DE,(OLDGATE)
+        CALL SAME
+        LD HL,(HEAD)
+        LD (OLDHEAD),HL
+        LD HL,(BOUND)
+        LD (OLDBOUND),HL
+        LD HL,(GEN)
+        LD (OLDGEN),HL
+        LD DE,REQUEST
+        LD C,177
+        CALL 5
+        CP 255
+        JP NZ,FAIL
+        LD HL,(GEN)
+        LD DE,(OLDGEN)
+        CALL SAME
+        LD HL,(HEAD)
+        LD DE,(OLDHEAD)
+        CALL SAME
+        LD HL,(BOUND)
+        LD DE,(OLDBOUND)
+        CALL SAME
+        LD HL,(LIMIT)
+        LD DE,(OLDGATE)
+        CALL SAME
+        LD HL,(6)
+        CALL SAME
+        LD HL,(6)
+        LD DE,JUMP
+        LD B,3
+CHECK:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ CHECK
+        CALL SERVICES
+        LD HL,(LOOKUP+12)
+        LD DE,(POINTER)
+        CALL SAME
+        LD DE,OK
+        LD C,9
+        JP 5
+
+; Resolve TEST afresh, call its service, then dispatch HELLO via BDOS.
+SERVICES:
+        LD HL,TEMPLATE
+        LD DE,LOOKUP
+        LD BC,20
+        LDIR
+        LD DE,LOOKUP
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD HL,(LOOKUP+12)
+        LD A,H
+        OR L
+        JP Z,FAIL
+        LD DE,RESULT
+        PUSH DE
+        JP (HL)
+RESULT: LD DE,05253H
+        CALL SAME
+        LD C,198
+        CALL 5
+        LD DE,05253H
+SAME:   OR A
+        SBC HL,DE
+        RET Z
+FAIL:   JP 0
+
+REQUEST: DB 2,2,0,0,'TEST    ',0,0
+        DW STACK,0
+TEMPLATE: DB 1,20,0,0,'TEST',1,0
+        DW 0,0,0,0,0
+LOOKUP: DS 20
+JUMP:   DS 3
+OLDGATE: DW 0
+OLDHEAD: DW 0
+OLDBOUND: DW 0
+OLDGEN: DW 0
+POINTER: DW 0
+OK:     DB 'UNLOAD FFh TEST AND HELLO 5253h',13,10,'$'
+        DS 256
+STACK:
+        END
