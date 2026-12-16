@@ -16,6 +16,9 @@
         JP NZ,FAILED
         LD A,'['
         OUT (1),A
+        IF INSTALLED EQ 1
+        CALL ADMIT
+        ELSE
         LD A,FDFCOUNT
         OR A
         JR Z,NEXT
@@ -40,6 +43,7 @@ BIND:   LD A,0C3H
         LD (5),A
         LD HL,FDFBASE+8
         LD (6),HL
+        ENDIF
 
 NEXT:   LD A,(BIO_DRIVE)
         LD (PREV),A
@@ -110,4 +114,7 @@ BIO_SECTOR: DW 5
 BIO_DMA: DW 01500H
 BIO_QUART: DB 0
         INCLUDE recordio.inc
+        IF INSTALLED EQ 1
+        INCLUDE route-install.inc
+        ENDIF
         END

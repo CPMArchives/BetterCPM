@@ -407,12 +407,231 @@
       "provider_records": 0
     }
   },
+  "installed": {
+    "mapper": "a6ce8acc75c82d671ee13788a0e3b08c90765b2a15da9fdbbd79767533337eea",
+    "fdf": "ab2122ca321d68904f89dc6c2f616c88eee336b8a4a006ce247dfbaabc478aa2",
+    "cores": {
+      "8000": "742effaa9a9a15d5b2474d60b540793339af0549e319a0b200daad8cea86a47c",
+      "C000": "9318e4ad68d8236926d07ee385891e65b6078229c19bbe186cd4e8336951dfff"
+    },
+    "boots": {
+      "8000/native": {
+        "trace": "[-B-------------P--]",
+        "boot": "9d4dcc859098817f35ff1e75ecb625238e02c4c1317a2e3bc63f751e64d99744"
+      },
+      "8000/required": {
+        "trace": "[*AB-------------P--]",
+        "boot": "8759cbf3c504838f0be77a287596341dc0e4abcf8441639975a69eed828d574f"
+      },
+      "8000/default": {
+        "trace": "[*AB-------------P--]",
+        "boot": "d0670256db4504db2b01027370170e46407975c7242fba3629016f9ddb118b47"
+      },
+      "8000/last": {
+        "trace": "[AB-------------*P--]",
+        "boot": "e9c36b2a531cf42ca356f2c9d18cf7b51c2193569840312046b81abba7684db3"
+      },
+      "8000/last-required": {
+        "trace": "[F]",
+        "boot": "6be27b887310fbc18838f9e32bd9573acf0e5a27f89a0b538f8531ee85b444a6"
+      },
+      "8000/last-default": {
+        "trace": "[~AB----------------]",
+        "boot": "6647409f439f2ca793f5facd200a6eb9c7c2fc587fe507b1f373cb7116ca2242"
+      },
+      "8000/shared": {
+        "trace": "[*AB-------------*P--]",
+        "boot": "e7915457ba611b356a7eb42eb47d9a0c1e0ce5c3f148f2662a385a0fc1375172"
+      },
+      "8000/shared-required": {
+        "trace": "[F]",
+        "boot": "05f7d9957f00afdf2a2aa0853210add618b4ffdf2528fe389148dffecdaa0f27"
+      },
+      "8000/shared-default": {
+        "trace": "[~~-B----------------]",
+        "boot": "b8415d2ac90fe69fb3379658d67f2434e8cfc821e4bb1b85cb982a5add4cf625"
+      },
+      "8000/bad-plan": {
+        "trace": "[I]",
+        "boot": "bc66bafa10a89acc9330ec6d63d3b2f098b2a8df74146af0681aea4e43a70b8f"
+      },
+      "8000/system-gap": {
+        "trace": "[I]",
+        "boot": "6301fb5adda1f5ef33e09f0b6563f622bed6836cafe2b561e7775510bcd3596c"
+      },
+      "8000/system-range": {
+        "trace": "[I]",
+        "boot": "fd457bd3dacd7cac50803e7e3e0092e9d4557dae020276bc714cabdd381cec74"
+      },
+      "8000/raw-unit": {
+        "trace": "[I]",
+        "boot": "40230851adfe64c4706d10c337e40d309b3690876322715f99bd839932e805dd"
+      },
+      "8000/alias": {
+        "trace": "[I]",
+        "boot": "a7a05aba1fadf2f3eaae7db25ae2a3d97e0ca17dad9c8489986e7fe154454c63"
+      },
+      "8000/binding": {
+        "trace": "[I]",
+        "boot": "c654845034c6c620f3727e18158feaabf01ad17fff087a4f1e31072f61ef8b95"
+      },
+      "8000/dpb": {
+        "trace": "[I]",
+        "boot": "e730a6dadb99b1e222a8bcb92d17aea74f42d4914a41af4274c86668bc2d3980"
+      },
+      "8000/bad-mapper": {
+        "trace": "[M]",
+        "boot": "0ac0cf8ca39e15426eef233c057fd26bfca333b1ca2f9cb71eb3e3c207e8022c"
+      },
+      "8000/mapper-version": {
+        "trace": "[M]",
+        "boot": "7b29f976cf43e77454a303e304e5ed33eebeb3b839dfe28af4d41489dc2cb333"
+      },
+      "8000/mapper-table": {
+        "trace": "[M]",
+        "boot": "9a4697fa3d31f369b5c9ad71876feb05fb18a3b96f7c7433a94865578b6733d8"
+      },
+      "8000/mapper-overrun": {
+        "trace": "[M]",
+        "boot": "8a5591890dafbb24f963ea9a9f68521312a6254c1ba34707acecfed2e9709760"
+      },
+      "8000/required-absent": {
+        "trace": "[F]",
+        "boot": "2020e1965219389b83b10e16c7dee6895381792502bf8984a5a7b14adfbfa7f7"
+      },
+      "8000/required-damaged": {
+        "trace": "[F]",
+        "boot": "6d371b9249cee41a26574f653db75713ea2ab78bfe8c4371b7537851c9f3e01d"
+      },
+      "8000/required-incompatible": {
+        "trace": "[F]",
+        "boot": "32bc82a6e7058f5c56a82c0bab8b1dd5d725b0a955289c7132f761e3951d2fb8"
+      },
+      "8000/default-absent": {
+        "trace": "[~-B-------------P--]",
+        "boot": "9495c2d805265442b6613dd2a45998f3ee7fcc2aa13c12fd69104574e17a6417"
+      },
+      "8000/default-damaged": {
+        "trace": "[~-B-------------P--]",
+        "boot": "47ae75a28ca4c7c5cbdbd1b81ca2b68504f1205765538bb6b8375ad44a5cc0a4"
+      },
+      "8000/default-incompatible": {
+        "trace": "[~-B-------------P--]",
+        "boot": "87fe20dcfadf3f2f69000de187692c09c7f99bb3297ac88d7459c13a23f04394"
+      },
+      "C000/native": {
+        "trace": "[-B-------------P--]",
+        "boot": "80ba174827029ace09b3a8992143d25d641eef1209cb75d2b57888d06dbca985"
+      },
+      "C000/required": {
+        "trace": "[*AB-------------P--]",
+        "boot": "94167b67a4a5dc927e48b74307d255298320cce989cc1a47448642b51c8c84b9"
+      },
+      "C000/default": {
+        "trace": "[*AB-------------P--]",
+        "boot": "38f45967cbc3f1c4baa55b6faa9ca8d02b4e0357477a607fa815acb000b7dab6"
+      },
+      "C000/last": {
+        "trace": "[AB-------------*P--]",
+        "boot": "7976fe62e6fab107118e03bcef1c59cfb306f802e083df7fc0cda4a163992e73"
+      },
+      "C000/last-required": {
+        "trace": "[F]",
+        "boot": "be636966727e82a6e258df4e578fe889392889068b37b876b324c2d92517a060"
+      },
+      "C000/last-default": {
+        "trace": "[~AB----------------]",
+        "boot": "f1901e7ac961be1c29cf77d31263e254970868e28a428169f5573685ac19d751"
+      },
+      "C000/shared": {
+        "trace": "[*AB-------------*P--]",
+        "boot": "429ec25a137e71240570ff56eb1d69c04c9fa0d3fd8ce03fc93d0138ad5755ee"
+      },
+      "C000/shared-required": {
+        "trace": "[F]",
+        "boot": "b542a492e9ec326c7290ff5b525d6483db8276b434deea0c0e812a9230517aac"
+      },
+      "C000/shared-default": {
+        "trace": "[~~-B----------------]",
+        "boot": "df797aafee9b95cdbcd4d645b62b2ffcedbfe6c950b3d4a9b949ed9dfa5b827b"
+      },
+      "C000/bad-plan": {
+        "trace": "[I]",
+        "boot": "32af51c8f7a437e1c1dbfce9eb839d5c21352c9a7079f0d76816bb6d69c094a7"
+      },
+      "C000/system-gap": {
+        "trace": "[I]",
+        "boot": "ad7cc9786780ba25647838412b6540b63dfad924240faacaa28f340c152348c4"
+      },
+      "C000/system-range": {
+        "trace": "[I]",
+        "boot": "3bd687dd6ae623881c44c03358f1cfff2bedcfa2ffcadf8d265859458408dac0"
+      },
+      "C000/raw-unit": {
+        "trace": "[I]",
+        "boot": "3a1a8bd33409ba6d523005391e0b290a9aec9fa61ebe8a3a294976d16179ce6a"
+      },
+      "C000/alias": {
+        "trace": "[I]",
+        "boot": "48e517e8b888cdb75f7e2bec715a82dbb29fcc715b33fa841a155e7f4322b4fd"
+      },
+      "C000/binding": {
+        "trace": "[I]",
+        "boot": "2ad3d69272e8f11c6143bc9d82ded2525b12b661473e58c4e6324b3abca92101"
+      },
+      "C000/dpb": {
+        "trace": "[I]",
+        "boot": "f723e6c989ba5f993c3b6205cfd3df1b90f24a2fa9e98cb23399c99692e0d549"
+      },
+      "C000/bad-mapper": {
+        "trace": "[M]",
+        "boot": "01e8689e9154fd0131c64d3ac1950cac4fe49dc8450c7281181b703f8652465a"
+      },
+      "C000/mapper-version": {
+        "trace": "[M]",
+        "boot": "ff36a4f6da1ee504589f56766845ff96f1e9d6ddad7b31a9ac735c23ebf85b68"
+      },
+      "C000/mapper-table": {
+        "trace": "[M]",
+        "boot": "bd049ed29b04647ea61d6c9b9e8ee814b31bc3edbc733869a72655c33eccf09d"
+      },
+      "C000/mapper-overrun": {
+        "trace": "[M]",
+        "boot": "b30dff38f33184f1f7d99030d2296c98f45118180d7c3721811e90c19b01eea3"
+      },
+      "C000/required-absent": {
+        "trace": "[F]",
+        "boot": "6976d15c847eccc461584be0bc0f565c9e203a271348e1212d998010912a63f8"
+      },
+      "C000/required-damaged": {
+        "trace": "[F]",
+        "boot": "d6a987ff2dd0847387c6f5f9fdf49c46fec55eae38b3cc88fdd7a9adc5d4f068"
+      },
+      "C000/required-incompatible": {
+        "trace": "[F]",
+        "boot": "4d20fd461201587dd99b11e88ef160381c6fc6da7d6498ba67499718429713a6"
+      },
+      "C000/default-absent": {
+        "trace": "[~-B-------------P--]",
+        "boot": "e61986696775e78f530c741a7dfa9d9aae608da649e9020e0af235a3c5a693fd"
+      },
+      "C000/default-damaged": {
+        "trace": "[~-B-------------P--]",
+        "boot": "937d0463eb48cf0f60dd0edba3b627790d1dec7bddf89aa0f350bf344e05c8f9"
+      },
+      "C000/default-incompatible": {
+        "trace": "[~-B-------------P--]",
+        "boot": "7f746f46a4e90994053220eb63f1de665be6761b6147bb107164bb341149adb8"
+      }
+    }
+  },
   "sources": {
     "tools/build_banked.py": "548c1b2f7434e2b746ae11f861dd0996c699104a8513895b142b7226a49d02a0",
-    "tools/check_banked_routes.py": "798e6a76fa913e5c39d6537a56bb1e41faa64c43276e7966144c1c712c1f6301",
+    "tools/check_banked_routes.py": "ed937c2083ba3fbeca78bed30f026333c76e3eeb1b2f9b0b3789359f22e6c144",
     "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
     "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
-    "src/banked/routes.mac": "f8c70df08c33ff23158cd9f4deb8c255255db51d1bdbab68f1d74b1289e70929",
+    "src/banked/routes.mac": "974ed9463b51963789a8f1bc96afe56b5f490994f5d1a8b31b1cb70a722d6d47",
+    "src/banked/route-install.inc": "f78f957b48d7a29238cbb3d188de286b4b7da54a71719e02fbe50ece15147391",
     "src/banked/first.mac": "3ae5b449894e21d5b1f158dff3bd1871ae102e5676fe002fa69b18053b7508f6",
     "src/banked/reader.inc": "ab4623a234f9e1c5474a178b141fc1680f976c874dae7cba122e5a9a82c4323c",
     "src/banked/crc.inc": "b6e9266f027d87ce34195dadd2235f733b757727d40aaca3f58ecd641f8c868e",
