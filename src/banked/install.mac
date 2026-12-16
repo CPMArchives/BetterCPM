@@ -1,0 +1,65 @@
+; Stage 5B, bank 0. Only DOCOLD takes this path. Borrow the NDR staging
+; buffer before the provider is read. No filesystem or module calls.
+        ASEG
+        ORG INSTALLBASE
+        XOR A
+        OUT (10),A
+        LD DE,RECORDPOS
+        LD HL,STAGE
+        LD B,1
+        CALL READ
+        JR NZ,INVALID
+        LD DE,STAGE
+        LD HL,0FFFFH
+        LD BC,126
+        CALL CRC16
+        LD DE,(STAGE+126)
+        OR A
+        SBC HL,DE
+        JR NZ,INVALID
+        LD DE,EXPECTED
+        LD HL,STAGE
+        LD B,7
+        CALL MATCH
+        JR NZ,INVALID
+        LD A,(HL)                  ; physical unit for logical B:
+        DEC A
+        CP 3                       ; reject raw unit 0 and units above 3
+        JR NC,INVALID
+        INC HL
+        LD DE,MAPID
+        LD B,16
+        CALL MATCH
+        JR NZ,INVALID
+        LD B,102
+        XOR A
+ZEROES: OR (HL)
+        INC HL
+        DJNZ ZEROES
+        JR NZ,INVALID
+        ; All four slots have identical geometry. Exchange the two unit
+        ; bytes so inactive entries remain distinct. Only B: is selectable.
+        LD A,(STAGE+7)
+        LD HL,TABLES+16
+        LD DE,80
+        LD B,A
+FIND:   ADD HL,DE
+        DJNZ FIND
+        LD A,(TABLES+96)
+        LD (HL),A
+        LD A,(STAGE+7)
+        LD (TABLES+96),A
+        JP START
+INVALID:
+        LD A,'I'
+        JP FINISH
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ MATCH
+        RET
+EXPECTED:
+        DB 'BCBI',1,1,ABI          ; version, built-in CCS mapper, required NDR ABI
+        END

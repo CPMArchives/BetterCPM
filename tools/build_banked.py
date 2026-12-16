@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 
 import fdf_format
+import install_banked
 import model_banked_rsx as model
 import startup_record
 from system_layout import expand_layout
@@ -20,16 +21,16 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 BANK = SRC / 'banked'
 PLATFORM = SRC / 'platform/z80pack'
-FORMAT = 'California Computer Systems (40T, DS, DD, 332K)'
+FORMAT = install_banked.FORMAT
 COMMON = 0xf900
 CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
-STARTUP = 77 * 26 - 2
+STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
 DRIVERS = ('mapper', 'reader')
-DATA_UNITS = (1, 2, 3)  # Unit zero is reserved for raw boot and recovery.
+DATA_UNITS = install_banked.UNITS
 DEFAULT_BINDINGS = (('B', 'mapper', 1),)
 
 
@@ -125,7 +126,7 @@ class Builder:
         self.runtime = json.loads((self.inputs / 'pds/mcl-runtime.json').read_text())
         self.format = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', FORMAT)
         self.module = model.layouts(workspace)[0]['NDR']
-        self.disk = bytearray(77 * 26 * 128)
+        self.disk = bytearray(install_banked.SIZE)
         self.map = {}
         self.sources = {}
 
@@ -366,7 +367,7 @@ class Builder:
         self.place('worker-entries', 0x1700, 0x17f4, b''.join(jump(0x5900+i) for i in range(0, 21, 3)))
         return labels
 
-    def services(self, g, ub, abi):
+    def services(self, g, ub, abi, batch_limit):
         resolver = (SRC / 'system/rsxresol.mac').read_text().replace('        CSEG', '        ASEG')
         resolver = resolver.replace('        .PHASE  RRBASE', '        ORG RRBASE')
         self.component('resolver', 0x1400, 0x1700, resolver.replace('        .DEPHASE', ''),
@@ -379,12 +380,12 @@ class Builder:
                                   NDRCALL=0x1203, **links)
         self.component('path-bridge', 0x1b00, 0x1c00, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
                        **select(g, 'GET PUT WINDOW'))
-        batch = self.component('batchinput', 0x5600, 0x5900, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
+        batch = self.component('batchinput', 0x5600, batch_limit, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
                                **select(g, 'WARM GET WINDOW'))
         return dispatch, batch
 
-    def system(self, g, ub, abi, split, reader):
-        dispatch, batch = self.services(g, ub, abi)
+    def system(self, g, ub, abi, split, reader, install_id):
+        dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
         ccp, checksum = self.ccp()
         worker = self.worker()
         guard = g['BOUND'] + (256 if abi == 1 else 0)
@@ -402,8 +403,14 @@ class Builder:
                      **select(ub, 'UB_STACK UB_ENTRY FSBDOS RESETDMA'), **select(reader, 'READ CRC16'),
                      **select(batch, 'XS_ZERO XS_MANAGER'), **select(dispatch, 'TRANSIENT'))
         k = self.component('system', 0x100, 0x540, **links)
-        for dest, label in [('DOCOLD', 'START'), ('DOWARM', 'RESTART'), ('OSDISP', 'DISPATCH')]:
-            self.place(dest, g[dest], g[dest]+3, jump(k[label]))
+        cold = k['START']
+        if install_id:
+            cold = 0x5800
+            self.component('install', cold, 0x5900, INSTALLBASE=cold, ABI=abi, MAPID=install_id,
+                           RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
+                           **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
+        for dest, target in [('DOCOLD', cold), ('DOWARM', k['RESTART']), ('OSDISP', k['DISPATCH'])]:
+            self.place(dest, g[dest], g[dest]+3, jump(target))
         self.place('boot-state', 0x1100, 0x1180, struct.pack('<HHHBBH', 0, 0, position(NDR_RECORD+4), 0, 1, 0))
         links.update(SYS=0x1800, LY_SYS=0x1800, LY_LERR=ub['COM_ERR'], LY_FCB=0x4900+109,
                      LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
@@ -453,20 +460,25 @@ class Builder:
                            cwd=self.work, check=True)
         return disk.read_bytes()
 
-    def build(self, abi, split, startup, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS):
+    def build(self, abi, split, startup, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS, installable=False):
         if abi not in (1, 2) or split not in (0x8000, 0xc000):
             raise ValueError('unsupported cpmsim profile')
         routes = resolve_drives(drivers, bindings)
-        g = self.gates(routes['B'])
+        # Writable selections live outside the fixed core. Start its four slots in identity order.
+        template_unit = 1 if installable else routes['B']
+        g = self.gates(template_unit)
         self.catalogue(g, abi)
         ub, linked = self.storage(g, drivers)
-        guard, ccp = self.system(g, ub, abi, split, linked['reader'])
-        self.store('startup', STARTUP*128, startup_record.build(startup, system_base=0x1800), 256)
         query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
         if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
             raise ValueError('map ID placeholder')
         self.place('memquery', 0x540, symbols['MAPID'], query[:-16])
-        tag = sha256(b'BCPM console map v1\0' + self.disk[128:]).digest()[:16]
+        guard, ccp = self.system(g, ub, abi, split, linked['reader'], symbols['MAPID'] if installable else None)
+        self.store('startup', STARTUP*128, startup_record.build(startup, system_base=LAYOUT['LY_SYS']), 256)
+        end = install_banked.OFFSET if installable else len(self.disk)
+        tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]
+        if installable:
+            self.store('installation', end, install_banked.record(tag, abi, routes['B']), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
         core = self.disk[128:CORE_END-128]
         first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
@@ -476,8 +488,12 @@ class Builder:
         if self.disk[dph:dph+3] != struct.pack('<BH', 0x21, g['TABLES']):
             raise ValueError('mapper drive table reference changed')
         actual = decode_data_unit(self.disk, self.map, self.format, g['TABLES'])
-        if actual != routes['B']:
+        if actual != template_unit:
             raise ValueError('linked B: unit differs from installation request')
+        if installable:
+            actual = self.disk[install_banked.OFFSET+7]
+            if actual != routes['B']:
+                raise ValueError('installed B: unit differs from installation request')
         symbols = dict(gates=select(g, 'GATE BOUND XTOP WINDOW OSSP BOOTSP LEAFSP XSTACK '
                                         'OSBASE OSEND PROVBASE PROVEND CBSP SVSP BIOS S0'),
                        ccp=ccp, bdos=select(ub, 'UB_STACK UB_STKTOP UB_TABLE UB_USERNO '
@@ -490,7 +506,8 @@ class Builder:
                     boot_sha256=sha256(self.disk).hexdigest())
 
 
-def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS):
+def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
+              installable=False):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if output.exists():
         raise FileExistsError(output)
@@ -504,7 +521,7 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler)
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
-                                           bindings=bindings, drivers=drivers)
+                                           bindings=bindings, drivers=drivers, installable=installable)
                     data = builder.data_disk()
                     report['data_sha256'] = sha256(data).hexdigest()
                     unit = report['storage']['drives']['B']['unit']
@@ -521,11 +538,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='new directory for the four builds')
     parser.add_argument('--data-unit', type=int, choices=DATA_UNITS, default=1,
                         help='cpmsim physical unit for logical B: (default 1, raw boot stays on 0)')
+    parser.add_argument('--installable', action='store_true',
+                        help='read a separate drive selection record on cold boot')
     args = parser.parse_args()
     if not args.assembler:
         parser.error('z80asm required')
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output,
-              bindings=(('B', 'mapper', args.data_unit),))
+              bindings=(('B', 'mapper', args.data_unit),), installable=args.installable)
 
 
 if __name__ == '__main__':

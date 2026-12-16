@@ -1,0 +1,106 @@
+{
+  "sources": {
+    "src/banked/install.mac": "0907b72dfb6f91b2daa64426ac34003ee9532681915f66bb09aa3bd4efc19e26",
+    "tools/build_banked.py": "5358fe9aaba4b309e92ecf4c3356906a0b7f655c6a93eecfc1498bc2e3a12812",
+    "tools/install_banked.py": "51970e71cd642decf184067fbceee06328313a163725fd10fc4502825230d3ca",
+    "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b"
+  },
+  "profiles": {
+    "abi1/8000": {
+      "fixed_sha256": "bc76ea3494f6adff195bce31969acd58230879315ee8943a9717e21bf06d4847",
+      "map_id": "0c2905c92382c5481aee916e66f51f7f",
+      "loader_bytes": 122,
+      "failures": {
+        "crc": "I]",
+        "signature": "I]",
+        "version": "I]",
+        "mapper": "I]",
+        "ndr-abi": "I]",
+        "raw": "I]",
+        "unit": "I]",
+        "map": "I]",
+        "padding": "I]",
+        "missing-ndr": "!]"
+      },
+      "transcripts": {
+        "submit": "c7db19ffc26b2e4cd2ee527ec5cfea7efb72058e6085a89a316957fc088c2e72",
+        "direct": "271c3b879e5445bf1d541274895cfb09c0ebcbd60e0380a8479872d2c6449f84",
+        "disabled": "e98faf4e8a2a2eb9ee6ed674bfa722e3b70ea083fc6d8b3499245619ce8ffc0b",
+        "limits": "fb469616becbe92498e30ab8cd30eba4e4429c3edfa9fb77068dc2983d9972fd"
+      },
+      "starts": 10
+    },
+    "abi1/C000": {
+      "fixed_sha256": "1ff79bbf4203dadcc0cbf46c24a703e0cdf771ed640af2ae66cbc811d1a38ab6",
+      "map_id": "133287c1716c6d5177b915208b515a11",
+      "loader_bytes": 122,
+      "failures": {
+        "crc": "I]",
+        "signature": "I]",
+        "version": "I]",
+        "mapper": "I]",
+        "ndr-abi": "I]",
+        "raw": "I]",
+        "unit": "I]",
+        "map": "I]",
+        "padding": "I]",
+        "missing-ndr": "!]"
+      },
+      "transcripts": {
+        "submit": "c7db19ffc26b2e4cd2ee527ec5cfea7efb72058e6085a89a316957fc088c2e72",
+        "direct": "271c3b879e5445bf1d541274895cfb09c0ebcbd60e0380a8479872d2c6449f84",
+        "disabled": "e98faf4e8a2a2eb9ee6ed674bfa722e3b70ea083fc6d8b3499245619ce8ffc0b",
+        "limits": "fb469616becbe92498e30ab8cd30eba4e4429c3edfa9fb77068dc2983d9972fd"
+      },
+      "starts": 10
+    },
+    "abi2/8000": {
+      "fixed_sha256": "9c8baaeb13f661465b5bff953a0522bfe12bc506a40bb4fd4604a6004236c4c3",
+      "map_id": "63dc86d763e67ddf86b3bde0fd8ea73a",
+      "loader_bytes": 122,
+      "failures": {
+        "crc": "I]",
+        "signature": "I]",
+        "version": "I]",
+        "mapper": "I]",
+        "ndr-abi": "I]",
+        "raw": "I]",
+        "unit": "I]",
+        "map": "I]",
+        "padding": "I]",
+        "missing-ndr": "!]"
+      },
+      "transcripts": {
+        "submit": "c7db19ffc26b2e4cd2ee527ec5cfea7efb72058e6085a89a316957fc088c2e72",
+        "direct": "271c3b879e5445bf1d541274895cfb09c0ebcbd60e0380a8479872d2c6449f84",
+        "disabled": "e98faf4e8a2a2eb9ee6ed674bfa722e3b70ea083fc6d8b3499245619ce8ffc0b",
+        "limits": "fb469616becbe92498e30ab8cd30eba4e4429c3edfa9fb77068dc2983d9972fd"
+      },
+      "starts": 10
+    },
+    "abi2/C000": {
+      "fixed_sha256": "a33a98111731345d4465f36ce9f675bbd7899034ca8fd3fb5c1bdfcb462b3eed",
+      "map_id": "d6a703f1a7d680d5a54a2fa3bf781bd5",
+      "loader_bytes": 122,
+      "failures": {
+        "crc": "I]",
+        "signature": "I]",
+        "version": "I]",
+        "mapper": "I]",
+        "ndr-abi": "I]",
+        "raw": "I]",
+        "unit": "I]",
+        "map": "I]",
+        "padding": "I]",
+        "missing-ndr": "!]"
+      },
+      "transcripts": {
+        "submit": "c7db19ffc26b2e4cd2ee527ec5cfea7efb72058e6085a89a316957fc088c2e72",
+        "direct": "271c3b879e5445bf1d541274895cfb09c0ebcbd60e0380a8479872d2c6449f84",
+        "disabled": "e98faf4e8a2a2eb9ee6ed674bfa722e3b70ea083fc6d8b3499245619ce8ffc0b",
+        "limits": "fb469616becbe92498e30ab8cd30eba4e4429c3edfa9fb77068dc2983d9972fd"
+      },
+      "starts": 10
+    }
+  }
+}
