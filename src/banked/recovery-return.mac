@@ -1,11 +1,19 @@
-; Bank 0 only. Cold entry still has the loader, warm entry restored it.
-; Abandon this attempt. Never invoke the candidate to clean it up.
+; Bank 0 only. Abandon the attempt without calling any installed service.
         ASEG
         ORG NDRFAIL
+        INCLUDE startup-events.inc
         JP COLD
-        JP WARMMSG
-COLD:
-        DI
+WARMFAIL:
+        LD E,EVLOST
+        JR RESTORE
+CCPFAIL:
+        LD E,EVSETUP
+RESTORE:
+        LD C,1                     ; page zero may already belong to the CCP
+        JR CLOSE
+COLD:   LD E,EVADMIT
+        LD C,0                     ; early NDR rejection still has sector zero
+CLOSE:  DI
         IN A,(21)
         OR A
         JP NZ,FAIL
@@ -15,17 +23,13 @@ COLD:
         LD HL,0
         LD (HEAD),HL
         LD (ACTIVE),HL
-        LD HL,MESSAGE
-NEXT:   LD A,(HL)
+        LD A,C
         OR A
-        JR Z,RETRY
-        OUT (1),A
-        INC HL
-        JR NEXT
-RETRY:  INC A                       ; NZ tells the loader to enter the menu
+        JP NZ,WARMKIT+6
+REPORT: LD A,E
+        CALL LGADD
+        CALL LGLINE
+        LD A,1
+        OR A                       ; NZ tells the loader to enter the menu
         JP RELOAD
-MESSAGE: DB 'NDR admission failed',13,10,0
-WARMMSG: LD HL,LOSTMSG
-        JR NEXT
-LOSTMSG: DB 'NDR binding lost',13,10,0
         END

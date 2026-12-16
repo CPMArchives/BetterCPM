@@ -32,6 +32,10 @@ CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
+LOG_BASE = 0x7500  # Above the boot stack and disposable recovery dialogue.
+LOG_DATA = 0x7f00  # Private history survives a reload of the checked code.
+MON_RECORD = CCP_RECORD + CCP_COUNT + 16
+MON_BASE = 0x7800
 STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
 DRIVERS = ('mapper', 'reader')
@@ -129,7 +133,10 @@ def directives(data):
 
 
 class Builder:
-    def __init__(self, workspace, work, assembler, *, recovery=False):
+    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False):
+        if monitor and not recovery:
+            raise ValueError('monitor trial requires recovery')
+        self.monitor = monitor
         self.recovery = recovery
         self.inputs = workspace / 'build'
         self.work = work
@@ -308,7 +315,33 @@ class Builder:
                                                 absolute('        INCLUDE reader.inc', 0x1180))
             else:
                 linked[driver] = self.mapper(links, bs)
-        return ub, linked
+        return ub, linked, bs
+
+    def terminal(self, bios, reader, split):
+        """Link the existing host ANSI personality to the private raw BIOS entry."""
+        raw_entry = LAYOUT['LY_BIOS'] + 69
+        if self.disk[raw_entry-128:raw_entry-125] != jump(bios['MC_RAW']):
+            raise ValueError('private BIOS raw entry moved')
+        compact = SRC / 'rsx/compact'
+        ansi = (compact / 'ansi.mac').read_text()
+        raw = section(ansi, 'D_RAW:', 'D_CURSOR:')
+        # The private CCP's page zero points at CANCEL, not a BIOS table.
+        ansi = ansi.replace(raw, 'D_RAW:  JP MONRAW\n').replace('BASE EQU 08000H', f'BASE EQU {MON_BASE}')
+        code, labels = self.assemble('ansi', MON_BASE, ansi,
+                                     {'display-renderer.inc': (compact / 'ansi-host.inc').read_text()},
+                                     M2BANK=0, HOSTTERM=1, MONRAW=raw_entry)
+        if labels['D_NEXT'] != MON_BASE or labels['D_END'] != MON_BASE + len(code):
+            raise ValueError('ANSI image boundaries changed')
+        padded = code.ljust((len(code)+127)//128*128, b'\0')
+        if MON_BASE + len(padded) > min(split, LOG_DATA):
+            raise ValueError('ANSI exceeds private bank 0')
+        self.store('ansi', MON_RECORD*128, padded, len(padded))
+        self.map['ansi'].update(address=MON_BASE, code_bytes=len(code))
+        return self.component('monitor-init', 0x4200, 0x4300, INITBASE=0x4200, MONIMAGE=MON_BASE,
+                              MONDISK=position(MON_RECORD), MONRECS=len(padded)//128,
+                              MONCRC=crc(padded), MP_MON=bios['MP_MON'],
+                              **select(self.log, 'LGADD LGLINE'), **select(reader, 'READ CRC16'),
+                              **select(labels, 'D_ACTIVATE D_ENTRY'))
 
     def mapper(self, links, bs):
         mapper = (PLATFORM / 'disk.mac').read_text()
@@ -400,7 +433,7 @@ class Builder:
                                **select(g, 'WARM GET WINDOW'))
         return dispatch, batch
 
-    def system(self, g, ub, abi, split, reader, install_id):
+    def system(self, g, ub, abi, split, reader, install_id, bios):
         dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
         ccp, checksum = self.ccp()
         worker = self.worker()
@@ -421,6 +454,7 @@ class Builder:
         mmu = (BANK / 'mmu-init.inc').read_text().rstrip()
         reject = '        JP NZ,FAIL'
         validate = '        CALL VALIDATE'
+        dispatch_tail = '        JP FSBDOS'
         lost = "        LD A,'X'\n        JP FINISH"
         if self.recovery:
             if not install_id:
@@ -428,23 +462,42 @@ class Builder:
             mmu = (BANK / 'mmu-retry.inc').read_text().rstrip()
             reject = '        JP NZ,NDRFAIL'
             validate = '        CALL WARMKIT+3'
-            lost = '        JP WARMKIT+6'
+            lost = '        JP NDRFAIL+3'
+            self.log_code, self.log = self.assemble('startup-log', LOG_BASE, LOGBASE=LOG_BASE,
+                                                   LGDATA=LOG_DATA, **select(links, 'PUT WINDOW'))
+            if g['BOOTSP'] > LOG_BASE or LOG_DATA + self.log['LGMAX'] + 4 > split:
+                raise ValueError('startup log outside private workspace')
+            if LOG_BASE + len(self.log_code) > MON_BASE:
+                raise ValueError('startup log overlaps monitor')
+            dispatch_tail = f"        CP 0F6H\n        JP Z,{self.log['LGQUERY']}\n" + dispatch_tail
         k = self.component('system', 0x100, 0x540,
                            includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject,
-                                     'warm-validate.inc': validate, 'invalid-live.inc': lost},
+                                     'warm-validate.inc': validate, 'invalid-live.inc': lost,
+                                     'final-dispatch.inc': dispatch_tail},
                            **({'NDRFAIL': NDR_FAIL, 'WARMKIT': WARM_KIT} if self.recovery else {}), **links)
+        ccp_checks = {'ccp-check.inc': '        JP NZ,FAIL',
+                      'ccp-crc.inc': "        LD A,'Q'\n        JP FINISH"}
         cold = k['START']
         if install_id:
             cold = 0x5800
             if self.recovery:
-                self.component('recovery-warm', WARM_KIT, LOADER_COPY,
-                               WARMKIT=WARM_KIT, SHADOW=LOADER_COPY, NDRFAIL=NDR_FAIL,
-                               **select(k, 'ACTIVE VALIDATE FAIL'),
-                               **select(links, 'CRC16 PRIMARY SECOND KIND MANAGE STATE'))
+                retry = self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD,
+                                       NDRFAIL=NDR_FAIL, WARMKIT=WARM_KIT,
+                                       **select(k, 'OPENED GRANT ACTIVE FAIL'),
+                                       **select(links, 'STATE HEAD'), **select(self.log, 'LGADD LGLINE'))
+                if retry['WARMFAIL'] != NDR_FAIL + 3:
+                    raise ValueError('warm recovery entry moved')
+                warm = self.component('recovery-warm', WARM_KIT, LOADER_COPY,
+                                      WARMKIT=WARM_KIT, SHADOW=LOADER_COPY, REPORT=retry['REPORT'],
+                                      **select(k, 'ACTIVE VALIDATE FAIL'),
+                                      **select(links, 'CRC16 PRIMARY SECOND KIND MANAGE'))
+                expected = b''.join(jump(warm[name]) for name in ('KEEP', 'CHECK', 'RESTORE'))
+                if self.disk[WARM_KIT-128:WARM_KIT-128+len(expected)] != expected:
+                    raise ValueError('warm recovery jump table drift')
                 self.place('loader-shadow', LOADER_COPY, 0x1100, bytes(128))
-                self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD, NDRFAIL=NDR_FAIL,
-                               **select(k, 'OPENED GRANT ACTIVE FAIL'),
-                               **select(links, 'STATE HEAD'))
+                ccp_checks = {'ccp-check.inc': '        JP NZ,CCPFAIL',
+                              'ccp-crc.inc': '        JP CCPFAIL'}
+                links['CCPFAIL'] = retry['CCPFAIL']
             self.component('install', cold, NDR_FAIL if self.recovery else 0x5900,
                            INSTALLBASE=cold, ABI=abi, MAPID=install_id,
                            RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
@@ -459,8 +512,18 @@ class Builder:
                      LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
                      CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],
                      CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
-        launch = self.component('launch', 0x1900, 0x1b00, **links)
-        console = self.component('console', 0x4c00, 0x4eff, MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
+        launch = self.component('launch', 0x1900, 0x1b00, includes=ccp_checks, **links)
+        banner = '        LD DE,BANNER'
+        if self.recovery:
+            links.update(select(self.log, 'LGADD EVSHELL'))
+            banner = '        LD A,EVSHELL\n        CALL LGADD\n' + banner
+        if self.monitor:
+            init = self.terminal(bios, reader, split)
+            links['STARTMON'] = init['START']
+            banner = '        CALL STARTMON\n' + banner
+        ccp_checks['console-banner.inc'] = banner
+        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
+                       MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
                        COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
                        XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],
                        **select(ccp, 'CCP_STKTOP CCP_BOOTCMD CCP_MTOOBIG CCP_MREAD CS_CANCEL'), **links)
@@ -474,7 +537,7 @@ class Builder:
         self.place('command', 0x1874, 0x1877, jump(0x1909))
         return guard, select(ccp, 'CCP_ENTRY CCP_STACK CCP_STKTOP')
 
-    def data_disk(self):
+    def data_disk(self, *, stat=None):
         """Make a minimal B disk. The larger interactive demo belongs to qualification."""
         from build_batch import normalized
         src = normalized((SRC / 'utilities/submit.mac').read_text())
@@ -486,9 +549,15 @@ class Builder:
         fcb = b'\x01$$$     SUB'
         if stock.count(fcb) != 1 or submit != stock.replace(fcb, b'\x02'+fcb[1:]):
             raise ValueError('SUBMIT changed beyond queue drive')
+        commands = ('RANDOM, BIG and STAT MEM require the demo B disk.' if stat is None else
+                    'Try STAT LOG or STAT MEM. BIG and RANDOM need the demo disk.')
+        info = self.assemble('info', 0x100, includes={
+            'info-commands.inc': f"        DB '{commands}',13,10,'$'"})[0]
         files = {'0:SUBMIT.COM': submit, '0:EXIT.COM': self.assemble('exit', 0x100)[0],
-                 '0:INFO.COM': self.assemble('info', 0x100)[0],
+                 '0:INFO.COM': info,
                  '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
+        if stat is not None:
+            files['31:STAT.COM'] = stat
         fmt = self.format
         skew = ','.join(str(i-1) for i in fmt.sector_ids)
         (self.work / 'diskdefs').write_text(
@@ -511,12 +580,13 @@ class Builder:
         template_unit = 1 if installable else routes['B']
         g = self.gates(template_unit)
         self.catalogue(g, abi)
-        ub, linked = self.storage(g, drivers)
+        ub, linked, bios = self.storage(g, drivers)
         query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
         if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
             raise ValueError('map ID placeholder')
         self.place('memquery', 0x540, symbols['MAPID'], query[:-16])
-        guard, ccp = self.system(g, ub, abi, split, linked['reader'], symbols['MAPID'] if installable else None)
+        guard, ccp = self.system(g, ub, abi, split, linked['reader'],
+                                 symbols['MAPID'] if installable else None, bios)
         self.store('startup', STARTUP*128, startup_record.build(startup, system_base=LAYOUT['LY_SYS']), 256)
         end = install_banked.OFFSET if installable else len(self.disk)
         tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]

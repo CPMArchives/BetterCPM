@@ -6,5 +6,5 @@
         CALL 5
         JP 0
 HELP:   DB 'Minimal B disk. Use EXIT to halt cpmsim.',13,10
-        DB 'RANDOM, BIG and STAT MEM require the demo B disk.',13,10,'$'
+        INCLUDE info-commands.inc
         END

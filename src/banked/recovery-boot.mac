@@ -4,7 +4,7 @@
         ORG 0
         DI
         XOR A                       ; cold or operator restart
-; A cold admission failure enters here with NZ and interrupts disabled.
+; A rejected boot or warm return enters here with NZ and interrupts disabled.
 ; The raw reader and CRC leave the alternate AF untouched.
 RELOAD: EX AF,AF'
         LD HL,RECBASE-64

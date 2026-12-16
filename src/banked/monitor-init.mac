@@ -1,0 +1,39 @@
+; Fixed ANSI trial in bank 0. The BIOS already owns a working basic
+; console. No public binding changes while the candidate is being loaded.
+        ASEG
+        ORG INITBASE
+        INCLUDE startup-events.inc
+START:  XOR A
+        OUT (10),A
+        OUT (17),A
+        LD HL,MONIMAGE
+        LD DE,MONDISK
+        LD B,MONRECS
+        CALL READ
+        JR NZ,IOERROR
+        LD HL,0FFFFH
+        LD DE,MONIMAGE
+        LD BC,MONRECS*128
+        CALL CRC16
+        LD DE,MONCRC
+        OR A
+        SBC HL,DE
+        JR NZ,BADCRC
+        CALL D_ACTIVATE
+        OR A
+        JR NZ,BADINIT
+        LD HL,D_ENTRY
+        LD (MP_MON),HL
+        LD A,EVANSI
+        JP LGADD
+IOERROR:
+        LD A,EVREAD
+        JR FALLBACK
+BADCRC: LD A,EVCRC
+        JR FALLBACK
+BADINIT:
+        LD A,EVINIT
+FALLBACK:
+        CALL LGADD
+        JP LGLINE
+        END

@@ -17,19 +17,19 @@ from check_banked_calls import check, digest
 BASE = 0x7000
 RECORD = build.CCP_RECORD + build.CCP_COUNT
 HINT = b'\r\nR: recovery  Enter: boot\r\n'
-MENU = b'\r\n[V]erify [B]oot [M]inimal [R]estart [H]alt > '
+MENU = b'\r\n[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt > '
 TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
 
-def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
+def prepare(args, folder, source, *, pause=False, builder_class=build.Builder, monitor=False):
     report = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
     check(installer.select(boot, report) == boot, 'installation mismatch')
     # Relink the CCP and its normal checksums for this trial only. Keep
     # the source profile and command, with a distinct installation ID.
     command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
-    builder = builder_class(args.workspace, folder, args.assembler, recovery=True)
+    builder = builder_class(args.workspace, folder, args.assembler, recovery=True, monitor=monitor)
     trial = builder.build(report['abi'], report['split'], command, installable=True)
     trial['data_sha256'] = digest(builder.data_disk())
     check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
@@ -65,9 +65,12 @@ def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
                                RECORDPOS=build.position(installer.OFFSET // 128),
                                BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
                                ABI=report['abi'], SKIPCMD=build.SKIP_CMD, PAUSE=int(pause),
-                               **build.select(symbols, 'READ CRC16 FAIL'), **spans)
-    padded = code + bytes(-len(code) % 128)
-    check(len(padded) <= 8*128, 'recovery exceeds eight reserved records')
+                               **build.select(symbols, 'READ CRC16 FAIL RELOAD'),
+                               **build.select(builder.log, 'LGINIT LGSHOW LGADD'), **spans)
+    check(BASE + len(code) <= build.LOG_BASE, 'dialogue overlaps startup log')
+    payload = code.ljust(build.LOG_BASE-BASE, b'\0') + builder.log_code
+    padded = payload + bytes(-len(payload) % 128)
+    check(BASE + len(padded) <= build.MON_BASE, 'recovery overlaps ANSI')
     loader, final = builder.assemble('recovery-boot', 0, RECLEN=len(padded),
                                      RECCRC=build.crc(padded), **first)
     check(final['RELOAD'] == build.RELOAD, 'loader retry entry moved')
@@ -81,10 +84,53 @@ def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
               'recovery overlaps an allocated slot')
     check(len(loader) <= 128, 'boot sector overflow')
     image = loader.ljust(128, b'\0') + boot[128:start] + padded + boot[end:]
-    stats = dict(loader_bytes=len(loader), dialogue_bytes=len(code), records=len(padded)//128,
+    stats = dict(loader_bytes=len(loader), dialogue_bytes=len(code), log_bytes=len(builder.log_code), records=len(padded)//128,
                  first_record=RECORD, image=digest(image), ccp_bytes=report['components']['ccp']['size'],
                  skip_address=report['components']['skip-command']['address'])
     return image, boot, report, stats
+
+
+def stat_disk(args, work, report, image):
+    """Assemble the real STAT parser with matched Banked MEM and LOG clients."""
+    from types import SimpleNamespace
+    import banked_console_mem as mem
+
+    parts, symbols = report['components'], report['symbols']
+    gates = symbols['gates']
+    layout = SimpleNamespace(sym=gates, os=bytes(parts['os']['size']),
+                             rsx=bytes(parts['provider']['size']))
+    sizes = dict(ndr_abi=report['abi'], ccp=parts['ccp']['size'], bdos=parts['bdos']['size'])
+    header, body = mem.listing(layout, (build.LAYOUT, None, symbols['ccp']), sizes, report['split'])
+    tag = bytes.fromhex(report['map_id'])
+    # The live BIOS vectors begin at the common gateway in the linked image.
+    start = parts['common']['offset']
+    jumps = image[start:start+78]
+    tables = ''
+    for label, block in [('BMJUMPS', jumps), ('BMIDS', tag*2),
+                         ('BMLOW', header+b'$'), ('BMBODY', body+b'$')]:
+        tables += label + ':\n' + build.directives(block) + '\n'
+    client = build.section(mem.CLIENT.read_text(), 'MEMREPORT:', '        LD DE,BMLOW')
+    client += '        INCLUDE stat-log.inc\n' + tables
+    source = (build.SRC / 'utilities/stat.mac').read_text()
+    source = source.replace(build.section(source, 'MEMREPORT:', 'MEMBAD:'), client)
+    source = source.replace('        CALL    ISMEM\n', """        LD DE,LGKEY
+        LD C,3
+        CALL ISEXACT
+        JR NZ,LGOTHER
+        LD A,1
+        LD (LGMODE),A
+        JP MEMREPORT
+LGOTHER: CALL    ISMEM
+""")
+    source = source.replace('        CSEG\n', '        ASEG\n').replace(
+        '        .PHASE  0103H', '        ORG 0103H').replace('        .DEPHASE', '')
+    builder = build.Builder(args.workspace, work, args.assembler)
+    code, labels = builder.assemble('stat', 0x103, source,
+        includes={'common/duselect.inc': (build.SRC / 'utilities/common/duselect.inc').read_text()},
+        BMGATE=gates['GATE'], BMWARM=gates['BIOS']+3, SPLIT=report['split'])
+    check(labels['START'] == 0x103 and 'LGOTHER' in labels and 'LGREAD' in labels, 'STAT link drift')
+    program = build.jump(0x103) + code
+    return builder.data_disk(stat=program), digest(program)
 
 
 def damaged(image, parts):
@@ -221,6 +267,7 @@ class Reload:
         check(exchange(b'r', MENU) == TITLE + MENU, 'request did not precede checks')
         check(exchange(b'V', MENU) == b'B: unit 1\r\nStartup enabled\r\nNDR failed\r\n'
               + STACK + MENU, 'lost diagnostic without OS components')
+        check_menu_log(exchange, [b'Verify', b'NDR failed'])
         with self.path.open('r+b') as stream:
             stream.seek(RECORD*128)
             stream.write(b'\0')
@@ -284,38 +331,49 @@ class Admission:
         self.image[start:start+len(data)] = data
 
     def exercise(self, exchange):
-        start = build.NDR_RECORD * 128
-        good = self.image[start:start+512]
-        bad = self.image[start+512:start+1024]
-        check(good != bad, 'missing negative candidate')
+        if self.case.startswith('ccp-'):
+            # The original raw checks have already covered the entire
+            # padded CCP. Change only the last byte before the second read.
+            start = RECORD * 128 - 1
+            good = self.image[start:start+1]
+            bad = bytes([good[0] ^ 1])
+            step = b'CCP'
+            rejected = b'CCP install failed\r\n'
+        else:
+            start = build.NDR_RECORD * 128
+            good = self.image[start:start+512]
+            bad = self.image[start+512:start+1024]
+            check(good != bad, 'missing negative candidate')
+            step = b'NDR'
+            rejected = b'NDR admission failed\r\n'
         exchange(b'', HINT)
         check(exchange(b'\r', b'~') == b'~', 'handoff pause')
-        rejected = b'NDR admission failed\r\n'
         self.replace(start, bad)
-        if self.case == 'late-reload':
+        if self.case.endswith('-reload'):
             self.replace(RECORD*128, b'\0')
             exchange(b' ', rejected + b'!\r\nSystem halted', b'System halted')
             return
         menu = rejected + TITLE + MENU
-        check(exchange(b' ', MENU) == menu, 'late NDR rejection')
+        check(exchange(b' ', MENU) == menu, 'late rejection: ' + self.case)
+        check_menu_log(exchange, [b'Normal boot', b'Checks passed', rejected.rstrip()])
         # The new dialogue must read the disk again, even for minimal boot.
-        check(exchange(b'M', MENU) == b'B: unit 1\r\nStartup skipped\r\nNDR failed\r\n'
-              + STACK + MENU, 'minimal bypassed the required provider')
+        check(exchange(b'M', MENU) == b'B: unit 1\r\nStartup skipped\r\n' + step + b' failed\r\n'
+              + STACK + MENU, 'minimal bypassed a required image')
         self.replace(start, good)
         minimal = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'~'
         check(exchange(b'M', b'~') == minimal, 'minimal retry blocked')
-        if self.case == 'late-normal':
+        if self.case.endswith('-normal'):
             # A failed minimal attempt must not suppress a later normal boot.
             self.replace(start, bad)
-            check(exchange(b' ', MENU) == b'\r\n' + menu, 'repeat NDR rejection')
+            check(exchange(b' ', MENU) == b'\r\n' + menu, 'repeat handoff rejection')
             self.replace(start, good)
             check(exchange(b'B', b'~') == b'B: unit 1\r\nStartup enabled\r\nChecks passed\r\n'
                   + STACK + b'~', 'normal retry blocked')
         prompt = reference.console.prompt()
-        startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO if self.case == 'late-normal' else b''
+        startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO if self.case.endswith('-normal') else b''
         check(exchange(b' ', prompt) == b'\r\n' + installation.BANNER + startup + prompt,
               'cold startup after rejection')
-        exercise_ccp(exchange, self.case == 'late-minimal')
+        exercise_ccp(exchange, self.case.endswith('-minimal'))
 
 
 def admission_trials(args, work, source, image, report, data, pins, traces):
@@ -326,26 +384,109 @@ def admission_trials(args, work, source, image, report, data, pins, traces):
     end = start + stats['records'] * 128
     check(paused[128:start] == image[128:start] and paused[end:] == image[end:],
           'test pause changed the core, providers or configuration')
-    for case in ('late-normal', 'late-minimal', 'late-reload'):
+    for case in ('late-normal', 'late-minimal', 'late-reload',
+                 'ccp-normal', 'ccp-minimal', 'ccp-reload'):
         root = folder / case
         disks = root / 'disks'
         disks.mkdir(parents=True)
         boot = disks / 'drivea.dsk'
         boot.write_bytes(paused)
         disk = disks / 'driveb.dsk'
-        if case == 'late-normal':
+        if case.endswith('-normal'):
             disk.write_bytes(data)
-        elif case == 'late-minimal':
+        elif case.endswith('-minimal'):
             demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
             disk.write_bytes(demo)
         expected = bytearray(paused)
         _, traces[case], _, _ = reference.console.run_console(
             root, args, report['split'], case, scenario=Admission(boot, expected, case))
         check(boot.read_bytes() == expected, 'admission retry wrote raw media')
-        if case != 'late-reload':
-            check(expected == paused, 'provider not restored')
-            target = digest(demo) if case == 'late-minimal' else pins['minimal']['after_sha256']
+        if not case.endswith('-reload'):
+            check(expected == paused, 'required image not restored')
+            target = digest(demo) if case.endswith('-minimal') else pins['minimal']['after_sha256']
             check(digest(disk.read_bytes()) == target, 'unexpected writes after retry')
+    return stats['image']
+
+
+class SetupBuilder(build.Builder):
+    """Vary inputs to real cold checks only in a disposable guest."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'launch':
+            source = (build.BANK / 'launch.mac').read_text()
+            check(source.count('        LD DE,CCPDISK\n') == 1 and
+                  source.count('        LD E,1\n') == 1, 'CCP installation inputs moved')
+            source = source.replace('        LD DE,CCPDISK\n', """        LD A,'~'
+        OUT (1),A
+WAITSET: IN A,(0)
+        RRCA
+        JR NC,WAITSET
+        IN A,(1)
+        LD (CHOICE),A
+        LD DE,CCPDISK
+        CP '1'
+        JR NZ,TRACKOK
+        LD D,77                    ; one track beyond the raw boot disk
+TRACKOK:
+""").replace('        LD E,1\n', """        LD E,1
+        LD A,(CHOICE)
+        CP '2'
+        JR NZ,DRIVEOK
+        INC E                      ; C is unavailable on this profile
+DRIVEOK:
+""").replace('        END\n', 'CHOICE: DB 0\n        END\n')
+            labels = super().component(name, start, limit, *args, source=source, **kwargs)
+            self.choice = labels['CHOICE']
+            return labels
+        if name == 'console':
+            source = (build.BANK / 'console.mac').read_text()
+            default = '        LD HL,192\n'
+            check(source.count(default) == 1, 'CCP history default moved')
+            kwargs['CHOICE'] = self.choice
+            kwargs['source'] = source.replace(default, """        LD A,(CHOICE)
+        LD HL,192
+        CP '3'
+        JR NZ,CHECKSIZE
+        DEC HL                     ; 191 is not an allowed history size
+CHECKSIZE:
+        CP '4'
+        JR NZ,SETPDS
+        LD HL,128                  ; valid size but wrong Banked boundary
+SETPDS:
+""")
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class Setup:
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        check(exchange(b'\r', b'~') == b'~', 'missed CCP setup')
+        rejected = b'CCP install failed\r\n' + TITLE + MENU
+        retry = b'\r\nChecks passed\r\n' + STACK + b'\r\n~'
+        for key, cause in ((b'1', 'raw track'), (b'2', 'drive'), (b'3', 'history size'),
+                           (b'4', 'private boundary')):
+            check(exchange(key, MENU) == rejected, 'missed CCP failure: ' + cause)
+            if key != b'4':
+                check(exchange(b'M', b'~') == b'B: unit 1\r\nStartup skipped' + retry, 'minimal setup')
+        check(exchange(b'B', b'~') == b'B: unit 1\r\nStartup enabled' + retry, 'normal setup')
+        prompt = reference.console.prompt()
+        check(exchange(b'0', prompt) == installation.BANNER + b'\r\nB31> B0:INFO\r\n'
+              + installation.INFO + prompt, 'startup after CCP setup failure')
+        exercise_ccp(exchange, False)
+
+
+def setup_trial(args, work, source, data, pins, traces):
+    root = work / 'ccp-setup'
+    disks = root / 'disks'
+    disks.mkdir(parents=True)
+    image, _, report, stats = prepare(args, root, source, builder_class=SetupBuilder)
+    boot = disks / 'drivea.dsk'
+    boot.write_bytes(image)
+    disk = disks / 'driveb.dsk'
+    disk.write_bytes(data)
+    _, traces['ccp-setup'], _, _ = reference.console.run_console(
+        root, args, report['split'], 'ccp-setup', scenario=Setup())
+    check(boot.read_bytes() == image and digest(disk.read_bytes()) == pins['minimal']['after_sha256'],
+          'unexpected CCP setup writes')
     return stats['image']
 
 
@@ -356,7 +497,8 @@ class WarmBuilder(build.Builder):
             # 0 leaves both slots alone, 1 damages PRIMARY, 2 also
             # damages the loader copy, 3 damages SECOND alone.
             includes = kwargs['includes']
-            includes['warm-validate.inc'] = f"""        LD A,'~'
+            origin = 0x1360
+            probe = f"""        LD A,'~'
         OUT (1),A
 WAITRET: IN A,(0)
         RRCA
@@ -373,8 +515,10 @@ DIRFAULT: LD HL,PRIMARY
         JR NZ,FLIP
         LD HL,SECOND
 FLIP:   INC (HL)
-CONTINUE:
-""" + includes['warm-validate.inc']
+CONTINUE: RET"""
+            self.component('warm-probe', origin, 0x1400, build.absolute(probe, origin),
+                           **build.select(kwargs, 'PRIMARY SECOND'))
+            includes['warm-validate.inc'] = f'        CALL {origin}\n' + includes['warm-validate.inc']
         return super().component(name, start, limit, *args, **kwargs)
 
 
@@ -410,6 +554,7 @@ class WarmReturn:
             return
         fault = b'3' if self.case == 'warm-second' else b'1'
         check(exchange(fault, MENU) == rejected + TITLE + MENU, 'warm rejection')
+        check_menu_log(exchange, [b'Normal boot', b'Checks passed', b'Starting CCP', rejected.rstrip()])
         minimal = self.case == 'warm-second'
         status = b'skipped' if minimal else b'disabled'
         passed = b'B: unit 1\r\nStartup ' + status + b'\r\nChecks passed\r\n' + STACK
@@ -441,6 +586,241 @@ def warm_trials(args, work, source, data, traces):
             expected[RECORD*128] = 0
         check(boot.read_bytes() == expected and disk.read_bytes() == data, 'warm disk drift')
     return digest(raw)
+
+
+class UnreadableMonitor(build.Builder):
+    """Ask the guest reader for the first track beyond the boot disk."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'monitor-init':
+            kwargs['MONDISK'] = build.position(installer.SIZE // 128)
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class RejectingMonitor(build.Builder):
+    """A correctly checksummed test image that declines activation."""
+    def assemble(self, name, origin, source=None, *args, **kwargs):
+        if name == 'ansi':
+            check(source.count('D_ACTIVATE:\n') == 1, 'ANSI initializer moved')
+            source = source.replace('D_ACTIVATE:\n', 'D_ACTIVATE:\n        LD A,1\n        RET\n')
+        return super().assemble(name, origin, source, *args, **kwargs)
+
+
+class BasicConsole:
+    def __init__(self, reason, minimal=False):
+        self.reason = reason
+        self.minimal = minimal
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        warning = b'ANSI ' + self.reason + b' failed, using basic console\r\n'
+        prompt = reference.console.prompt()
+        if self.minimal:
+            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor affected early menu')
+            prefix = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'\r\n'
+            key, startup = b'M', b''
+        else:
+            prefix, key = b'', b'\r'
+            startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO
+        check(exchange(key, prompt) == prefix + warning + installation.BANNER + startup + prompt,
+              'missing monitor fallback')
+        exercise_ccp(exchange, self.minimal)
+
+
+class AnsiConsole:
+    def __init__(self, minimal=False):
+        self.minimal = minimal
+
+    @staticmethod
+    def row(text):
+        # The host renderer positions the cursor after each printable byte.
+        return b'\x1b[24;1H' + b''.join(bytes([c]) + f'\x1b[24;{col}H'.encode()
+                                       for col, c in enumerate(text, 2))
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        prompt = self.row(b'B31> _ ') + self.row(b'B31> ')
+        banner = self.row(installation.BANNER.splitlines()[0])
+        if self.minimal:
+            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor ran before recovery')
+            first = exchange(b'M', prompt)
+            check(first.startswith(b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n'
+                                   + STACK + b'\r\n' + banner), 'ANSI minimal boot')
+            reply = exchange(b'partial\r', prompt)
+            check(self.row(b'Partial') in reply and b'ignored' not in reply, 'ANSI string escape')
+            for command, expected in ((b'big', b'62 KiB COM passed'), (b'b0:xl', b'FILE WILL NOT FIT'),
+                                      (b'big', b'62 KiB COM passed')):
+                check(self.row(expected) in exchange(command+b'\r', prompt), 'ANSI TPA boundary')
+        else:
+            first = exchange(b'\r', prompt)
+            check(first.startswith(banner) and self.row(b'B31> B0:INFO') in first,
+                  'ANSI startup or saved command')
+            info = self.row(installation.INFO.splitlines()[0])
+            check(first.count(info) == 1, 'missing ANSI startup output')
+            check(exchange(b'info\r', prompt).count(info) == 1, 'ANSI application return')
+        exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
+
+
+def log_text(events):
+    rows = events[-12:] or [b'[Empty]']
+    if len(events) > 12:
+        rows = [b'[Earlier events dropped]'] + rows
+    return b'Startup log\r\n' + b''.join(row+b'\r\n' for row in rows)
+
+
+def check_menu_log(exchange, events):
+    expected = b'\r\n' + log_text(events) + MENU
+    check(exchange(b'L', MENU) == expected, 'unexpected recovery history')
+
+
+class LogSession:
+    def __init__(self, case, split):
+        self.case = case
+        self.split = split
+
+    def exercise(self, exchange):
+        prompt = reference.console.prompt()
+        events = []
+        exchange(b'', HINT)
+        if self.case == 'log-retry':
+            exchange(b'\r', b'Startup failed\r\n' + STACK + MENU)
+            events.extend([b'Normal boot', b'Startup failed'])
+            check_menu_log(exchange, events)
+            check_menu_log(exchange, events)
+            exchange(b'R', HINT)
+            events.append(b'Restart')
+        exchange(b'r', MENU)
+        check_menu_log(exchange, events)
+        if self.case == 'log-full':
+            for _ in range(7):
+                exchange(b'V', b'Checks passed\r\n' + STACK + MENU)
+                events.extend([b'Verify', b'Checks passed'])
+            check_menu_log(exchange, events)
+        events.extend([b'Minimal boot', b'Checks passed'])
+        if self.case == 'log-ansi':
+            row = AnsiConsole.row
+            mark = row(b'B31> _ ') + row(b'B31> ')
+            exchange(b'M', mark)
+            events.extend([b'ANSI active', b'Starting CCP'])
+            output = exchange(b'stat log\r', mark)
+            for text in log_text(events).splitlines():
+                pos = output.find(row(text))
+                check(pos >= 0, 'ANSI log disagreement')
+                output = output[pos+len(row(text)):]
+            exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
+            return
+        first = exchange(b'M', prompt)
+        if self.case == 'log-fallback':
+            warning = b'ANSI CRC failed, using basic console'
+            check(warning in first, 'missing fallback message')
+            events.append(warning)
+        events.append(b'Starting CCP')
+        if self.case == 'log-stale':
+            reply = exchange(b'stat log\r', prompt)
+            check(b'requires matching BetterCP/M Banked build' in reply and
+                  b'Startup log' not in reply, 'stale STAT accepted')
+        else:
+            expected = b'stat log \r\n' + log_text(events) + prompt
+            exchange(b'stat log\r', expected)
+            if self.case == 'log-retry':
+                check(b'Try STAT LOG or STAT MEM.' in exchange(b'info\r', prompt), 'INFO command list')
+                reply = exchange(b'stat mem\r', prompt)
+                check(f'MMU split {self.split:04X}h'.encode() in reply and
+                      b'TPA 63488 bytes (62 KiB)' in reply, 'STAT MEM drift')
+                exchange(b'logtest\r', b'Log snapshot passed\r\n' + prompt)
+            exchange(b'stat log\r', expected)
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+def log_trials(args, work, report, image, traces, *, basic=None):
+    disk, sha = stat_disk(args, work, report, image)
+
+    def run(name, raw, media):
+        disks = work / name / 'disks'
+        disks.mkdir(parents=True)
+        a, b = disks / 'drivea.dsk', disks / 'driveb.dsk'
+        a.write_bytes(raw)
+        b.write_bytes(media)
+        _, traces[name], _, _ = reference.console.run_console(
+            disks.parent, args, report['split'], name, scenario=LogSession(name, report['split']))
+        check(a.read_bytes() == raw and b.read_bytes() == media, 'log wrote media: ' + name)
+
+    damaged = bytearray(image)
+    if basic is None:
+        damaged[installer.OFFSET+128] ^= 1
+        builder = build.Builder(args.workspace, work, args.assembler)
+        code, _ = builder.assemble('logtest', 0x100)
+        (work / 'logtest.com').write_bytes(code)
+        probe = work / 'logtest.dsk'
+        probe.write_bytes(disk)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', probe.name, 'logtest.com',
+                        '31:LOGTEST.COM'], cwd=work, check=True)
+        run('log-retry', damaged, probe.read_bytes())
+        run('log-full', image, disk)
+    else:
+        damaged[report['components']['ansi']['offset']] ^= 1
+        run('log-ansi', image, disk)
+        run('log-fallback', damaged, disk)
+        run('log-stale', damaged, basic)
+    return disk, dict(stat_sha256=sha, data_sha256=digest(disk))
+
+
+def monitor_trials(args, work, source, data, pins, traces, basic):
+    root = work / 'monitor'
+    root.mkdir()
+    image, _, report, stats = prepare(args, root, source, monitor=True)
+    part = report['components']['ansi']
+    damaged = bytearray(image)
+    damaged[part['offset'] + part['capacity'] - 1] ^= 1
+    result = dict(image=stats['image'], bytes=part['code_bytes'], records=part['capacity']//128,
+                  first_record=part['offset']//128, address=part['address'],
+                  init_bytes=report['components']['monitor-init']['size'])
+
+    def run(case, raw, scenario, disk_data, expected):
+        disks = root / case / 'disks'
+        disks.mkdir(parents=True)
+        boot, disk = disks / 'drivea.dsk', disks / 'driveb.dsk'
+        boot.write_bytes(raw)
+        disk.write_bytes(disk_data)
+        _, traces[case], _, _ = reference.console.run_console(
+            disks.parent, args, report['split'], case, scenario=scenario)
+        check(boot.read_bytes() == raw and digest(disk.read_bytes()) == expected,
+              'unexpected monitor writes: ' + case)
+
+    after = pins['minimal']['after_sha256']
+    for name, builder in [('read', UnreadableMonitor), ('init', RejectingMonitor)]:
+        folder = root / name
+        folder.mkdir()
+        trial, _, _, fixture = prepare(args, folder, source, builder_class=builder, monitor=True)
+        result[name + '_fixture'] = fixture['image']
+        run('ansi-' + name, trial, BasicConsole(name.encode()), data, after)
+    run('ansi-crc', damaged, BasicConsole(b'CRC'), data, after)
+    demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
+    run('ansi-minimal', damaged, BasicConsole(b'CRC', minimal=True), demo, digest(demo))
+
+    run('ansi-active', image, AnsiConsole(), data, after)
+
+    # Leave an OSC string pending at warm boot. Without a parser reset it
+    # swallows the next prompt. This program is absent from exported disks.
+    builder = build.Builder(args.workspace, root, args.assembler)
+    program, _ = builder.assemble('partial', 0x100, build.absolute("""        LD DE,TEXT
+        LD C,9
+        CALL 5
+        JP 0
+TEXT:   DB 'Partial',27,']ignored$'""", 0x100))
+    (root / 'partial.com').write_bytes(program)
+    target = root / 'with-probe.dsk'
+    target.write_bytes(demo)
+    subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', target.name, 'partial.com',
+                    '31:PARTIAL.COM'], cwd=root, check=True)
+    probe = target.read_bytes()
+    run('ansi-partial', image, AnsiConsole(minimal=True), probe, digest(probe))
+    exported, result['utilities'] = log_trials(args, root, report, image, traces, basic=basic)
+    if args.export:
+        dest = root / 'export'
+        dest.mkdir()
+        (dest / 'drivea.dsk').write_bytes(image)
+        (dest / 'driveb.dsk').write_bytes(exported)
+    return result
 
 
 def qualify(args, work, key, label, pins):
@@ -494,7 +874,10 @@ def qualify(args, work, key, label, pins):
     run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
     minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
     stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
+    stats['setup_fixture'] = setup_trial(args, work, source, data, pins, traces)
     stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
+    exported, stats['utilities'] = log_trials(args, work, report, image, traces)
+    stats['monitor'] = monitor_trials(args, work, source, data, pins, traces, exported)
     stats['warm_bytes'] = report['components']['recovery-warm']['size']
     stats['shadow_bytes'] = report['components']['loader-shadow']['size']
     stats['return_bytes'] = report['components']['recovery-return']['size']
@@ -522,7 +905,7 @@ def qualify(args, work, key, label, pins):
         dest = work / 'export'
         dest.mkdir()
         (dest / 'drivea.dsk').write_bytes(image)
-        (dest / 'driveb.dsk').write_bytes(data)
+        (dest / 'driveb.dsk').write_bytes(exported)
     return dict(stats, stack_bytes=6, damaged_dialogue='!', transcripts=traces)
 
 
@@ -552,9 +935,18 @@ def main():
             args.export.mkdir(parents=True)
             for profile in profiles:
                 shutil.copytree(Path(folder) / profile / 'export', args.export / profile / 'disks')
+                shutil.copytree(Path(folder) / profile / 'monitor' / 'export',
+                                args.export / profile / 'ansi' / 'disks')
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
+        'src/banked/startup-log.mac', 'src/banked/startup-events.inc', 'src/banked/startup-report.inc',
+        'src/banked/info.mac', 'src/banked/stat-log.inc', 'src/banked/logtest.mac', 'src/utilities/stat.mac',
+        'src/utilities/common/duselect.inc', 'tools/banked_console_mem.py',
+        'docs/engineering/evidence/2.0-console/statmem.inc',
+        'src/banked/monitor-init.mac', 'src/banked/bios.mac', 'src/bios/bios.mac',
+        'src/rsx/compact/ansi.mac', 'src/rsx/compact/ansi-host.inc', 'src/ccp/ccp.mac',
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
         'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
+        'src/banked/launch.mac', 'src/banked/console.mac', 'src/system/pds-worker.mac',
         'src/banked/recovery-warm.mac', 'src/banked/system.mac',
         'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',
