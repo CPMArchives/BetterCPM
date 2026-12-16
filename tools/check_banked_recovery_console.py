@@ -22,14 +22,14 @@ TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
 
-def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
+def prepare(args, folder, source, *, pause=False, builder_class=build.Builder, monitor=False):
     report = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
     check(installer.select(boot, report) == boot, 'installation mismatch')
     # Relink the CCP and its normal checksums for this trial only. Keep
     # the source profile and command, with a distinct installation ID.
     command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
-    builder = builder_class(args.workspace, folder, args.assembler, recovery=True)
+    builder = builder_class(args.workspace, folder, args.assembler, recovery=True, monitor=monitor)
     trial = builder.build(report['abi'], report['split'], command, installable=True)
     trial['data_sha256'] = digest(builder.data_disk())
     check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
@@ -536,6 +536,136 @@ def warm_trials(args, work, source, data, traces):
     return digest(raw)
 
 
+class UnreadableMonitor(build.Builder):
+    """Ask the guest reader for the first track beyond the boot disk."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'monitor-init':
+            kwargs['MONDISK'] = build.position(installer.SIZE // 128)
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class RejectingMonitor(build.Builder):
+    """A correctly checksummed test image that declines activation."""
+    def assemble(self, name, origin, source=None, *args, **kwargs):
+        if name == 'ansi':
+            check(source.count('D_ACTIVATE:\n') == 1, 'ANSI initializer moved')
+            source = source.replace('D_ACTIVATE:\n', 'D_ACTIVATE:\n        LD A,1\n        RET\n')
+        return super().assemble(name, origin, source, *args, **kwargs)
+
+
+class BasicConsole:
+    def __init__(self, reason, minimal=False):
+        self.reason = reason
+        self.minimal = minimal
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        warning = b'ANSI ' + self.reason + b' failed, using basic console\r\n'
+        prompt = reference.console.prompt()
+        if self.minimal:
+            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor affected early menu')
+            prefix = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'\r\n'
+            key, startup = b'M', b''
+        else:
+            prefix, key = b'', b'\r'
+            startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO
+        check(exchange(key, prompt) == prefix + warning + installation.BANNER + startup + prompt,
+              'missing monitor fallback')
+        exercise_ccp(exchange, self.minimal)
+
+
+class AnsiConsole:
+    def __init__(self, minimal=False):
+        self.minimal = minimal
+
+    @staticmethod
+    def row(text):
+        # The host renderer positions the cursor after each printable byte.
+        return b'\x1b[24;1H' + b''.join(bytes([c]) + f'\x1b[24;{col}H'.encode()
+                                       for col, c in enumerate(text, 2))
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        prompt = self.row(b'B31> _ ') + self.row(b'B31> ')
+        banner = self.row(installation.BANNER.splitlines()[0])
+        if self.minimal:
+            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor ran before recovery')
+            first = exchange(b'M', prompt)
+            check(first.startswith(b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n'
+                                   + STACK + b'\r\n' + banner), 'ANSI minimal boot')
+            reply = exchange(b'partial\r', prompt)
+            check(self.row(b'Partial') in reply and b'ignored' not in reply, 'ANSI string escape')
+            for command, expected in ((b'big', b'62 KiB COM passed'), (b'b0:xl', b'FILE WILL NOT FIT'),
+                                      (b'big', b'62 KiB COM passed')):
+                check(self.row(expected) in exchange(command+b'\r', prompt), 'ANSI TPA boundary')
+        else:
+            first = exchange(b'\r', prompt)
+            check(first.startswith(banner) and self.row(b'B31> B0:INFO') in first,
+                  'ANSI startup or saved command')
+            info = self.row(installation.INFO.splitlines()[0])
+            check(first.count(info) == 1, 'missing ANSI startup output')
+            check(exchange(b'info\r', prompt).count(info) == 1, 'ANSI application return')
+        exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
+
+
+def monitor_trials(args, work, source, data, pins, traces):
+    root = work / 'monitor'
+    root.mkdir()
+    image, _, report, stats = prepare(args, root, source, monitor=True)
+    part = report['components']['ansi']
+    damaged = bytearray(image)
+    damaged[part['offset'] + part['capacity'] - 1] ^= 1
+    result = dict(image=stats['image'], bytes=part['code_bytes'], records=part['capacity']//128,
+                  first_record=part['offset']//128, address=part['address'],
+                  init_bytes=report['components']['monitor-init']['size'])
+
+    def run(case, raw, scenario, disk_data, expected):
+        disks = root / case / 'disks'
+        disks.mkdir(parents=True)
+        boot, disk = disks / 'drivea.dsk', disks / 'driveb.dsk'
+        boot.write_bytes(raw)
+        disk.write_bytes(disk_data)
+        _, traces[case], _, _ = reference.console.run_console(
+            disks.parent, args, report['split'], case, scenario=scenario)
+        check(boot.read_bytes() == raw and digest(disk.read_bytes()) == expected,
+              'unexpected monitor writes: ' + case)
+
+    after = pins['minimal']['after_sha256']
+    for name, builder in [('read', UnreadableMonitor), ('init', RejectingMonitor)]:
+        folder = root / name
+        folder.mkdir()
+        trial, _, _, fixture = prepare(args, folder, source, builder_class=builder, monitor=True)
+        result[name + '_fixture'] = fixture['image']
+        run('ansi-' + name, trial, BasicConsole(name.encode()), data, after)
+    run('ansi-crc', damaged, BasicConsole(b'CRC'), data, after)
+    demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
+    run('ansi-minimal', damaged, BasicConsole(b'CRC', minimal=True), demo, digest(demo))
+
+    run('ansi-active', image, AnsiConsole(), data, after)
+
+    # Leave an OSC string pending at warm boot. Without a parser reset it
+    # swallows the next prompt. This program is absent from exported disks.
+    builder = build.Builder(args.workspace, root, args.assembler)
+    program, _ = builder.assemble('partial', 0x100, build.absolute("""        LD DE,TEXT
+        LD C,9
+        CALL 5
+        JP 0
+TEXT:   DB 'Partial',27,']ignored$'""", 0x100))
+    (root / 'partial.com').write_bytes(program)
+    target = root / 'with-probe.dsk'
+    target.write_bytes(demo)
+    subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', target.name, 'partial.com',
+                    '31:PARTIAL.COM'], cwd=root, check=True)
+    probe = target.read_bytes()
+    run('ansi-partial', image, AnsiConsole(minimal=True), probe, digest(probe))
+    if args.export:
+        dest = root / 'export'
+        dest.mkdir()
+        (dest / 'drivea.dsk').write_bytes(image)
+        (dest / 'driveb.dsk').write_bytes(data)
+    return result
+
+
 def qualify(args, work, key, label, pins):
     source = args.images / key / label
     work.mkdir(parents=True)
@@ -589,6 +719,7 @@ def qualify(args, work, key, label, pins):
     stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
     stats['setup_fixture'] = setup_trial(args, work, source, data, pins, traces)
     stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
+    stats['monitor'] = monitor_trials(args, work, source, data, pins, traces)
     stats['warm_bytes'] = report['components']['recovery-warm']['size']
     stats['shadow_bytes'] = report['components']['loader-shadow']['size']
     stats['return_bytes'] = report['components']['recovery-return']['size']
@@ -646,7 +777,11 @@ def main():
             args.export.mkdir(parents=True)
             for profile in profiles:
                 shutil.copytree(Path(folder) / profile / 'export', args.export / profile / 'disks')
+                shutil.copytree(Path(folder) / profile / 'monitor' / 'export',
+                                args.export / profile / 'ansi' / 'disks')
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
+        'src/banked/monitor-init.mac', 'src/banked/bios.mac', 'src/bios/bios.mac',
+        'src/rsx/compact/ansi.mac', 'src/rsx/compact/ansi-host.inc', 'src/ccp/ccp.mac',
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
         'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
         'src/banked/launch.mac', 'src/banked/console.mac', 'src/system/pds-worker.mac',

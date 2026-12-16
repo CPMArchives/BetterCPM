@@ -32,6 +32,8 @@ CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
+MON_RECORD = CCP_RECORD + CCP_COUNT + 8  # Reserve the entire recovery dialogue.
+MON_BASE = 0x7400  # Bank 0, just above the downward-growing boot stack.
 STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
 DRIVERS = ('mapper', 'reader')
@@ -129,7 +131,10 @@ def directives(data):
 
 
 class Builder:
-    def __init__(self, workspace, work, assembler, *, recovery=False):
+    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False):
+        if monitor and not recovery:
+            raise ValueError('monitor trial requires recovery')
+        self.monitor = monitor
         self.recovery = recovery
         self.inputs = workspace / 'build'
         self.work = work
@@ -308,7 +313,32 @@ class Builder:
                                                 absolute('        INCLUDE reader.inc', 0x1180))
             else:
                 linked[driver] = self.mapper(links, bs)
-        return ub, linked
+        return ub, linked, bs
+
+    def terminal(self, bios, reader, split):
+        """Link the existing host ANSI personality to the private raw BIOS entry."""
+        raw_entry = LAYOUT['LY_BIOS'] + 69
+        if self.disk[raw_entry-128:raw_entry-125] != jump(bios['MC_RAW']):
+            raise ValueError('private BIOS raw entry moved')
+        compact = SRC / 'rsx/compact'
+        ansi = (compact / 'ansi.mac').read_text()
+        raw = section(ansi, 'D_RAW:', 'D_CURSOR:')
+        # The private CCP's page zero points at CANCEL, not a BIOS table.
+        ansi = ansi.replace(raw, 'D_RAW:  JP MONRAW\n').replace('BASE EQU 08000H', f'BASE EQU {MON_BASE}')
+        code, labels = self.assemble('ansi', MON_BASE, ansi,
+                                     {'display-renderer.inc': (compact / 'ansi-host.inc').read_text()},
+                                     M2BANK=0, HOSTTERM=1, MONRAW=raw_entry)
+        if labels['D_NEXT'] != MON_BASE or labels['D_END'] != MON_BASE + len(code):
+            raise ValueError('ANSI image boundaries changed')
+        padded = code.ljust((len(code)+127)//128*128, b'\0')
+        if MON_BASE + len(padded) > min(split, 0x8000):
+            raise ValueError('ANSI exceeds private bank 0')
+        self.store('ansi', MON_RECORD*128, padded, len(padded))
+        self.map['ansi'].update(address=MON_BASE, code_bytes=len(code))
+        return self.component('monitor-init', 0x4200, 0x4300, INITBASE=0x4200, MONIMAGE=MON_BASE,
+                              MONDISK=position(MON_RECORD), MONRECS=len(padded)//128,
+                              MONCRC=crc(padded), MP_MON=bios['MP_MON'],
+                              **select(reader, 'READ CRC16'), **select(labels, 'D_ACTIVATE D_ENTRY'))
 
     def mapper(self, links, bs):
         mapper = (PLATFORM / 'disk.mac').read_text()
@@ -400,7 +430,7 @@ class Builder:
                                **select(g, 'WARM GET WINDOW'))
         return dispatch, batch
 
-    def system(self, g, ub, abi, split, reader, install_id):
+    def system(self, g, ub, abi, split, reader, install_id, bios):
         dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
         ccp, checksum = self.ccp()
         worker = self.worker()
@@ -471,6 +501,14 @@ class Builder:
                      CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],
                      CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
         launch = self.component('launch', 0x1900, 0x1b00, includes=ccp_checks, **links)
+        banner = '        LD DE,BANNER'
+        if self.monitor:
+            if g['BOOTSP'] > MON_BASE:
+                raise ValueError('boot stack overlaps ANSI image')
+            init = self.terminal(bios, reader, split)
+            links['STARTMON'] = init['START']
+            banner = '        CALL STARTMON\n' + banner
+        ccp_checks['console-banner.inc'] = banner
         console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
                        MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
                        COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
@@ -523,12 +561,13 @@ class Builder:
         template_unit = 1 if installable else routes['B']
         g = self.gates(template_unit)
         self.catalogue(g, abi)
-        ub, linked = self.storage(g, drivers)
+        ub, linked, bios = self.storage(g, drivers)
         query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
         if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
             raise ValueError('map ID placeholder')
         self.place('memquery', 0x540, symbols['MAPID'], query[:-16])
-        guard, ccp = self.system(g, ub, abi, split, linked['reader'], symbols['MAPID'] if installable else None)
+        guard, ccp = self.system(g, ub, abi, split, linked['reader'],
+                                 symbols['MAPID'] if installable else None, bios)
         self.store('startup', STARTUP*128, startup_record.build(startup, system_base=LAYOUT['LY_SYS']), 256)
         end = install_banked.OFFSET if installable else len(self.disk)
         tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]

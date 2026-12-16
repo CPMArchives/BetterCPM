@@ -40,7 +40,7 @@ STARTCCP:
         XOR A
         LD (LY_LERR+3),A
         CALL CLEAN
-        LD DE,BANNER
+        INCLUDE console-banner.inc
         LD C,9
         CALL UB_ENTRY
         JP CCP_ENTRY
