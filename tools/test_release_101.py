@@ -23,7 +23,7 @@ class Release101Tests(unittest.TestCase):
 
     def test_unsupported_version_is_rejected(self):
         with self.assertRaisesRegex(ValueError,'unsupported'):
-            packaging.assemble(SimpleNamespace(version='1.1'))
+            packaging.assemble(SimpleNamespace(version='99.0'))
 
     def test_cannot_label_10_assets_as_101(self):
         with tempfile.TemporaryDirectory() as temp:
