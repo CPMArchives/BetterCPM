@@ -2535,11 +2535,79 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
 The runners write `chain_header/chain-header.json` and
 `cache_crc/cache-trace.json` under `$OUT`.
 
+## Premature EOF after a valid HELLO header
+
+On the private restoration export, the RSX manager rejected the
+unload of TEST when HELLO's cache ended immediately after its header.
+Both providers remained callable. Restoring the file length allowed
+the same unload to succeed.
+
+The [length probe](../../tests/fixtures/conformance/rom-xsub/cache_eof.mac)
+opens A0:`$$RSX01.RSC` after deletion of the marked B0 source. It
+changes the FCB record count from six to five, clears the clean bit
+in S2 and calls Close. It reopens the file and reads records 4 and 5
+sequentially. The last header record succeeds and the payload request
+returns 01h. The repair reverses the count change and reads back the
+greeting. Only the directory record count changes on disk. The cache
+descriptor, allocation and payload bytes remain intact.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-eof.json)
+passed on three disk sets across 32 PDS settings and three boot modes.
+The rejected unload preserved the shortened disk, both services,
+the listing and the memory map. Repair reproduced the two-provider
+A disk byte for byte. On retry TEST disappeared, HELLO returned its
+marked greeting and each successful unload retired one cache entry.
+Minimum free stack space on protected boots was 44 bytes for the
+loader and 12 each for the system and BDOS.
+
+### Distinguishing EOF from a CRC mismatch
+
+[The focused traces](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-trace-eof.json)
+cover 32 native settings and 16 settings with original DRI XSUB on
+the 332 KiB image. Each setting used separate boots for premature
+EOF, header damage and payload damage.
+
+1. Both header passes matched 4EE9h. The manager requested record 5
+   and BDOS Function 20 returned 01h. The observer captured A at
+   the return to DISKCALL and again at READERR.
+2. The cache worker tested CACHED, found 01h and branched to BAD
+   at +0230h. It skipped the full CRC comparison and the short
+   source file padding path. Function 177 returned FFh.
+3. Both services answered before warm boot. In the XSUB runs,
+   BATCH42 and MANUAL reached IN42 in order. The test released
+   the hook before restoring the length and retrying.
+4. After repair the same read returned 00h, the full CRC matched
+   6C27h and Function 177 returned 00h.
+
+The 96 CRC controls reproduced the earlier gateway traces, disk
+hashes and stack margins. A damaged header stopped before record 5.
+A damaged greeting produced a successful read followed by a full
+CRC mismatch.
+
+### Repeat the EOF checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment),
+the original qualification simulator and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-eof --prototype "$OUT" --output "$OUT/chain_eof"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
+  --cache-eof --prototype "$OUT" --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --output "$OUT/cache_eof"
+```
+
+The reports are `chain_eof/chain-eof.json` and
+`cache_eof/cache-trace-eof.json` under `$OUT`.
+
 ## Next evidence
 
-Check premature EOF after a valid four-record header. Shorten the
-disposable HELLO cache by one record, verify the attempted payload
-read and rejection, then restore the original length and retry.
+Check the cache of TEST itself during removal. The
+[disk cache tests](../../tools/test_rsx_disk_cache.py) require
+validation of the departing provider's header before the manager
+uses its allocation. Trace the same case on the private export,
+then restore the header and retry.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
