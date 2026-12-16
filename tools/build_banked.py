@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Build the Stage 5B cpmsim reference disks from a checked full-RAM workspace."""
+import argparse
+from binascii import crc_hqx
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+
+import fdf_format
+import model_banked_rsx as model
+import startup_record
+from system_layout import expand_layout
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / 'src'
+BANK = SRC / 'banked'
+PLATFORM = SRC / 'platform/z80pack'
+FORMAT = 'California Computer Systems (40T, DS, DD, 332K)'
+COMMON = 0xf900
+CORE_END = 0x6e00
+NDR_RECORD = (CORE_END - 128) // 128
+CCP_RECORD = NDR_RECORD + 8
+CCP_COUNT = 68
+STARTUP = 77 * 26 - 2
+LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
+
+
+def crc(data):
+    return crc_hqx(data, 0xffff)
+
+
+def jump(address):
+    return struct.pack('<BH', 0xc3, address)
+
+
+def position(record):
+    track, sector = divmod(record, 26)
+    return track * 256 + sector + 1
+
+
+def select(symbols, names):
+    return {name: symbols[name] for name in names.split()}
+
+
+def section(text, start, stop=None):
+    """Take complete lines from a shared source. Missing boundaries fail the build."""
+    start = text.index('\n' + start) + 1
+    end = text.index('\n' + stop, start) + 1 if stop else len(text)
+    return text[start:end]
+
+
+def absolute(source, address):
+    return f'        ASEG\n        ORG {address}\n{source}\n        END\n'
+
+
+def directives(data):
+    return '\n'.join('        DB ' + ','.join(map(str, data[i:i+16]))
+                     for i in range(0, len(data), 16))
+
+
+class Builder:
+    def __init__(self, workspace, work, assembler):
+        self.inputs = workspace / 'build'
+        self.work = work
+        self.assembler = assembler
+        self.runtime = json.loads((self.inputs / 'pds/mcl-runtime.json').read_text())
+        self.format = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', FORMAT)
+        self.module = model.layouts(workspace)[0]['NDR']
+        self.disk = bytearray(77 * 26 * 128)
+        self.map = {}
+        self.sources = {}
+
+    def assemble(self, name, origin, source=None, includes=None, **links):
+        if source is None:
+            source = (BANK / (name + '.mac')).read_text()
+
+        def include(match):
+            filename = match[1]
+            if includes and filename in includes:
+                return includes[filename]
+            path = BANK / filename
+            return path.read_text() if path.is_file() else match[0]
+
+        source = ''.join(f'{k} EQU {v}\n' for k, v in links.items()) + source
+        for _ in range(2):  # first.mac includes reader.inc which includes crc.inc
+            source = re.sub(r'^ +INCLUDE (\S+) *$', include, source, flags=re.M)
+        if '; @mcl-runtime-fixups@' in source:
+            source = source.replace('; @mcl-runtime-fixups@',
+                                    (self.inputs / 'pds/mcl-fixups.inc').read_text())
+        source = source.replace('; @mcl-runtime-workspace@',
+                                f"        REPT {self.runtime['size']}\n        DB 0\n        ENDM")
+        path = self.work / (name + '.mac')
+        path.write_text(expand_layout(source), encoding='ascii')
+        self.sources[name] = sha256(path.read_bytes()).hexdigest()
+        binary, listing = path.with_suffix('.bin'), path.with_suffix('.lst')
+        subprocess.run([self.assembler, '-fb', '-o' + binary.name, '-l' + listing.name, path.name],
+                       cwd=self.work, check=True, stdout=subprocess.DEVNULL)
+        data = binary.read_bytes()
+        if origin and data[:origin] == bytes(origin):
+            data = data[origin:]
+        symbols = {m[2]: int(m[1], 16) for m in re.finditer(
+            r'^([0-9a-fA-F]{4}) .{27}(\w+)(?::|\s+EQU\s)', listing.read_text(), re.M)}
+        return data, symbols
+
+    def store(self, name, offset, data, capacity):
+        end = offset + len(data)
+        if not data or offset < 0 or end > min(len(self.disk), offset + capacity):
+            raise ValueError(f'{name} exceeds slot ({len(data)} of {capacity} bytes)')
+        for other, part in self.map.items():
+            if name == other or offset < part['offset'] + part['size'] and part['offset'] < end:
+                raise ValueError(f'{name} overlaps {other}')
+        self.disk[offset:end] = data
+        self.map[name] = dict(offset=offset, size=len(data), capacity=capacity,
+                              sha256=sha256(data).hexdigest())
+
+    def place(self, name, start, limit, data):
+        # Record zero is the boot sector. Record one loads at bank 0 address 0100h.
+        if not 0x100 <= start < limit <= CORE_END:
+            raise ValueError('outside core: ' + name)
+        self.store(name, start - 128, data, limit - start)
+        self.map[name]['address'] = start
+
+    def component(self, name, start, limit, *args, **kwargs):
+        data, symbols = self.assemble(name, start, *args, **kwargs)
+        self.place(name, start, limit, data)
+        return symbols
+
+    def gates(self):
+        data, g = self.assemble('gates', 0x4000, TIMER=0, NDRSPACE=0)
+        self.place('os', 0x4000, 0x4300, data[:g['OSEND']-0x4000])
+        self.place('provider', 0x3400, 0x3500, data[g['PROVBASE']-0x4000:g['PROVEND']-0x4000])
+        common = bytearray(data[COMMON-0x4000:])
+        tables = g['TABLES']
+        for drive in range(4):
+            binding = self.format.binding(drive)
+            if len(binding) != 64 or binding[19] & 15 or binding[52]:
+                raise ValueError('unsupported disk binding')
+            address = tables + 80 * drive
+            header = struct.pack('<8H', 0, 0, 0, 0, g['DIRBUF'], address+17,
+                                 tables+448+32*drive, tables+320)
+            common[address-COMMON:address-COMMON+80] = header + binding
+        if COMMON + len(common) != g['BOUND']:
+            raise ValueError('common boundary')
+        self.place('common', 0x2800, 0x3000, common)
+        bridge, _ = self.assemble('bridge', 0xc000, COLD=g['COLD'])
+        self.place('bridge', 0x3000, 0x3100, bridge)
+        return g
+
+    def catalogue(self, g, abi):
+        # This bootstrap catalogue describes one checked NDR carrier. It is
+        # independent of any future third-party admission or installation policy.
+        m = self.module
+        carrier = (self.inputs / 'rsx/NDR.RSX').read_bytes()
+        if (m.span != 512 or len(m.payload) != 478 or m.live or m.hooks or m.imports or
+                m.exports != ((b'NDR ', 1, 0, 12, 0),) or m.static != (2, 9, 25, 31, 47, 125)):
+            raise ValueError('unsupported NDR layout')
+        raw = bytearray(carrier[512:512+len(m.payload)].ljust(m.span, b'\0'))
+        if any(raw[158:]):
+            raise ValueError('NDR table must start empty')
+        for off in m.static:
+            relative = model.word(raw, off) - model.word(carrier, 10)
+            if not 0 <= relative < len(m.payload):
+                raise ValueError('unresolved NDR relocation')
+            model.put(raw, off, relative)
+        packet = (struct.pack('<HHH', 0, m.span, crc(raw[:158])) +
+                  struct.pack(f'<{len(m.static)}H', *m.static) +
+                  struct.pack('<HHH', 0x8000 | 158, 320, 0xc000 | len(m.payload)) +
+                  sha256(raw).digest())
+        exports = m.pack()[64+2*len(m.static):m.metadata]
+        record = struct.pack('<H8sH', 12+len(packet)+len(exports), b'NDR     ', len(packet))
+        record += packet + exports
+        pool = struct.pack('<HH', 16, 0x5504) + record
+        self.place('pool', 0x5500, 0x5600, pool)
+        for gen, (base, address) in enumerate(((0x3000, 0x5000), (0x6000-m.span, 0x5280)), 1):
+            root = bytearray(model.directory({'NDR': model.stage(m, base)}, gen, ()))
+            struct.pack_into('<HHH', root, 16+26, 0x5504, len(record), crc(record))
+            model.put(root, 14, 0)
+            model.put(root, 14, crc(root))
+            self.place(f'directory{gen}', address, address+0x280, root)
+        self.store('ndr', NDR_RECORD*128, raw, 512)
+        # Preserve the negative replacement candidate in the recovery profile.
+        raw[158] ^= 1
+        self.store('bad-candidate', (NDR_RECORD+4)*128, raw, 512)
+        self.component('manager', 0x4300, 0x4600, PRIMARY=0x5000, SECOND=0x5280,
+                       DIRLEN=len(root), POOL=0x5500, SLOTS=0x5500, POOLSIZE=len(pool),
+                       POOLCRC=crc(pool), NSLOTS=1, PLAN=0x6300, STAGE=0x1c00,
+                       **select(g, 'STATE WINDOW TRIAL XTOP MOVEBYTES LEAF'))
+        sha, labels = self.assemble('sha256', 0x6500)
+        self.place('sha256', 0x3900, 0x3e00, sha)
+        for name, origin, dest, limit, links in (
+                ('verify', 0x6100, 0x3500, 0x3700, {}),
+                ('ndr-leaf', 0x2400, 0x3100, 0x3200,
+                 dict(ABI=abi, RECEIVE=0x2500, NR_SERVICE=0x300c, NR_TABLE=0x309e,
+                      NDRVIEW=g['BOUND'], STAGE=0x2700, **select(g, 'KIND WINDOW')))):
+            data, _ = self.assemble(name, origin, **links)
+            self.place(name, dest, limit, data)
+        data, _ = self.assemble('receiver', 0x2500, PLAN=0x6300, VERIFY=0x6100,
+                                SHA256=0x6500, HASH=labels['HASH'])
+        self.place('receiver', 0x3200, 0x3400, data)
+
+    def storage(self, g):
+        bdos = (SRC / 'bdos/unified.mac').read_text()
+        shared = {'vectors.inc': section(bdos, 'UB_BASE ', '        CSEG'),
+                  'core.inc': section(bdos, 'UB_ENTRY:', 'UB_PUBLISH:'),
+                  'make.inc': section(bdos, 'UB_MAKE:', 'UB_RREAD:'),
+                  'write.inc': section(bdos, 'UB_RWRITE:', 'UB_STACK:'),
+                  'command.inc': section(bdos, 'UB_STKTOP:', '        .DEPHASE')}
+        code, ub = self.assemble('bdos', 0x4600, includes=shared, LY_LERR=0x6d81,
+                                 PATHMAX=6, STACKLEN=64, **LAYOUT,
+                                 **select(g, 'WINDOW GATE GET PUT'))
+        if ub['UB_ENTRY'] != LAYOUT['LY_BDOS'] or ub['COM_ERR'] != 0x6d81:
+            raise ValueError('BDOS link addresses changed')
+        self.place('files', 0x4600, 0x4900, code[:ub['FILEEND']-0x4600])
+        self.place('bdos', 0x6000, LAYOUT['LY_EXT'], code[0x6000-0x4600:])
+        bios = (SRC / 'bios/bios.mac').read_text()
+        shared = {'setters.inc': section(bios, 'BIOHOME:', '  ; Patch 2026-09-01'),
+                  'translate.inc': section(bios, 'BIOSECTR:', 'MC_BASE:'),
+                  'monitor.inc': section(bios, 'MH_OUT:', 'BIOCONST:'),
+                  'character.inc': section(bios, 'IO_STAT:', 'BIOHOME:'),
+                  'list.inc': section(bios, 'BIOLSTST:', 'BIOSECTR:'),
+                  'basic.inc': section(bios, 'MC_BASE:', 'BIO_DRIVE:'),
+                  'raw.inc': section(bios, 'MC_RAW:', 'MP_MON_END:'),
+                  'platform.inc': section((PLATFORM / 'biosplat.inc').read_text(),
+                                          'PL_CONST:', '        IF BP_CHECKED EQ 1'),
+                  'recordio.inc': (PLATFORM / 'recordio.inc').read_text()}
+        links = dict(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=g['TABLES'], LY_BUF=0xc00,
+                     LY_TPA=COMMON, LY_CFG=0xc00, STOPIO=ub['STOPIO'])
+        bs = self.component('bios', 0x600, 0x800, includes=shared, PL_IMSAI=0,
+                            BP_CHECKED=1, CMDFLAGS=0x1895, **links)
+        mapper = (PLATFORM / 'disk.mac').read_text()
+        for inc in ('layout.inc', 'profile.inc', 'bioslinks.inc', 'bootfmt.inc'):
+            mapper = mapper.replace('        INCLUDE ' + inc, '')
+        if mapper.count('        DB ZB_MAP_BYTES') != 1 or mapper.count('        DB 8,80,2,0,0,0') != 1:
+            raise ValueError('review raw mapper geometry')
+        slots = self.format.raw_record_map()
+        mapper = mapper.replace('        DB ZB_MAP_BYTES', directives(slots))
+        mapper = mapper.replace('        DB 8,80,2,0,0,0',
+                                f'        DB 5,{self.format.cylinders},{self.format.sides},0,0,0')
+        self.component('mapper', 0x800, 0xc00, mapper, BP_CHECKED=0, ZB_SLOTS=len(slots),
+                       **links, **select(bs, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART'))
+        return ub
+
+    def ccp(self):
+        source = (SRC / 'ccp/ccp.mac').read_text()
+        names = (SRC / 'ccp/ndr.inc').read_text()
+        layout = (self.inputs / 'profile/layout.inc').read_text()
+        for key, value in dict(**LAYOUT, LY_FILE=0x4900, LY_BUF=0x4b00, LY_TPA=COMMON).items():
+            layout, count = re.subn(rf'^{key}[ \t]+EQU[ \t]+[^\n]+', f'{key} EQU {value}',
+                                    layout, flags=re.M)
+            if count != 1:
+                raise ValueError('layout symbol ' + key)
+        shared = {'layout.inc': layout,
+                  'editor-layout.inc': section(source, 'BDOS            EQU', 'STARTBUF        EQU'),
+                  'entry.inc': section(source, '        .PHASE  CCPBASE', 'CCP_STARTUP:').split('\n', 1)[1],
+                  'cold-dispatch.inc': section(source, 'CCP_STGO:', 'CCP_STLOAD:'),
+                  'commands.inc': section(source, 'CCP_SUPPR:', 'CS_DATA:'),
+                  'submit.inc': section(source, 'CS_FILE:', 'CS_ZERO:'),
+                  'shell.inc': section(source, 'CS_A0CALL:', '; @ndr-ccp@'),
+                  'names.inc': section(names, 'CN_NORMAL:', 'CN_PROMPT:'),
+                  'prompt-end.inc': section(names, 'CN_PCLOSE:'),
+                  'workspace.inc': section(source, '; @ndr-ccp@', '        .DEPHASE').split('\n', 1)[1]}
+        code, labels = self.assemble('ccp', 0x1e00, includes=shared, CCPBASE=0x1e00,
+                                     BCSTDISK=position(STARTUP), RAWREAD=0x1180)
+        if labels['CCP_STKTOP'] != 0x1e00 + len(code) or labels['CCP_STKTOP'] > 0x4000:
+            raise ValueError('private CCP exceeds gateway boundary')
+        self.store('ccp', CCP_RECORD*128, code, CCP_COUNT*128)
+        return labels, crc(code.ljust(CCP_COUNT*128, b'\0'))
+
+    def worker(self):
+        links = dict(**LAYOUT, LY_PD2=0x17f4, LY_HIST=57604, PW_BASE=0x1700, PL_IMSAI=0,
+                     RX_BASE=LAYOUT['LY_EXT']+0xa3, RX_STACK=LAYOUT['LY_EXT']+0x65, BP_CHECKED=1)
+        runtime = (SRC / 'system/mcl-worker.inc').read_text()
+        raw, symbols = self.assemble('runtime', 0x3000, absolute(runtime, 0x3000), **links)
+        if len(raw) != self.runtime['size'] or raw[-19:] != bytes(19):
+            raise ValueError('unexpected MCL runtime cache')
+        source = (SRC / 'system/pds-worker.mac').read_text().replace('        ORG PW_BASE',
+                                                                    '        ORG 05900H')
+        includes = {'profile.inc': '', 'layout.inc': ''}
+        worker_links = dict(links, MC_SIZE=len(raw)-19, MC_ERROR=symbols['MC_PDSMSG']-0x3000)
+
+        def link(data):
+            text = source.replace('; @mcl-runtime@', directives(data[:-19]))
+            return self.assemble('worker', 0x5900, text, includes, **worker_links)
+
+        _, labels = link(raw)
+        origin = labels['MC_SOURCE']
+        relocated, _ = self.assemble('runtime', origin, absolute(runtime, origin), **links)
+        expected = bytearray(raw)
+        for off in self.runtime['fixups']:
+            model.put(expected, off, (model.word(raw, off)+origin-0x3000) & 65535)
+        if expected != relocated:
+            raise ValueError('MCL fixups')
+        data, labels = link(relocated)
+        self.place('worker', 0x5900, 0x6000, data)
+        self.place('worker-entries', 0x1700, 0x17f4, b''.join(jump(0x5900+i) for i in range(0, 21, 3)))
+        return labels
+
+    def services(self, g, ub, abi):
+        resolver = (SRC / 'system/rsxresol.mac').read_text().replace('        CSEG', '        ASEG')
+        resolver = resolver.replace('        .PHASE  RRBASE', '        ORG RRBASE')
+        self.component('resolver', 0x1400, 0x1700, resolver.replace('        .DEPHASE', ''),
+                       {'layout.inc': ''}, LY_SYS=0x1800, LY_BDOS=5, LY_RSX=0x1400)
+        reader = self.component('reader', 0x1180, 0x1200, absolute('        INCLUDE reader.inc', 0x1180))
+        links = dict(ABI=abi, **select(g, 'GATE LEAF GET PUT KIND SAVEA S0 WINDOW'))
+        self.component('ndr-adapter', 0x1203, 0x1300, absolute('        INCLUDE ndr-adapter.inc', 0x1203),
+                       **links)
+        dispatch = self.component('ndr-dispatch', 0x1303, 0x1400,
+                                  absolute('        INCLUDE ndr-dispatch.inc', 0x1303),
+                                  NDRCALL=0x1203, **links)
+        self.component('path-bridge', 0x1b00, 0x1c00, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
+                       **select(g, 'GET PUT WINDOW'))
+        batch = self.component('batchinput', 0x5600, 0x5900, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
+                               **select(g, 'WARM GET WINDOW'))
+        return reader, dispatch, batch
+
+    def system(self, g, ub, abi, split):
+        reader, dispatch, batch = self.services(g, ub, abi)
+        ccp, checksum = self.ccp()
+        worker = self.worker()
+        guard = g['BOUND'] + (256 if abi == 1 else 0)
+        if guard + 32 > 0x10000:
+            raise ValueError('application entry stack exceeds common memory')
+        links = dict(STAGE=0x1c00, MANAGE=0x4300, PRIMARY=0x5000, SECOND=0x5280,
+                     GOODDISK=position(NDR_RECORD), RECORDS=0x1100, COMCRC=0x1102, BADDISK=0x1104,
+                     DAMAGE=0x1106, PROFILE=0x1107, PROVCOUNT=4, STAT=0x300c, RR_ENTRY=0x1400,
+                     HEAD=0x1884, GATELEN=g['BOUND']-COMMON, DIRLEN=self.map['directory1']['size'],
+                     MAXREC=(COMMON-0x100)//128, STACKLEN=64, SPLIT=split, ABI=abi,
+                     INSTALLCCP=0x1900, RESUMECCP=0x1903, ENTERCOM=0x1906, CMDERROR=0x190c,
+                     SUBACTIVE=0x4a, CMDFLAGS=0x1895, PATHBRIDGE=0x1b00,
+                     **select(g, 'GET PUT GATE BOUND KIND LEAF S0 STATE USERSP XTOP XSTACK '
+                                 'TOUSER WINDOW VECTOR ABORT BIOS WARM'),
+                     **select(ub, 'UB_STACK UB_ENTRY FSBDOS RESETDMA'), **select(reader, 'READ CRC16'),
+                     **select(batch, 'XS_ZERO XS_MANAGER'), **select(dispatch, 'TRANSIENT'))
+        k = self.component('system', 0x100, 0x540, **links)
+        for dest, label in [('DOCOLD', 'START'), ('DOWARM', 'RESTART'), ('OSDISP', 'DISPATCH')]:
+            self.place(dest, g[dest], g[dest]+3, jump(k[label]))
+        self.place('boot-state', 0x1100, 0x1180, struct.pack('<HHHBBH', 0, 0, position(NDR_RECORD+4), 0, 1, 0))
+        links.update(SYS=0x1800, LY_SYS=0x1800, LY_LERR=ub['COM_ERR'], LY_FCB=0x4900+109,
+                     LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
+                     CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],
+                     CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
+        launch = self.component('launch', 0x1900, 0x1b00, **links)
+        console = self.component('console', 0x4c00, 0x4eff, MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
+                       COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
+                       XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],
+                       **select(ccp, 'CCP_STKTOP CCP_BOOTCMD CCP_MTOOBIG CCP_MREAD CS_CANCEL'), **links)
+        for address, table, names in (
+                (0x1900, launch, 'INSTALL RESUME COMTRANSFER LOAD REJECTEDCOM'),
+                (0x4c00, console, 'STARTCCP AGAIN PRIVATE LOGIN USERPRINT CANCEL CHECKSUM REFUSED USERLINE')):
+            expected = b''.join(jump(table[name]) for name in names.split())
+            if self.disk[address-128:address-128+len(expected)] != expected:
+                raise ValueError('entry table drift')
+        self.place('extension', LAYOUT['LY_EXT'], 0x6df4, jump(0x4c06)+jump(0x4c09))
+        self.place('command', 0x1874, 0x1877, jump(0x1909))
+        return guard, select(ccp, 'CCP_ENTRY CCP_STACK CCP_STKTOP')
+
+    def data_disk(self):
+        """Make a minimal B disk. The larger interactive demo belongs to qualification."""
+        from build_batch import normalized
+        src = normalized((SRC / 'utilities/submit.mac').read_text())
+        old = "SU_OUTFCB:      DB      1,'$$$     '"
+        if src.count(old) != 1:
+            raise ValueError('SUBMIT queue drive selection')
+        submit, _ = self.assemble('submit', 0x100, src.replace(old, old.replace('1,', '2,')))
+        stock = (self.inputs / 'utilities/SUBMIT.COM').read_bytes()
+        fcb = b'\x01$$$     SUB'
+        if stock.count(fcb) != 1 or submit != stock.replace(fcb, b'\x02'+fcb[1:]):
+            raise ValueError('SUBMIT changed beyond queue drive')
+        files = {'0:SUBMIT.COM': submit, '0:EXIT.COM': self.assemble('exit', 0x100)[0],
+                 '0:INFO.COM': self.assemble('info', 0x100)[0],
+                 '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
+        fmt = self.format
+        skew = ','.join(str(i-1) for i in fmt.sector_ids)
+        (self.work / 'diskdefs').write_text(
+            f'diskdef banked\n seclen {fmt.sector_bytes}\n tracks {fmt.raw_tracks}\n'
+            f' sectrk {len(fmt.sector_ids)}\n blocksize {fmt.block_bytes}\n maxdir {fmt.drm+1}\n'
+            f' skewtab {skew}\n boottrk {fmt.off}\n os p2dos\nend\n')
+        disk = self.work / 'driveb.dsk'
+        disk.write_bytes(b'\xe5' * fmt.image_bytes)
+        for name, content in files.items():
+            (self.work / 'seed').write_bytes(content)
+            subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', disk.name, 'seed', name],
+                           cwd=self.work, check=True)
+        return disk.read_bytes()
+
+    def build(self, abi, split, startup):
+        if abi not in (1, 2) or split not in (0x8000, 0xc000):
+            raise ValueError('unsupported cpmsim profile')
+        g = self.gates()
+        self.catalogue(g, abi)
+        ub = self.storage(g)
+        guard, ccp = self.system(g, ub, abi, split)
+        self.store('startup', STARTUP*128, startup_record.build(startup, system_base=0x1800), 256)
+        query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
+        if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
+            raise ValueError('map ID placeholder')
+        self.place('memquery', 0x540, symbols['MAPID'], query[:-16])
+        tag = sha256(b'BCPM console map v1\0' + self.disk[128:]).digest()[:16]
+        self.place('map-id', symbols['MAPID'], 0x600, tag)
+        core = self.disk[128:CORE_END-128]
+        first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
+        self.store('boot', 0, first, 128)
+        symbols = dict(gates=select(g, 'GATE BOUND XTOP WINDOW OSSP BOOTSP LEAFSP XSTACK '
+                                        'OSBASE OSEND PROVBASE PROVEND CBSP SVSP BIOS S0'),
+                       ccp=ccp, bdos=select(ub, 'UB_STACK UB_STKTOP UB_TABLE UB_USERNO '
+                                                            'UB_BAD UB_CLOSE UB_RENAME FCB'))
+        return dict(symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
+                    map_id=tag.hex(), components=self.map, sources=self.sources,
+                    assembler_sha256=sha256(self.assembler.read_bytes()).hexdigest(),
+                    boot_sha256=sha256(self.disk).hexdigest())
+
+
+def build_set(workspace, assembler, output):
+    """Publish complete sets only. Leave existing disks and users' work alone."""
+    if output.exists():
+        raise FileExistsError(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        stage = Path(folder) / 'images'
+        for abi in (1, 2):
+            for split in (0x8000, 0xc000):
+                dest = stage / f'abi{abi}' / f'{split:04X}'
+                dest.mkdir(parents=True)
+                with tempfile.TemporaryDirectory() as tmp:
+                    builder = Builder(workspace, Path(tmp), assembler)
+                    report = builder.build(abi, split, 'B0:SUBMIT STARTUP')
+                    data = builder.data_disk()
+                    report['data_sha256'] = sha256(data).hexdigest()
+                    (dest / 'driveb.dsk').write_bytes(data)
+                    (dest / 'drivea.dsk').write_bytes(builder.disk)
+                    (dest / 'map.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
+        stage.rename(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('workspace', type=Path)
+    parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
+    parser.add_argument('--output', type=Path, required=True, help='new directory for the four builds')
+    args = parser.parse_args()
+    if not args.assembler:
+        parser.error('z80asm required')
+    build_set(args.workspace.resolve(), args.assembler.resolve(), args.output)
+
+
+if __name__ == '__main__':
+    main()

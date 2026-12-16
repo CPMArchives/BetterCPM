@@ -1,0 +1,52 @@
+; Bank 0 links the private file adapter and shared BDOS in one assembly.
+; Forward references bind in both directions before either region is placed.
+        INCLUDE files.mac
+FILEEND:
+        INCLUDE vectors.inc
+        ORG UB_BASE
+        INCLUDE core.inc
+; The adapter preserves the longer grouped extent when publishing an
+; earlier extent through the same directory entry.
+UB_PUBLISH:                             ; publish FCB range without changing caller
+        PUSH    BC
+        LD      DE,(UB_ITFCB)
+        CALL    UB_OPENCORE
+        POP     BC
+        JP      C,UB_BAD
+        CALL    PUBSPAN
+        PUSH    IX
+        POP     HL
+        ADD     HL,DE
+        PUSH    HL
+        LD      HL,(UB_OPENENT)
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        LD      C,B
+        LD      B,0
+        LDIR
+        EX      DE,HL
+        LD      DE,-18
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     03FH
+        LD      (HL),A
+        JP      UB_DIRWRITE
+
+        INCLUDE make.inc
+; A missing random extent returns status 4 without publishing a partial FCB.
+UB_RREAD:                               ; read random record
+        CALL    UB_RDECODE
+        LD      A,0
+        CALL    C,UB_EXTENT
+        JP      C,NOEXT
+        PUSH    IX
+        POP     DE
+        CALL    UB_READCORE
+        JR      UB_RRETURN
+
+        INCLUDE write.inc
+UB_STACK:
+        DS STACKLEN,05AH
+        INCLUDE command.inc
+        END

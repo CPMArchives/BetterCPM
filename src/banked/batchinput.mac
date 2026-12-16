@@ -1,0 +1,215 @@
+; Private bank 0 binding for the built-in batch input service.
+; Only XSUB's version 3 default-source query and enable are recognized.
+        ASEG
+        ORG BASE
+XS_MANAGER:
+        EX DE,HL
+        LD C,20
+        CALL GET
+        OR A
+        JR NZ,XS_BAD
+        LD A,(WINDOW)
+        CP 3
+        JR NZ,XS_BAD
+        LD HL,WINDOW+2
+        LD DE,XS_NAME
+        LD B,12
+XS_COMPARE:
+        LD A,(DE)
+        CP (HL)
+        JR NZ,XS_BAD
+        INC HL
+        INC DE
+        DJNZ XS_COMPARE
+        LD A,(WINDOW+1)
+        CP 3
+        JR Z,XS_QUERY
+        CP 1
+        JR NZ,XS_BAD
+        LD HL,1                   ; enable, clear adjacent idle flag
+        LD (XS_ON),HL
+        XOR A
+        JR XS_RESULT
+XS_QUERY:
+        LD A,(XS_ON)
+        JR XS_RESULT
+XS_BAD: LD A,0FFH
+XS_RESULT:
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+XS_NAME: DB 1,0,'BATCHIO ',0,0
+XS_ON:  DB 0
+BI_IDLE: DB 0
+
+; Only explicit Function 0 relinquishes the caller. RET and BIOS warm
+; entry leave the service available. No code or state lives in the TPA.
+XS_ZERO:
+        LD A,(BI_IDLE)
+        OR A
+        JP Z,WARM
+        LD HL,0
+        LD (XS_ON),HL
+        JP WARM
+
+; USERLINE has checked the caller's entire span and supplied LINEBUF.
+; UB_DMA is a bank 0 address. The application's logical DMA is separate.
+XS_LINE:
+        LD A,(XS_ON)
+        OR A
+        JP Z,UB_ENTRY
+        LD HL,(UB_DMA)
+        LD (BI_UDMA),HL
+        LD HL,BI_SUBFCB+12
+        LD B,24
+        XOR A
+XS_CLEAR:
+        LD (HL),A
+        INC HL
+        DJNZ XS_CLEAR
+        JP BI_READLN
+BI_CALL EQU UB_ENTRY
+BI_FCALL:                               ; perform protected-buffer file call
+        PUSH    BC
+        PUSH    DE
+        LD      E,0FFH
+        LD      C,32
+        CALL    BI_CALL
+        LD      (BI_USER),A
+        LD      E,0
+        LD      C,32
+        CALL    BI_CALL
+        LD      DE,BI_BUFFER
+        LD      C,26
+        CALL    BI_CALL
+        POP     DE
+        POP     BC
+        CALL    BI_CALL
+        PUSH    AF
+        LD      HL,(BI_UDMA)
+        EX      DE,HL
+        LD      C,26
+        CALL    BI_CALL
+        LD      A,(BI_USER)
+        LD      E,A
+        LD      C,32
+        CALL    BI_CALL
+        POP     AF
+        RET
+BI_USER:        DB      0               ; caller user restored after queue access
+
+BI_READLN:                              ; supply next submitted input line
+        LD      (BI_USERBUF),DE
+        LD      DE,BI_SUBFCB
+        LD      C,15
+        CALL    BI_FCALL
+        INC     A
+        JP      Z,BI_CONDONE            ; no submission: preserve the suspended caller
+        XOR     A
+        LD      (BI_IDLE),A              ; a newly present stream is active again
+        LD      A,(BI_SUBRC)
+        OR      A
+        JP      Z,BI_BADSUB
+        DEC     A
+        LD      (BI_SUBCR),A
+        LD      DE,BI_SUBFCB
+        LD      C,20
+        CALL    BI_FCALL
+        OR      A
+        JP      NZ,BI_BADSUB
+
+  ; SUBMIT limits records to 125 bytes.  Reject a hand-made corrupt stream before
+  ; it can run beyond either the protected buffer or the user's counted buffer.
+        LD      A,(BI_BUFFER)
+        OR      A
+        JP      Z,BI_BADSUB
+        CP      126
+        JP      NC,BI_BADSUB
+BI_CONSUME:                             ; consume submitted record
+        XOR     A
+        LD      (BI_SUBFCB+14),A
+        LD      A,(BI_SUBRC)
+        DEC     A
+        LD      (BI_SUBRC),A
+        LD      C,16
+        OR      A
+        JR      NZ,BI_FILEOP
+        LD      C,19
+
+BI_FILEOP:                              ; close or delete submit stream
+        LD      DE,BI_SUBFCB
+        CALL    BI_FCALL
+        CP      0FFH                    ; successful Close may return directory slot 0..3
+        JP      Z,BI_BADSUB              ; failed consumption must not replay the queue
+
+
+; Commit the removal before showing or publishing a line. Function 9
+; would terminate on a literal dollar in the submitted data.
+XS_ECHO:
+        LD A,(BI_BUFFER)
+        LD B,A
+        LD HL,BI_BUFFER+1
+XS_BYTE:
+        LD E,(HL)
+        INC HL
+        PUSH BC
+        PUSH HL
+        LD C,2
+        CALL UB_ENTRY
+        POP HL
+        POP BC
+        DJNZ XS_BYTE
+        LD C,9
+        LD DE,XS_EOL
+        CALL UB_ENTRY
+        LD      HL,(BI_USERBUF)
+        LD      A,(BI_BUFFER)
+        CP      (HL)
+        JR      C,BI_LENGTH
+        LD      A,(HL)
+
+BI_LENGTH:                              ; bound submitted record length
+        LD      B,A
+        INC     HL
+        LD      (HL),A
+        INC     HL
+        LD      DE,BI_BUFFER+1
+
+BI_COPY:                                ; copy submitted command text
+        LD      A,B
+        OR      A
+        JR      Z,XS_RETURN
+        LD      A,(DE)
+        LD      (HL),A
+        INC     DE
+        INC     HL
+        DJNZ    BI_COPY
+
+
+XS_RETURN:
+        XOR A
+        LD H,A
+        LD L,A
+        RET
+XS_EOL: DB 13,10,'$'
+BI_BADSUB:
+        LD DE,BI_SUBFCB
+        LD C,19
+        CALL BI_FCALL
+BI_CONDONE:
+        LD A,1
+        LD (BI_IDLE),A
+        LD DE,(BI_USERBUF)
+        LD C,10
+        JP UB_ENTRY
+BI_SUBFCB:
+        DB 2,'$$$     SUB'
+        DS 3,0
+BI_SUBRC: DB 0
+        DS 16,0
+BI_SUBCR: DS 4,0
+BI_BUFFER: DS 128,0
+BI_UDMA: DW 0
+BI_USERBUF: DW 0
+        END

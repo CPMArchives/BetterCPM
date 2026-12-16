@@ -1,0 +1,9 @@
+; Ask cpmsim to halt cleanly. Only for the polling reference system.
+        ASEG
+        ORG 0100H
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        END
