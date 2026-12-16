@@ -37,8 +37,9 @@ brought those totals to 345 and 347. The
 [device checks](#raw-disk-and-character-devices)
 brought those totals to 349 and 351. The
 [DRI SUBMIT check](#original-dri-submit-and-xsub)
-brought cumulative coverage per disk set to **350 of 430** with the
-default A0 fallback and **352 of 430** when 0493 and 0494 use `PATH $$`.
+brought coverage to 350 and 352. The [console character checks](#console-character-input-and-output)
+brought cumulative coverage per disk set to **379 of 430** with the
+default A0 fallback and **381 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1564,8 +1565,8 @@ The [runner](../../tools/run_validation_rom_submit.py) at `d2755bcd`
 reproduced both device ledgers and added **0620**. **0621 failed** with
 the original XSUB and remains open. The [record](evidence/2026-12-15-cpmsim-rom/rom-submit.json)
 keeps this failure separate from the passing BetterCP/M control. There
-are 80 open required cases under the default PATH and 78 in the combined
-ledger. Earlier passes retain their original inputs.
+were 80 open required cases under the default PATH and 78 in the combined
+ledger at this stage. Earlier passes retain their original inputs.
 
 Each of three cases ran on stock protected ROM, observed protected ROM
 and conventional RAM on all three disk sets. Of 27 sessions, nine verified
@@ -1661,6 +1662,67 @@ python3 -B tools/run_validation_rom_submit.py \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
+
+## Console character input and output
+
+The [character runner](../../tools/run_validation_rom_character.py)
+ran 29 individual CONSTEST cases on each maintained D501h disk set
+and on the paired RAM disks. All 174 executions passed. Only the 29
+distinct protected cases count towards coverage. The original DRI XSUB
+failure remains open.
+
+| Cards | BDOS functions | Observations |
+| --- | --- | --- |
+| 0052–0058 | 2 and 9 | Single characters, dollar as data or terminator, empty string, address and embedded CR/LF |
+| 0059–0062 | 2 and 9 | Formatted TAB after A produced seven spaces, including when Function 2 printed A and Function 9 printed TAB |
+| 0075–0077 | 6 | D and Q appeared unchanged. The TAB between A and B was a single 09h byte |
+| 0081–0085 | 6 and 11 | No-key reads returned 00h without input. K and U returned 4Bh and 55h without echo. Status was zero after consuming the start key |
+| 0091–0100 | 1 | Blocking input, returned characters, graphic and control echo, backspace and TAB with shared column state |
+
+The runner checks the pinned CONSTEST.COM and reads back its B0
+installation. It compares each response with independently specified
+bytes before sending Y. It then checks the transcript again, including
+the case number, single required pass, summary and prompt. For 0092,
+the runner requires one second of silence before supplying B. For
+0081 and 0082, it sends no key before the result and allows one second
+for the response after the probe heading. These are host observation
+windows, not CPU timing measurements.
+
+CONSTEST displays the editing effects of backspace and TAB in 0097,
+0098 and 0100 but does not preserve the returned A register. A
+[companion transient](../../tests/fixtures/conformance/rom-echo.mac)
+compares A with 08h and 09h immediately after Function 1. The runner
+also requires the echoed backspace and seven spaces after A. The
+measurements cover the output stream. Physical screen rendering,
+printer echo and scrolling control are separate checks.
+
+The [record](evidence/2026-12-17-cpmsim-rom/rom-character.json)
+includes the exact response bytes, test and image identities, disk
+and transcript hashes and stack margins. Command responses matched
+across all six sessions. No installed disk changed. Minimum spare
+stack space was 44 bytes for the loader, 20 for the system and 12 for
+BDOS on these protected runs. Both ledgers reproduced their previous
+hashes before the same 29 required rows moved from `NOT_CAPTURED` to
+`PASS_CONTROLLED`. This leaves 51 open by default and 49 when the
+two earlier current-only PATH cases are included.
+
+### Repeat the character checks
+
+Use the same three maintained images, simulator and pinned suite as
+the [submission checks](#repeat-the-submission-checks). Choose a new
+output directory. The private XSUB export uses a different layout.
+
+```sh
+python3 -B tools/run_validation_rom_character.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-character.json`, `default/cards.tsv` and
+`cards.tsv` under the output directory. The previous ledgers are
+under `previous/default` and `previous/combined`.
 
 ## Isolated DRI XSUB prototype
 

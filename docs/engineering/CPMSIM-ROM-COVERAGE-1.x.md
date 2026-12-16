@@ -369,9 +369,11 @@ added 0590 and 0593. The
 added 0600, 0606, 0607 and 0612. The
 [original DRI utility checks](CPMSIM-ROM-RETURNING-1.x.md#original-dri-submit-and-xsub)
 added 0620. Original XSUB rejected the D501h gateway, leaving 0621
-open despite the passing native BATCHIO control. Cumulative coverage
-per disk set is **350 of 430** with the default A0 fallback and
-**352 of 430** when 0493 and 0494 use current-only `PATH $$`.
+open despite the passing native BATCHIO control. The
+[console character checks](CPMSIM-ROM-RETURNING-1.x.md#console-character-input-and-output)
+added 0052–0062, 0075–0077, 0081–0085 and 0091–0100. Cumulative coverage
+per disk set is **379 of 430** with the default A0 fallback and
+**381 of 430** when 0493 and 0494 use current-only `PATH $$`.
 The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.
