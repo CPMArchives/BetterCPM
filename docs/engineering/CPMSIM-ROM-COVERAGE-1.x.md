@@ -397,7 +397,9 @@ XSUB also preserved the active hook. The
 confirmed that an existing TEST provider remained callable before and
 after warm boot in 252 failure cases and 32 additional cases with
 XSUB active. Intact HELLO joined TEST in all 42 positive controls.
-The D501h totals remain unchanged.
+[Removing TEST first](CPMSIM-ROM-RETURNING-1.x.md#removing-test-before-hello)
+preserved HELLO and retired each cache separately in all 288 runs
+across the three disk sets. The D501h totals remain unchanged.
 
 ## Reproduction
 

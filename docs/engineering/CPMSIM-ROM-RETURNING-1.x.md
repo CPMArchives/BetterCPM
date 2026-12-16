@@ -2192,13 +2192,76 @@ done
 The records are `chain/chain.json`, `chain_control/chain-control.json`
 and `chain_xsub/chain-xsub.json` under `$OUT`.
 
+## Removing TEST before HELLO
+
+The [reverse removal check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+loads TEST from A0, appends HELLO from B0, then removes TEST first.
+Each change returns to the CCP for warm reconstruction. Function 182
+must report a clean TEST lookup miss in both A and the request status
+byte, return zero in HL and clear a deliberately nonzero service
+pointer. A generic lookup error would fail this check. HELLO still
+prints its message and returns 5253h through Function 198.
+
+[All 288 runs](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-remove.json)
+passed on the private restoration export. Each of the focused 332 KiB,
+focused 692 KiB and development 692 KiB disk sets ran all 32 PDS
+settings in protected, traced protected and paired RAM modes. The
+protected and traced sessions agreed on initial and final media,
+intermediate cache snapshots and stack margins. Minimum free stack
+space was 44 bytes for the loader and 12 each for the system and BDOS.
+
+For profile 001 the jump followed this sequence. The same 64-byte
+alignment gap remained separate from the native allocation throughout.
+
+| State | Gateway | Loaded RSX bytes | Largest COM |
+| --- | --- | ---: | ---: |
+| Bare | D506h | 0 | 54,272 |
+| TEST | CF06h | 1,536 | 52,736 |
+| TEST and HELLO | CA06h | 2,816 | 51,456 |
+| HELLO | CC06h | 2,304 | 51,968 |
+| Bare again | D506h | 0 | 54,272 |
+
+Removing TEST returns 512 bytes. HELLO retains its own 1,280 bytes
+and the shared 1,024-byte manager window until it unloads. The traced
+boot checks the public BDOS and WBOOT vectors and the private ceiling
+at every transient entry, plus the vectors at warm boot. Each mode
+checks complete STAT MEM maps with both providers, with HELLO alone
+and after the final unload.
+
+### Cache retirement
+
+The runner takes A disk snapshots at command prompts on each
+disposable boot. It reconstructs the expected two cache entries and
+their records independently from the carriers, including the footer
+page charge, source drive and user, slot, and header and full-carrier CRCs.
+Both caches must occupy previously free blocks. The complete image
+must then change by exactly one directory byte per unload.
+
+- Removing TEST marks `$$RSX00.RSC` deleted and leaves the HELLO cache
+  in slot 01 byte-for-byte intact.
+- Removing HELLO marks `$$RSX01.RSC` deleted. The final directory has
+  no live cache entries. The retired records remain in free space.
+
+### Repeat the reverse removal check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/chain_remove.py \
+  --prototype "$OUT" --output "$OUT/chain_remove"
+```
+
+The runner writes `$OUT/chain_remove/chain-remove.json`.
+
 ## Next evidence
 
-Reverse the removal order in the private two-provider control.
-Remove TEST while HELLO remains. Verify that TEST lookup reports
-absence, HELLO still handles Function 198, and the gateway and map
-reflect HELLO alone after warm reconstruction. Then unload HELLO
-and verify the original bare boundary and cache cleanup.
+Check whether an installed B0 provider survives loss of its original
+source file during reconstruction. Use a disposable copy, keep the
+A0 cache intact and remove the B0 copy of HELLO.RSX after loading.
+Check HELLO before and after removing TEST, then verify final cleanup.
+Distinguish the B0 source from the other HELLO.RSX on A0 so a silent
+fallback cannot pass the test.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
