@@ -2242,6 +2242,50 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_slots.py" \
 
 The report is `$OUT/cache_slots/cache-slots.json`.
 
+### Cache exhaustion inside a DRI XSUB job
+
+On the private 332 KiB restoration build, [all 16 compatible settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-slots-xsub.json)
+finished the submitted job and returned control to the keyboard.
+Twelve of these settings used a 64-byte alignment gap.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_slots_xsub.py)
+filled the same four names after loading TEST. It ran the
+[direct caller](../../tests/fixtures/conformance/rom-xsub/chain.mac)
+immediately after original DRI XSUB installed. The caller requested
+an intact B0 HELLO. Function 177 returned FFh and TEST returned 5253h
+before and after the request, within that transient. The caller checked
+the generation, provider address, allocation boundary, public jump,
+private ceiling and saved native gateway.
+
+Function 10 then consumed `BATCH42` from the job. Its final command
+ran and the queue was gone. TEST still answered. A second Function 10
+call waited for `MANUAL` from the console. The trace showed WBOOT
+returning to its native address first. The next transient used the
+native TEST gateway. The memory map matched the one before submission.
+
+While all five names were occupied, the only changes on A were a
+retired `$$$.SUB` entry and its six counted records in reverse order.
+The disk stayed byte-identical from job completion through console
+release. Renaming the user file in slot 04 changed three extension
+bytes. The native retry reused the queue's directory entry and block
+for HELLO's six cache records. From that point through the final
+unload and filename restoration, every disk checkpoint matched the
+native control. All four user files matched their original contents.
+The loader, system and BDOS had at least 44, 12 and 12 bytes of stack
+space left respectively.
+
+Use the same restoration export and the committed native results.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_slots_xsub.py" \
+  --prototype "$OUT" --output "$OUT/cache_slots_xsub"
+```
+
+The report is `$OUT/cache_slots_xsub/cache-slots-xsub.json`. Only
+the rejected append took place during the job. The successful retry
+followed release of XSUB. Requirement 0621 remains open on D501h.
+
 ## Removing TEST before HELLO
 
 The [reverse removal check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
