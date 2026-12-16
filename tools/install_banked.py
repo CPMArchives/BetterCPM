@@ -36,8 +36,16 @@ def select(boot, report, unit=None, startup=None):
     if len(boot) != SIZE or digest(boot) != report['boot_sha256']:
         raise ValueError('boot disk differs from installation map')
     parts = report['components']
-    for name in ('boot', 'system', 'bios', 'reader', 'mapper', 'ndr', 'ccp',
-                 'install', 'installation', 'startup', 'map-id'):
+    required = ('boot', 'system', 'bios', 'reader', 'mapper', 'ndr', 'ccp',
+                'install', 'installation', 'startup', 'map-id')
+    if 'recovery' in report or 'recovery' in parts:
+        variant = report.get('recovery', {}).get('variant')
+        if variant not in ('basic', 'ansi') or (variant == 'ansi') != ('ansi' in parts):
+            raise ValueError('invalid recovery profile')
+        required += ('recovery', 'recovery-return', 'recovery-warm', 'loader-shadow', 'skip-command')
+        if variant == 'ansi':
+            required += ('ansi', 'monitor-init', 'skip-monitor')
+    for name in required:
         if name not in parts:
             raise ValueError('missing installation dependency: ' + name)
         part = parts[name]

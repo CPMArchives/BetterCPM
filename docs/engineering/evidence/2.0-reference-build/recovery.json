@@ -4,12 +4,11 @@
     "src/banked/startup-events.inc": "e40901926ff3b1b83c4a09bcf172c12143bf023fdc1a9997ac3dbb91969d3e01",
     "src/banked/startup-report.inc": "5cd2ba505d5f6215d5776ce080837be658a5a45b240d2b21165232b9bbfb944a",
     "src/banked/info.mac": "e904f8da5d0ff028aaa80319a4fc272d585faa08af00e6d292822645b2127732",
-    "src/banked/stat-log.inc": "ca6b0fd74c21ce847e78881a3f9ee0a175a03f5acb48abaade3a60f9c3130dca",
+    "src/banked/stat-log.inc": "89e7592084d8c92ddedb2cacaf4a776d2bf8e6b9c695d974ac4f3773706094a6",
     "src/banked/logtest.mac": "48dd902b730a8b1581e91ddf89a61205031b318149c4eb58abbb7c855b0c3b4a",
     "src/utilities/stat.mac": "02870a514a13c79bb3761f0c428a0a2059e3692e80bdd060148be277bacfc209",
     "src/utilities/common/duselect.inc": "fd3ce0cdc13dc4b332588fa77e7c272049b3bc4773c3117142472cfc23382fbd",
     "tools/banked_console_mem.py": "01c6d6afd6376ea5a96788418bebb0fa40477c5b3a330166378f381130637387",
-    "docs/engineering/evidence/2.0-console/statmem.inc": "c755823bee915fc58b38c424d289081294de3044b8ac1015e5407fa9b0e2de70",
     "src/banked/monitor-init.mac": "78faf5f00d60d13e01bd01e7fb01f6ad7ce620f2b1c3f6ba695d3c97cd3a5acc",
     "src/banked/bios.mac": "d204888ec7e32b19303e0e0b875939e10c02afbfe08c3def79839a3a4e6b2578",
     "src/bios/bios.mac": "a3cd0a7d3b4460021284370bd1398ecf3811aea6c2d0fa219c156cc2d5dd605c",
@@ -34,10 +33,10 @@
     "src/system/pds-directory.inc": "2ca4b51fbf2a1429b00f55297f1406cd38f2c1e672326cd41923f1844eba0fbc",
     "src/system/command-record.inc": "51b311e5744e59c371aa1c6dc5c1d482c873e03d7ab2809f934d93f48d43913b",
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
-    "tools/check_banked_recovery_console.py": "be31051547a1a0c061e8f16359fc6787f3f248ff3d228e0ea076afbc051d48eb",
+    "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "573caaf8b27325a1230d3aad621eb9774ce25edd56e6ee32272cb4bbf87a6438",
-    "tools/install_banked.py": "51970e71cd642decf184067fbceee06328313a163725fd10fc4502825230d3ca"
+    "tools/build_banked.py": "548c1b2f7434e2b746ae11f861dd0996c699104a8513895b142b7226a49d02a0",
+    "tools/install_banked.py": "e660462a9320a4ce1997fad87427531ebc7dbf6eddf53a792bb684968b00adea"
   },
   "profiles": {
     "abi1/8000": {
@@ -54,7 +53,8 @@
       "warm_fixture": "0c131ef0a86f948e00d6db47311906911c914c948139b05738e54449dbc38137",
       "utilities": {
         "stat_sha256": "2b3d0aac7140906baacaea7ac4c576351e7c90cc514ab81586b6d3aa23ed38cd",
-        "data_sha256": "8cdf4864ed9733ce22059f26f0291a66f6bc196f169363f810c2dcb7ec34e0e7"
+        "data_sha256": "8cdf4864ed9733ce22059f26f0291a66f6bc196f169363f810c2dcb7ec34e0e7",
+        "map_sha256": "5a236ea764ede1b017a6f06709c86c95017bfe4580fdff03149e29c03a7eadda"
       },
       "monitor": {
         "image": "4cd08ce5f941e3086498eaa091f8ef702a3e8c5bf803f79383183fa32d410683",
@@ -70,7 +70,8 @@
         "activation_fixture": "f4a8169d56e30416aa71884ef1a7f428bf03b20b4d6ef62e4fa4a8855ca75089",
         "utilities": {
           "stat_sha256": "c33feb3ece6de99f71fd77779d67f8ad0f05314e7aa413380004893e2a711790",
-          "data_sha256": "dec4d777eed57213787baf13f69fb50745dc95a55a2d153536cdd3fa1d679d47"
+          "data_sha256": "dec4d777eed57213787baf13f69fb50745dc95a55a2d153536cdd3fa1d679d47",
+          "map_sha256": "ce4d84815126c13ec98966b364fafff19f7296df36d310190bf2715516c4e6c0"
         }
       },
       "warm_bytes": 111,
@@ -116,6 +117,7 @@
         "warm-retained": "1536c1e36d60af2e4fcbd3203698e1eecdd8b5d93750c0afa04f28d7d2a12ce7",
         "warm-shadow": "248474f619a18882122c67f83765c585420d77d9bdb8119d438f21b7f62e2fd9",
         "warm-reload": "38887c66a2b2a5950bee7307fd09f6ccd2f67ab5819c32c0f1d6bb59c456b0d9",
+        "installed-basic": "0c80ed78d5db2abe92b8ba56fc3c1f70019817643e2251cd34efaa3881977c2a",
         "log-retry": "7ecbf281fbe14b6729169307253d24112e4351966cd03c2f7a2175c9bc238077",
         "log-full": "1db1115126290fe46f170ec776683721e6837f7308c9608dc9cb2245c3bb4e98",
         "ansi-read": "31d9ce184dc9ef2eff043375c575c365cbc0511cd10b6c90bd890f6866c2b00e",
@@ -127,6 +129,7 @@
         "skip-probe-cold": "16839b67adff82964bd98956218cd67c70938494f465c2343500fae36ba0388a",
         "ansi-active": "102c814c46521df9fded889cced4f999b06e801e02e70382de6247153bdf5eed",
         "ansi-partial": "912dc8a38323b5fcfe0d73de9b64e2834df56eeab0dded62ee4497b8f1817c07",
+        "installed-ansi": "5c8170f85dc46dd2baa2aef434651f87317896fa7ea4f1f378ee5c6a18d38012",
         "log-ansi": "5e02e475662d1d0694b4a11f49131f295b598c0a8cb2bc15c6d1b48e289c0dce",
         "log-fallback": "50d8f83ccb77f51ee846b81c2a16e4d0420939937695d3e2a44f4a4c6b00611d",
         "log-stale": "a89e6e7f1f4f3910cf2ed18c98d5377e73f221cf094b052d956b500688e25718",
@@ -149,7 +152,8 @@
       "warm_fixture": "24b9818a1a751567f9b0cbf069eb93bd5cdd3233d29feea49689f1bdd2e81da0",
       "utilities": {
         "stat_sha256": "06f4fbbe5cccb5ef35007297b08a6e81b597f56996fb9a07722433843558410c",
-        "data_sha256": "2394d5afc8b8dc8ba002b553a4ae445a9309e73ba2f26b58ad3272b52bca3d33"
+        "data_sha256": "2394d5afc8b8dc8ba002b553a4ae445a9309e73ba2f26b58ad3272b52bca3d33",
+        "map_sha256": "1e1765eb17a9741a47d3be938f9f3d1299fac1cfe770dfe2681e8289646056f9"
       },
       "monitor": {
         "image": "162fa556b34db75635e7295f4d0ae72b73b5f0c79d1889da98db6139e7c12c58",
@@ -165,7 +169,8 @@
         "activation_fixture": "b01d72058c266b6b61a73fbb311ff503705b8ac54b430ae13ee313d9b59b6343",
         "utilities": {
           "stat_sha256": "7040a98f30b4811b31b0329b6b1d499c2e398f7f8d4fa02f41fa9f58cea858d0",
-          "data_sha256": "a7071b4340ef5b33735bd4693d6940027e9ae7e95bcbb0c06e077e8b5fde18ac"
+          "data_sha256": "a7071b4340ef5b33735bd4693d6940027e9ae7e95bcbb0c06e077e8b5fde18ac",
+          "map_sha256": "0fa19810ae174370aa28cb7decb773be597009c59c8eefdda5b7f51150efbf49"
         }
       },
       "warm_bytes": 111,
@@ -211,6 +216,7 @@
         "warm-retained": "1536c1e36d60af2e4fcbd3203698e1eecdd8b5d93750c0afa04f28d7d2a12ce7",
         "warm-shadow": "248474f619a18882122c67f83765c585420d77d9bdb8119d438f21b7f62e2fd9",
         "warm-reload": "38887c66a2b2a5950bee7307fd09f6ccd2f67ab5819c32c0f1d6bb59c456b0d9",
+        "installed-basic": "ad0b1a985fa071b0920e5785407ba6e1da18478205d53ead0754b64c18d7b8c0",
         "log-retry": "06cef5abd5611c4f3c03fad8c744c4ec99df9c7493319c3dc9192aadcdb9f481",
         "log-full": "1db1115126290fe46f170ec776683721e6837f7308c9608dc9cb2245c3bb4e98",
         "ansi-read": "31d9ce184dc9ef2eff043375c575c365cbc0511cd10b6c90bd890f6866c2b00e",
@@ -222,6 +228,7 @@
         "skip-probe-cold": "16839b67adff82964bd98956218cd67c70938494f465c2343500fae36ba0388a",
         "ansi-active": "102c814c46521df9fded889cced4f999b06e801e02e70382de6247153bdf5eed",
         "ansi-partial": "912dc8a38323b5fcfe0d73de9b64e2834df56eeab0dded62ee4497b8f1817c07",
+        "installed-ansi": "9fb64c6b6fe0a0d6f4b791367706b5fc7129d7900dce832e45cedc5368bcdae1",
         "log-ansi": "5e02e475662d1d0694b4a11f49131f295b598c0a8cb2bc15c6d1b48e289c0dce",
         "log-fallback": "50d8f83ccb77f51ee846b81c2a16e4d0420939937695d3e2a44f4a4c6b00611d",
         "log-stale": "a89e6e7f1f4f3910cf2ed18c98d5377e73f221cf094b052d956b500688e25718",
@@ -244,7 +251,8 @@
       "warm_fixture": "3b9c8846ae98653dc394a81f73fffecdccd0647e33f171d89be2273c5f387378",
       "utilities": {
         "stat_sha256": "97b1a3223e11e72499059e8c552370f37a9342ac4bcc432d0d42884c6a031feb",
-        "data_sha256": "c6f001063a8fb9f535fdb75fc1435edb37c4228aef7a865ad6aab8cb99c3e852"
+        "data_sha256": "c6f001063a8fb9f535fdb75fc1435edb37c4228aef7a865ad6aab8cb99c3e852",
+        "map_sha256": "43ff6a581d35581c432640e926a2429874d303e51260f8e49aac832d26c414c2"
       },
       "monitor": {
         "image": "69a503b5d7c8d1221abf81f19b617da8a9e307d6b4b0da43a040bbb5ea00979e",
@@ -260,7 +268,8 @@
         "activation_fixture": "a759da13aa95e1fb7fe4efc04f262d78b327e42b20f26d407daafe4781c51c8a",
         "utilities": {
           "stat_sha256": "896b6675155f64df31bc60e652eb9aa29c9b18f6084a6f45b2d98d68e8176e1d",
-          "data_sha256": "67f509d18f0ec0cb8af658d1629e599099c873da8c9f064f6e9117ba027710d7"
+          "data_sha256": "67f509d18f0ec0cb8af658d1629e599099c873da8c9f064f6e9117ba027710d7",
+          "map_sha256": "9d965a13efa1fbebd2f8da070a71d14dbc768b9a6a5b591d34f8bff9c87d3bbd"
         }
       },
       "warm_bytes": 111,
@@ -306,6 +315,7 @@
         "warm-retained": "1536c1e36d60af2e4fcbd3203698e1eecdd8b5d93750c0afa04f28d7d2a12ce7",
         "warm-shadow": "248474f619a18882122c67f83765c585420d77d9bdb8119d438f21b7f62e2fd9",
         "warm-reload": "38887c66a2b2a5950bee7307fd09f6ccd2f67ab5819c32c0f1d6bb59c456b0d9",
+        "installed-basic": "2cd9a6fb3be4660901a92464b8009c652e6f3511fa3014afce8f834193307d57",
         "log-retry": "feb6bc479aadebf8234b28c1c7bacbcb21c0df6e8d09c778143526743e1444d1",
         "log-full": "1db1115126290fe46f170ec776683721e6837f7308c9608dc9cb2245c3bb4e98",
         "ansi-read": "31d9ce184dc9ef2eff043375c575c365cbc0511cd10b6c90bd890f6866c2b00e",
@@ -317,6 +327,7 @@
         "skip-probe-cold": "16839b67adff82964bd98956218cd67c70938494f465c2343500fae36ba0388a",
         "ansi-active": "102c814c46521df9fded889cced4f999b06e801e02e70382de6247153bdf5eed",
         "ansi-partial": "912dc8a38323b5fcfe0d73de9b64e2834df56eeab0dded62ee4497b8f1817c07",
+        "installed-ansi": "6e7b2366206d08c6325eadb06226a9937e6f0d2290a618c1eecd237b00358d23",
         "log-ansi": "5e02e475662d1d0694b4a11f49131f295b598c0a8cb2bc15c6d1b48e289c0dce",
         "log-fallback": "50d8f83ccb77f51ee846b81c2a16e4d0420939937695d3e2a44f4a4c6b00611d",
         "log-stale": "a89e6e7f1f4f3910cf2ed18c98d5377e73f221cf094b052d956b500688e25718",
@@ -339,7 +350,8 @@
       "warm_fixture": "16edf39e1678b14499cf5e29739cf89dff9b619e636ef37f801432704e361e4e",
       "utilities": {
         "stat_sha256": "9a29e808a963075a44ea534d9cc9afa85d3b697b489811d5f49a35fd9554c362",
-        "data_sha256": "beee78db64fd8f3edb0365573affdada848ef69062a89dacd8130a21e736a67b"
+        "data_sha256": "beee78db64fd8f3edb0365573affdada848ef69062a89dacd8130a21e736a67b",
+        "map_sha256": "2227710379a06ac1cfb01d29c23c59747b80e9838a38e2236b67dbce375aa106"
       },
       "monitor": {
         "image": "c1822ff7812b2ac661eba61d28479007ef9e0cb9bb6be435051bf9e2a9a3601a",
@@ -355,7 +367,8 @@
         "activation_fixture": "82b1c9fb592ad7f6226f1cf5d7b82f4ae7a1084bfe494486959b79a5de3f5039",
         "utilities": {
           "stat_sha256": "f25385e5542a6e57b3d68c4753950c9052983e080c0ae3ddafce7fa0de4b63e9",
-          "data_sha256": "25b0b1fe5e87189882fc7fc2cce2ed26e65d987dd918da08919af3a60e5f304a"
+          "data_sha256": "25b0b1fe5e87189882fc7fc2cce2ed26e65d987dd918da08919af3a60e5f304a",
+          "map_sha256": "7a773f761d63e480a3c248359b2f6749b3ad0f5540eee2df7ae19356929f2e0a"
         }
       },
       "warm_bytes": 111,
@@ -401,6 +414,7 @@
         "warm-retained": "1536c1e36d60af2e4fcbd3203698e1eecdd8b5d93750c0afa04f28d7d2a12ce7",
         "warm-shadow": "248474f619a18882122c67f83765c585420d77d9bdb8119d438f21b7f62e2fd9",
         "warm-reload": "38887c66a2b2a5950bee7307fd09f6ccd2f67ab5819c32c0f1d6bb59c456b0d9",
+        "installed-basic": "0e48d91f09a108d919bdda9125a82b388654db7e8fc4d5316050eea9f240ef87",
         "log-retry": "ae6a2b3a29832bd1ceb33cc650ae1cd6ebb2c2f578080e2bd696c5c0adc808c8",
         "log-full": "1db1115126290fe46f170ec776683721e6837f7308c9608dc9cb2245c3bb4e98",
         "ansi-read": "31d9ce184dc9ef2eff043375c575c365cbc0511cd10b6c90bd890f6866c2b00e",
@@ -412,6 +426,7 @@
         "skip-probe-cold": "16839b67adff82964bd98956218cd67c70938494f465c2343500fae36ba0388a",
         "ansi-active": "102c814c46521df9fded889cced4f999b06e801e02e70382de6247153bdf5eed",
         "ansi-partial": "912dc8a38323b5fcfe0d73de9b64e2834df56eeab0dded62ee4497b8f1817c07",
+        "installed-ansi": "945211b022918a0236d4a7ea03a1a22b4cbf5eb6d53662136190bbb7dbf4e3c3",
         "log-ansi": "5e02e475662d1d0694b4a11f49131f295b598c0a8cb2bc15c6d1b48e289c0dce",
         "log-fallback": "50d8f83ccb77f51ee846b81c2a16e4d0420939937695d3e2a44f4a4c6b00611d",
         "log-stale": "a89e6e7f1f4f3910cf2ed18c98d5377e73f221cf094b052d956b500688e25718",
