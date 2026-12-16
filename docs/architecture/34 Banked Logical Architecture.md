@@ -127,6 +127,22 @@ The same device contract can be implemented by a built-in driver.
 Ordinary output requires no new installation decision. Command extensions
 use the CCP's own dispatch contract.
 
+### How recovery and diagnostics fit
+
+Suppose the configured monitor fails during startup. Configuration and
+Initialization records the failure, RSX 2.0 admits the validated required
+set alone and I/O Services falls back to the basic BIOS console. At the
+prompt, the startup log can explain **why** the monitor failed while the
+live device assignment tells the operator **which console is active now**.
+
+The [diagnosability principle](33%20Banked%20System%20Architecture.md#diagnosability)
+applies across the ten subsystems. The recovery console, `STAT` and a
+future BetterDE/BUG can ask the same owners for the same facts. For
+example, Memory Management reports the memory map and bank ownership,
+Module Management reports admission and active services, and I/O Services
+reports device assignments. During early recovery only a subset may be
+available. The bootstrap can still report its own progress and failures.
+
 ## Architectural hierarchy
 
 Here the lines mean **belongs to**. The four groups organize the ten
@@ -228,8 +244,8 @@ or any optional module starts. I/O Services retains this raw fallback
 if the selected monitor fails. If a required system-disk mapper fails,
 normal startup stops and the same console can report the cause. The
 [RSX bootstrap trial](../engineering/2.0-RSX-BOOTSTRAP.md) prints a
-diagnostic and halts in that case. An interactive recovery prompt
-remains an open design choice.
+diagnostic and halts in that case. The Banked 1.0 design adds the
+interactive recovery dialogue under subsystem 08.
 
 ### 07 Module Management (RSX 2.0)
 
@@ -253,6 +269,12 @@ device and drive assignments, starts the selected CCP and runs the
 cold-start command once. Invalid changes leave the working configuration
 intact. A future `CONFIG.SYS` can select a profile through these same
 checks. Its text syntax remains open.
+
+This subsystem owns the [interactive recovery console](33%20Banked%20System%20Architecture.md#interactive-recovery-console).
+An operator can interrupt startup before configured modules run or
+enter recovery automatically on a required startup failure. From there
+the operator can inspect the failed attempt, select a minimal viable
+configuration and retry without editing the saved installation.
 
 ### 09 Memory Management
 
@@ -290,6 +312,7 @@ when it must be retained, invalidated or reconstructed.
 | Active device assignments and terminal state | 06 I/O Services | Keep validated routes on return. Reset transient terminal parsing. |
 | Service directory, module registrations and dependencies | 07 Module Management | Publish valid entries only. Retire obsolete grants and require rediscovery after changes. |
 | Saved configuration, installation profile and startup selection | 08 Configuration and Initialization | Persist on validated save or installation. Apply defaults on cold start. |
+| Startup log and temporary recovery choices | 08 Configuration and Initialization | Keep bounded history through warm returns. Clear it and discard temporary choices on the next cold boot. |
 | Memory allocations and ownership records | 09 Memory Management | Retain storage while its owner needs it. Reclaim it on safe retirement. |
 
 If clients still need a value, keep its owner resident or arrange a

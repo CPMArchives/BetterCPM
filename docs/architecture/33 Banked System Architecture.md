@@ -39,9 +39,9 @@ change. Several responsibilities can share one binary or bank.
 | 05 Filesystem Services | Resolve logical drives, own mount identity and coordinate media changes | Permanent routing and native CP/M support |
 | 06 I/O Services | Character and block routing, device discovery, drivers, terminal personality, rendering and capabilities | Permanent routing, built-in or installed drivers, one active monitor and a basic fallback console |
 | 07 Module Management (RSX 2.0) | Admit, bind, call and safely retire separately managed code | Boot or runtime according to the component contract |
-| 08 Configuration and Initialization | Construct a validated candidate and apply installed defaults | Cold defaults distinct from live values |
+| 08 Configuration and Initialization | Validate startup settings, apply defaults, own the interactive recovery console and startup log | Recovery choices apply to one boot |
 | 09 Memory Management | Memory ownership, mapping, interbank transfers and accounting | Bank manager fixed for the boot |
-| 10 Platform BIOS | Hardware operations, bank-selection primitives, interrupt entry and recovery console | Fixed for the boot |
+| 10 Platform BIOS | Hardware operations, bank-selection primitives, interrupt entry, raw boot reads and basic console I/O | Fixed for the boot |
 
 A permanent service can live in a private bank. Keep the implementation
 free to change placement without changing the caller's view of an operation.
@@ -74,8 +74,9 @@ syntax open and retain one operational interpretation of each setting.
 1. Establish a known mapping, stack, raw boot reader and basic console
    independently of optional services. A driver required to fetch its
    own image must be built in, preloaded or independently reachable.
-2. Admit required components first. A missing system-disk mapper prevents
-   normal startup. Preserve the basic recovery path.
+2. Offer deliberate recovery entry before any configurable module runs.
+   Validate the selected configuration and admit required components
+   first. A missing required system-disk mapper prevents normal startup.
 3. Admit the default group with a defined fallback. An optional failure
    leaves existing services usable. Start the selected resident CCP and
    run the configured cold-start command once.
@@ -88,6 +89,61 @@ Follow the [bootstrap policy](../engineering/2.0-RSX-BOOTSTRAP.md) and
 [resident lifecycle](../engineering/2.0-RSX-LIFECYCLE.md). The cold
 admission trial ends before the CCP starts. Integrated boot, application
 execution and warm return remain a separate proof.
+
+### Interactive recovery console
+
+BetterCP/M Banked 1.0 shall provide a minimal interactive recovery console.
+Configuration and Initialization owns the dialogue and boot decisions.
+The Platform BIOS supplies raw input, output and boot reads. Recovery must
+work without the CCP, mounted filesystems, logical A:, the configured
+terminal monitor, optional modules or a debugger. A platform must document
+how to request recovery during startup, including after a module hung on
+the previous boot.
+
+| Condition | Required behaviour |
+| --- | --- |
+| Operator requests recovery | Enter before applying the suspect configuration or invoking its modules. |
+| Invalid startup selection or failed required dependency | Report the failing step and enter recovery. Keep normal startup blocked until a complete required set validates. |
+| Failed default group | Record the failure and continue with validated required services and the basic console. |
+| Damaged live bindings on warm return | Close dispatch. Reestablish a known boot context for recovery. Never resume the damaged set. |
+| Failure before a usable recovery environment exists | Give a raw diagnostic where possible and stop for a restart from known-good media. |
+
+Let the operator inspect startup status and available configuration,
+request a minimal boot, temporarily suppress a nonessential module,
+retry initialization or reboot. A minimal boot retains all dependencies
+of the selected system profile. For example, if the system disk needs
+FDF, suppressing FDF cannot recover it. Never guess a sector mapping.
+Retry from a known state, validate the entire candidate again and run
+cold-start commands only after successful admission.
+
+Overrides expire at the next cold boot. Leave the saved installation
+untouched so the operator can test a change before saving it through
+CONFIG. Allow for later selection of a last known-good configuration.
+Automatic rollback, configuration editing and filesystem repair in the
+console are outside 1.0. Command spelling and the entry key remain open.
+
+Recovery shall cost **zero bytes of permanent application TPA**. Reclaim
+temporary workspace before launching a program. Evaluate reserved raw boot
+records and reuse of boot memory against measured space and failure cases
+before fixing image placement. A recovery image must be reachable without
+the components it is meant to diagnose.
+
+### Diagnosability
+
+Diagnosability is a system-wide architectural principle. Each subsystem
+owns the facts it reports. Publish bounded, read-only queries with defined
+availability, result lifetimes and failure responses. Recovery is the
+first consumer. System utilities such as `STAT` and independent tools shall
+be able to use the same definitions without knowing private layouts.
+Report unavailable information explicitly. Never call an uninitialized
+or failed provider to explain its own failure.
+
+Configuration and Initialization keeps a bounded startup event log.
+Record the step, component, outcome and failure reason where known,
+including fallback decisions. Preserve the cause of a failed attempt for
+inspection and indicate when history is incomplete. The log records past
+events. Consult the current owner for live bindings and allocations.
+Essential diagnostics must survive loss of the normal device route.
 
 ## 3. Banking and application execution
 
@@ -307,6 +363,13 @@ disk interpretation independent.
   return preserves the login. A disconnect must reconcile writes and locks,
   retire access and clear personal state before the next caller. Preserve
   independent sysop recovery. BetterRBBS can consume that session.
+- **BetterDE/BUG** is a prospective, independently released, optional
+  bank-resident debugger. Keep application, module and OS service
+  boundaries suitable for future instrumentation without redesigning
+  unrelated subsystems. Allow an independently installed RSX 2.0 tool to
+  consume published diagnostics. Banked 1.0 requires neither the debugger
+  nor speculative tracing hooks, reserved debugger memory or a debug ABI.
+  Boot, recovery and ordinary operation must work with it absent.
 
 Keep installation and restart boundaries usable by future replacements.
 Live CCP or BDOS switching, automatic dependency solving and unrestricted
