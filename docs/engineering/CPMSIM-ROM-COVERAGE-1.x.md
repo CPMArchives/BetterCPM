@@ -412,7 +412,11 @@ input. The retry succeeded after XSUB released control and the
 cache name was restored. A [readable but damaged HELLO cache](CPMSIM-ROM-RETURNING-1.x.md#retrying-an-unload-with-a-damaged-hello-cache)
 also preserved both providers on rejection. All 288 command runs,
 32 direct calls and 16 XSUB batches passed, including repair and
-retry. The D501h totals remain unchanged.
+retry. A separate [header CRC check](CPMSIM-ROM-RETURNING-1.x.md#distinguishing-header-and-full-cache-crc-failures)
+passed on another 288 command runs. In 48 paired comparisons the
+manager rejected damaged headers before requesting the payload and
+read the payload before rejecting a damaged greeting. The D501h
+totals remain unchanged.
 
 ## Reproduction
 

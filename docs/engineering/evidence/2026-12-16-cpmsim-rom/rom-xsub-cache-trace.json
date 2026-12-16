@@ -1,0 +1,2118 @@
+{
+  "observer_sha256": "df3af624ded31d348d5f2fc4965e29f8f6fbbdea54c570c1180407e81aa6432d",
+  "guard_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "worker_sha256": "4bae117884aadbcdf461c52a6cdbaec0b701f017a78775991dd433b7ad7f4cd1",
+  "system_disk_sha256": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+  "traces": {
+    "header": [
+      "unload TEST",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 33D8 4EE9",
+      "next 022E",
+      "return FF",
+      "unload TEST",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 5",
+      "crc 01D8 6C27 6C27",
+      "next 01DB",
+      "return 00"
+    ],
+    "corrupt": [
+      "unload TEST",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 5",
+      "crc 01D8 84DE 6C27",
+      "next 022F",
+      "return FF",
+      "unload TEST",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 0",
+      "read 1",
+      "read 2",
+      "read 3",
+      "read 4",
+      "crc 01BB 4EE9 4EE9",
+      "next 01BE",
+      "read 5",
+      "crc 01D8 6C27 6C27",
+      "next 01DB",
+      "return 00"
+    ]
+  },
+  "runs": {
+    "return": {
+      "000": {
+        "header": {
+          "trace_sha256": "ace024033a9e42213f831e64b0455c5c253dc61731d646c29b3083afb566ac07",
+          "transcript_sha256": "f2d9c984721287b87e4867dcf52c46cb89225f116551367e0dd72e11cc7c18cb",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "48ffcfe29e54af855214f0f6ddf52fe04626744d26b5a5a7c33ad964cb56d9af",
+            "both": "07b4817b610c8bc28dccc8808601691aec873003594bcb199a1ae312b18d8c0b",
+            "hello": "f3d560f40053e0529fc16be64a4b11345ef2624de41b40351fef7dd40632b129",
+            "bare": "4883465ba707ac796df10594c88aa4753a9eae9d50de7f90f600325f080959bb",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "5c8b0705fd940364e9fe2c17e6e19699cc06fc4e039fafde3acc18f6cc294d8f"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "a9d2a9ac143712698282950c3b5f8d9ba893f75edd107c38ca54fc57c3b9ec58",
+          "transcript_sha256": "d6d1ce75f26f6c3a20c0885d692e23666ce9e6f7b61bc52576eb34cc4174aa40",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "48ffcfe29e54af855214f0f6ddf52fe04626744d26b5a5a7c33ad964cb56d9af",
+            "both": "07b4817b610c8bc28dccc8808601691aec873003594bcb199a1ae312b18d8c0b",
+            "hello": "f3d560f40053e0529fc16be64a4b11345ef2624de41b40351fef7dd40632b129",
+            "bare": "4883465ba707ac796df10594c88aa4753a9eae9d50de7f90f600325f080959bb",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "4f98eab2731bf1908c65f34f8a8c748741bae04990c7b0c6e593d33e712f1df7"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "001": {
+        "header": {
+          "trace_sha256": "96bec9c6dfced208af9d0e2eebdbea7b3af0b242f7ef1215c6ed1f292339792e",
+          "transcript_sha256": "14381e69ca87ffb2b83908001e66ceebbc053ff3705d5e057941ab1cf474865d",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8ff593d2a54134ae115203614827f02a4d6a133e8d237e53cdadd0e2861f9fec",
+            "both": "d84d861e44932d44f23d642c449f15e8fc4d776b6965897d9cc78d68d0f90669",
+            "hello": "d220c112412d1a506689735e6d8f3e8a42484df79dcf7df64447af8db26c09c0",
+            "bare": "75de7c3ef5154be2ba2d5f67db0ea051cd7c38c6825272ee81df1590318b5992",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "113faa4dd9c03736458e0f3318f679b2fdff91d3dbc82b6ceaa341ede95d8199"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "fc279c092da9942548ca7c29d7f9f1dd0bb3ac3587b54d7d29e8024e6916be74",
+          "transcript_sha256": "1398acd0a8f49cbf95e12b09945d8f7d535a183ead62da4632f37a5d2bdff552",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8ff593d2a54134ae115203614827f02a4d6a133e8d237e53cdadd0e2861f9fec",
+            "both": "d84d861e44932d44f23d642c449f15e8fc4d776b6965897d9cc78d68d0f90669",
+            "hello": "d220c112412d1a506689735e6d8f3e8a42484df79dcf7df64447af8db26c09c0",
+            "bare": "75de7c3ef5154be2ba2d5f67db0ea051cd7c38c6825272ee81df1590318b5992",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "5a0ff1f413afff32d3028132dd1f8336c2eec24b67cf88ec971f6a0fba6c9bc2"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "002": {
+        "header": {
+          "trace_sha256": "0f9fcdb13bd8cc1eca4023a473452dc9b0adbfb4ad84f1d1a3c62a12f17fd709",
+          "transcript_sha256": "164315e0b9ca4e24e9e26361d04489c1ff05e88ae5005243add94a88dc9d5049",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "c166a140fa1de3f7f034d09c5e4c6069ac6eae611beb6bf633f2b2590b9e3d74",
+            "both": "f01a432bc4289aed4ebd4286abf9d607ddcd95016363b576e21556106a74ccb1",
+            "hello": "ff2d8cf29fa92e1054ad6ccec3d99eec92c79019de7c0feabca9e53afa3e133d",
+            "bare": "263fd2aab5dc1de9b8a83ff03c2a64c56cea35da8b64374a874c615fdc311593",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "0f3ba93b0d5f8fe79d6dfe30320e88f5f34ef394720277296e38e0cb7848871e"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "956f7d55ba72e07801bcfb471253b35d94b73a94341a33ae6559fd1aa7dbc256",
+          "transcript_sha256": "0221c4c3093694926ccc646cfa9ebaad4d169cffacd339f12d4ff4ac00443fd8",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "c166a140fa1de3f7f034d09c5e4c6069ac6eae611beb6bf633f2b2590b9e3d74",
+            "both": "f01a432bc4289aed4ebd4286abf9d607ddcd95016363b576e21556106a74ccb1",
+            "hello": "ff2d8cf29fa92e1054ad6ccec3d99eec92c79019de7c0feabca9e53afa3e133d",
+            "bare": "263fd2aab5dc1de9b8a83ff03c2a64c56cea35da8b64374a874c615fdc311593",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "effd0b8aa01c6ab45ff65698aafbc76f44ea8486d6a09152f9902739e393322f"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "003": {
+        "header": {
+          "trace_sha256": "280c5e880e812a812e240f3010f6e8c3349f2b098c9ab0f8a9a0624024952594",
+          "transcript_sha256": "d2a24d3b59dc11aa9771bf1181fff1193e7329f731dfebb157380b646083c525",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "e30b425491c51a1e1dae538934ca7f2242b4f7a2652661c3e5d3390dac605e93",
+            "both": "a504432c4182b40b4f638fa52a0c5c020b4b44b4fa9507dfcfafe126b95ad80f",
+            "hello": "467a065dc171055ede70b35db30de97d57429284f4c404f0a36a3920a3fd3e6d",
+            "bare": "3761011e70d5fb2122894e1a6aa1ba0f99dd476aa65f5d2b74b8212dee880f07",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "004cb5f42b779f06bbdb970121aa909f469921ce489de10f9aefc84608d07a90"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "ab138ce3b656bca3dc132930507baea8d1c4feb31afd5e3fd51f91d5f323dcf5",
+          "transcript_sha256": "9db55f6dcac620d06664c277c9ada1d4eeb57f4727533edde5a3c253f8ebba3e",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "e30b425491c51a1e1dae538934ca7f2242b4f7a2652661c3e5d3390dac605e93",
+            "both": "a504432c4182b40b4f638fa52a0c5c020b4b44b4fa9507dfcfafe126b95ad80f",
+            "hello": "467a065dc171055ede70b35db30de97d57429284f4c404f0a36a3920a3fd3e6d",
+            "bare": "3761011e70d5fb2122894e1a6aa1ba0f99dd476aa65f5d2b74b8212dee880f07",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "3f61e2a0071fe936c5c19210222444f5193e47aadcb04b12e92ecec944075f10"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "010": {
+        "header": {
+          "trace_sha256": "96bec9c6dfced208af9d0e2eebdbea7b3af0b242f7ef1215c6ed1f292339792e",
+          "transcript_sha256": "8fe9bc758b1159269a0b4d23d288eea2c97efa731587a681151a5f49005c9791",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "d779943ec54ce403a1f846decec1c5d7a56dafecaf507f1420cb8a11624944b3",
+            "both": "e09df5ca478f2d09083f830e3ddef9aec95c2e45c844cfd1f5ba02742854f353",
+            "hello": "294e9db4dbb4100d3b6375ff41b1939ed4d56c2495ed516f6454029a5d9a4007",
+            "bare": "f0d175454c22eeb9c1e175517158022d0273556a84e534218a9ec2538cdae19e",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "baa4e1a2d1940a20ef780186d33ac979b79ccd61ec256c58ab02cf6fed43f4bb"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "fc279c092da9942548ca7c29d7f9f1dd0bb3ac3587b54d7d29e8024e6916be74",
+          "transcript_sha256": "d3d9f80a8d0c8d8ff075cf6a7e034c498ffacfae73454f203c5cbb18b5711627",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "d779943ec54ce403a1f846decec1c5d7a56dafecaf507f1420cb8a11624944b3",
+            "both": "e09df5ca478f2d09083f830e3ddef9aec95c2e45c844cfd1f5ba02742854f353",
+            "hello": "294e9db4dbb4100d3b6375ff41b1939ed4d56c2495ed516f6454029a5d9a4007",
+            "bare": "f0d175454c22eeb9c1e175517158022d0273556a84e534218a9ec2538cdae19e",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "14f83171de041e269e43fda05189387adc9792aaac0ead49afa333484884d6da"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "011": {
+        "header": {
+          "trace_sha256": "0f9fcdb13bd8cc1eca4023a473452dc9b0adbfb4ad84f1d1a3c62a12f17fd709",
+          "transcript_sha256": "2a65c04bf31d69df0f782408ca15d61967c813aff8b87984c7ff524899f4d199",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "f77871b3ff65cb35965429d4cb47c03a7c033ffb4f5b8572dd2ad7d35e1d550b",
+            "both": "488b5d9e8c39c42fb39270220248e8f7e6bce8dc3730bc41035799c11a94c6f2",
+            "hello": "81684d8fa0e5faa5372b03e13dd5e83655600bc9ceefac7d0d30543eb9d5f72d",
+            "bare": "eada3a4c1a024ac36f3fe890cd4d0f0c35a3381f6d9de8414865a4c470221d8a",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "1440f7e52f02ab1c86795f543341c2847a34aa0960043650abfdc8a0a96af082"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "956f7d55ba72e07801bcfb471253b35d94b73a94341a33ae6559fd1aa7dbc256",
+          "transcript_sha256": "7c44662bca3b7663b81be24d59f1a22518395665abc29e6a8af8e7e88b6d1685",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "f77871b3ff65cb35965429d4cb47c03a7c033ffb4f5b8572dd2ad7d35e1d550b",
+            "both": "488b5d9e8c39c42fb39270220248e8f7e6bce8dc3730bc41035799c11a94c6f2",
+            "hello": "81684d8fa0e5faa5372b03e13dd5e83655600bc9ceefac7d0d30543eb9d5f72d",
+            "bare": "eada3a4c1a024ac36f3fe890cd4d0f0c35a3381f6d9de8414865a4c470221d8a",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "b994d9e6779eee10505891affcb8c108831a27ddfe8270319fcf4714cf51d33d"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "012": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "e1cd608f7856d1e21cc6b764d0021eb1a74961ac150090d0900aec05f3b8cec9",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "632583b3d07412f84effc88fa68ea5299cef439491845c861a6a54dd4e210805",
+            "both": "978a616ce8657c5d32d78b1d103992adac816544fd5d09057054d05270513dfe",
+            "hello": "cbe0cd587d8861c909541ad2745034de229b70116163f4ff17ae62e263f61cf4",
+            "bare": "ab7c1f12d9c6af670856cfd55865a59cab47249ec60281e3cc3fc9cdf2345faf",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "53e682eb57aed7a25a1edeb7c1afdbeb155c3bb59bbceaf52715fff8560e7be5"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "cb6c69611a44ce20cc2d3ca00b298633ac871050b92d511e7564628bb3081ef0",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "632583b3d07412f84effc88fa68ea5299cef439491845c861a6a54dd4e210805",
+            "both": "978a616ce8657c5d32d78b1d103992adac816544fd5d09057054d05270513dfe",
+            "hello": "cbe0cd587d8861c909541ad2745034de229b70116163f4ff17ae62e263f61cf4",
+            "bare": "ab7c1f12d9c6af670856cfd55865a59cab47249ec60281e3cc3fc9cdf2345faf",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "e3bce5d1d1a69758732bf2b11163ce173f1192481d78ed5309ad54b7c2e5834b"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "013": {
+        "header": {
+          "trace_sha256": "e536e5f704f407da038ba952d3cd0d4a9d722e05ff687081f5d6c19bf1694b43",
+          "transcript_sha256": "67e2af6a9e202bb40552316026980747b13895573c0332a5ab1e5d1ecf1c79ce",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "3b4e9e760eef2c212fafee2b54b82474ddc4afca2c74aec2349994ef78cf3d61",
+            "both": "e846b147e64d6572cab8ebdde5e027588ea005746ecce11a4e821484886d028a",
+            "hello": "a26e70db29f7c4cdd22db6d673ea9efa733e6edfd06d4e5b96dee9ce75318f7d",
+            "bare": "89923a2d8072c696845d2108c5edff54478a1edb9aaee644b5411e09da2658c8",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "f6e70c0f302b486ae63f8f0cf5b0bd83e6763332278658af1252980dd115aee0"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "1c7c7b5aec0d2dbe155a8a4476029accf1f6446b2873583794625dfb91e58cb3",
+          "transcript_sha256": "3cdce324f71ca0bd5d1f908f0d1bb779a3baaab73c807c5ccbecb452602334c5",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "3b4e9e760eef2c212fafee2b54b82474ddc4afca2c74aec2349994ef78cf3d61",
+            "both": "e846b147e64d6572cab8ebdde5e027588ea005746ecce11a4e821484886d028a",
+            "hello": "a26e70db29f7c4cdd22db6d673ea9efa733e6edfd06d4e5b96dee9ce75318f7d",
+            "bare": "89923a2d8072c696845d2108c5edff54478a1edb9aaee644b5411e09da2658c8",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "095c7742493d7a0c17a530e93674a1de86cc5c8ebfcd6fe75025449348fe27b8"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "100": {
+        "header": {
+          "trace_sha256": "96bec9c6dfced208af9d0e2eebdbea7b3af0b242f7ef1215c6ed1f292339792e",
+          "transcript_sha256": "4437e6a09ff4a77639130bbbbfad7c77cdd923d3470297fcde33648491957804",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "a4e95156ba963d49750c78c501bf580ad39b2ee632801317f67f1f6d54ac655f",
+            "both": "72dbc75c5709f05d923f7cce27ba4d613e34b73caaf14fa9a404a5cbc99502b3",
+            "hello": "e9005f4ef2aa421c4778e46b1ec4020e6a52e32b322b556055977eea07623dd4",
+            "bare": "d2a03c406d2104cc5bb864d7af3c7aa6bc40b51213737091743c001e2da039b3",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "d6b685b91f702f800978bcca09b87adc8a2acc468050ad6bcd69bc194be0816a"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "fc279c092da9942548ca7c29d7f9f1dd0bb3ac3587b54d7d29e8024e6916be74",
+          "transcript_sha256": "7bb3ea8dfa43d21fdb2c1c4e1cbdc6ba8e80a2dcf45e2f077a58374b28ecb64e",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "a4e95156ba963d49750c78c501bf580ad39b2ee632801317f67f1f6d54ac655f",
+            "both": "72dbc75c5709f05d923f7cce27ba4d613e34b73caaf14fa9a404a5cbc99502b3",
+            "hello": "e9005f4ef2aa421c4778e46b1ec4020e6a52e32b322b556055977eea07623dd4",
+            "bare": "d2a03c406d2104cc5bb864d7af3c7aa6bc40b51213737091743c001e2da039b3",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "ba3cae64403318da738b591a03a1ef80e2a4ac88fd3dee9457d054e2f8a76582"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "101": {
+        "header": {
+          "trace_sha256": "0f9fcdb13bd8cc1eca4023a473452dc9b0adbfb4ad84f1d1a3c62a12f17fd709",
+          "transcript_sha256": "117c1e49eb0c09c915f0eba3b10c24cc4ec9594cddf7a4de79ed701fac4d6fa5",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5beee725a2071f29f0059b9d30d7edfb81fb0bc6cefe245261bf31a0d988819c",
+            "both": "033390e20639479d55f53e5cf9645579cbbd264044c2abb676f54d2a5c6ab20f",
+            "hello": "6c9beafd520cf380d4211da5ac52d57a4cb28a858553b33c8412c66c808901c3",
+            "bare": "48602755647906248ed94d8f988415ba84e79df4ea685a04e3b6934288f4f833",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "59277c75dc182b6bcedb895fe3da05fd5902c8f7f7e4bd8fa372821cba23f107"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "956f7d55ba72e07801bcfb471253b35d94b73a94341a33ae6559fd1aa7dbc256",
+          "transcript_sha256": "0b8136a9b792867a9ba275a32e5d59a2ea90161f701beb796ecc4b405c21efb5",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5beee725a2071f29f0059b9d30d7edfb81fb0bc6cefe245261bf31a0d988819c",
+            "both": "033390e20639479d55f53e5cf9645579cbbd264044c2abb676f54d2a5c6ab20f",
+            "hello": "6c9beafd520cf380d4211da5ac52d57a4cb28a858553b33c8412c66c808901c3",
+            "bare": "48602755647906248ed94d8f988415ba84e79df4ea685a04e3b6934288f4f833",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "35bf0e2d1bcb0589bcdd0d9e9917cdb42b7fd27fba9b62217db8952f7f95c42e"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "102": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "700475654c0c8c6faa6f77aed204aee34a502d71cc18c9492085eb08e559643f",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be4983ef5b80e07c302788c454a0c39678af634fb18155cfc66cf95f0aec9a2f",
+            "both": "9189f1ae3010ed45bbde2ed5c1f0ce4acc59bfa5879a3be5dd06dfa4f9eaf2be",
+            "hello": "6b0be23e06d5c9cc6e523cc5dc687fee773928d9ab8355255b5c5356d6ec3cde",
+            "bare": "25240bdab4a1fb4aa01bb841142a4dfb73427d8d1f0d9da7ede842439e3b0475",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "2617b4af0990ea8d2454430365efd652166eafa45b97b54868d4bb5599dff4c2"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "293da7dbc2884797f699608dfc5003e1a097cc79681246e88147f22eddcf575a",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be4983ef5b80e07c302788c454a0c39678af634fb18155cfc66cf95f0aec9a2f",
+            "both": "9189f1ae3010ed45bbde2ed5c1f0ce4acc59bfa5879a3be5dd06dfa4f9eaf2be",
+            "hello": "6b0be23e06d5c9cc6e523cc5dc687fee773928d9ab8355255b5c5356d6ec3cde",
+            "bare": "25240bdab4a1fb4aa01bb841142a4dfb73427d8d1f0d9da7ede842439e3b0475",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "cfbe999cc394a99e28d3c27820e90686e86d98fff33aafd349e6e63f65d0c125"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "103": {
+        "header": {
+          "trace_sha256": "e536e5f704f407da038ba952d3cd0d4a9d722e05ff687081f5d6c19bf1694b43",
+          "transcript_sha256": "7dc9a97dafea5ee5c8945fdf4bfb1d788dfca9d7b093563d77328159fc99ede3",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8265ae4dc2ec5f2f7be33232b3538804178bc847515acf7ba3f2c0befabd44c4",
+            "both": "e4df211805ec967d03ae8534eb1f83be0385983c6dfbfd2b5d3a63c3599cb9c3",
+            "hello": "04927a6ba120e672eef803b2b6b24068dedf75bd9eff5a7b7f14eaf4f558d8a7",
+            "bare": "c469869074d46612b76456d2ac825cd46002b202e1326c69c7c37afcd32975d6",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "456a6906d407b00d198cfffc0b74406714ece874cd74b7a697b38d3fe4336dd1"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "1c7c7b5aec0d2dbe155a8a4476029accf1f6446b2873583794625dfb91e58cb3",
+          "transcript_sha256": "285c39a30b223f9820e0a68e593b39689b5c5bc543ec12fbe2634e7f9b076926",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8265ae4dc2ec5f2f7be33232b3538804178bc847515acf7ba3f2c0befabd44c4",
+            "both": "e4df211805ec967d03ae8534eb1f83be0385983c6dfbfd2b5d3a63c3599cb9c3",
+            "hello": "04927a6ba120e672eef803b2b6b24068dedf75bd9eff5a7b7f14eaf4f558d8a7",
+            "bare": "c469869074d46612b76456d2ac825cd46002b202e1326c69c7c37afcd32975d6",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "84281e4d7c34f1f452876cfd6c095afdc6eb7cffa2786a455958e9d158da3524"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "110": {
+        "header": {
+          "trace_sha256": "0f9fcdb13bd8cc1eca4023a473452dc9b0adbfb4ad84f1d1a3c62a12f17fd709",
+          "transcript_sha256": "456cca37ab4c0e7478555f30745307e90bd1b26e86683b1343cc67b0c365f741",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "f323107b6f33c24752d387f7245b5c247e7399ecc95160a117b5d92cff6d1be4",
+            "both": "2aad4b81456e48cb32e57034232ac6f3bbd2d0a1df546e448171b2b17ae7f53c",
+            "hello": "d5911b4f190832102e47a65762eeed1ce4645855fd0cb936903f36ea6869c8c5",
+            "bare": "5c34f6738f57265731e8355c11f0efd7b78cc004b94e790d1f4a4590db6802b3",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "2da1dc8f05abe4a9483ca25123569d6c3fd16f536b5fa911ad860f9b470a707d"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "956f7d55ba72e07801bcfb471253b35d94b73a94341a33ae6559fd1aa7dbc256",
+          "transcript_sha256": "822669aec3a653991b45116496fc1bb4fdfe366f378298f173c07c9a78fb391f",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "f323107b6f33c24752d387f7245b5c247e7399ecc95160a117b5d92cff6d1be4",
+            "both": "2aad4b81456e48cb32e57034232ac6f3bbd2d0a1df546e448171b2b17ae7f53c",
+            "hello": "d5911b4f190832102e47a65762eeed1ce4645855fd0cb936903f36ea6869c8c5",
+            "bare": "5c34f6738f57265731e8355c11f0efd7b78cc004b94e790d1f4a4590db6802b3",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "ea91e4630284405547b748049e0c3a9d6b717aee1e3054d6cf03b3bb9fe170f0"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "111": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "381f997c49ca48caa8189da471bac126e0b803b9688de8e07ed698b6dbecf3fb",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "fc087b666ae5a8bf7cb82fa674efa0c0056233210b024f2f6cbf422df3c0b83e",
+            "both": "b162cc009001ccc23c28b53a9e6078b2c15f0e05f3dd0a453088c2f9bbd6d52d",
+            "hello": "fc0309552df1f81bfc0234501ba05c89eddfb386931dde0f8ff4716226e6da78",
+            "bare": "148cde764d4762d66e3a921c7cd30e55bdd09a501826fcb70863895c1b9f94f8",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "fcf24cb1755263385ad7b4aef9bfb873d6234aadc2c651f46d9a27fd9a3075c9"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "128986572dd2bafe6889014210a8d99826c23c018514616c1420e57351196c1a",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "fc087b666ae5a8bf7cb82fa674efa0c0056233210b024f2f6cbf422df3c0b83e",
+            "both": "b162cc009001ccc23c28b53a9e6078b2c15f0e05f3dd0a453088c2f9bbd6d52d",
+            "hello": "fc0309552df1f81bfc0234501ba05c89eddfb386931dde0f8ff4716226e6da78",
+            "bare": "148cde764d4762d66e3a921c7cd30e55bdd09a501826fcb70863895c1b9f94f8",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "00448826c690c2350b55d9bfcd7fc54b034effb9d372a8e6d630f394a4014732"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "112": {
+        "header": {
+          "trace_sha256": "280c5e880e812a812e240f3010f6e8c3349f2b098c9ab0f8a9a0624024952594",
+          "transcript_sha256": "593087803bcfd47990eab242720c43f872d8e23cd1b6fdbf86af749ab7cbd6f3",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "0d6f82e6826621639b2ce017d4aa681fa867c69a9513bb0409d7e2104feb1b94",
+            "both": "d2ee7717c1238c694bd011a64aaf7be87d23e11616aa47e8906a38b8331d7f8e",
+            "hello": "5513eed0b018888c61e5cf6a9214db1899b0f6850339db7f32660f3044d737dc",
+            "bare": "0ae44134513510996054372473d4d98c029a7ecda16bbd290d368cd305de02c5",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "a4c40277cc37a57511b35218efc36528f449f34af7a9eda599db9ef835014eb8"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "ab138ce3b656bca3dc132930507baea8d1c4feb31afd5e3fd51f91d5f323dcf5",
+          "transcript_sha256": "6b04278292415b8fce479de5b5d60f83bb046aa9862c48856b2ec7a75957cf76",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "0d6f82e6826621639b2ce017d4aa681fa867c69a9513bb0409d7e2104feb1b94",
+            "both": "d2ee7717c1238c694bd011a64aaf7be87d23e11616aa47e8906a38b8331d7f8e",
+            "hello": "5513eed0b018888c61e5cf6a9214db1899b0f6850339db7f32660f3044d737dc",
+            "bare": "0ae44134513510996054372473d4d98c029a7ecda16bbd290d368cd305de02c5",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "3abc6f370b3164e24f22d69b84734cd7d3e3f5c0e92da52b1f4fd818872baf86"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "113": {
+        "header": {
+          "trace_sha256": "1ac35d3aabe1f7cd3849a69a78b485636f7427b961a0cc86dcc44597eabd8dfe",
+          "transcript_sha256": "efddaedd586cfd341837b90957e275a32f0a212abe892b0fc0fd8e6f764d2765",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "1ad7034c455e9ce97f457ebeb716fd34041a9cf16ef168906237767c21288e86",
+            "both": "d73cf6c3cbcdcbdda36750aa229dd60f4f3acf15d48da2be89cbad7e396472ea",
+            "hello": "b2042aba49d9ba05d7a33891b0cb2687dfc7b79d0057452486b7231f3ff2de58",
+            "bare": "0a7e3e2584727bbb97d766ff64c1bc83e5c89bd89fb4d2a963cd78f2dc1e18b1",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "87814cdc0b7734befe2be17b130c168eccd637f88d98cbd2f6a665a6f4e9d830"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "156cc21de2a5ad4769881c3d8d300f0151c9e6d454d3145c85ffba5176904903",
+          "transcript_sha256": "85d75e25d35ab21382c07a311c4f9e1eda7a47d09695d364ea479644f8aa47d4",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "1ad7034c455e9ce97f457ebeb716fd34041a9cf16ef168906237767c21288e86",
+            "both": "d73cf6c3cbcdcbdda36750aa229dd60f4f3acf15d48da2be89cbad7e396472ea",
+            "hello": "b2042aba49d9ba05d7a33891b0cb2687dfc7b79d0057452486b7231f3ff2de58",
+            "bare": "0a7e3e2584727bbb97d766ff64c1bc83e5c89bd89fb4d2a963cd78f2dc1e18b1",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "709d492b9db2c6ca6dd073487159c8b68e51bb45b4153f9a6b52bbd26e278381"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "200": {
+        "header": {
+          "trace_sha256": "96bec9c6dfced208af9d0e2eebdbea7b3af0b242f7ef1215c6ed1f292339792e",
+          "transcript_sha256": "5c2008045ea5f71ce9935434b95338e00cb6ae4609f8b9935c2a13dc15a9d5a7",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+            "both": "d428ae30ae4bcd5ccc4fc5a0c95d60fbd1ba8c1ed744811339fbd23c15198a0c",
+            "hello": "97a09e7288933db213fab18758ced4789575939db04536a0c1c842dfe6cacd45",
+            "bare": "b59efe128585dc91263507d1ab2cc5694e276e8eb38be4203f3861537edde076",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "5249ada823094c993858cdb33e3e16d534baaa2a4f36da5be29b432392ddc8a4"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "fc279c092da9942548ca7c29d7f9f1dd0bb3ac3587b54d7d29e8024e6916be74",
+          "transcript_sha256": "14e76b46b4c88aac652285be9db60d91bcfd8acd2702dd5325badf93f21c4f99",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+            "both": "d428ae30ae4bcd5ccc4fc5a0c95d60fbd1ba8c1ed744811339fbd23c15198a0c",
+            "hello": "97a09e7288933db213fab18758ced4789575939db04536a0c1c842dfe6cacd45",
+            "bare": "b59efe128585dc91263507d1ab2cc5694e276e8eb38be4203f3861537edde076",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "4c289de98c9ea0cea20452dc7f43df354c92eb2e4ed84a0fa4b0771ad45da358"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "201": {
+        "header": {
+          "trace_sha256": "e18814f316e736e7fa618b1ff202df00c568ac9c74f2905d4214cbd2a2566ff5",
+          "transcript_sha256": "9645a16c5c78bc02c584d857db860e519bf521fc65bfe14a79e476947eef7ada",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b83c2be02eccd5aa9175c4c7c1ca91a5982388f1738c6ba98d06a6229baa205a",
+            "both": "074a4c684cbfd03b857df1329b5dfd04f05f27896d30733daaea322d553faddb",
+            "hello": "4cb357606a29676bf3cc5f90639afe1c6bcaed93a8db41872094cb156679ec4f",
+            "bare": "eb6ffd1e8976ff9164f9d30059d05187b6583774f7ebffcd4ab2280e75f7b722",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "0732c791979f50e8657399b3f89cc96e0cdf748bc7768391d303c1a6a0187f2c"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "41d94445ea43787feaf08962a7b4af348215a2570e74bc35fa1254ca95e84147",
+          "transcript_sha256": "5c22485fdea48243e8185610d9adf9311a4ab9c23ba2af115c1155ed96a20101",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b83c2be02eccd5aa9175c4c7c1ca91a5982388f1738c6ba98d06a6229baa205a",
+            "both": "074a4c684cbfd03b857df1329b5dfd04f05f27896d30733daaea322d553faddb",
+            "hello": "4cb357606a29676bf3cc5f90639afe1c6bcaed93a8db41872094cb156679ec4f",
+            "bare": "eb6ffd1e8976ff9164f9d30059d05187b6583774f7ebffcd4ab2280e75f7b722",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "061397163c3ea43799bbf370bedef1dbcd2987abaa25721111d5a525d0265550"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "202": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "9f3eda171745a55a7811b3c48227a680d4eb664e5121d331e1d78c27821bb5d7",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc96929f868ebeb209ad33cf3057bcef1f433866cb13b98d0fa46c8d9dbf184",
+            "both": "0fc88204036d1396f9a34ec02a679657d8ec4b9d1005bed7994a464b0fad6131",
+            "hello": "94730663cbfc46499cc667a3eda39ea85160f09dde612022ca84c83381efc366",
+            "bare": "33f4ac629c5513960750322051a8df7ae643e4548c97060cefa50a13ac490d1c",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "2092ea8876aec12e22f4fc6f039d0dbcca8bad59b81c5f04fbaa025f662ff970"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "25a09c71dc164afaab8f434b7c52f5dce4f8601ca4f965814f5f196a57ba4434",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc96929f868ebeb209ad33cf3057bcef1f433866cb13b98d0fa46c8d9dbf184",
+            "both": "0fc88204036d1396f9a34ec02a679657d8ec4b9d1005bed7994a464b0fad6131",
+            "hello": "94730663cbfc46499cc667a3eda39ea85160f09dde612022ca84c83381efc366",
+            "bare": "33f4ac629c5513960750322051a8df7ae643e4548c97060cefa50a13ac490d1c",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "63f9c9e1e305f548b26d049cfee1ba895261f8669aebef6a9e414100cacaca14"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "203": {
+        "header": {
+          "trace_sha256": "e536e5f704f407da038ba952d3cd0d4a9d722e05ff687081f5d6c19bf1694b43",
+          "transcript_sha256": "1539121436df4fbfbd2b9620c09cf9ac262f4a4b76bf6bb8ab0711b93fbb328e",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b4924033aa0b5583cb6141d75dee70beefe4da45786bf8f70f01587931a99446",
+            "both": "4d8a1bc08e84c4c82a334347890a3e777657df806dd0d7734d244fe3b88d6d39",
+            "hello": "c1752235feffef5e95955a63bd2426ed402093f65e85826ac5ff56345c692ef6",
+            "bare": "a71da195b03b01b8d0a162c252001d40dfa2c7141c63cbf9a975f6aa06e765f4",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "ea3d91e620f31aff6c299b34a99f93b643cac7a7543285922046ff8360c6fc8d"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "1c7c7b5aec0d2dbe155a8a4476029accf1f6446b2873583794625dfb91e58cb3",
+          "transcript_sha256": "0ca6e68eb3feed4606c419f83ec473a7591d1b5ce4e0de953d82b6d70bfc1f30",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b4924033aa0b5583cb6141d75dee70beefe4da45786bf8f70f01587931a99446",
+            "both": "4d8a1bc08e84c4c82a334347890a3e777657df806dd0d7734d244fe3b88d6d39",
+            "hello": "c1752235feffef5e95955a63bd2426ed402093f65e85826ac5ff56345c692ef6",
+            "bare": "a71da195b03b01b8d0a162c252001d40dfa2c7141c63cbf9a975f6aa06e765f4",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "18943a2ac1d9c26047e36806a69e9c573a64d41823d4372b4f299a506c7834f1"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "210": {
+        "header": {
+          "trace_sha256": "e18814f316e736e7fa618b1ff202df00c568ac9c74f2905d4214cbd2a2566ff5",
+          "transcript_sha256": "7d3d68554226d5297e920f360c807ca6774258cdf80e0a45e98c4d7e84b0d3a9",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "c88dbb097f7dc223ee3890730b0cd3ac30f4a69c6cb45230eb54964e5025ee6a",
+            "both": "cd48399086fbf76896a945d28387cd9c6e166065483821c7dba1aa2644d52abd",
+            "hello": "4090e387eda56b592ffc9d1dc5a9bf1fec7ef7ea27a53ac37e7ff22ba2300fcd",
+            "bare": "066f7c3d9cf67b712a1d46a97864945786839e76c6fa8107bfdc6469f3e7e876",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "17c213c7bc232686a39ec83aa376308de729f46fafa48ea2bd17ebd55d3009d8"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "41d94445ea43787feaf08962a7b4af348215a2570e74bc35fa1254ca95e84147",
+          "transcript_sha256": "b39e9e759401bad3e63ef0e68b6efea53ce39c674e4aff408d50bfe1b18ac763",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "c88dbb097f7dc223ee3890730b0cd3ac30f4a69c6cb45230eb54964e5025ee6a",
+            "both": "cd48399086fbf76896a945d28387cd9c6e166065483821c7dba1aa2644d52abd",
+            "hello": "4090e387eda56b592ffc9d1dc5a9bf1fec7ef7ea27a53ac37e7ff22ba2300fcd",
+            "bare": "066f7c3d9cf67b712a1d46a97864945786839e76c6fa8107bfdc6469f3e7e876",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "6e2bf67ab9f73091a98d250eeab63022ddcb5cb7e0ce9f64820ca91030284459"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "211": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "8b6cd02afb5d81ba04f3912563e055b862b45e457c7159a9b95ff9cd51c007c3",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5b3a3d6f282b6f99e184223ccc7a6c857848c9f5ca71c3efd9e0c7ff5498e16d",
+            "both": "bafce474cea99712509d29fd23ed3e6065715c45ea91b9cd55b355eb0221448c",
+            "hello": "d18fb80941af553686149c9c350c575d8b8cbcf0b54ab30717fef8751fcbec61",
+            "bare": "7b0445d3fbe8ec14e5ef8f44d7b68cc88aee00c3eac0052ddf7d6f56479f9860",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "3b73ac78a5bb9698101c959a0348bf520a3f1e38bc07d5b335954745c2e9ef0a"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "ab1765041407854a2e97c8a96d1da66f15639886beb7ca46c23742e3850ac4fe",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5b3a3d6f282b6f99e184223ccc7a6c857848c9f5ca71c3efd9e0c7ff5498e16d",
+            "both": "bafce474cea99712509d29fd23ed3e6065715c45ea91b9cd55b355eb0221448c",
+            "hello": "d18fb80941af553686149c9c350c575d8b8cbcf0b54ab30717fef8751fcbec61",
+            "bare": "7b0445d3fbe8ec14e5ef8f44d7b68cc88aee00c3eac0052ddf7d6f56479f9860",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "3bf29147f08d16cb11c0bcc3d9e356634bb8f7c5ee10ae56a8768dfa1b6bae73"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "212": {
+        "header": {
+          "trace_sha256": "1c6765d7ea31f63cc5b64b8e0bfbda7c9d2c7081bd77cf5ea5e4fa3d4dd581e6",
+          "transcript_sha256": "958a3da505a986cf009ff6f7f0aeaa3730269331e2165847ce79bf12e23ea218",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "74b0ffbfb61c448d2a8de006ecdc9dd90fd39d4b54326f67aac7b101ff2f197a",
+            "both": "3d1497cf10adc8b6374195da1b480c961c9286894fd062387813b4e87f8ff1c8",
+            "hello": "d49b58a7fda3ff5e31d4f2dbf9814a55797c0724fb6c81f46242d19c0269db51",
+            "bare": "092cc4309fdc31ae9f862e7070b294b8ca915fa972c194d6556bd5375238a883",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "fbc853f480aa6bc34291c0fbbeaeead3897ef4e5f57b56f5c7fdf015e0d6b559"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "c640492ad70e1bb82a83735c301e118cb76727753d1cfc14c7df1cb5da60aac5",
+          "transcript_sha256": "98c32c2bb5a8b79b67c8041ab57ef9e964e9d975473c94b77bdb6d1f994dcc16",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "74b0ffbfb61c448d2a8de006ecdc9dd90fd39d4b54326f67aac7b101ff2f197a",
+            "both": "3d1497cf10adc8b6374195da1b480c961c9286894fd062387813b4e87f8ff1c8",
+            "hello": "d49b58a7fda3ff5e31d4f2dbf9814a55797c0724fb6c81f46242d19c0269db51",
+            "bare": "092cc4309fdc31ae9f862e7070b294b8ca915fa972c194d6556bd5375238a883",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "60f88dec15df368788495b8202d16442cdbcf505c61df6dd8b67acb4eeb320af"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "213": {
+        "header": {
+          "trace_sha256": "c24a2920c4e8b8e132668bc6928750ffe3f6dfeeff13a8ea640750166da45685",
+          "transcript_sha256": "527ada2e36c7a8b3c34382591e8e5d2a26de4479cab126ce0455eb8f15c95b38",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "2cff2c260b2d1ce2c477dda017178c4a7ca820dd657a49c5b3194d204ee279f4",
+            "both": "ab857906a90ab1e232345604a1d300a7049c035f071d45bf22bcfa97073c8cd4",
+            "hello": "fb21a9e0d7a1789eb9baab03fd33cdb6e7e008bdd5c4c21193d26f235ae85937",
+            "bare": "7f638fddb59726fac5ab15a7abe1e43e64c208f77c39ab27ff15f5c838f41aff",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "d453c1ada6720ddfd943c7652df49795a4fc3816ac81ef9c0e18aeae94aa0b97"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "48e1386319719c2c7b1fc56cada62d7ba80d0cea8fd20e96f4aca2cef605e298",
+          "transcript_sha256": "8cb4265276283a3b747554bd4b1d7ebaaee0b66212ca00e43a9112e9fd062292",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "2cff2c260b2d1ce2c477dda017178c4a7ca820dd657a49c5b3194d204ee279f4",
+            "both": "ab857906a90ab1e232345604a1d300a7049c035f071d45bf22bcfa97073c8cd4",
+            "hello": "fb21a9e0d7a1789eb9baab03fd33cdb6e7e008bdd5c4c21193d26f235ae85937",
+            "bare": "7f638fddb59726fac5ab15a7abe1e43e64c208f77c39ab27ff15f5c838f41aff",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "3a1528c9af6b19a5a9bea8854ca297c49e923d08156d3f45d210e0ec914e10e6"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "300": {
+        "header": {
+          "trace_sha256": "8baacbb51a9606db707418ea799106dfa37bb757d8ebb7e06fb47f03c941f91f",
+          "transcript_sha256": "b3a55698ce3b478e14b854de3e62e217e9cd09b8971be04983c87ef6e71fe75f",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7163e7f62764b6d4e5bb60601bdd17b9ebc818671706d72554d39c96b7cdd8b1",
+            "both": "cea3643a2f4457ac6dfb15eb4072882a9ed1219aa7429f7a41dd8a85e4ece929",
+            "hello": "91a4d1b1f3496608db818b9df3c977ebc2c0904888aa378b15874a6c563db4a1",
+            "bare": "0b933a72885102d7182d99cede5a1b451be1354e885cf53388e0eb6e32eae188",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "2077061fc00d4574e4a78e225d6bcd401d7e4cfe8d2b54c5e5967ad83825b277"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "5db4bcf17bb59339e47e7a4a7d7e3fe85d24f0c8156e00ad30a3b7e893db82ad",
+          "transcript_sha256": "4e93375831268c5766cf4a2344b4b7ebe2f31edd4b12e36f65bc868bd33565f1",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7163e7f62764b6d4e5bb60601bdd17b9ebc818671706d72554d39c96b7cdd8b1",
+            "both": "cea3643a2f4457ac6dfb15eb4072882a9ed1219aa7429f7a41dd8a85e4ece929",
+            "hello": "91a4d1b1f3496608db818b9df3c977ebc2c0904888aa378b15874a6c563db4a1",
+            "bare": "0b933a72885102d7182d99cede5a1b451be1354e885cf53388e0eb6e32eae188",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "d039353009ab470cefdf28dd3f4ce270c527b13303b85d160db80102898a770d"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "301": {
+        "header": {
+          "trace_sha256": "280c5e880e812a812e240f3010f6e8c3349f2b098c9ab0f8a9a0624024952594",
+          "transcript_sha256": "ce1de507fade9f4fb88f5719e3b5d0e84c8f5dd045ea8c9346d1c1d2b32505c8",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "e2ffc35d30e6ce6e69b867c02cfb5d29bdb53622821e41d9354f5f3222a6c2ac",
+            "both": "b0bf877d2b9431a274df1b56eee0824d3f3ef8006b047589c91f7e0890275d7c",
+            "hello": "92e6922c5c4ccaa40480266efd466c0326972fe79bb9618c7fafcb14133168c6",
+            "bare": "729f9f16b58daf1e6867564bf3f7a29521f50ca513a9e36000a4a3e855d871e5",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "3ab1bfc6f5e0518f6693b47cffdb229d54e33e6758f3e8b558b883538cc00ecd"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "ab138ce3b656bca3dc132930507baea8d1c4feb31afd5e3fd51f91d5f323dcf5",
+          "transcript_sha256": "8f4252b8162643abf8c8c0af0059b449930eb4c5a5a16341880235c52f72f1c2",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "e2ffc35d30e6ce6e69b867c02cfb5d29bdb53622821e41d9354f5f3222a6c2ac",
+            "both": "b0bf877d2b9431a274df1b56eee0824d3f3ef8006b047589c91f7e0890275d7c",
+            "hello": "92e6922c5c4ccaa40480266efd466c0326972fe79bb9618c7fafcb14133168c6",
+            "bare": "729f9f16b58daf1e6867564bf3f7a29521f50ca513a9e36000a4a3e855d871e5",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "6d25b1cb4a374cb0fd167a63182d39434c4b0e58fddecbb24b5739f2a163c056"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "302": {
+        "header": {
+          "trace_sha256": "e536e5f704f407da038ba952d3cd0d4a9d722e05ff687081f5d6c19bf1694b43",
+          "transcript_sha256": "6c99624786ea40d6eb9f9b7c1d1c517b5555e0f103f5c88876d8aa5292702564",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "4617338e00d4be598448d8b8312ce15e6730efd950628ea11eec5f920a011d42",
+            "both": "0f695b054aef15e3d81dcbb64ae9c5652e5bc32fc7c7a655201f35f1076b543a",
+            "hello": "9b783b331c01f6d26867631780401588a0f10052d779a0105792d72636358edb",
+            "bare": "59ca6267216e19603922a5b4436e3434d7c2489c074ee0c502dade55d6507152",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "c0458033d6be0691003b6f622a7049b3c2697dd3d668a975bbded3366ca24b00"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "1c7c7b5aec0d2dbe155a8a4476029accf1f6446b2873583794625dfb91e58cb3",
+          "transcript_sha256": "28ff2b0301d93aba2c9c82b8318ad1e7d36514681a994ff9ead40c03d07af3f1",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "4617338e00d4be598448d8b8312ce15e6730efd950628ea11eec5f920a011d42",
+            "both": "0f695b054aef15e3d81dcbb64ae9c5652e5bc32fc7c7a655201f35f1076b543a",
+            "hello": "9b783b331c01f6d26867631780401588a0f10052d779a0105792d72636358edb",
+            "bare": "59ca6267216e19603922a5b4436e3434d7c2489c074ee0c502dade55d6507152",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "0738048de97758e4eb599b02ce1598e49df8d4acdfbc53f4c6ccc768808dc7d4"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "303": {
+        "header": {
+          "trace_sha256": "b761e91f589bf5697dc6d5de0293273f3e3b4303a5fea080540f787a31f8b385",
+          "transcript_sha256": "d04f92a4000bcd974d43b04dcd148213f9c4ae3293041b162eb65a7b39aa3f5f",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be16e4283dba58defe977c65d53b85e3ee4dbde7d1a1db8505faf9f19afd1c0d",
+            "both": "4e1643f5527754146566e585ca48cc09794128d9059c87f6ff826b19cdc9801e",
+            "hello": "16ff431e5a681b1484d27f817f5b315cbb6bf535f89dad3c674d72098ed4bd78",
+            "bare": "c7e0b04152c88f1d5f4eb326bcd53747f2fc756c92db4ea5b5447326d4e95b39",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "a9b47f225e0ef0fe5b143e08a3f658b92408abd25de407e50859f324c570c43d"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "b6aa9f831307bdf1d0bd45357785f489f280630ff0e4ca114d4048da5d5a2166",
+          "transcript_sha256": "15d82a963cb80a96119fdca2409730d2fba651fccee69e3668ea0d588c823a64",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be16e4283dba58defe977c65d53b85e3ee4dbde7d1a1db8505faf9f19afd1c0d",
+            "both": "4e1643f5527754146566e585ca48cc09794128d9059c87f6ff826b19cdc9801e",
+            "hello": "16ff431e5a681b1484d27f817f5b315cbb6bf535f89dad3c674d72098ed4bd78",
+            "bare": "c7e0b04152c88f1d5f4eb326bcd53747f2fc756c92db4ea5b5447326d4e95b39",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "01307482c5bb40756115db0b065c29c2e8da653a7b1dd2bced24d0024ac2e104"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "310": {
+        "header": {
+          "trace_sha256": "280c5e880e812a812e240f3010f6e8c3349f2b098c9ab0f8a9a0624024952594",
+          "transcript_sha256": "4a24acb9696ff9e5e1b0acbf0f199becb837436a2a25c99d010ffb540533c823",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "cf2be078888dbd93b4f26f567840324790d318961888bc97a2add8e736937a8e",
+            "both": "817daba41c02f3c4d693a7909b99d70348c15174333d6948c09a9ec65206e28a",
+            "hello": "3819ed19703d3f9b2cdbfd4793f058a5cb19c4860050427645e26668b491ad4a",
+            "bare": "fc334334551c285c1b87d68820c53f370447927a38001d75aeb913cec1450753",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "dce877ed9f80f77ae8918933a12083265e546b2cc5398093104805891f234ef1"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "ab138ce3b656bca3dc132930507baea8d1c4feb31afd5e3fd51f91d5f323dcf5",
+          "transcript_sha256": "5418a78529ea2f6900ef62b9058b6f2d9e8f00d5a9f1e63917cece649f81b51a",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "cf2be078888dbd93b4f26f567840324790d318961888bc97a2add8e736937a8e",
+            "both": "817daba41c02f3c4d693a7909b99d70348c15174333d6948c09a9ec65206e28a",
+            "hello": "3819ed19703d3f9b2cdbfd4793f058a5cb19c4860050427645e26668b491ad4a",
+            "bare": "fc334334551c285c1b87d68820c53f370447927a38001d75aeb913cec1450753",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "547b57947fadb749e33dcd360d36e8f58cc7c12ca41ce81b14975f3a03e496fd"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "311": {
+        "header": {
+          "trace_sha256": "e536e5f704f407da038ba952d3cd0d4a9d722e05ff687081f5d6c19bf1694b43",
+          "transcript_sha256": "79be73b0dd5e5ab96f2ea2f7a3fe7fe4ac85b907c7f146d984392514d387e751",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7715f9478a1a9965a8b191dd287ff585ff848aa156a4def7ecdb3240fb95ceff",
+            "both": "5a3139dc41a8c6e829579e90932d827178ae710ceec65334c3d24ce65b5c03dd",
+            "hello": "aa9a30d6e887b69818a94eb56a96e7264f17c46740e4ddebd76f0e879ca106c8",
+            "bare": "9e94e93617f4c58b7625849e790177b794a15101de86966bf5e004fe47d3b13e",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "a8770627e3b2546bbfabc27e76d721abe3df9f98f2ee4de32303fd011d7a85b1"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "1c7c7b5aec0d2dbe155a8a4476029accf1f6446b2873583794625dfb91e58cb3",
+          "transcript_sha256": "bf3bbad761cc166b6cf731a4a5fe7a56fa05a48c8bca6a5af52a8b5644d54924",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7715f9478a1a9965a8b191dd287ff585ff848aa156a4def7ecdb3240fb95ceff",
+            "both": "5a3139dc41a8c6e829579e90932d827178ae710ceec65334c3d24ce65b5c03dd",
+            "hello": "aa9a30d6e887b69818a94eb56a96e7264f17c46740e4ddebd76f0e879ca106c8",
+            "bare": "9e94e93617f4c58b7625849e790177b794a15101de86966bf5e004fe47d3b13e",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "c746380181dc1bb46ddd68db5aaf463eab6b5cff8e554db8a85d512d6b03d9bc"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "312": {
+        "header": {
+          "trace_sha256": "1ac35d3aabe1f7cd3849a69a78b485636f7427b961a0cc86dcc44597eabd8dfe",
+          "transcript_sha256": "c3848cd0c34b3fe92ead2546c7f716ae84ca78426108393ca98bdd5dbab33796",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "84d99b8e053af6873111c4c95f8af83113cc4016277860dcc327e3dc956485be",
+            "both": "0703d62a2035d2360ab305bf328c26540bf05467452c6a076d09bb0c980d3c16",
+            "hello": "636c745b975f372d42bf82b56ffd41b033413d9498058b33e6b45d44fe176b66",
+            "bare": "30299253bdbdef653466804c794ff871716e979b06aea890cc6aa6aa95b1ffd2",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "374573594769f00951ec9cdef98d7588952b74493fc4238c206596c13a916c27"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "156cc21de2a5ad4769881c3d8d300f0151c9e6d454d3145c85ffba5176904903",
+          "transcript_sha256": "2e1e4b88732241dafe0e30e905da1e49bbb009a6286b84fa6511cd490ce83652",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "84d99b8e053af6873111c4c95f8af83113cc4016277860dcc327e3dc956485be",
+            "both": "0703d62a2035d2360ab305bf328c26540bf05467452c6a076d09bb0c980d3c16",
+            "hello": "636c745b975f372d42bf82b56ffd41b033413d9498058b33e6b45d44fe176b66",
+            "bare": "30299253bdbdef653466804c794ff871716e979b06aea890cc6aa6aa95b1ffd2",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "940094038b666e6b017cf5c8f6f1615acb8978f38acfdc9619cbb9cf2acd4cac"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "313": {
+        "header": {
+          "trace_sha256": "11acaf8d20f234f4df1edb90a351527ba3267d971c3d4a2a74ec3f6a07dab4df",
+          "transcript_sha256": "9b03671ff8ac3c1e1a48a6c5097089c5eab9721095af417d8357d4dc334f875c",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "65a9f492093650442e9e2dadb094b8c6b46257e8a16b00960af63ee489c9d7f6",
+            "both": "1d98f0417f0693c2fd692e8ababbbfe3b0b3e3b84e70178605ccb19fdb9cd6c3",
+            "hello": "844512976a551568bf0c1948fd48d374a0fab5761f2548741432a2f919fa4a2b",
+            "bare": "6a3f7de12f91a3d569bb538efb875fd02156d6f458a1626fcee5df1ae8812432",
+            "loaded_b": "dd197130b606b1cac2ce3b2e3bd3ea049c3b4c9b7f7eab6a900763c68a08132f",
+            "deleted_b": "c3ca51f297c259bd1ad98224bbd64502323e3dc6765babb817449a998f78e71a",
+            "header": "624b8ce4d6c663cce2e31db3f8f03a73f3a53026b272ac3955df9846da076bce"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "trace_sha256": "120394024a7c65b1dff6d08bfb9b9971828f1cf7fc79b6b697552555c20bd89e",
+          "transcript_sha256": "1d7e0f50cf1782e931b6471ee875f47604f57e3ef95b82287def1c9bc501bbec",
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "65a9f492093650442e9e2dadb094b8c6b46257e8a16b00960af63ee489c9d7f6",
+            "both": "1d98f0417f0693c2fd692e8ababbbfe3b0b3e3b84e70178605ccb19fdb9cd6c3",
+            "hello": "844512976a551568bf0c1948fd48d374a0fab5761f2548741432a2f919fa4a2b",
+            "bare": "6a3f7de12f91a3d569bb538efb875fd02156d6f458a1626fcee5df1ae8812432",
+            "loaded_b": "ada2d8ff8cfd9b18fe8369e13b87e06f252df24a3faaec83263dd054ccdafeb0",
+            "deleted_b": "dd788697012c6298ae36b40d1d96269d44022bf7dd5fb601b1d0549613430b58",
+            "damaged": "cf06adbfac3b96258f562311c1e805ac8cda2eff372f1ce94e3ae685854c7928"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      }
+    },
+    "xsub": {
+      "001": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "18c47b22f82b2518b2ffde075d5da26efbfd480981559c66954a50fdd32c6a22",
+          "transcript_sha256": "2d278217233873ccac5cc27a373606475329502f17bb7c0053d337ffe67aa163",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8ff593d2a54134ae115203614827f02a4d6a133e8d237e53cdadd0e2861f9fec",
+            "both": "d84d861e44932d44f23d642c449f15e8fc4d776b6965897d9cc78d68d0f90669",
+            "hello": "4f1af7842f02b668cf1b62d92ee0c621fa752e132fd09829aec8508c17d4334f",
+            "bare": "89ea7759a0d72e6ad12eb7b41d4fbfa6ef3202518cad5c550377aa61116b5828",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "113faa4dd9c03736458e0f3318f679b2fdff91d3dbc82b6ceaa341ede95d8199",
+            "rejected": "7198bcef526982ce1e8daf1c828d7ef06dbad5603c8cd93599bb58db0941d9fc",
+            "restored": "f6c4925f9150aa1884bdd4f75687ca55fd7a0f8159076d1aa8e4007c97d012c9"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "dae91bee7025cb1a00a078d7ea1bff47a3dd3ccc71aae46868903a7a21c14eaa",
+          "transcript_sha256": "b6c9f6eddebdb1bb70ba8b7f351ee3d25b774072b0db222101584ced238be153",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8ff593d2a54134ae115203614827f02a4d6a133e8d237e53cdadd0e2861f9fec",
+            "both": "d84d861e44932d44f23d642c449f15e8fc4d776b6965897d9cc78d68d0f90669",
+            "hello": "4f1af7842f02b668cf1b62d92ee0c621fa752e132fd09829aec8508c17d4334f",
+            "bare": "89ea7759a0d72e6ad12eb7b41d4fbfa6ef3202518cad5c550377aa61116b5828",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "5a0ff1f413afff32d3028132dd1f8336c2eec24b67cf88ec971f6a0fba6c9bc2",
+            "rejected": "8655a4f3d98e3f4fe4ef2f4f1938b8f8c41348fb82d90e5964b1cc77689521d4",
+            "restored": "f6c4925f9150aa1884bdd4f75687ca55fd7a0f8159076d1aa8e4007c97d012c9"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "010": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "18c47b22f82b2518b2ffde075d5da26efbfd480981559c66954a50fdd32c6a22",
+          "transcript_sha256": "3f62822ca543b79b83c7fc5f58db8d3a3449fc2a9fb876e293b67d6a43625f90",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "d779943ec54ce403a1f846decec1c5d7a56dafecaf507f1420cb8a11624944b3",
+            "both": "e09df5ca478f2d09083f830e3ddef9aec95c2e45c844cfd1f5ba02742854f353",
+            "hello": "2f521967d71fbff67d53ecf668c1ea25bac7a604fa3e2226541936ba883dfc88",
+            "bare": "cb858bf07818740b27466f2caa141360f7c860c8f489bec198bf6f5bd572f298",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "baa4e1a2d1940a20ef780186d33ac979b79ccd61ec256c58ab02cf6fed43f4bb",
+            "rejected": "744643ea1a50d0df1e40a43222459ba3ec8426e84e8b454a87e1c8880b5a66b7",
+            "restored": "3dbfcaff65eae3b7b9720e19daf579765df808e1ea59d36e07cccbe27ceed149"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "dae91bee7025cb1a00a078d7ea1bff47a3dd3ccc71aae46868903a7a21c14eaa",
+          "transcript_sha256": "f1632484a3876f217fb4d5d17e3f2c14314a1c0831cc66fed86930ead0ac617a",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "d779943ec54ce403a1f846decec1c5d7a56dafecaf507f1420cb8a11624944b3",
+            "both": "e09df5ca478f2d09083f830e3ddef9aec95c2e45c844cfd1f5ba02742854f353",
+            "hello": "2f521967d71fbff67d53ecf668c1ea25bac7a604fa3e2226541936ba883dfc88",
+            "bare": "cb858bf07818740b27466f2caa141360f7c860c8f489bec198bf6f5bd572f298",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "14f83171de041e269e43fda05189387adc9792aaac0ead49afa333484884d6da",
+            "rejected": "057c78ae81ae88d983f245fe79e4b36001d290776091653816024a548d138309",
+            "restored": "3dbfcaff65eae3b7b9720e19daf579765df808e1ea59d36e07cccbe27ceed149"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "012": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "201595e7e10f5f079b9123b3dcfe87c490d33754aec852d7c5a9936f88ea6189",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "632583b3d07412f84effc88fa68ea5299cef439491845c861a6a54dd4e210805",
+            "both": "978a616ce8657c5d32d78b1d103992adac816544fd5d09057054d05270513dfe",
+            "hello": "14dfcfb65b226bd19194e277289864ade5887ae44f9854d1736325f83226aae6",
+            "bare": "1963a53f441ae21e28e3c57369e2e93c52cb2ef3fc1e24fd341eebd5b3816b68",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "53e682eb57aed7a25a1edeb7c1afdbeb155c3bb59bbceaf52715fff8560e7be5",
+            "rejected": "b7daafd0366ff0d7165954f367ec2bd0846de820ff6af293f4a5fb3921d4f2ea",
+            "restored": "a79a2321b56827604393e07936d097e7be02cc5d0c8ca255cc447a32b6e97d28"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "b4954882aeb83a4bced432f2909350402acbe9b989346127dcf4c9f31fe15195",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "632583b3d07412f84effc88fa68ea5299cef439491845c861a6a54dd4e210805",
+            "both": "978a616ce8657c5d32d78b1d103992adac816544fd5d09057054d05270513dfe",
+            "hello": "14dfcfb65b226bd19194e277289864ade5887ae44f9854d1736325f83226aae6",
+            "bare": "1963a53f441ae21e28e3c57369e2e93c52cb2ef3fc1e24fd341eebd5b3816b68",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "e3bce5d1d1a69758732bf2b11163ce173f1192481d78ed5309ad54b7c2e5834b",
+            "rejected": "f80ae3b62921dfc0c1bb94487a753f132bf60ee5bcf7727637a0a680412ba7d6",
+            "restored": "a79a2321b56827604393e07936d097e7be02cc5d0c8ca255cc447a32b6e97d28"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "013": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "da41dd422d8c313f85c5c85563586e0c79e972bd270155adc978a48c26466af6",
+          "transcript_sha256": "f185236ff16e81918a77f9f85991339b9bea0817ffcff374fac78f9af81c7c86",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "3b4e9e760eef2c212fafee2b54b82474ddc4afca2c74aec2349994ef78cf3d61",
+            "both": "e846b147e64d6572cab8ebdde5e027588ea005746ecce11a4e821484886d028a",
+            "hello": "2f23fde68e9466c19b3ba3c8caea5eb2e0d344340572cbe888f0ad8bab8411b5",
+            "bare": "b714e4e8144e07de89088c1a3044ecf6fd1b84ae9da2d153cf910da0e6f79ff3",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "f6e70c0f302b486ae63f8f0cf5b0bd83e6763332278658af1252980dd115aee0",
+            "rejected": "d0a1dd8bc52e581eff08c909f3f1c2c6ef21b8f1a457b4982514d7d1dffdd9f9",
+            "restored": "845e6403e64ed20c69deebe0c152508639cfacb407f3821e14dd9190594fcac3"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "518bf6fd705e5546b6cfc583c2c37d61b63f7e8faa489466c344c4521b3a544e",
+          "transcript_sha256": "afc50a4bfdcbdca20f07b111b075229806ae91388bb7c150265b28a562044712",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "3b4e9e760eef2c212fafee2b54b82474ddc4afca2c74aec2349994ef78cf3d61",
+            "both": "e846b147e64d6572cab8ebdde5e027588ea005746ecce11a4e821484886d028a",
+            "hello": "2f23fde68e9466c19b3ba3c8caea5eb2e0d344340572cbe888f0ad8bab8411b5",
+            "bare": "b714e4e8144e07de89088c1a3044ecf6fd1b84ae9da2d153cf910da0e6f79ff3",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "095c7742493d7a0c17a530e93674a1de86cc5c8ebfcd6fe75025449348fe27b8",
+            "rejected": "3bc40029dd06ad2084afae6e497de25d0ee1e77c03edf6d91b5360ccbd3564c1",
+            "restored": "845e6403e64ed20c69deebe0c152508639cfacb407f3821e14dd9190594fcac3"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "100": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "18c47b22f82b2518b2ffde075d5da26efbfd480981559c66954a50fdd32c6a22",
+          "transcript_sha256": "d9f4b45e66f7ece5dfd5e1da22efcb142be56ac40dad672afcc0775acc45316d",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "a4e95156ba963d49750c78c501bf580ad39b2ee632801317f67f1f6d54ac655f",
+            "both": "72dbc75c5709f05d923f7cce27ba4d613e34b73caaf14fa9a404a5cbc99502b3",
+            "hello": "cd8abcad6af4f7be25d9e5e78622a45119fee09937a5a692f57aa08001c2e902",
+            "bare": "69c42fde35fa0b77a4f801f823cfceaf2f38ab89f6b5cc55fb995d2f40338c45",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "d6b685b91f702f800978bcca09b87adc8a2acc468050ad6bcd69bc194be0816a",
+            "rejected": "dff4f700e16d68129640f88df59e26beb3dc01ac0528a8cb1c77296bac248b51",
+            "restored": "068d458251c838b89cc35d2e283391d1d17851c646efeb1d935df991cffa4e33"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "dae91bee7025cb1a00a078d7ea1bff47a3dd3ccc71aae46868903a7a21c14eaa",
+          "transcript_sha256": "f9a7b99ff102df7d089bd8cef6157bcebdedeff353bdc252abeddb2781f5b7ad",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "a4e95156ba963d49750c78c501bf580ad39b2ee632801317f67f1f6d54ac655f",
+            "both": "72dbc75c5709f05d923f7cce27ba4d613e34b73caaf14fa9a404a5cbc99502b3",
+            "hello": "cd8abcad6af4f7be25d9e5e78622a45119fee09937a5a692f57aa08001c2e902",
+            "bare": "69c42fde35fa0b77a4f801f823cfceaf2f38ab89f6b5cc55fb995d2f40338c45",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "ba3cae64403318da738b591a03a1ef80e2a4ac88fd3dee9457d054e2f8a76582",
+            "rejected": "77279433d5f0fb9972b8d9d6c46fe3bfaa5ce4b0d8bde6dd2e5656887e912d51",
+            "restored": "068d458251c838b89cc35d2e283391d1d17851c646efeb1d935df991cffa4e33"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "102": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "66ebd9b55aa8ffc3cefcac55c64b296ccfb8da5d09d80eaa143a54b00bb74267",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be4983ef5b80e07c302788c454a0c39678af634fb18155cfc66cf95f0aec9a2f",
+            "both": "9189f1ae3010ed45bbde2ed5c1f0ce4acc59bfa5879a3be5dd06dfa4f9eaf2be",
+            "hello": "59803016631b80e37bd9ae4ce2cabde1eec7eebf3d20e2838cdfb13629f6ec42",
+            "bare": "a0960ff272dac26ba2569ab96d089eb44d27393498d4daa12a0b80bb8b5f45d0",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "2617b4af0990ea8d2454430365efd652166eafa45b97b54868d4bb5599dff4c2",
+            "rejected": "e467b538adbbc16f491226f2afd0a7660997c4eb1065306917ddcc66f3f78197",
+            "restored": "43076599fb7b0d6ebb6c42e7bcd4f92320b52480566484dc188687eb2fa1a9f5"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "eae16d912168bb8b5ea371129a8846358b9aab43912dd38fc3d1dacd4358cff6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be4983ef5b80e07c302788c454a0c39678af634fb18155cfc66cf95f0aec9a2f",
+            "both": "9189f1ae3010ed45bbde2ed5c1f0ce4acc59bfa5879a3be5dd06dfa4f9eaf2be",
+            "hello": "59803016631b80e37bd9ae4ce2cabde1eec7eebf3d20e2838cdfb13629f6ec42",
+            "bare": "a0960ff272dac26ba2569ab96d089eb44d27393498d4daa12a0b80bb8b5f45d0",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "cfbe999cc394a99e28d3c27820e90686e86d98fff33aafd349e6e63f65d0c125",
+            "rejected": "acb2c9d168cb72cbe14c4c4c7bbfeed934b1df018157366b0874851abe59a9d3",
+            "restored": "43076599fb7b0d6ebb6c42e7bcd4f92320b52480566484dc188687eb2fa1a9f5"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "103": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "da41dd422d8c313f85c5c85563586e0c79e972bd270155adc978a48c26466af6",
+          "transcript_sha256": "de27573733327f0e060470107c53dded4808fbf5027a8772e35d18471334ab7a",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8265ae4dc2ec5f2f7be33232b3538804178bc847515acf7ba3f2c0befabd44c4",
+            "both": "e4df211805ec967d03ae8534eb1f83be0385983c6dfbfd2b5d3a63c3599cb9c3",
+            "hello": "fa5498617aeb11d2e02e074b8aca2ffbf25ab9f512a2b9217591ba633d720949",
+            "bare": "fd0145accef45d584f6b27dd9b9434d5c330aa8a1a2b095acf449f531b710ba5",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "456a6906d407b00d198cfffc0b74406714ece874cd74b7a697b38d3fe4336dd1",
+            "rejected": "4a7ede43758848246fd5886c0bc2b1f7d019a27f86dc2a7c00adf19d64f16a78",
+            "restored": "10f24c5bb7cca6e9a6f03f6fab23ff21815aadc80790a9a5452f01ce69938efb"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "518bf6fd705e5546b6cfc583c2c37d61b63f7e8faa489466c344c4521b3a544e",
+          "transcript_sha256": "9aca2ce16e221d654f7ed4e6a66c9440e13717d08797461bf59fc686a4a08cf8",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "8265ae4dc2ec5f2f7be33232b3538804178bc847515acf7ba3f2c0befabd44c4",
+            "both": "e4df211805ec967d03ae8534eb1f83be0385983c6dfbfd2b5d3a63c3599cb9c3",
+            "hello": "fa5498617aeb11d2e02e074b8aca2ffbf25ab9f512a2b9217591ba633d720949",
+            "bare": "fd0145accef45d584f6b27dd9b9434d5c330aa8a1a2b095acf449f531b710ba5",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "84281e4d7c34f1f452876cfd6c095afdc6eb7cffa2786a455958e9d158da3524",
+            "rejected": "9e1678e5fa78b85139ebdb809abc3ee0d52b21a79b8df9db01e34e00294443b4",
+            "restored": "10f24c5bb7cca6e9a6f03f6fab23ff21815aadc80790a9a5452f01ce69938efb"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "111": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "f28e9b845979d9a21fdf0c04f58b8f428fc136bc10d9b2d70645d632f0a26b4b",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "fc087b666ae5a8bf7cb82fa674efa0c0056233210b024f2f6cbf422df3c0b83e",
+            "both": "b162cc009001ccc23c28b53a9e6078b2c15f0e05f3dd0a453088c2f9bbd6d52d",
+            "hello": "6aba493697430e882fd2ff5c848acab6823469f16c079735da523156259239cb",
+            "bare": "2fceb88afa51e957ecf63f0a11938b2dc8907b61baa5a8d83cffb5032e6e4934",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "fcf24cb1755263385ad7b4aef9bfb873d6234aadc2c651f46d9a27fd9a3075c9",
+            "rejected": "5f1efaf66682aeed65ec49ec3fbe3ecf955e5043b715d197a6455b620221c612",
+            "restored": "56445dbc79e16df027b2a7e69ddfdfdfe51dc716382fdd48ffdfe812574a12f6"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "329d1247ea70953be12ef70529000311985a3259be0c1f292068b8120d0aeb94",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "fc087b666ae5a8bf7cb82fa674efa0c0056233210b024f2f6cbf422df3c0b83e",
+            "both": "b162cc009001ccc23c28b53a9e6078b2c15f0e05f3dd0a453088c2f9bbd6d52d",
+            "hello": "6aba493697430e882fd2ff5c848acab6823469f16c079735da523156259239cb",
+            "bare": "2fceb88afa51e957ecf63f0a11938b2dc8907b61baa5a8d83cffb5032e6e4934",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "00448826c690c2350b55d9bfcd7fc54b034effb9d372a8e6d630f394a4014732",
+            "rejected": "3cb1ba2d440d31f04549b12d21ce2184a5811a96f0521cfbb3b13a5d0d74d850",
+            "restored": "56445dbc79e16df027b2a7e69ddfdfdfe51dc716382fdd48ffdfe812574a12f6"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "200": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "18c47b22f82b2518b2ffde075d5da26efbfd480981559c66954a50fdd32c6a22",
+          "transcript_sha256": "5d1df5ea060b903b5aefde57b9dadf4162904bb70d08f4ef18382023531a51d4",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+            "both": "d428ae30ae4bcd5ccc4fc5a0c95d60fbd1ba8c1ed744811339fbd23c15198a0c",
+            "hello": "b33456008ff5f5402a17f4e14879f8e879c4343584426e4f4574a1e37dfdf5cd",
+            "bare": "1386bb2462723b788ebf5bb0d73f4def816355750d4ae0d99084b98056957862",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "5249ada823094c993858cdb33e3e16d534baaa2a4f36da5be29b432392ddc8a4",
+            "rejected": "801d6017ce405a7a9d8415507bde463c406cc464efdfcea0b512e83b1a1b0bc8",
+            "restored": "bc659340c73efed3791c3eab237c7301e8bcc8c588537013e871e3a6ab6bb7b0"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "dae91bee7025cb1a00a078d7ea1bff47a3dd3ccc71aae46868903a7a21c14eaa",
+          "transcript_sha256": "52879b8d36019328b5f8aa2a4c431b71a794c6de053e4dac2c8ddfac12c180b7",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+            "both": "d428ae30ae4bcd5ccc4fc5a0c95d60fbd1ba8c1ed744811339fbd23c15198a0c",
+            "hello": "b33456008ff5f5402a17f4e14879f8e879c4343584426e4f4574a1e37dfdf5cd",
+            "bare": "1386bb2462723b788ebf5bb0d73f4def816355750d4ae0d99084b98056957862",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "4c289de98c9ea0cea20452dc7f43df354c92eb2e4ed84a0fa4b0771ad45da358",
+            "rejected": "bfcea2f30b4d6d7dbd8a2623a13f9ca4611382dd83c5e9c883f31b12a5ca17f0",
+            "restored": "bc659340c73efed3791c3eab237c7301e8bcc8c588537013e871e3a6ab6bb7b0"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "202": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "418054e4e5695f6710b821e4a2594f7aa6f8caeb54f27d2972f02539ba2d4c6e",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc96929f868ebeb209ad33cf3057bcef1f433866cb13b98d0fa46c8d9dbf184",
+            "both": "0fc88204036d1396f9a34ec02a679657d8ec4b9d1005bed7994a464b0fad6131",
+            "hello": "328a8c63cc4edaeb4e8c6bd732986745e0a818d24faf6d378338f147fe84fcc1",
+            "bare": "8048039223fe52b6b2c8a18bd1e5d240c82b1d718047e6ff29921ac84cc0e463",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "2092ea8876aec12e22f4fc6f039d0dbcca8bad59b81c5f04fbaa025f662ff970",
+            "rejected": "243ad212e0629825534ba10249c87b2e50670d0d9523c2528e4f7b8949b6df18",
+            "restored": "62901c888197fae5e4c5fc25ece5f1638da0183b7a25e1a0578c31d994b28d02"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "e74ceeccebbdc02fff07fbb8ab6070e124f119a3d04c1286bc10886e6c4a9916",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "afc96929f868ebeb209ad33cf3057bcef1f433866cb13b98d0fa46c8d9dbf184",
+            "both": "0fc88204036d1396f9a34ec02a679657d8ec4b9d1005bed7994a464b0fad6131",
+            "hello": "328a8c63cc4edaeb4e8c6bd732986745e0a818d24faf6d378338f147fe84fcc1",
+            "bare": "8048039223fe52b6b2c8a18bd1e5d240c82b1d718047e6ff29921ac84cc0e463",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "63f9c9e1e305f548b26d049cfee1ba895261f8669aebef6a9e414100cacaca14",
+            "rejected": "72835ce7c1312b67ede9723f0b8529dd65a47c94e1bfb892c4b719fe87834b98",
+            "restored": "62901c888197fae5e4c5fc25ece5f1638da0183b7a25e1a0578c31d994b28d02"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "203": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "da41dd422d8c313f85c5c85563586e0c79e972bd270155adc978a48c26466af6",
+          "transcript_sha256": "ea7db5c11cb5562276bc2e86b7275ae31f808848a8609312a1daea2bf88d2feb",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b4924033aa0b5583cb6141d75dee70beefe4da45786bf8f70f01587931a99446",
+            "both": "4d8a1bc08e84c4c82a334347890a3e777657df806dd0d7734d244fe3b88d6d39",
+            "hello": "7263a1196610a8b3ca4642f7f67aedf8486829ccbbd21f7adda5d6ae64d9f733",
+            "bare": "d6a065c1ad3cc954fc8247c28bcb5ea4b278f5bad62598104c7726fc9c355687",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "ea3d91e620f31aff6c299b34a99f93b643cac7a7543285922046ff8360c6fc8d",
+            "rejected": "e6de0160580865083fb1563e2c26e7c603766e14cbb3fcd05c43635319971f2a",
+            "restored": "320f5cc637d5bb681c88e44a2654432b48d0afd1b3ac5e114ace4e327a7bfe2d"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "518bf6fd705e5546b6cfc583c2c37d61b63f7e8faa489466c344c4521b3a544e",
+          "transcript_sha256": "792f1fb8b54a358a7cfacba1e85137704f661a6bbaba012f9fb344035d522e34",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "b4924033aa0b5583cb6141d75dee70beefe4da45786bf8f70f01587931a99446",
+            "both": "4d8a1bc08e84c4c82a334347890a3e777657df806dd0d7734d244fe3b88d6d39",
+            "hello": "7263a1196610a8b3ca4642f7f67aedf8486829ccbbd21f7adda5d6ae64d9f733",
+            "bare": "d6a065c1ad3cc954fc8247c28bcb5ea4b278f5bad62598104c7726fc9c355687",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "18943a2ac1d9c26047e36806a69e9c573a64d41823d4372b4f299a506c7834f1",
+            "rejected": "57160d1ab9140e50bd8799ce6b0ef183644ce42173e495fa57b7e0a59ede00d7",
+            "restored": "320f5cc637d5bb681c88e44a2654432b48d0afd1b3ac5e114ace4e327a7bfe2d"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "211": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "926794691d3a4f0e8e060c1fd5125318be1a987349ce33ee19def1bb7732ccbd",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5b3a3d6f282b6f99e184223ccc7a6c857848c9f5ca71c3efd9e0c7ff5498e16d",
+            "both": "bafce474cea99712509d29fd23ed3e6065715c45ea91b9cd55b355eb0221448c",
+            "hello": "3c393fc4d54d4592f0913ec47b70331619dd934b2611d041caae8bf549bfa497",
+            "bare": "65a2757dd0e8048a6982155ec673000f80e3795666c4cd6ccdffe8bf56846f7a",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "3b73ac78a5bb9698101c959a0348bf520a3f1e38bc07d5b335954745c2e9ef0a",
+            "rejected": "cef7c6f5484efa3a96605f46135a6f0db88190820fc80a532193cc77dcf9ac01",
+            "restored": "63744ad5cd6c04cba06c4c8c47b0ff59a1112321ea53c7a8dcbbe678d66ae4f3"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "de5beb961a69e5652d3fbed2f06e578969dc6ddde8395db590f7eb90f55fa1eb",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "5b3a3d6f282b6f99e184223ccc7a6c857848c9f5ca71c3efd9e0c7ff5498e16d",
+            "both": "bafce474cea99712509d29fd23ed3e6065715c45ea91b9cd55b355eb0221448c",
+            "hello": "3c393fc4d54d4592f0913ec47b70331619dd934b2611d041caae8bf549bfa497",
+            "bare": "65a2757dd0e8048a6982155ec673000f80e3795666c4cd6ccdffe8bf56846f7a",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "3bf29147f08d16cb11c0bcc3d9e356634bb8f7c5ee10ae56a8768dfa1b6bae73",
+            "rejected": "8b9b364056281977cee4bacc4ac086d7fabde14a0794abd67a4bec05f9770bf3",
+            "restored": "63744ad5cd6c04cba06c4c8c47b0ff59a1112321ea53c7a8dcbbe678d66ae4f3"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "300": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "d92715166bdd6802afb7b9892f2914cc3ff4dccc7a1d67c11da2c7fc6c52c842",
+          "transcript_sha256": "5a80763953e632dce781867d42720d71bdcd302fe1749533391c9ae844d17b23",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7163e7f62764b6d4e5bb60601bdd17b9ebc818671706d72554d39c96b7cdd8b1",
+            "both": "cea3643a2f4457ac6dfb15eb4072882a9ed1219aa7429f7a41dd8a85e4ece929",
+            "hello": "c2d7082fabeb409c0d1ab4ac29a875d0234a2d13c7ddfdd9c34b214dbb80df0a",
+            "bare": "74b2f2a170cc10d58fccd84dcb79d2be2207cbf50cb5971e87e5aab30bea679f",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "2077061fc00d4574e4a78e225d6bcd401d7e4cfe8d2b54c5e5967ad83825b277",
+            "rejected": "7e4e917cd580f016daa6add2af86223ef747ce01aa8ade352797c6769097388f",
+            "restored": "5d8e0b623d20e847fa8c0428bc6025664e0b98247127de77f69aa12369a4e337"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "57613f186cc1d4f74b939daf899139ec493fde68faaabf0dc4930a4e6e971e2b",
+          "transcript_sha256": "884f049709d3e1eb86e472c249213c9ae3e28393878740f7de0dd1a5c5d16263",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7163e7f62764b6d4e5bb60601bdd17b9ebc818671706d72554d39c96b7cdd8b1",
+            "both": "cea3643a2f4457ac6dfb15eb4072882a9ed1219aa7429f7a41dd8a85e4ece929",
+            "hello": "c2d7082fabeb409c0d1ab4ac29a875d0234a2d13c7ddfdd9c34b214dbb80df0a",
+            "bare": "74b2f2a170cc10d58fccd84dcb79d2be2207cbf50cb5971e87e5aab30bea679f",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "d039353009ab470cefdf28dd3f4ce270c527b13303b85d160db80102898a770d",
+            "rejected": "8f259df00011c805ab188c15418979686b174438388b7c25bbfcf83aa927e688",
+            "restored": "5d8e0b623d20e847fa8c0428bc6025664e0b98247127de77f69aa12369a4e337"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "302": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "da41dd422d8c313f85c5c85563586e0c79e972bd270155adc978a48c26466af6",
+          "transcript_sha256": "36d3e850973f6e5c77e2dd3334f9c64dc42707133ccd5ed1bdae45b320f8e79b",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "4617338e00d4be598448d8b8312ce15e6730efd950628ea11eec5f920a011d42",
+            "both": "0f695b054aef15e3d81dcbb64ae9c5652e5bc32fc7c7a655201f35f1076b543a",
+            "hello": "a8c4f8c5bce37ea63d2c9cc157bf7ed92345f59e7f31988a1576141259b885b3",
+            "bare": "2f184abf7e0119f675a53d3aeca7f1814435be095e3bc4e0a0c73efccfd89908",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "c0458033d6be0691003b6f622a7049b3c2697dd3d668a975bbded3366ca24b00",
+            "rejected": "4c20682d4dc80f9f2c8fdecabe331d72d41d4eb1441d226cbdac4e034790f98c",
+            "restored": "d13e247988b12d35e44e60ac91d8bf2d2f07b2df41ce3374b692d6861b3eb7f3"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "518bf6fd705e5546b6cfc583c2c37d61b63f7e8faa489466c344c4521b3a544e",
+          "transcript_sha256": "9054ae9b056484fbc7e71647a27950aac5e2daf3b04fcc8d45a3c17b53bb7251",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "4617338e00d4be598448d8b8312ce15e6730efd950628ea11eec5f920a011d42",
+            "both": "0f695b054aef15e3d81dcbb64ae9c5652e5bc32fc7c7a655201f35f1076b543a",
+            "hello": "a8c4f8c5bce37ea63d2c9cc157bf7ed92345f59e7f31988a1576141259b885b3",
+            "bare": "2f184abf7e0119f675a53d3aeca7f1814435be095e3bc4e0a0c73efccfd89908",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "0738048de97758e4eb599b02ce1598e49df8d4acdfbc53f4c6ccc768808dc7d4",
+            "rejected": "c840280c3f58dd7eb3426b1afd959f7b83dd0e99504b7ef4e6458ef820cec2ad",
+            "restored": "d13e247988b12d35e44e60ac91d8bf2d2f07b2df41ce3374b692d6861b3eb7f3"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "303": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "e77f230dec8aca2c3a1b7b197c5cb178e61e9236635da6fbdeca800e583d5a18",
+          "transcript_sha256": "4d7b172666a48b3913636a3c1fdb91414f99f706bc1d7e80556d0e0c78ee7ff5",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be16e4283dba58defe977c65d53b85e3ee4dbde7d1a1db8505faf9f19afd1c0d",
+            "both": "4e1643f5527754146566e585ca48cc09794128d9059c87f6ff826b19cdc9801e",
+            "hello": "e2b9c66483ac3b221dcd3201783636630ace77d34d6f6756e8b51977d13e5826",
+            "bare": "04a1ae95e361bf4ae19cae90ca42fd1b9169ec7f319749ba4ec28323158dc5d0",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "a9b47f225e0ef0fe5b143e08a3f658b92408abd25de407e50859f324c570c43d",
+            "rejected": "b1c965e7053bda6d2a1eb7c8525ed8a2111b247b57613ad98927fe0c1fb5eccc",
+            "restored": "9e486be702038336f34535c44f6191e3de5b2097a5bb532ca411fe5e54b336da"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "6d668dbd066ca07d5401509467d883f110f11b150d249730daaf55fffadd58fb",
+          "transcript_sha256": "f09245127c2e7832be194a815b94a2709bf8875bd9477c60703f8adf8f9a5650",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "be16e4283dba58defe977c65d53b85e3ee4dbde7d1a1db8505faf9f19afd1c0d",
+            "both": "4e1643f5527754146566e585ca48cc09794128d9059c87f6ff826b19cdc9801e",
+            "hello": "e2b9c66483ac3b221dcd3201783636630ace77d34d6f6756e8b51977d13e5826",
+            "bare": "04a1ae95e361bf4ae19cae90ca42fd1b9169ec7f319749ba4ec28323158dc5d0",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "01307482c5bb40756115db0b065c29c2e8da653a7b1dd2bced24d0024ac2e104",
+            "rejected": "66f9a8b1727c3c84c5bdf4726b998e153f68a1cbe4084b7cffb0205d89a51910",
+            "restored": "9e486be702038336f34535c44f6191e3de5b2097a5bb532ca411fe5e54b336da"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      },
+      "311": {
+        "header": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "da41dd422d8c313f85c5c85563586e0c79e972bd270155adc978a48c26466af6",
+          "transcript_sha256": "a18cee1f572c0f1729ed1c711466392e08b0891cdcd510f7709bedc94f489093",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7715f9478a1a9965a8b191dd287ff585ff848aa156a4def7ecdb3240fb95ceff",
+            "both": "5a3139dc41a8c6e829579e90932d827178ae710ceec65334c3d24ce65b5c03dd",
+            "hello": "24e0caf6d83dd96752dc6145d0c806eb28360ef9b28b2c9982d3d240ea90dc0f",
+            "bare": "fdc244ad4319b7d7b8a376ccdd7a9ad981553f364bca98630827d5de73df1d09",
+            "loaded_b": "5e7c6adf5893e100b8a5981d37f02299f52f83141394f69a86f209541203c321",
+            "deleted_b": "7fbe80ab3709315127f3399c8a054803e54d6ab1a278f379d4ea3262b254580a",
+            "header": "a8770627e3b2546bbfabc27e76d721abe3df9f98f2ee4de32303fd011d7a85b1",
+            "rejected": "47f107db38c8ac58eccfc079d9c62d5044f8b93081d8a5c93a5a891d8a483a05",
+            "restored": "c654395b023035de078ed60f8159dc9179d4f07ddcd9cbdda360a874bf5268be"
+          },
+          "cache_trace_sha256": "dbe7f32b937655e3d4b13af49bdc2f4976c4c1c0dcbc955d41811c482df5adfa"
+        },
+        "corrupt": {
+          "probe_sha256": "d4083c7760a0c0b492cc7662d87ebd51a4ba5a5a6f6bc17a645e3be68ff0bdcd",
+          "trace_sha256": "518bf6fd705e5546b6cfc583c2c37d61b63f7e8faa489466c344c4521b3a544e",
+          "transcript_sha256": "3ed44779abfcf4bd3696a15253b733f21e1ee7e0ebbe7b3e3a84432b3aa0b1cc",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "disks": {
+            "initial": "7715f9478a1a9965a8b191dd287ff585ff848aa156a4def7ecdb3240fb95ceff",
+            "both": "5a3139dc41a8c6e829579e90932d827178ae710ceec65334c3d24ce65b5c03dd",
+            "hello": "24e0caf6d83dd96752dc6145d0c806eb28360ef9b28b2c9982d3d240ea90dc0f",
+            "bare": "fdc244ad4319b7d7b8a376ccdd7a9ad981553f364bca98630827d5de73df1d09",
+            "loaded_b": "b051f2d4a900f5cab139b617f16bad3fad747ffb617ad1f70ce980941d984511",
+            "deleted_b": "1a912f8319dae7289feee12d4a37d2571f9fb1eac91237badf16172ebab6fa86",
+            "damaged": "c746380181dc1bb46ddd68db5aaf463eab6b5cff8e554db8a85d512d6b03d9bc",
+            "rejected": "3aefb5f683e3eaf060c5770e2e88664098d4b10336159e467cfc2676874a5fe1",
+            "restored": "c654395b023035de078ed60f8159dc9179d4f07ddcd9cbdda360a874bf5268be"
+          },
+          "cache_trace_sha256": "36dfcdc24856fa038d7fdc00bc280d8b21c2d12e006d782ea2a8967efdca70af"
+        }
+      }
+    }
+  },
+  "inputs": {
+    "cache_trace.py": "2ce2bef2aaf9327e48c91d1745840cda71d83f54807535d03bffcc36b8cc019f",
+    "cache_trace.h": "61f31fe64cf2cd2809ad57739709376c8946b359fde2f145c03fac161ebc3a48",
+    "cpmsim_submit_trace.h": "8e73fc4447950d71f38e0ca63798b094e0e62810325f66a4a53219b7ec3fedf7",
+    "cache_return.mac": "0db1d86b520f14fbe33d276df5897dac6cd3ca433dbc179b03dfb8ec50d181dd",
+    "cache_swap.mac": "1fd41c4eff4c3f046ec9dd46eaeaa5355073de834ca99a3d159e3bd2333e190b",
+    "rom-xsub-restore-lifecycle.json": "b37805df5247ebf9088400d87504b8b66f69769da74b21d76fa1821d40371457",
+    "cache_return.py": "c6c11ab9dc79bb385cf919c39c6ed7f911fb5562ae7a769f0f5c8bafbba63cb1",
+    "cache_xsub.py": "80a96dd4a9b4c50f52074eb5df146357cc0de916153342123dca790dfd65ffd8",
+    "chain_remove.py": "d04e673ee1d26cb255f41c158505eec7204a5b9a7fe5b8bbaf1d17fb9ceebd99",
+    "chain_control.py": "96aaf00d75781ccdc0836884690daeada2b72347f7691d6631c053097335843e",
+    "chain.py": "3de3a615329b954bd2652df58b50be458a7a24b44dec992252c0348bb706ba75",
+    "matrix.py": "f142dcfa1fea725b0be27670f69a19aa23664439bc16b1c80b87400066898392",
+    "ownership.py": "beba25e7e4a1a8280ef4d8294527dbf63e595d98f368be0de7f41057b59427e0",
+    "qualify.py": "28f5716d0e3733d7ec4e6a5deaa6c98c1d7ce5090120fa1e63850de5e801bada",
+    "rom-xsub-cache-return-corrupt.json": "245255d47c86cdfbd9828ff92b345b6766f2382bd930984a3285afe7d580fed1",
+    "rom-xsub-cache-xsub-corrupt.json": "323b134df58905e0f9345a7ac9b21912dc1c863260d48c091ed2f04a999bc57b"
+  }
+}

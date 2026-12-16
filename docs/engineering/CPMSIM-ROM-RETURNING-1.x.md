@@ -2467,12 +2467,79 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_xsub.py" \
 The reports are `chain-corrupt.json`, `cache-return-corrupt.json`
 and `cache-xsub-corrupt.json` in the respective output directories.
 
+## Distinguishing header and full cache CRC failures
+
+On the private restoration export, the manager rejected a damaged
+HELLO header **before requesting the payload record**. This matters
+because the full CRC also covers the header. The error message and
+the return code alone cannot identify which comparison failed.
+
+The [editor](../../tests/fixtures/conformance/rom-xsub/cache_swap.mac)
+changes one zero byte to 01h in unused space at carrier offset 416
+(cache file offset 544). It closes and reopens the file to verify the
+edit. The cache descriptor, both stored CRCs and the HELLO payload stay
+intact. The B0 source remains deleted throughout.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-header.json)
+passed across the three disk sets, 32 PDS settings and three boot modes.
+The rejected TEST unload preserved the two-provider listing, memory
+map and both services. Restoring the one byte reproduced the entire
+two-provider A disk. The retry removed TEST, HELLO returned its
+marked greeting, and the final unload restored the bare memory map.
+Minimum free stack space on protected boots was 44 bytes for the
+loader and 12 each for the system and BDOS.
+
+### Which comparison failed
+
+The [trace runner](../../tests/fixtures/conformance/rom-xsub/cache_trace.py)
+uses a separate guarded simulator on the focused 332 KiB image.
+Its [observer](../../tests/fixtures/conformance/rom-xsub/cache_trace.h)
+tracks Function 177 from CALL 5 through return to the caller. It logs
+the manager's BDOS sequential reads of `$$RSX01.RSC`, derives the
+relocated worker base from the DISKCALL return address and records
+the CRC operands and the next instruction after each conditional
+jump. These are logical record requests. Physical sector transfers
+can include adjacent records.
+
+[All 48 pairs of traces](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-trace.json)
+matched the following sequences. Each pair used separate boots for
+header damage and payload damage. Record 0 is the cache descriptor,
+records 1 through 4 are the carrier header and record 5 is the payload.
+
+| Cache state | HELLO records requested | Computed and expected CRC | Branch in the cache reader | Function 177 |
+|---|---|---|---|---|
+| Damaged header | 0–4 once | 33D8h vs 4EE9h | POP2BAD at +022Eh | FFh |
+| Damaged greeting | 0–4 twice, then 5 | Header matched twice, full 84DEh vs 6C27h | POPBAD at +022Fh | FFh |
+| Repaired after either failure | 0–4 twice, then 5 | Header 4EE9h and full 6C27h matched | Continued at +01DBh | 00h |
+
+Both providers answered before warm boot on all 32 native settings
+and 16 settings with DRI XSUB. The pending input reached IN42, and
+the XSUB cases retried only after release. The payload controls
+reproduced the earlier gateway traces, disk hashes and stack margins.
+
+### Repeat the header and CRC branch checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and the same original qualification simulator. Start with fresh
+output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-header --prototype "$OUT" --output "$OUT/chain_header"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
+  --prototype "$OUT" --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --output "$OUT/cache_crc"
+```
+
+The runners write `chain_header/chain-header.json` and
+`cache_crc/cache-trace.json` under `$OUT`.
+
 ## Next evidence
 
-Check the earlier four-record CRC separately. Change a byte in
-unused carrier header space and verify that the manager rejects
-the request before reading the final record. Restore the original
-byte and repeat the unload.
+Check premature EOF after a valid four-record header. Shorten the
+disposable HELLO cache by one record, verify the attempted payload
+read and rejection, then restore the original length and retry.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
