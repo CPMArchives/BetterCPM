@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+from typing import NamedTuple
 
 import chain
 import chain_control as control
@@ -77,7 +78,19 @@ SNAPSHOTS = {"B:APPEND": "both.dsk", "RSX UNLOAD TEST": "hello.dsk"}
 EXTRA = ["B:DROPFILE", "B:PROVE"]
 BEFORE_DROP = COMMANDS.index("RSX UNLOAD TEST")
 # Repeat the same listing, service calls and memory map after rejection.
-RETRY = ["B:HIDE", "RSX UNLOAD TEST", *COMMANDS[2:BEFORE_DROP], "B:RESTORE"]
+RETRY = ["RSX UNLOAD TEST", *COMMANDS[2:BEFORE_DROP], "B:RESTORE"]
+SWAP = matrix.HERE / "cache_swap.mac"
+
+
+class Fault(NamedTuple):
+    program: str
+    stage: str
+    changed: bytes
+    restored: bytes
+
+
+FAULTS = {"retry": Fault("HIDE", "hidden", b"RENAMED TMP", b"RENAMED RSC"),
+          "corrupt": Fault("DAMAGE", "damaged", b"CACHE DAMAGED", b"CACHE RESTORED")}
 
 
 def rename_cache(src, dst):
@@ -100,27 +113,55 @@ OK:     DB 'RENAMED {dst}',13,10,'$'
 """
 
 
+def fault_probes(case):
+    name, _, changed, restored = FAULTS[case]
+    if case == "retry":
+        return [(name, rename_cache("RSC", "TMP")), ("RESTORE", rename_cache("TMP", "RSC"))]
+
+    def swap(before, after, message):
+        return (SWAP.read_text().replace("@BEFORE@", str(int.from_bytes(before, "little")))
+                .replace("@AFTER@", str(int.from_bytes(after, "little")))
+                .replace("@RESULT@", message.decode("ascii")))
+
+    return [(name, swap(b"He", b"eH", changed)), ("RESTORE", swap(b"eH", b"He", restored))]
+
+
+def damaged_record(data):
+    # The carrier checksum is additive. Swapping greeting bytes preserves
+    # it, the entire header and the separate four-record header CRC.
+    payload = data[128:]
+    size = int.from_bytes(payload[12:14], "little")
+    if payload[544:544+len(TAGGED)] != TAGGED or size < 34:
+        raise AssertionError("unexpected HELLO layout")
+    bad = payload[:544] + b"eH" + payload[546:]
+    if ((sum(bad[512:512+size]) & 0xffff) != int.from_bytes(payload[44:46], "little")
+            or crc_hqx(bad[:512], 0xffff) != int.from_bytes(data[26:28], "little")
+            or crc_hqx(bad, 0xffff) == int.from_bytes(data[2:4], "little")):
+        raise AssertionError("failed to isolate the full cache CRC")
+    return bad[512:]
+
+
 def commands(case):
     extra = [] if case == "remove" else EXTRA
-    if case == "retry":
-        extra = extra + RETRY
+    if case in FAULTS:
+        extra = extra + ["B:" + FAULTS[case].program] + RETRY
     return COMMANDS[:BEFORE_DROP] + extra + COMMANDS[BEFORE_DROP:]
 
 
 def script(case):
     result = ccp.START
-    hidden = False
+    pending = False
     for cmd in commands(case):
         result += chain.lines([cmd])
-        if cmd == "B:HIDE":
-            hidden = True
-            result += f"file copy disks/{A_DISK} hidden.dsk\n"
+        if case in FAULTS and cmd == "B:" + FAULTS[case].program:
+            pending = True
+            result += f"file copy disks/{A_DISK} {FAULTS[case].stage}.dsk\n"
         elif cmd == "B:RESTORE":
-            hidden = False
+            pending = False
             result += f"file copy disks/{A_DISK} restored.dsk\n"
-        elif hidden and cmd == "RSX UNLOAD TEST":
+        elif pending and cmd == "RSX UNLOAD TEST":
             result += f"file copy disks/{A_DISK} rejected.dsk\nfile copy disks/{B_DISK} rejected-b.dsk\n"
-        elif hidden and cmd == "STAT MEM":
+        elif pending and cmd == "STAT MEM":
             result += f"file copy disks/{A_DISK} checked.dsk\n"
         elif cmd in SNAPSHOTS:
             result += f"file copy disks/{A_DISK} {SNAPSHOTS[cmd]}\n"
@@ -177,7 +218,7 @@ def cache_image(carrier, name, slot, original_size):
 
 def add_submission(g, expected, submitted, used, queue):
     # DRI SUBMIT leaves a deleted $$$.SUB extent and its records in
-    # reverse order. Allow only that scratch space on the hidden disk.
+    # reverse order. Allow only that scratch space on the test disk.
     width = 1 if g.dsm < 256 else 2
     for slot in range(g.drm + 1):
         pos = submit.resident.offset(g, slot // 4) + slot % 4 * 32
@@ -216,6 +257,7 @@ def check_cache(g, work, case="remove", *, queue=()):
                 raise AssertionError("duplicate cache extent")
             entries[new[1:12]] = (pos, int.from_bytes(new[16:16+width], "little"))
     positions = []
+    records = {}
     for slot, (name, size) in enumerate(((b"TEST    ", 256), (b"HELLO   ", 1024))):
         filename = f"$$RSX0{slot} RSC".encode()
         pos, block = entries[filename]
@@ -232,22 +274,25 @@ def check_cache(g, work, case="remove", *, queue=()):
         for i in range(6):
             offset = submit.resident.offset(g, block * (g.block_bytes // 128) + i)
             expected[offset:offset+128] = data[i*128:i*128+128]
+        records[name] = (offset, data)  # last record address and complete cache image
     if both != expected:
         raise AssertionError(f"wrong cache data or unrelated disk changes in {work}")
-    if case == "retry":
-        # Account for exactly three extension bytes. No cache rewrite,
-        # early retirement or change to any other record is permitted.
-        hidden = expected.copy()
-        ext = positions[1] + 9
-        hidden[ext:ext+3] = b"TMP"
-        if (work / "hidden.dsk").read_bytes() != hidden:
-            raise AssertionError(f"wrong hidden cache in {work}")
+    if case in FAULTS:
+        stage = FAULTS[case].stage
+        altered = expected.copy()
+        if case == "corrupt":
+            last, data = records[b"HELLO   "]
+            altered[last:last+128] = damaged_record(data)
+        else:
+            ext = positions[1] + 9
+            altered[ext:ext+3] = b"TMP"
+        if (work / f"{stage}.dsk").read_bytes() != altered:
+            raise AssertionError(f"wrong {stage} cache in {work}")
         rejected = (work / "rejected.dsk").read_bytes()
         if queue:
-            add_submission(g, hidden, rejected, used, queue)
-            expected = hidden.copy()
-            expected[ext:ext+3] = b"RSC"
-        if rejected != hidden or (work / "checked.dsk").read_bytes() != hidden:
+            add_submission(g, altered, rejected, used, queue)
+            add_submission(g, expected, rejected, used, queue)
+        if rejected != altered or (work / "checked.dsk").read_bytes() != altered:
             raise AssertionError(f"unexpected changes during rejection in {work}")
         if ((work / "restored.dsk").read_bytes() != expected
                 or (work / "rejected-b.dsk").read_bytes() != (work / "deleted-b.dsk").read_bytes()):
@@ -267,11 +312,12 @@ def check(work, g, profile, fixed, case, initial_b):
     gap = 64 if old & 255 == 0x46 else 0
     outputs = ownership.frames(work, commands(case))
     proof = PROOF
-    if case == "retry":
+    if case in FAULTS:
+        _, _, changed, restored = FAULTS[case]
         start = BEFORE_DROP + len(EXTRA)
-        attempt = slice(start, start + len(RETRY))
-        expected = [b"RENAMED TMP\r\n\r", b"\r\nRSX module or profile error\r\n\r",
-                    *outputs[2:BEFORE_DROP], b"RENAMED RSC\r\n\r"]
+        attempt = slice(start, start + 1 + len(RETRY))
+        expected = [changed + b"\r\n\r", b"\r\nRSX module or profile error\r\n\r",
+                    *outputs[2:BEFORE_DROP], restored + b"\r\n\r"]
         if outputs[attempt] != expected:
             raise AssertionError(f"unload failed to preserve both providers or memory map in {work}")
         del outputs[attempt]
@@ -293,8 +339,9 @@ def check(work, g, profile, fixed, case, initial_b):
     for data, size in ((both, control.BOTH), (single, HELLO), (final, 0)):
         qualify.memory(data, fixed, False, size, lengths=lengths, gap=gap)
     hashes = check_cache(g, work, case)
-    if case == "retry":
-        hashes["hidden"] = sha(work / "hidden.dsk")
+    if case in FAULTS:
+        stage = FAULTS[case].stage
+        hashes[stage] = sha(work / f"{stage}.dsk")
     if case != "remove":
         hashes.update(check_deletion(g, work, initial_b))
     return hashes
@@ -321,9 +368,9 @@ def exercise(image, simulator, observer, base, root, profile, case="remove"):
                     "ABSENT.COM": capacity.assemble_probe(disks.parent, "ABSENT", ABSENT)}
         if source_loss:
             fixtures["DROPFILE.COM"] = capacity.assemble_probe(disks.parent, "DROPFILE", DROPFILE)
-        if case == "retry":
-            for name, src, dst in (("HIDE", "RSC", "TMP"), ("RESTORE", "TMP", "RSC")):
-                fixtures[name + ".COM"] = capacity.assemble_probe(disks.parent, name, rename_cache(src, dst))
+        if case in FAULTS:
+            for name, code in fault_probes(case):
+                fixtures[name + ".COM"] = capacity.assemble_probe(disks.parent, name, code)
         for name, data in fixtures.items():
             tables.put(disk, name, data)
             if tables.readback(disk, name) != data:
@@ -376,7 +423,7 @@ def exercise(image, simulator, observer, base, root, profile, case="remove"):
                 rom_disk_sha256=stock["cache"], ram_disk_sha256=ram_cache)
 
 
-def main(prototype, output, case="remove"):
+def main(prototype, output, case="remove", jobs=4):
     simulator = prototype / "monitor/cpmsim/cpmsim"
     observer = prototype / "observer/cpmsim/cpmsim"
     reference = json.loads(chain.REFERENCE.read_text())
@@ -386,6 +433,8 @@ def main(prototype, output, case="remove"):
     output.mkdir(parents=True)
     inputs = [Path(__file__), chain.REFERENCE, Path(control.__file__), Path(chain.__file__),
               Path(matrix.__file__), Path(ownership.__file__), Path(qualify.__file__)]
+    if case == "corrupt":
+        inputs.append(SWAP)
     record = dict(inputs={p.name: sha(p) for p in inputs}, runs={})
     for name in ("pair", "pair692", "full692"):
         image = prototype / "source/build" / name
@@ -401,7 +450,7 @@ def main(prototype, output, case="remove"):
             print(name, label, "PASS", flush=True)
             return label, result
 
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
             profiles = dict(pool.map(run, matrix.profiles()))
         if len(profiles) != 32:
             raise AssertionError(f"incomplete reverse removal matrix on {name}")
@@ -415,11 +464,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prototype", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--jobs", type=int, default=4, help="concurrent simulator sessions")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--source-loss", dest="case", action="store_const", const="source",
                        help="delete the marked B0 source before unloading TEST")
     modes.add_argument("--cache-retry", dest="case", action="store_const", const="retry",
                        help="delete the B0 source, hide HELLO's cache, then restore and retry")
+    modes.add_argument("--cache-corrupt", dest="case", action="store_const", const="corrupt",
+                       help="swap two bytes in HELLO's cache, then restore and retry")
     parser.set_defaults(case="remove")
     args = parser.parse_args()
-    main(args.prototype.resolve(), args.output.resolve(), args.case)
+    main(args.prototype.resolve(), args.output.resolve(), args.case, args.jobs)
