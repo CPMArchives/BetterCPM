@@ -177,6 +177,11 @@ DECIDE: LD A,(HL)
         OUT (1),A
 SKIP:   INC HL
         DJNZ DECIDE
+        IF INSTALLED EQ 2
+        LD A,(ACTION)
+        CP 'V'
+        JP Z,VERIFIED
+        ENDIF
         LD HL,FAILED
         LD A,(READY)
         OR A
@@ -202,10 +207,16 @@ BADPLAN: LD A,'I'
 BADMAP: LD A,'M'
         JR REJECT
 BADFDF: LD A,'F'
-REJECT: OUT (1),A
+REJECT:
+        IF INSTALLED EQ 2
+        JP RETRYERROR
+        ELSE
+        OUT (1),A
         JP DONE
+        ENDIF
 SYSTEMUNIT: DB 0
 REQUIRED: DB 0
 SEEN:   DB 0,0,0,0
 READY:  DB 0
+STATEEND:
 DESCRIPTOR: DB 'BDCF',5,4,4,64

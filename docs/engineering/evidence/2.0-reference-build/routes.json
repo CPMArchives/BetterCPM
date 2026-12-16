@@ -623,15 +623,127 @@
         "trace": "[~-B-------------P--]",
         "boot": "7f746f46a4e90994053220eb63f1de665be6761b6147bb107164bb341149adb8"
       }
+    },
+    "recovery": {
+      "8000": {
+        "core": "3d46f145ac4e881d54db27b76b7c5771ed8ed81b1f70a44565088db965fb250b",
+        "size": 936,
+        "added_bytes": 213,
+        "boots": {
+          "automatic": {
+            "boot": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c",
+            "trace": "[*AB-------------P--]"
+          },
+          "plan": {
+            "initial": "b5c5f3d803c7a90e83bf520ab631fecc6f79927dd023d7ec6ac8012a7a51bb73",
+            "keys": "MvVbB",
+            "transcript": "37f66054210301bee4703a07975fc199b6615745f64aa9ff9910281e3f711f42",
+            "final": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c"
+          },
+          "mapper": {
+            "initial": "ba87c14548a889f584dc79eed97fd4e0c16f66215f583dfd8510eb9b289cc3e3",
+            "keys": "MvVbB",
+            "transcript": "ed68eb9def8b9ed2c882d332234f3af3eb6238d5dfa37780375a5aec98e47f28",
+            "final": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c"
+          },
+          "absent": {
+            "initial": "3cc13170a87dce144529d66206eabc0454d71c4e45b987cb057121ca1ee0d8b8",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c"
+          },
+          "damaged": {
+            "initial": "01a79e4fa9f48caa34d4b6f1dbd4e4ae0b76b218729719f9dc6aedf1725cb774",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c"
+          },
+          "incompatible": {
+            "initial": "8c3c1df996fd4ad09150f0411842aafa9ace9db97f63ba8de63c433115eae83a",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "2997a50b2b7a87f0e53897f1de08930bea72fbe290092745c0b823834c33903c"
+          },
+          "change-system": {
+            "initial": "3cc13170a87dce144529d66206eabc0454d71c4e45b987cb057121ca1ee0d8b8",
+            "keys": "MvVB",
+            "transcript": "184af5c68c2a62082b272a5725f5350abb2aa803a8cc26a3b79d25f5ff28769c",
+            "final": "c7bcaad3952b2d420e599d92c756d8f45633c8a86fa6b5e5bcd4d7c07fefebd8"
+          },
+          "halt": {
+            "initial": "3cc13170a87dce144529d66206eabc0454d71c4e45b987cb057121ca1ee0d8b8",
+            "keys": "MvH",
+            "transcript": "399b223cfd1504c8c5d775ece94107b7536691ab77f4c6ab16083db12310e6c2",
+            "final": "3cc13170a87dce144529d66206eabc0454d71c4e45b987cb057121ca1ee0d8b8"
+          }
+        }
+      },
+      "C000": {
+        "core": "51e3181c06c79f7cda5a6d272386c5a78edb47f0476a991b4de772442c1cf697",
+        "size": 936,
+        "added_bytes": 213,
+        "boots": {
+          "automatic": {
+            "boot": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365",
+            "trace": "[*AB-------------P--]"
+          },
+          "plan": {
+            "initial": "741ecc646abfb223503955e4722ef46eb9e668fd0c8943880fcac34fa484175e",
+            "keys": "MvVbB",
+            "transcript": "37f66054210301bee4703a07975fc199b6615745f64aa9ff9910281e3f711f42",
+            "final": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365"
+          },
+          "mapper": {
+            "initial": "a7e1367eb1ae544547d54e8bca4cc0292a365816b4ee6dc131ea67e575f3b7ba",
+            "keys": "MvVbB",
+            "transcript": "ed68eb9def8b9ed2c882d332234f3af3eb6238d5dfa37780375a5aec98e47f28",
+            "final": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365"
+          },
+          "absent": {
+            "initial": "ce1236f6a7a71a95e7e5bb823c5b9ff71baa28145c1fc1c884725ea1822c4d1c",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365"
+          },
+          "damaged": {
+            "initial": "056c0a97ec8000fd84c2b3e835ef358bcdd7ab9ecd19a0c3868946ba83376d77",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365"
+          },
+          "incompatible": {
+            "initial": "2508ed9f976aded3288208cb733f2e7ce0730e91ce75e4379a675ee778355482",
+            "keys": "MvVbB",
+            "transcript": "aa85883e3b88f5856daaffb8aede1d9157241605b989d20926243b30ccc1c05e",
+            "final": "625ff72ed10a648467639c8e2d72d72e2a2464ea60a1446e9bfa39094e599365"
+          },
+          "change-system": {
+            "initial": "ce1236f6a7a71a95e7e5bb823c5b9ff71baa28145c1fc1c884725ea1822c4d1c",
+            "keys": "MvVB",
+            "transcript": "184af5c68c2a62082b272a5725f5350abb2aa803a8cc26a3b79d25f5ff28769c",
+            "final": "14514f7333d21ec20086d4cf7b964b7fac0a78eeaed1a7336e6b5ce41a57dd7b"
+          },
+          "halt": {
+            "initial": "ce1236f6a7a71a95e7e5bb823c5b9ff71baa28145c1fc1c884725ea1822c4d1c",
+            "keys": "MvH",
+            "transcript": "399b223cfd1504c8c5d775ece94107b7536691ab77f4c6ab16083db12310e6c2",
+            "final": "ce1236f6a7a71a95e7e5bb823c5b9ff71baa28145c1fc1c884725ea1822c4d1c"
+          }
+        }
+      }
     }
   },
   "sources": {
+    "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
+    "src/banked/route-retry.inc": "548eb88b86eaa0d60805a9dffefa688f24415c61247d21fd674ccbc96832e5e8",
+    "src/banked/recovery.mac": "35c930f1ac63de206b405aeec6dec3c122e157ea3f1510508017a15d4ec48734",
+    "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/build_banked.py": "548c1b2f7434e2b746ae11f861dd0996c699104a8513895b142b7226a49d02a0",
-    "tools/check_banked_routes.py": "ed937c2083ba3fbeca78bed30f026333c76e3eeb1b2f9b0b3789359f22e6c144",
+    "tools/check_banked_routes.py": "90b3aed60ca83b86b33dd6b7f71121dfb3b8b8f5a6af7091b6e1e92b6444ff33",
     "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
     "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",
-    "src/banked/routes.mac": "974ed9463b51963789a8f1bc96afe56b5f490994f5d1a8b31b1cb70a722d6d47",
-    "src/banked/route-install.inc": "f78f957b48d7a29238cbb3d188de286b4b7da54a71719e02fbe50ece15147391",
+    "src/banked/routes.mac": "d3ff9bb8da93ce690942008e335c445737b39a17e5403bed8117eadaf5f91cdc",
+    "src/banked/route-install.inc": "886b5245f3643a6f333cc2bf0acc336fcf4c670033ebce30561283067bbf1fa9",
     "src/banked/first.mac": "3ae5b449894e21d5b1f158dff3bd1871ae102e5676fe002fa69b18053b7508f6",
     "src/banked/reader.inc": "ab4623a234f9e1c5474a178b141fc1680f976c874dae7cba122e5a9a82c4323c",
     "src/banked/crc.inc": "b6e9266f027d87ce34195dadd2235f733b757727d40aaca3f58ecd641f8c868e",

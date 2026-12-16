@@ -16,9 +16,7 @@
         JP NZ,FAILED
         LD A,'['
         OUT (1),A
-        IF INSTALLED EQ 1
-        CALL ADMIT
-        ELSE
+        IF INSTALLED EQ 0
         LD A,FDFCOUNT
         OR A
         JR Z,NEXT
@@ -43,6 +41,13 @@ BIND:   LD A,0C3H
         LD (5),A
         LD HL,FDFBASE+8
         LD (6),HL
+        ELSE
+; Keep the private BIOS addresses identical in both installed variants.
+        IF INSTALLED EQ 2
+        JP TRYDRIVES
+        ELSE
+        CALL ADMIT
+        ENDIF
         ENDIF
 
 NEXT:   LD A,(BIO_DRIVE)
@@ -114,7 +119,10 @@ BIO_SECTOR: DW 5
 BIO_DMA: DW 01500H
 BIO_QUART: DB 0
         INCLUDE recordio.inc
-        IF INSTALLED EQ 1
+        IF INSTALLED NE 0
         INCLUDE route-install.inc
+        ENDIF
+        IF INSTALLED EQ 2
+        INCLUDE route-retry.inc
         ENDIF
         END
