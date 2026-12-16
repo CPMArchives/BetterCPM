@@ -2673,11 +2673,59 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
 The reports are `chain_departing/chain-departing.json` and
 `cache_departing/cache-trace-departing.json` under `$OUT`.
 
+## Preserving an occupied cache name
+
+On the private restoration build, a user file named `$$RSX00.RSC`
+survived both loads and both removals in
+[all 288 runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-occupied.json).
+The [fixture](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+placed two records in A0 before boot. Byte 6 was zero, the correct
+slot number. Bytes 10 through 17 contained `BCPMRSC0`, differing
+from the [cache worker's signature](../../src/system/r3cache.mac)
+only in the last byte. This tests whether cleanup distinguishes a
+close match from a file it owns.
+
+| After command | Slot 00 | Slot 01 | Slot 02 |
+| --- | --- | --- | --- |
+| Before boot | User file | Free | Free |
+| `RSX LOAD TEST` | User file | TEST | Free |
+| `B:APPEND` | User file | TEST | HELLO |
+| `B:DROPFILE` | User file | TEST | HELLO |
+| `RSX UNLOAD TEST` | User file | Free | HELLO |
+| `RSX UNLOAD HELLO` | User file | Free | Free |
+
+The descriptor checks distinguish source drive from slot number.
+TEST retained A0 in slot 01 and HELLO retained B0 in slot 02.
+After deletion of the B0 source and removal of TEST, HELLO still
+returned the marked B0 greeting. Each unload changed only the user
+byte of its own directory entry to E5h. Whole-disk comparisons
+covered the user file at each stage. A final cpmtools extraction
+also recovered all 256 original bytes.
+
+Each disk set ran 32 PDS settings on protected ROM, observed ROM
+and paired RAM. All 96 observed gateway traces and all protected
+stack margins matched the earlier [source deletion runs](#removing-the-b0-source-after-loading)
+with slot 00 free. Minimum spare stack space was 44 bytes in the
+loader and 12 bytes each for the system and BDOS.
+
+### Repeat the occupied cache check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --occupied-cache --prototype "$OUT" --output "$OUT/chain_occupied"
+```
+
+The report is `$OUT/chain_occupied/chain-occupied.json`.
+
 ## Next evidence
 
-Check how cache allocation and cleanup handle an unrelated file
-already named `$$RSX00.RSC`. Verify that the manager selects a free
-slot and preserves the unrelated file through load and removal.
+Fill the four remaining slots with unrelated files while TEST is
+installed. Check that a failed HELLO append preserves TEST and
+all five files, then release one slot and retry the same request.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h

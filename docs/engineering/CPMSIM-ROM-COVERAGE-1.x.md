@@ -422,7 +422,12 @@ and recovered after repair. The traces distinguished EOF on the
 payload read from either CRC failure. A [damaged TEST allocation](CPMSIM-ROM-RETURNING-1.x.md#validating-the-departing-test-allocation)
 also stopped removal before the manager copied that size. All 288
 command runs and 48 traced checks passed, including the successful
-retry after repair. The D501h totals remain unchanged.
+retry after repair.
+
+With [slot 00 occupied by a user file](CPMSIM-ROM-RETURNING-1.x.md#preserving-an-occupied-cache-name),
+the manager used slots 01 and 02 and preserved the existing file
+through both loads and both removals in all 288 runs. The D501h
+totals remain unchanged.
 
 ## Reproduction
 
