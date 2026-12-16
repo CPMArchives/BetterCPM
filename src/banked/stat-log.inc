@@ -1,5 +1,39 @@
-; Continue the Banked MEM client's page-zero, gateway and map checks.
-; This STAT image belongs to a single split and provider configuration.
+; Banked trial variant of MEMREPORT. Verify the CALL 5 and warm vectors
+; before issuing the private console query. Check both return aliases.
+MEMREPORT:
+        LD A,(0)
+        CP 0C3H
+        JR NZ,BMFAIL
+        LD HL,(1)
+        LD DE,BMWARM
+        OR A
+        SBC HL,DE
+        JR NZ,BMFAIL
+        LD A,(5)
+        CP 0C3H
+        JR NZ,BMFAIL
+        LD HL,(6)
+        LD DE,BMGATE
+        OR A
+        SBC HL,DE
+        JR NZ,BMFAIL
+        LD HL,BMGATE
+        LD DE,BMJUMPS
+        LD B,78
+BMLOOP: LD A,(DE)
+        CP (HL)
+        JR NZ,BMFAIL
+        INC DE
+        INC HL
+        DJNZ BMLOOP
+        LD DE,BMIDS
+        LD C,0F3H
+        CALL BDOS
+        OR L
+        JR NZ,BMFAIL
+        LD A,H
+        CP B
+        JR NZ,BMFAIL
         CP SPLIT/256
         JR NZ,BMFAIL
         LD A,(LGMODE)

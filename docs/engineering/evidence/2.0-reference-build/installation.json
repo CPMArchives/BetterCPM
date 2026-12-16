@@ -1,8 +1,8 @@
 {
   "sources": {
     "src/banked/install.mac": "0907b72dfb6f91b2daa64426ac34003ee9532681915f66bb09aa3bd4efc19e26",
-    "tools/build_banked.py": "573caaf8b27325a1230d3aad621eb9774ce25edd56e6ee32272cb4bbf87a6438",
-    "tools/install_banked.py": "51970e71cd642decf184067fbceee06328313a163725fd10fc4502825230d3ca",
+    "tools/build_banked.py": "548c1b2f7434e2b746ae11f861dd0996c699104a8513895b142b7226a49d02a0",
+    "tools/install_banked.py": "e660462a9320a4ce1997fad87427531ebc7dbf6eddf53a792bb684968b00adea",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b"
   },
   "profiles": {

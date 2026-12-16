@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot a disposable raw recovery front end on Stage 5B installation images."""
+"""Exercise Stage 5B recovery builds, installed pairs and disposable fault fixtures."""
 import argparse
 import json
 from pathlib import Path
@@ -14,8 +14,7 @@ import check_banked_reference as reference
 import install_banked as installer
 from check_banked_calls import check, digest
 
-BASE = 0x7000
-RECORD = build.CCP_RECORD + build.CCP_COUNT
+RECORD = build.RECOVERY_RECORD
 HINT = b'\r\nR: recovery  Enter: boot\r\n'
 MENU = b'\r\n[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt > '
 ANSI_MENU = MENU[:-2] + b'[S] ANSI=on > '
@@ -24,116 +23,50 @@ TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
 
-def prepare(args, folder, source, *, pause=False, builder_class=build.Builder, monitor=False):
-    report = json.loads((source / 'map.json').read_text())
+class PausedBuilder(build.Builder):
+    """Only the media-change probes pause between preflight and admission."""
+    def assemble(self, name, *args, **kwargs):
+        if name == 'recovery':
+            kwargs['PAUSE'] = 1
+        return super().assemble(name, *args, **kwargs)
+
+
+def recovery_path(args, key, label, monitor):
+    return args.recovery_builds / ('ansi' if monitor else 'basic') / key / label
+
+
+def prepare(args, folder, source, *, builder_class=None, monitor=False):
+    control = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
-    check(installer.select(boot, report) == boot, 'installation mismatch')
-    # Relink the CCP and its normal checksums for this trial only. Keep
-    # the source profile and command, with a distinct installation ID.
-    command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
-    builder = builder_class(args.workspace, folder, args.assembler, recovery=True, monitor=monitor)
-    trial = builder.build(report['abi'], report['split'], command, installable=True)
-    trial['data_sha256'] = digest(builder.data_disk())
-    check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
-    check(trial['storage'] == report['storage'] and
-          builder.disk[installer.OFFSET+128:] == boot[installer.OFFSET+128:], 'settings drift')
-    boot, report = bytes(builder.disk), trial
-    check(installer.select(boot, report) == boot, 'recovery installation mismatch')
-    first = dict(RECBASE=BASE, RECPOS=build.position(RECORD))
-    _, symbols = builder.assemble('recovery-boot', 0, RECLEN=128, RECCRC=0, **first)
-    cold = (build.BANK / 'install.mac').read_text()
-    platform = (build.PLATFORM / 'biosplat.inc').read_text()
-    system = build.SRC / 'system'
-    shared = {
-        'input.inc': build.section(platform, 'PL_CONST:', 'PL_CONOT:'),
-        'check-install.inc': build.section(cold, '        XOR A', '        ; All four slots'),
-        'match.inc': build.section(cold, 'MATCH:', '        END'),
-        'map.inc': build.directives(bytes.fromhex(report['map_id'])),
-        'command-record.inc': (system / 'command-record.inc').read_text(),
-        'sum.inc': build.section((system / 'pds-directory.inc').read_text(), 'PW_SUM256:'),
-    }
-    spans = {}
-    for name, record, count in [('ndr', build.NDR_RECORD, 4),
-                                ('ccp', build.CCP_RECORD, build.CCP_COUNT),
-                                ('core', 1, (build.CORE_END - 256) // 128)]:
-        if name != 'core':
-            part = report['components'][name]
-            check((part['offset'], part['capacity']) == (record*128, count*128), name)
-            spans[name.upper() + 'POS'] = build.position(record)
-        check(0 < count < 256 and 0x100 + count*128 <= BASE-64, 'staging overflow')
-        spans[name.upper() + 'COUNT'] = count
-        spans[name.upper() + 'CRC'] = build.crc(boot[record*128:(record+count)*128])
-    code, _ = builder.assemble('recovery', BASE, includes=shared, RECBASE=BASE, STAGE=0x100,
-                               RECORDPOS=build.position(installer.OFFSET // 128),
-                               BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
-                               ABI=report['abi'], SKIPCMD=build.SKIP_CMD, PAUSE=int(pause),
-                               HASANSI=int(monitor), SKIPMON=build.SKIP_MON,
-                               **build.select(symbols, 'READ CRC16 FAIL RELOAD'),
-                               **build.select(builder.log, 'LGINIT LGSHOW LGADD'), **spans)
-    check(BASE + len(code) <= build.LOG_BASE, 'dialogue overlaps startup log')
-    payload = code.ljust(build.LOG_BASE-BASE, b'\0') + builder.log_code
-    padded = payload + bytes(-len(payload) % 128)
-    check(BASE + len(padded) <= build.MON_BASE, 'recovery overlaps ANSI')
-    loader, final = builder.assemble('recovery-boot', 0, RECLEN=len(padded),
-                                     RECCRC=build.crc(padded), **first)
-    check(final['RELOAD'] == build.RELOAD, 'loader retry entry moved')
-    for key in ('READ', 'CRC16', 'FAIL'):
-        check(symbols[key] == final[key], 'reader moved')
-    start = RECORD * 128
-    end = start + len(padded)
-    check(end <= installer.OFFSET and not any(boot[start:end]), 'occupied recovery records')
-    for part in report['components'].values():
-        check(part['offset'] >= end or part['offset'] + part['capacity'] <= start,
-              'recovery overlaps an allocated slot')
-    check(len(loader) <= 128, 'boot sector overflow')
-    image = loader.ljust(128, b'\0') + boot[128:start] + padded + boot[end:]
-    stats = dict(loader_bytes=len(loader), dialogue_bytes=len(code), log_bytes=len(builder.log_code), records=len(padded)//128,
-                 first_record=RECORD, image=digest(image), ccp_bytes=report['components']['ccp']['size'],
-                 skip_address=report['components']['skip-command']['address'])
-    return image, boot, report, stats
-
-
-def stat_disk(args, work, report, image):
-    """Assemble the real STAT parser with matched Banked MEM and LOG clients."""
-    from types import SimpleNamespace
-    import banked_console_mem as mem
-
-    parts, symbols = report['components'], report['symbols']
-    gates = symbols['gates']
-    layout = SimpleNamespace(sym=gates, os=bytes(parts['os']['size']),
-                             rsx=bytes(parts['provider']['size']))
-    sizes = dict(ndr_abi=report['abi'], ccp=parts['ccp']['size'], bdos=parts['bdos']['size'])
-    header, body = mem.listing(layout, (build.LAYOUT, None, symbols['ccp']), sizes, report['split'])
-    tag = bytes.fromhex(report['map_id'])
-    # The live BIOS vectors begin at the common gateway in the linked image.
-    start = parts['common']['offset']
-    jumps = image[start:start+78]
-    tables = ''
-    for label, block in [('BMJUMPS', jumps), ('BMIDS', tag*2),
-                         ('BMLOW', header+b'$'), ('BMBODY', body+b'$')]:
-        tables += label + ':\n' + build.directives(block) + '\n'
-    client = build.section(mem.CLIENT.read_text(), 'MEMREPORT:', '        LD DE,BMLOW')
-    client += '        INCLUDE stat-log.inc\n' + tables
-    source = (build.SRC / 'utilities/stat.mac').read_text()
-    source = source.replace(build.section(source, 'MEMREPORT:', 'MEMBAD:'), client)
-    source = source.replace('        CALL    ISMEM\n', """        LD DE,LGKEY
-        LD C,3
-        CALL ISEXACT
-        JR NZ,LGOTHER
-        LD A,1
-        LD (LGMODE),A
-        JP MEMREPORT
-LGOTHER: CALL    ISMEM
-""")
-    source = source.replace('        CSEG\n', '        ASEG\n').replace(
-        '        .PHASE  0103H', '        ORG 0103H').replace('        .DEPHASE', '')
-    builder = build.Builder(args.workspace, work, args.assembler)
-    code, labels = builder.assemble('stat', 0x103, source,
-        includes={'common/duselect.inc': (build.SRC / 'utilities/common/duselect.inc').read_text()},
-        BMGATE=gates['GATE'], BMWARM=gates['BIOS']+3, SPLIT=report['split'])
-    check(labels['START'] == 0x103 and 'LGOTHER' in labels and 'LGREAD' in labels, 'STAT link drift')
-    program = build.jump(0x103) + code
-    return builder.data_disk(stat=program), digest(program)
+    check(installer.select(boot, control) == boot, 'installation mismatch')
+    if builder_class is None:
+        # Consume the published pair directly. Only fault fixtures relink code.
+        path = recovery_path(args, source.parent.name, source.name, monitor)
+        report = json.loads((path / 'map.json').read_text())
+        image = (path / 'drivea.dsk').read_bytes()
+        check(report['recovery']['variant'] == ('ansi' if monitor else 'basic'), 'wrong recovery variant')
+        check(report['assembler_sha256'] == control['assembler_sha256'], 'recovery assembler drift')
+        for name, part in report['components'].items():
+            start, size = part['offset'], part['size']
+            check(size <= part['capacity'] and digest(image[start:start+size]) == part['sha256'],
+                  'bad recovery component: ' + name)
+        build.Builder(args.workspace, folder, args.assembler).write_diskdefs()
+    else:
+        command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
+        builder = builder_class(args.workspace, folder, args.assembler, recovery=True, monitor=monitor)
+        report = builder.build(control['abi'], control['split'], command, installable=True)
+        image = bytes(builder.disk)
+    check(all(report[k] == control[k] for k in ('storage', 'abi', 'split', 'common', 'bound', 'entry_guard'))
+          and image[installer.OFFSET+128:] == boot[installer.OFFSET+128:], 'recovery profile drift')
+    check(installer.select(image, report) == image, 'recovery installation mismatch')
+    parts = report['components']
+    raw = parts['recovery']
+    check(raw['offset'] == RECORD*128 and raw['size'] % 128 == 0, 'recovery records')
+    stats = dict(loader_bytes=parts['boot']['size'], dialogue_bytes=raw['dialogue_bytes'],
+                 log_bytes=raw['log_bytes'], records=raw['size']//128, first_record=RECORD,
+                 image=digest(image), ccp_bytes=parts['ccp']['size'],
+                 skip_address=parts['skip-command']['address'])
+    return image, report, stats
 
 
 def damaged(image, parts):
@@ -279,7 +212,7 @@ class Reload:
         exchange(b'R', b'!\r\nSystem halted', b'System halted')
 
 
-def minimal_trials(args, work, profile, image, template, report, data, pins, traces):
+def minimal_trials(args, work, profile, image, report, data, pins, traces):
     """Keep the same physical media across minimal and ordinary cold starts."""
     split = report['split']
     for case in ('minimal', 'minimal-stale', 'minimal-damaged', 'minimal-limits'):
@@ -291,8 +224,7 @@ def minimal_trials(args, work, profile, image, template, report, data, pins, tra
         bad = case == 'minimal-damaged'
         expected = data
         if limits:
-            selected = installer.select(template, report, 3, 'B0:EXIT')
-            boot[installer.OFFSET:] = selected[installer.OFFSET:]
+            boot = bytearray(installer.select(image, report, 3, 'B0:EXIT'))
             expected = (args.demo / profile / 'driveb.dsk').read_bytes()
         if bad:
             boot[installer.OFFSET+128] ^= 1
@@ -384,7 +316,7 @@ class Admission:
 def admission_trials(args, work, source, image, report, data, pins, traces):
     folder = work / 'handoff'
     folder.mkdir()
-    paused, _, _, stats = prepare(args, folder, source, pause=True)
+    paused, _, stats = prepare(args, folder, source, builder_class=PausedBuilder)
     start = RECORD * 128
     end = start + stats['records'] * 128
     check(paused[128:start] == image[128:start] and paused[end:] == image[end:],
@@ -483,7 +415,7 @@ def setup_trial(args, work, source, data, pins, traces):
     root = work / 'ccp-setup'
     disks = root / 'disks'
     disks.mkdir(parents=True)
-    image, _, report, stats = prepare(args, root, source, builder_class=SetupBuilder)
+    image, report, stats = prepare(args, root, source, builder_class=SetupBuilder)
     boot = disks / 'drivea.dsk'
     boot.write_bytes(image)
     disk = disks / 'driveb.dsk'
@@ -573,9 +505,8 @@ class WarmReturn:
 def warm_trials(args, work, source, data, traces):
     folder = work / 'warm'
     folder.mkdir()
-    image, template, report, _ = prepare(args, folder, source, builder_class=WarmBuilder)
-    selected = installer.select(template, report, 1, '')
-    raw = image[:installer.OFFSET] + selected[installer.OFFSET:]
+    image, report, _ = prepare(args, folder, source, builder_class=WarmBuilder)
+    raw = installer.select(image, report, 1, '')
     for case in ('warm-primary', 'warm-second', 'warm-retained', 'warm-shadow', 'warm-reload'):
         root = folder / case
         disks = root / 'disks'
@@ -794,8 +725,72 @@ class LogSession:
         exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
 
 
+class Installed:
+    """Boot the relocated B disk, with no disk on the original physical unit."""
+    def __init__(self, report, image):
+        self.ansi = report['recovery']['variant'] == 'ansi'
+        _, layout, linked, sizes = reference.layout_from_map(report, image, report['abi'])
+        self.memory = b''.join(reference.console.mem.listing(layout, linked, sizes, report['split']))
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        menu = ANSI_MENU if self.ansi else MENU
+        check(exchange(b'R', menu) == TITLE + menu, 'installed menu missing')
+        events = [b'Normal boot', b'Checks passed']
+        warning = b''
+        if self.ansi:
+            exchange(b'S', OFF_MENU)
+            events.append(b'ANSI skipped, using basic console')
+            warning = events[-1] + b'\r\n'
+        prompt = reference.console.prompt()
+        expected = (b'B: unit 3\r\nStartup enabled\r\nChecks passed\r\n' + STACK + b'\r\n' +
+                    warning + installation.BANNER + b'Minimal B disk. Use EXIT to halt cpmsim.\r\n'
+                    b'Try STAT LOG or STAT MEM. BIG and RANDOM need the demo disk.\r\n' + prompt)
+        check(exchange(b'B', prompt) == expected, 'installed direct command or data unit drift')
+        exchange(b'stat mem\r', b'stat mem \r\n' + self.memory + prompt)
+        exchange(b'stat log\r', b'stat log \r\n' + log_text(events + [b'Starting CCP']) + prompt)
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+def installed_trial(args, work, source, image, data, report, traces):
+    case = 'installed-' + report['recovery']['variant']
+    dest = work / case / 'disks'
+    parts = report['components']
+    for name in ('recovery', 'recovery-warm', 'loader-shadow', 'monitor-init', 'ansi'):
+        if name not in parts:
+            continue
+        incomplete = dict(parts)
+        del incomplete[name]
+        try:
+            installer.select(image, dict(report, components=incomplete))
+        except ValueError:
+            continue
+        raise AssertionError('accepted missing recovery component: ' + name)
+    installer.install(source, dest, 3, 'B0:INFO')
+    raw = (dest / 'drivea.dsk').read_bytes()
+    installed = json.loads((dest / 'map.json').read_text())
+    check(raw[:installer.OFFSET] == image[:installer.OFFSET] and installer.select(raw, installed) == raw
+          and installed['recovery'] == report['recovery'] and installed['map_id'] == report['map_id']
+          and (dest / 'drived.dsk').read_bytes() == data and not (dest / 'driveb.dsk').exists(),
+          'installer changed recovery binaries or utility disk')
+    _, traces[case], _, _ = reference.console.run_console(
+        dest.parent, args, report['split'], case, scenario=Installed(installed, raw))
+    check((dest / 'drivea.dsk').read_bytes() == raw and (dest / 'drived.dsk').read_bytes() == data,
+          'direct startup changed installed media')
+
+
 def log_trials(args, work, report, image, traces, *, basic=None):
-    disk, sha = stat_disk(args, work, report, image)
+    source = recovery_path(args, f"abi{report['abi']}", f"{report['split']:04X}", basic is not None)
+    disk = (source / 'driveb.dsk').read_bytes()
+    check(digest(disk) == report['data_sha256'], 'recovery B disk drift')
+    sha = report['recovery']['stat_sha256']
+    # The p2dos format preserves the exact length of the last record.
+    subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', str((source / 'driveb.dsk').resolve()),
+                    '31:STAT.COM', 'stat.com'], cwd=work, check=True)
+    program = (work / 'stat.com').read_bytes()
+    size = report['recovery']['stat_bytes']
+    check(len(program) == size and digest(program) == sha, 'STAT disk mismatch')
+    installed_trial(args, work, source, image, disk, report, traces)
 
     def run(name, raw, media):
         disks = work / name / 'disks'
@@ -824,13 +819,14 @@ def log_trials(args, work, report, image, traces, *, basic=None):
         run('log-ansi', image, disk)
         run('log-fallback', damaged, disk)
         run('log-stale', damaged, basic)
-    return disk, dict(stat_sha256=sha, data_sha256=digest(disk))
+    return disk, dict(stat_sha256=sha, data_sha256=digest(disk),
+                      map_sha256=digest((source / 'map.json').read_bytes()))
 
 
 def monitor_trials(args, work, source, data, pins, traces, basic):
     root = work / 'monitor'
     root.mkdir()
-    image, _, report, stats = prepare(args, root, source, monitor=True)
+    image, report, stats = prepare(args, root, source, monitor=True)
     part = report['components']['ansi']
     damaged = bytearray(image)
     damaged[part['offset'] + part['capacity'] - 1] ^= 1
@@ -861,7 +857,7 @@ def monitor_trials(args, work, source, data, pins, traces, basic):
     for name, builder in [('read', UnreadableMonitor), ('init', RejectingMonitor)]:
         folder = root / name
         folder.mkdir()
-        trial, _, _, fixture = prepare(args, folder, source, builder_class=builder, monitor=True)
+        trial, _, fixture = prepare(args, folder, source, builder_class=builder, monitor=True)
         result[name + '_fixture'] = fixture['image']
         run('ansi-' + name, trial, BasicConsole(name.encode()), data, after)
         if name == 'read':
@@ -871,7 +867,7 @@ def monitor_trials(args, work, source, data, pins, traces, basic):
 
     folder = root / 'activation'
     folder.mkdir()
-    trial, _, _, fixture = prepare(args, folder, source, builder_class=ProbeMonitor, monitor=True)
+    trial, _, fixture = prepare(args, folder, source, builder_class=ProbeMonitor, monitor=True)
     result['activation_fixture'] = fixture['image']
     run('skip-probe', trial, SkipMonitor('probe'), data, after, reboot=AnsiConsole(marker=b'~'))
     run('ansi-active', image, AnsiConsole(), data, after)
@@ -907,10 +903,10 @@ TEXT:   DB 'Partial',27,']ignored$'""", 0x100))
 def qualify(args, work, key, label, pins):
     source = args.images / key / label
     work.mkdir(parents=True)
-    image, template, report, stats = prepare(args, work, source)
+    image, report, stats = prepare(args, work, source)
     check(key == f"abi{report['abi']}" and label == f"{report['split']:04X}", 'wrong profile')
     data = (source / 'driveb.dsk').read_bytes()
-    check(digest(data) == report['data_sha256'] == pins['data_sha256'], 'data disk drift')
+    check(digest(data) == pins['data_sha256'], 'data disk drift')
     traces = {}
 
     def run(name, boot, step=None, restored=None, limits=False):
@@ -947,13 +943,12 @@ def qualify(args, work, key, label, pins):
         if name == 'crc':
             run('retry', raw, step, restored=image)
     # Change only the two settings, leaving the recovery code untouched.
-    selected = installer.select(template, report, 3, '')
-    limits = image[:installer.OFFSET] + selected[installer.OFFSET:]
+    limits = installer.select(image, report, 3, '')
     run('limits', limits, limits=True)
     invalid = bytearray(limits)
     invalid[installer.OFFSET+126] ^= 1
     run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
-    minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
+    minimal_trials(args, work, Path(key) / label, image, report, data, pins, traces)
     stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
     stats['setup_fixture'] = setup_trial(args, work, source, data, pins, traces)
     stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
@@ -997,6 +992,7 @@ def main():
     parser.add_argument('--demo', type=Path, required=True, help='reference checker export')
     parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
     parser.add_argument('--simulator', type=Path, required=True)
+    parser.add_argument('--recovery-builds', type=Path, help='directory of basic/ and ansi/ builder outputs')
     parser.add_argument('--export', type=Path, help='save interactive trial disks to a new directory')
     args = parser.parse_args()
     if not args.assembler:
@@ -1008,6 +1004,10 @@ def main():
     check(digest(args.assembler.read_bytes()) == control['assembler_sha256'], 'assembler drift')
     profiles = {}
     with tempfile.TemporaryDirectory() as folder:
+        if args.recovery_builds is None:
+            args.recovery_builds = Path(folder) / 'builds'
+            for variant in build.RECOVERY_VARIANTS:
+                build.build_set(args.workspace, args.assembler, args.recovery_builds / variant, recovery=variant)
         for key in ('abi1', 'abi2'):
             for label in ('8000', 'C000'):
                 profiles[f'{key}/{label}'] = qualify(args, Path(folder) / key / label, key, label,
@@ -1022,7 +1022,6 @@ def main():
         'src/banked/startup-log.mac', 'src/banked/startup-events.inc', 'src/banked/startup-report.inc',
         'src/banked/info.mac', 'src/banked/stat-log.inc', 'src/banked/logtest.mac', 'src/utilities/stat.mac',
         'src/utilities/common/duselect.inc', 'tools/banked_console_mem.py',
-        'docs/engineering/evidence/2.0-console/statmem.inc',
         'src/banked/monitor-init.mac', 'src/banked/bios.mac', 'src/bios/bios.mac',
         'src/rsx/compact/ansi.mac', 'src/rsx/compact/ansi-host.inc', 'src/ccp/ccp.mac',
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',

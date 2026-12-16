@@ -89,6 +89,15 @@ class Placement(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unsupported'):
                 self.builder.build(abi, split, '')
 
+    def test_invalid_recovery_selection(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaisesRegex(ValueError, 'unknown recovery'):
+                build.build_set(root, root / 'unused', root / 'images', recovery='unknown')
+            self.assertFalse((root / 'images').exists())
+            with self.assertRaisesRegex(ValueError, 'requires recovery'):
+                build.Builder(root, root, root / 'unused', monitor=True)
+
     def test_no_partial_publication_or_overwrite(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

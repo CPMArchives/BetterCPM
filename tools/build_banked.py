@@ -33,9 +33,12 @@ CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
+RECOVERY_BASE = 0x7000
+RECOVERY_RECORD = CCP_RECORD + CCP_COUNT
+RECOVERY_VARIANTS = ('basic', 'ansi')
 LOG_BASE = 0x7500  # Above the boot stack and disposable recovery dialogue.
 LOG_DATA = 0x7f00  # Private history survives a reload of the checked code.
-MON_RECORD = CCP_RECORD + CCP_COUNT + 16
+MON_RECORD = RECOVERY_RECORD + 16
 MON_BASE = 0x7800
 STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
@@ -131,6 +134,41 @@ def absolute(source, address):
 def directives(data):
     return '\n'.join('        DB ' + ','.join(map(str, data[i:i+16]))
                      for i in range(0, len(data), 16))
+
+
+def memory_text(report):
+    """Render the two STAT MEM blocks directly from the Banked link map."""
+    parts, gates = report['components'], report['symbols']['gates']
+    gate, bound = gates['GATE'], gates['BOUND']
+    split, stack = report['split'], report['entry_guard']
+    free = 65536 - stack - 32
+    if gate != COMMON or stack != bound + (256 if report['abi'] == 1 else 0) or free < 0:
+        raise ValueError('invalid STAT memory layout')
+
+    def row(base, length, owner):
+        return f'{base:04X}-{base+length-1:04X}  {length:5}  {owner}\r\n'
+
+    header = ('\r\nBetterCP/M Banked 1.0   Memory map (cpmsim trial)\r\n'
+              f'MMU split {split:04X}h   TPA {gate-256} bytes ({(gate-256)//1024} KiB)\r\n'
+              '\r\nAddress    Bytes  Application view\r\n'
+              + row(0, 256, 'Bank 1 page zero')
+              + row(256, split-256, 'TPA in bank 1')
+              + row(split, gate-split, 'TPA in shared RAM'))
+    body = row(gate, bound-gate, 'Common gateway and data')
+    if stack > bound:
+        body += row(bound, stack-bound, 'Packed NDR names')
+    body += (row(stack, 32, 'Application entry stack')
+             + row(stack+32, free, 'Unassigned common RAM')
+             + f"NDR ABI {report['abi']}, {free} bytes free in common RAM\r\n"
+             + '\r\nAddress    Bytes  Selected private allocations\r\n')
+    for key, base, title in [('ccp', report['symbols']['ccp']['CCP_ENTRY'], 'Bank 0 CCP'),
+                             ('os', gates['OSBASE'], 'Bank 0 gateway continuation'),
+                             ('bdos', parts['bdos']['address'], 'Bank 0 BDOS including stack'),
+                             ('provider', gates['PROVBASE'], 'Bank 2 gateway continuation')]:
+        if base + parts[key]['size'] > split:
+            raise ValueError('private allocation exceeds split: ' + key)
+        body += row(base, parts[key]['size'], title)
+    return header.encode(), body.encode()
 
 
 class Builder:
@@ -541,6 +579,99 @@ class Builder:
         self.place('command', 0x1874, 0x1877, jump(0x1909))
         return guard, select(ccp, 'CCP_ENTRY CCP_STACK CCP_STKTOP')
 
+    def recovery_loader(self, abi, tag):
+        """Seal the dialogue after the core, providers and installation ID are final."""
+        base = RECOVERY_BASE
+        first = dict(RECBASE=base, RECPOS=position(RECOVERY_RECORD))
+        _, symbols = self.assemble('recovery-boot', 0, RECLEN=128, RECCRC=0, **first)
+        cold = (BANK / 'install.mac').read_text()
+        platform = (PLATFORM / 'biosplat.inc').read_text()
+        system = SRC / 'system'
+        shared = {
+            'input.inc': section(platform, 'PL_CONST:', 'PL_CONOT:'),
+            'check-install.inc': section(cold, '        XOR A', '        ; All four slots'),
+            'match.inc': section(cold, 'MATCH:', '        END'),
+            'map.inc': directives(tag),
+            'command-record.inc': (system / 'command-record.inc').read_text(),
+            'sum.inc': section((system / 'pds-directory.inc').read_text(), 'PW_SUM256:'),
+        }
+        spans = {}
+        for name, record, count in [('ndr', NDR_RECORD, 4), ('ccp', CCP_RECORD, CCP_COUNT),
+                                    ('core', 1, (CORE_END - 256) // 128)]:
+            if name != 'core':
+                part = self.map[name]
+                if (part['offset'], part['capacity']) != (record*128, count*128):
+                    raise ValueError('unexpected recovery span: ' + name)
+                spans[name.upper() + 'POS'] = position(record)
+            if not 0 < count < 256 or 0x100 + count*128 > base-64:
+                raise ValueError('recovery staging overflow: ' + name)
+            spans[name.upper() + 'COUNT'] = count
+            spans[name.upper() + 'CRC'] = crc(self.disk[record*128:(record+count)*128])
+        code, _ = self.assemble('recovery', base, includes=shared, RECBASE=base, STAGE=0x100,
+                                RECORDPOS=position(install_banked.OFFSET // 128),
+                                BCSTPOS=position(STARTUP), LY_SYS=install_banked.BASE,
+                                ABI=abi, SKIPCMD=SKIP_CMD, PAUSE=0, HASANSI=int(self.monitor),
+                                SKIPMON=SKIP_MON, **select(symbols, 'READ CRC16 FAIL RELOAD'),
+                                **select(self.log, 'LGINIT LGSHOW LGADD'), **spans)
+        if base + len(code) > LOG_BASE:
+            raise ValueError('dialogue overlaps startup log')
+        payload = code.ljust(LOG_BASE-base, b'\0') + self.log_code
+        padded = payload + bytes(-len(payload) % 128)
+        start = RECOVERY_RECORD * 128
+        end = start + len(padded)
+        if base + len(padded) > MON_BASE or end > min(MON_RECORD * 128, install_banked.OFFSET):
+            raise ValueError('recovery exceeds reserved records')
+        if any(self.disk[start:end]) or any(
+                part['offset'] < end and part['offset'] + part['capacity'] > start
+                for part in self.map.values()):
+            raise ValueError('occupied recovery records')
+        self.store('recovery', start, padded, (MON_RECORD-RECOVERY_RECORD)*128)
+        self.map['recovery'].update(address=base, dialogue_bytes=len(code), log_address=LOG_BASE,
+                                    log_bytes=len(self.log_code), log_data_address=LOG_DATA)
+        loader, final = self.assemble('recovery-boot', 0, RECLEN=len(padded), RECCRC=crc(padded), **first)
+        if final['RELOAD'] != RELOAD or any(symbols[k] != final[k] for k in ('READ', 'CRC16', 'FAIL')):
+            raise ValueError('recovery loader entry moved')
+        return loader
+
+    def recovery_stat(self, report):
+        """Link STAT against the actual gateway, private allocations and map identifier."""
+        gates = report['symbols']['gates']
+        start = self.map['common']['offset']
+        header, body = memory_text(report)
+        tag = bytes.fromhex(report['map_id'])
+        tables = ''
+        for name, block in [('BMJUMPS', self.disk[start:start+78]), ('BMIDS', tag*2),
+                            ('BMLOW', header+b'$'), ('BMBODY', body+b'$')]:
+            tables += name + ':\n' + directives(block) + '\n'
+        source = (SRC / 'utilities/stat.mac').read_text()
+        source = source.replace(section(source, 'MEMREPORT:', 'MEMBAD:'),
+                                '        INCLUDE stat-log.inc\n' + tables)
+        source = source.replace('        CALL    ISMEM\n', """        LD DE,LGKEY
+        LD C,3
+        CALL ISEXACT
+        JR NZ,LGOTHER
+        LD A,1
+        LD (LGMODE),A
+        JP MEMREPORT
+LGOTHER: CALL    ISMEM
+""")
+        source = source.replace('        CSEG\n', '        ASEG\n').replace(
+            '        .PHASE  0103H', '        ORG 0103H').replace('        .DEPHASE', '')
+        code, labels = self.assemble('stat', 0x103, source,
+            includes={'common/duselect.inc': (SRC / 'utilities/common/duselect.inc').read_text()},
+            BMGATE=gates['GATE'], BMWARM=gates['BIOS']+3, SPLIT=report['split'])
+        if labels['START'] != 0x103 or 'LGOTHER' not in labels or 'LGREAD' not in labels:
+            raise ValueError('STAT link drift')
+        return jump(0x103) + code
+
+    def write_diskdefs(self):
+        fmt = self.format
+        skew = ','.join(str(i-1) for i in fmt.sector_ids)
+        (self.work / 'diskdefs').write_text(
+            f'diskdef banked\n seclen {fmt.sector_bytes}\n tracks {fmt.raw_tracks}\n'
+            f' sectrk {len(fmt.sector_ids)}\n blocksize {fmt.block_bytes}\n maxdir {fmt.drm+1}\n'
+            f' skewtab {skew}\n boottrk {fmt.off}\n os p2dos\nend\n')
+
     def data_disk(self, *, stat=None):
         """Make a minimal B disk. The larger interactive demo belongs to qualification."""
         from build_batch import normalized
@@ -562,14 +693,9 @@ class Builder:
                  '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
         if stat is not None:
             files['31:STAT.COM'] = stat
-        fmt = self.format
-        skew = ','.join(str(i-1) for i in fmt.sector_ids)
-        (self.work / 'diskdefs').write_text(
-            f'diskdef banked\n seclen {fmt.sector_bytes}\n tracks {fmt.raw_tracks}\n'
-            f' sectrk {len(fmt.sector_ids)}\n blocksize {fmt.block_bytes}\n maxdir {fmt.drm+1}\n'
-            f' skewtab {skew}\n boottrk {fmt.off}\n os p2dos\nend\n')
+        self.write_diskdefs()
         disk = self.work / 'driveb.dsk'
-        disk.write_bytes(b'\xe5' * fmt.image_bytes)
+        disk.write_bytes(b'\xe5' * self.format.image_bytes)
         for name, content in files.items():
             (self.work / 'seed').write_bytes(content)
             subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', disk.name, 'seed', name],
@@ -597,8 +723,11 @@ class Builder:
         if installable:
             self.store('installation', end, install_banked.record(tag, abi, routes['B']), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
-        core = self.disk[128:CORE_END-128]
-        first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
+        if self.recovery:
+            first = self.recovery_loader(abi, tag)
+        else:
+            core = self.disk[128:CORE_END-128]
+            first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
         self.store('boot', 0, first, 128)
         # The published table must be the one used by the live DPH lookup.
         dph = linked['mapper']['Z_DPH'] - 128
@@ -615,7 +744,8 @@ class Builder:
                                         'OSBASE OSEND PROVBASE PROVEND CBSP SVSP BIOS S0'),
                        ccp=ccp, bdos=select(ub, 'UB_STACK UB_STKTOP UB_TABLE UB_USERNO '
                                                             'UB_BAD UB_CLOSE UB_RENAME FCB'))
-        return dict(storage=dict(raw_boot=dict(driver='reader', unit=0),
+        profile = {'recovery': dict(variant='ansi' if self.monitor else 'basic')} if self.recovery else {}
+        return dict(**profile, storage=dict(raw_boot=dict(driver='reader', unit=0),
                                  drives={'B': dict(driver='mapper', unit=actual, format=FORMAT)}),
                     symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
                     map_id=tag.hex(), components=self.map, sources=self.sources,
@@ -624,8 +754,10 @@ class Builder:
 
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
-              installable=False):
+              installable=False, recovery=None):
     """Publish complete sets only. Leave existing disks and users' work alone."""
+    if recovery is not None and recovery not in RECOVERY_VARIANTS:
+        raise ValueError('unknown recovery profile')
     if output.exists():
         raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -636,10 +768,15 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 dest = stage / f'abi{abi}' / f'{split:04X}'
                 dest.mkdir(parents=True)
                 with tempfile.TemporaryDirectory() as tmp:
-                    builder = Builder(workspace, Path(tmp), assembler)
+                    builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
+                                      monitor=recovery == 'ansi')
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
-                                           bindings=bindings, drivers=drivers, installable=installable)
-                    data = builder.data_disk()
+                                           bindings=bindings, drivers=drivers,
+                                           installable=installable or recovery is not None)
+                    stat = builder.recovery_stat(report) if recovery else None
+                    if recovery:
+                        report['recovery'].update(stat_sha256=sha256(stat).hexdigest(), stat_bytes=len(stat))
+                    data = builder.data_disk(stat=stat)
                     report['data_sha256'] = sha256(data).hexdigest()
                     unit = report['storage']['drives']['B']['unit']
                     (dest / f'drive{"abcd"[unit]}.dsk').write_bytes(data)
@@ -657,11 +794,13 @@ def main():
                         help='cpmsim physical unit for logical B: (default 1, raw boot stays on 0)')
     parser.add_argument('--installable', action='store_true',
                         help='read a separate drive selection record on cold boot')
+    parser.add_argument('--recovery', choices=RECOVERY_VARIANTS,
+                        help='include the raw recovery console and matching STAT (implies --installable)')
     args = parser.parse_args()
     if not args.assembler:
         parser.error('z80asm required')
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output,
-              bindings=(('B', 'mapper', args.data_unit),), installable=args.installable)
+              bindings=(('B', 'mapper', args.data_unit),), installable=args.installable, recovery=args.recovery)
 
 
 if __name__ == '__main__':
