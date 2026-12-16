@@ -2192,6 +2192,56 @@ done
 The records are `chain/chain.json`, `chain_control/chain-control.json`
 and `chain_xsub/chain-xsub.json` under `$OUT`.
 
+## Exhausting the cache names during a second load
+
+With TEST in slot 00, four unrelated A0 files were renamed from
+`.SAV` to `$RSX01.RSC` through `$RSX04.RSC`. Each two-record file
+held its own slot number and the near-match signature `BCPMRSC0`.
+The disk had room for another cache. Only the five names were occupied.
+
+The [caller](../../tests/fixtures/conformance/rom-xsub/cache_slots.mac)
+requested B0 HELLO twice on the same boot. With all names in use,
+Function 177 returned FFh. The caller verified the generation, head,
+allocation boundary, private ceiling and public jump before the next
+BDOS call. Function 182 resolved TEST and its service returned 5253h
+before and after the request. The caller saves the gateway separately
+because the manager writes its workspace ceiling into request word +16.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_slots.py)
+compared the whole A disk at each step. It was byte-identical at
+capacity, after rejection and after the service, listing and memory
+checks. Renaming just slot 04 back to `.SAV` freed that name. The
+same request then installed HELLO in slot 04 with B0 in the source
+field. On success the caller [returns directly to the CCP](173%20z80pack%20SUBMIT%20and%20XSUB%20Qualification.md)
+for warm reconstruction. Both services then returned 5253h.
+
+Unloading HELLO and TEST in turn changed only the user byte of each
+retired entry to E5h. TEST remained callable after HELLO left. The
+bare memory map returned after TEST left. The runner restored the
+other three filenames and independently extracted all four user files
+with cpmtools. All 1,024 bytes matched.
+
+[All 288 sessions](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-slots.json)
+used the same APPEND binary. Each of the three disk sets ran 32 PDS
+settings on protected ROM, traced ROM and paired RAM. The 96 observed
+gateway sequences matched the expected allocations. Minimum free
+stack space was 44 bytes for the loader and 12 each for the system
+and BDOS. This private experiment leaves maintained D501h coverage
+unchanged.
+
+### Repeat the full cache check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_slots.py" \
+  --prototype "$OUT" --output "$OUT/cache_slots"
+```
+
+The report is `$OUT/cache_slots/cache-slots.json`.
+
 ## Removing TEST before HELLO
 
 The [reverse removal check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
@@ -2723,9 +2773,10 @@ The report is `$OUT/chain_occupied/chain-occupied.json`.
 
 ## Next evidence
 
-Fill the four remaining slots with unrelated files while TEST is
-installed. Check that a failed HELLO append preserves TEST and
-all five files, then release one slot and retry the same request.
+Exercise the same [full cache](#exhausting-the-cache-names-during-a-second-load)
+inside an original DRI XSUB job. Check that TEST stays callable,
+the job finishes and the console returns before releasing a slot
+and retrying HELLO.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
