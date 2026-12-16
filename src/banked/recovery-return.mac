@@ -1,16 +1,17 @@
 ; Bank 0 only. Abandon the attempt without calling any installed service.
         ASEG
         ORG NDRFAIL
+        INCLUDE startup-events.inc
         JP COLD
 WARMFAIL:
-        LD DE,LOSTMSG
+        LD E,EVLOST
         JR RESTORE
 CCPFAIL:
-        LD DE,CCPMSG
+        LD E,EVSETUP
 RESTORE:
         LD C,1                     ; page zero may already belong to the CCP
         JR CLOSE
-COLD:   LD DE,MESSAGE
+COLD:   LD E,EVADMIT
         LD C,0                     ; early NDR rejection still has sector zero
 CLOSE:  DI
         IN A,(21)
@@ -25,15 +26,10 @@ CLOSE:  DI
         LD A,C
         OR A
         JP NZ,WARMKIT+6
-REPORT: LD A,(DE)
-        OR A
-        JR Z,RETRY
-        OUT (1),A
-        INC DE
-        JR REPORT
-RETRY:  INC A                       ; NZ tells the loader to enter the menu
+REPORT: LD A,E
+        CALL LGADD
+        CALL LGLINE
+        LD A,1
+        OR A                       ; NZ tells the loader to enter the menu
         JP RELOAD
-MESSAGE: DB 'NDR admission failed',13,10,0
-LOSTMSG: DB 'NDR binding lost',13,10,0
-CCPMSG: DB 'CCP install failed',13,10,0
         END

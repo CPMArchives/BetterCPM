@@ -2,6 +2,7 @@
 ; console. No public binding changes while the candidate is being loaded.
         ASEG
         ORG INITBASE
+        INCLUDE startup-events.inc
 START:  XOR A
         OUT (10),A
         OUT (17),A
@@ -23,33 +24,16 @@ START:  XOR A
         JR NZ,BADINIT
         LD HL,D_ENTRY
         LD (MP_MON),HL
-        INC A
-        LD (RESULT),A
-        RET
+        LD A,EVANSI
+        JP LGADD
 IOERROR:
-        LD A,2
-        LD HL,READMSG
+        LD A,EVREAD
         JR FALLBACK
-BADCRC: LD A,3
-        LD HL,CRCMSG
+BADCRC: LD A,EVCRC
         JR FALLBACK
 BADINIT:
-        LD A,4
-        LD HL,INITMSG
+        LD A,EVINIT
 FALLBACK:
-        LD (RESULT),A
-        CALL SAY
-        LD HL,BASIC
-SAY:    LD A,(HL)
-        OR A
-        RET Z
-        OUT (1),A
-        INC HL
-        JR SAY
-; Single cold-start event. Zero means untried, one means active at boot.
-RESULT: DB 0
-READMSG: DB 'ANSI read',0
-CRCMSG: DB 'ANSI CRC',0
-INITMSG: DB 'ANSI init',0
-BASIC:  DB ' failed, using basic console',13,10,0
+        CALL LGADD
+        JP LGLINE
         END

@@ -1,0 +1,42 @@
+; Disposable COM. Check both ends of the permissible snapshot range,
+; then prove that changing a returned snapshot cannot change the log.
+        ASEG
+        ORG 0100H
+        LD DE,00FFH
+        CALL QUERY
+        INC A
+        JR NZ,BAD
+        LD DE,0F8F1H
+        CALL QUERY
+        INC A
+        JR NZ,BAD
+        LD DE,0FFFFH
+        CALL QUERY
+        INC A
+        JR NZ,BAD
+        LD DE,0F8F0H
+        CALL QUERY
+        OR L
+        JR NZ,BAD
+        LD HL,(0F8F0H)
+        LD DE,04C42H
+        OR A
+        SBC HL,DE
+        JR NZ,BAD
+        XOR A
+        LD (0F8F0H),A
+        LD DE,0F8F0H
+        CALL QUERY
+        OR L
+        JR NZ,BAD
+        LD A,(0F8F0H)
+        CP 'B'
+        JR NZ,BAD
+        LD DE,OK
+        LD C,9
+        CALL 5
+BAD:    JP 0
+QUERY:  LD C,0F6H
+        JP 5
+OK:     DB 'Log snapshot passed',13,10,'$'
+        END

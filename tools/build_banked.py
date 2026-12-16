@@ -32,8 +32,10 @@ CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
-MON_RECORD = CCP_RECORD + CCP_COUNT + 8  # Reserve the entire recovery dialogue.
-MON_BASE = 0x7400  # Bank 0, just above the downward-growing boot stack.
+LOG_BASE = 0x7500  # Above the boot stack and disposable recovery dialogue.
+LOG_DATA = 0x7f00  # Private history survives a reload of the checked code.
+MON_RECORD = CCP_RECORD + CCP_COUNT + 16
+MON_BASE = 0x7800
 STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
 DRIVERS = ('mapper', 'reader')
@@ -331,14 +333,15 @@ class Builder:
         if labels['D_NEXT'] != MON_BASE or labels['D_END'] != MON_BASE + len(code):
             raise ValueError('ANSI image boundaries changed')
         padded = code.ljust((len(code)+127)//128*128, b'\0')
-        if MON_BASE + len(padded) > min(split, 0x8000):
+        if MON_BASE + len(padded) > min(split, LOG_DATA):
             raise ValueError('ANSI exceeds private bank 0')
         self.store('ansi', MON_RECORD*128, padded, len(padded))
         self.map['ansi'].update(address=MON_BASE, code_bytes=len(code))
         return self.component('monitor-init', 0x4200, 0x4300, INITBASE=0x4200, MONIMAGE=MON_BASE,
                               MONDISK=position(MON_RECORD), MONRECS=len(padded)//128,
                               MONCRC=crc(padded), MP_MON=bios['MP_MON'],
-                              **select(reader, 'READ CRC16'), **select(labels, 'D_ACTIVATE D_ENTRY'))
+                              **select(self.log, 'LGADD LGLINE'), **select(reader, 'READ CRC16'),
+                              **select(labels, 'D_ACTIVATE D_ENTRY'))
 
     def mapper(self, links, bs):
         mapper = (PLATFORM / 'disk.mac').read_text()
@@ -451,6 +454,7 @@ class Builder:
         mmu = (BANK / 'mmu-init.inc').read_text().rstrip()
         reject = '        JP NZ,FAIL'
         validate = '        CALL VALIDATE'
+        dispatch_tail = '        JP FSBDOS'
         lost = "        LD A,'X'\n        JP FINISH"
         if self.recovery:
             if not install_id:
@@ -459,9 +463,17 @@ class Builder:
             reject = '        JP NZ,NDRFAIL'
             validate = '        CALL WARMKIT+3'
             lost = '        JP NDRFAIL+3'
+            self.log_code, self.log = self.assemble('startup-log', LOG_BASE, LOGBASE=LOG_BASE,
+                                                   LGDATA=LOG_DATA, **select(links, 'PUT WINDOW'))
+            if g['BOOTSP'] > LOG_BASE or LOG_DATA + self.log['LGMAX'] + 4 > split:
+                raise ValueError('startup log outside private workspace')
+            if LOG_BASE + len(self.log_code) > MON_BASE:
+                raise ValueError('startup log overlaps monitor')
+            dispatch_tail = f"        CP 0F6H\n        JP Z,{self.log['LGQUERY']}\n" + dispatch_tail
         k = self.component('system', 0x100, 0x540,
                            includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject,
-                                     'warm-validate.inc': validate, 'invalid-live.inc': lost},
+                                     'warm-validate.inc': validate, 'invalid-live.inc': lost,
+                                     'final-dispatch.inc': dispatch_tail},
                            **({'NDRFAIL': NDR_FAIL, 'WARMKIT': WARM_KIT} if self.recovery else {}), **links)
         ccp_checks = {'ccp-check.inc': '        JP NZ,FAIL',
                       'ccp-crc.inc': "        LD A,'Q'\n        JP FINISH"}
@@ -472,7 +484,7 @@ class Builder:
                 retry = self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD,
                                        NDRFAIL=NDR_FAIL, WARMKIT=WARM_KIT,
                                        **select(k, 'OPENED GRANT ACTIVE FAIL'),
-                                       **select(links, 'STATE HEAD'))
+                                       **select(links, 'STATE HEAD'), **select(self.log, 'LGADD LGLINE'))
                 if retry['WARMFAIL'] != NDR_FAIL + 3:
                     raise ValueError('warm recovery entry moved')
                 warm = self.component('recovery-warm', WARM_KIT, LOADER_COPY,
@@ -502,9 +514,10 @@ class Builder:
                      CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
         launch = self.component('launch', 0x1900, 0x1b00, includes=ccp_checks, **links)
         banner = '        LD DE,BANNER'
+        if self.recovery:
+            links.update(select(self.log, 'LGADD EVSHELL'))
+            banner = '        LD A,EVSHELL\n        CALL LGADD\n' + banner
         if self.monitor:
-            if g['BOOTSP'] > MON_BASE:
-                raise ValueError('boot stack overlaps ANSI image')
             init = self.terminal(bios, reader, split)
             links['STARTMON'] = init['START']
             banner = '        CALL STARTMON\n' + banner
@@ -524,7 +537,7 @@ class Builder:
         self.place('command', 0x1874, 0x1877, jump(0x1909))
         return guard, select(ccp, 'CCP_ENTRY CCP_STACK CCP_STKTOP')
 
-    def data_disk(self):
+    def data_disk(self, *, stat=None):
         """Make a minimal B disk. The larger interactive demo belongs to qualification."""
         from build_batch import normalized
         src = normalized((SRC / 'utilities/submit.mac').read_text())
@@ -536,9 +549,15 @@ class Builder:
         fcb = b'\x01$$$     SUB'
         if stock.count(fcb) != 1 or submit != stock.replace(fcb, b'\x02'+fcb[1:]):
             raise ValueError('SUBMIT changed beyond queue drive')
+        commands = ('RANDOM, BIG and STAT MEM require the demo B disk.' if stat is None else
+                    'Try STAT LOG or STAT MEM. BIG and RANDOM need the demo disk.')
+        info = self.assemble('info', 0x100, includes={
+            'info-commands.inc': f"        DB '{commands}',13,10,'$'"})[0]
         files = {'0:SUBMIT.COM': submit, '0:EXIT.COM': self.assemble('exit', 0x100)[0],
-                 '0:INFO.COM': self.assemble('info', 0x100)[0],
+                 '0:INFO.COM': info,
                  '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
+        if stat is not None:
+            files['31:STAT.COM'] = stat
         fmt = self.format
         skew = ','.join(str(i-1) for i in fmt.sector_ids)
         (self.work / 'diskdefs').write_text(

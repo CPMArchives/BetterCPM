@@ -2,8 +2,11 @@
 ; or reloads us on failure. READ is in the original or restored sector zero.
         ASEG
         ORG RECBASE
+        INCLUDE startup-events.inc
         EX AF,AF'
         JR NZ,ENTER                 ; never auto-retry a failed handoff
+        OR A                       ; A=1 on deliberate menu restart
+        CALL Z,LGINIT
         LD HL,HINT
         CALL SAY
 ; cpmsim seconds register. Count changes, independent of BCD or decimal.
@@ -49,14 +52,36 @@ PROMPT: LD HL,MENU
         JP Z,HALTCPU
 ; Page zero still contains the original loader. Restart rereads the dialogue.
         CP 'R'
-        JP Z,0
-        CP 'M'
+        JR NZ,ASKLOG
+        LD A,EVRESET
+        CALL LGADD
+        XOR A
+        LD A,1
+        JP RELOAD
+ASKLOG: CP 'L'
+        JR NZ,ASKBOOT
+        LD A,13
+        OUT (1),A
+        LD A,10
+        OUT (1),A
+        CALL LGSHOW
+        JP PROMPT
+ASKBOOT: CP 'M'
         JR Z,CHECK
         CP 'B'
         JR Z,CHECK
         CP 'V'
         JR NZ,PROMPT
 CHECK:  LD (ACTION),A
+        CP 'V'
+        JR Z,TESTING
+        CP 'M'
+        LD A,EVMIN
+        JR Z,BEGIN
+        LD A,EVBOOT
+        JR BEGIN
+TESTING: LD A,EVTEST
+BEGIN:  CALL LGADD
         CALL PROFILE
         JP NZ,ERROR
         LD HL,UNIT
@@ -74,10 +99,12 @@ CHECK:  LD (ACTION),A
         LD HL,STAGE
         LD B,2
         CALL READ
+        LD B,EVSTART
         LD HL,STARTERR
         JP NZ,ERROR
         LD IX,STAGE
         CALL PC_VALIDATE
+        LD B,EVSTART
         LD HL,STARTERR
         JP NZ,ERROR
         LD A,(STAGE+8)
@@ -105,11 +132,13 @@ AGAIN:  LD D,(IX+1)
         OR A
         SBC HL,DE
         JR NZ,FAILED
-        LD DE,7
+        LD DE,8
         ADD IX,DE
         LD A,(IX+2)
         OR A
         JR NZ,AGAIN
+        LD A,EVPASS
+        CALL LGADD
         LD HL,OK
         CALL REPORT
         CALL STACK
@@ -138,7 +167,12 @@ LAUNCH: LD A,13
 
 FAILED: LD L,(IX+5)
         LD H,(IX+6)
-ERROR:  LD A,(ACTION)
+        LD B,(IX+7)
+ERROR:  PUSH HL
+        LD A,B
+        CALL LGADD
+        POP HL
+        LD A,(ACTION)
         OR A
         JR NZ,REASON
         PUSH HL
@@ -160,6 +194,7 @@ PROFILE:
         XOR A
         RET
 INVALID:
+        LD B,EVINST
         LD HL,INSTALLERR
         LD A,1
         OR A
@@ -223,17 +258,20 @@ HALTCPU:
 SPANS:  DW NDRPOS
         DB NDRCOUNT
         DW NDRCRC,NDRERR
+        DB EVNDR
         DW CCPPOS
         DB CCPCOUNT
         DW CCPCRC,CCPERR
+        DB EVCCP
         DW 2
         DB CORECOUNT
         DW CORECRC,COREERR
+        DB EVCORE
         DB 0,0,0
 ACTION: DB 0
 HINT:   DB 13,10,'R: recovery  Enter: boot',13,10,0
 TITLE:  DB 'BetterCP/M recovery',13,10,0
-MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [R]estart [H]alt > ',0
+MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt > ',0
 UNIT:   DB 'B: unit '
 NUMBER: DB '0',13,10,0
 ENABLED: DB 'Startup enabled',13,10,0

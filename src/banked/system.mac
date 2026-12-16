@@ -315,7 +315,7 @@ NOTFAIL:
         JR Z,REPLACE
         CP 0F2H
         JP Z,WARM
-        JP FSBDOS
+        INCLUDE final-dispatch.inc
 CONSOLE: JP UB_ENTRY
 SELECTB:
         LD A,E

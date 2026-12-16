@@ -1,0 +1,67 @@
+; Bank 0. Loaded and CRC-checked with the dialogue. Only LGINIT on a
+; fresh cold start clears the history. The loader never overwrites LGDATA.
+        ASEG
+        ORG LOGBASE
+        INCLUDE startup-events.inc
+LGINIT: LD HL,04C42H
+        LD (LGDATA),HL
+        LD A,LGVER
+        LD (LGDATA+2),A
+        XOR A
+        LD HL,LGDATA+3
+        LD B,LGMAX+1
+LGZERO: LD (HL),A
+        INC HL
+        DJNZ LGZERO
+        RET
+
+; Serialized boot writers only. Keep the newest events in display order.
+LGADD:  LD (LGNEW),A
+        LD A,(LGDATA+3)
+        AND 07FH
+        CP LGMAX
+        JR C,LGROOM
+        LD HL,LGDATA+5
+        LD DE,LGDATA+4
+        LD BC,LGMAX-1
+        LDIR
+        LD A,080H+LGMAX
+        LD (LGDATA+3),A
+        JR LGSTORE
+LGROOM: LD HL,LGDATA+3
+        INC (HL)
+        LD E,A
+        LD D,0
+        LD HL,LGDATA+4
+        ADD HL,DE
+        EX DE,HL
+LGSTORE: LD A,(LGNEW)
+        LD (DE),A
+        RET
+LGNEW:  DB 0
+
+; CALL 5, C=F6h, DE=16 writable bytes in the TPA. PUT checks the
+; complete span, including wrap and the shared gateway boundary.
+LGQUERY:
+        LD A,D
+        OR A
+        JR Z,LGFAIL
+        PUSH DE
+        LD HL,LGDATA
+        LD DE,WINDOW
+        LD BC,LGMAX+4
+        LDIR
+        POP HL
+        LD C,LGMAX+4
+        CALL PUT
+        JR LGRET
+LGFAIL: LD A,255
+LGRET:  LD L,A
+        LD H,0
+        LD B,H
+        RET
+
+LGPCHAR: OUT (1),A
+        RET
+        INCLUDE startup-report.inc
+        END
