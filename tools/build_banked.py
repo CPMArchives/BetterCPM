@@ -23,6 +23,7 @@ BANK = SRC / 'banked'
 PLATFORM = SRC / 'platform/z80pack'
 FORMAT = install_banked.FORMAT
 COMMON = 0xf900
+SKIP_CMD = 0x117f  # Recovery trial only, last byte of private boot state.
 CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
@@ -124,7 +125,8 @@ def directives(data):
 
 
 class Builder:
-    def __init__(self, workspace, work, assembler):
+    def __init__(self, workspace, work, assembler, *, recovery=False):
+        self.recovery = recovery
         self.inputs = workspace / 'build'
         self.work = work
         self.assembler = assembler
@@ -326,7 +328,11 @@ class Builder:
                                     layout, flags=re.M)
             if count != 1:
                 raise ValueError('layout symbol ' + key)
+        startup_key = '        CALL    CCP_SUPPR'
+        if self.recovery:
+            startup_key = (BANK / 'recovery-key.inc').read_text() + startup_key
         shared = {'layout.inc': layout,
+                  'startup-key.inc': startup_key,
                   'editor-layout.inc': section(source, 'BDOS            EQU', 'STARTBUF        EQU'),
                   'entry.inc': section(source, '        .PHASE  CCPBASE', 'CCP_STARTUP:').split('\n', 1)[1],
                   'cold-dispatch.inc': section(source, 'CCP_STGO:', 'CCP_STLOAD:'),
@@ -337,7 +343,8 @@ class Builder:
                   'prompt-end.inc': section(names, 'CN_PCLOSE:'),
                   'workspace.inc': section(source, '; @ndr-ccp@', '        .DEPHASE').split('\n', 1)[1]}
         code, labels = self.assemble('ccp', 0x1e00, includes=shared, CCPBASE=0x1e00,
-                                     BCSTDISK=position(STARTUP), RAWREAD=0x1180)
+                                     BCSTDISK=position(STARTUP), RAWREAD=0x1180,
+                                     **({'SKIPCMD': SKIP_CMD} if self.recovery else {}))
         if labels['CCP_STKTOP'] != 0x1e00 + len(code) or labels['CCP_STKTOP'] > 0x4000:
             raise ValueError('private CCP exceeds gateway boundary')
         self.store('ccp', CCP_RECORD*128, code, CCP_COUNT*128)
@@ -416,7 +423,10 @@ class Builder:
                            **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
         for dest, target in [('DOCOLD', cold), ('DOWARM', k['RESTART']), ('OSDISP', k['DISPATCH'])]:
             self.place(dest, g[dest], g[dest]+3, jump(target))
-        self.place('boot-state', 0x1100, 0x1180, struct.pack('<HHHBBH', 0, 0, position(NDR_RECORD+4), 0, 1, 0))
+        self.place('boot-state', 0x1100, SKIP_CMD if self.recovery else 0x1180,
+                   struct.pack('<HHHBBH', 0, 0, position(NDR_RECORD+4), 0, 1, 0))
+        if self.recovery:
+            self.place('skip-command', SKIP_CMD, 0x1180, bytes(1))
         links.update(SYS=0x1800, LY_SYS=0x1800, LY_LERR=ub['COM_ERR'], LY_FCB=0x4900+109,
                      LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
                      CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],

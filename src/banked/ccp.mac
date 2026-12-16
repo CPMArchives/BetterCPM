@@ -17,7 +17,7 @@ CCP_STARTUP:
         CALL    CS_CANCEL
         LD      HL,STARTFLAG
         SET     0,(HL)
-        CALL    CCP_SUPPR
+        INCLUDE startup-key.inc
         JR      NC,CCP_STGO
         OR      A                       ; suppression returns without dispatch
         RET

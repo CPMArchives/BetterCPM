@@ -17,16 +17,26 @@ from check_banked_calls import check, digest
 BASE = 0x7000
 RECORD = build.CCP_RECORD + build.CCP_COUNT
 HINT = b'\r\nR for recovery, Enter to boot\r\n'
-MENU = b'\r\n[V]erify  [B]oot  [R]estart  [H]alt > '
-TITLE = b'BetterCP/M recovery - raw unit 0\r\n'
-STACK = b'Stack bytes (hex) 06'
+MENU = b'\r\n[V]erify [B]oot [M]inimal [R]estart [H]alt > '
+TITLE = b'BetterCP/M recovery\r\n'
+STACK = b'Stack (hex) 06'
 
 
 def prepare(args, folder, source):
     report = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
     check(installer.select(boot, report) == boot, 'installation mismatch')
-    builder = build.Builder(args.workspace, folder, args.assembler)
+    # Relink the CCP and its normal checksums for this trial only. Keep
+    # the source profile and command, with a distinct installation ID.
+    command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
+    builder = build.Builder(args.workspace, folder, args.assembler, recovery=True)
+    trial = builder.build(report['abi'], report['split'], command, installable=True)
+    trial['data_sha256'] = digest(builder.data_disk())
+    check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
+    check(trial['storage'] == report['storage'] and
+          builder.disk[installer.OFFSET+128:] == boot[installer.OFFSET+128:], 'settings drift')
+    boot, report = bytes(builder.disk), trial
+    check(installer.select(boot, report) == boot, 'recovery installation mismatch')
     first = dict(RECBASE=BASE, RECPOS=build.position(RECORD))
     _, symbols = builder.assemble('recovery-boot', 0, RECLEN=128, RECCRC=0, **first)
     cold = (build.BANK / 'install.mac').read_text()
@@ -54,7 +64,8 @@ def prepare(args, folder, source):
     code, _ = builder.assemble('recovery', BASE, includes=shared, RECBASE=BASE, STAGE=0x100,
                                RECORDPOS=build.position(installer.OFFSET // 128),
                                BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
-                               ABI=report['abi'], **build.select(symbols, 'READ CRC16 FAIL'), **spans)
+                               ABI=report['abi'], SKIPCMD=build.SKIP_CMD,
+                               **build.select(symbols, 'READ CRC16 FAIL'), **spans)
     padded = code + bytes(-len(code) % 128)
     check(len(padded) <= 8*128, 'recovery exceeds eight reserved records')
     loader, final = builder.assemble('recovery-boot', 0, RECLEN=len(padded),
@@ -69,8 +80,10 @@ def prepare(args, folder, source):
               'recovery overlaps an allocated slot')
     check(len(loader) <= 128, 'boot sector overflow')
     image = loader.ljust(128, b'\0') + boot[128:start] + padded + boot[end:]
-    return image, report, dict(loader_bytes=len(loader), dialogue_bytes=len(code),
-                               records=len(padded)//128, first_record=RECORD, image=digest(image))
+    stats = dict(loader_bytes=len(loader), dialogue_bytes=len(code), records=len(padded)//128,
+                 first_record=RECORD, image=digest(image), ccp_bytes=report['components']['ccp']['size'],
+                 skip_address=report['components']['skip-command']['address'])
+    return image, boot, report, stats
 
 
 def damaged(image, parts):
@@ -101,7 +114,8 @@ class Dialogue:
             check(exchange(b'r', MENU) == TITLE + MENU, 'late recovery request')
         check(exchange(b'?', MENU) == MENU, 'unexpected recovery action')
         if self.step:
-            for key in (b'v', b'B'):
+            keys = (b'v', b'B') if self.step == 'Startup' else (b'v', b'B', b'M')
+            for key in keys:
                 reply = exchange(key, MENU)
                 check(self.step.encode() + b' failed\r\n' in reply and
                       b'Checks passed' not in reply and installation.BANNER not in reply,
@@ -130,21 +144,46 @@ class Dialogue:
         text = b'' if self.limits else b'\r\nB31> B0:INFO\r\n' + installation.INFO
         check(exchange(b'b', prompt) == passed + installation.BANNER + text + prompt,
               'unexpected boot transcript')
-        if self.limits:
-            exchange(b'big\r', b' \r\n62 KiB COM passed\r\n' + prompt)
-            exchange(b'b0:xl\r', b' \r\n\r\nFILE WILL NOT FIT\r\n' + prompt)
-            exchange(b'big\r', b' \r\n62 KiB COM passed\r\n' + prompt)
-        else:
-            reply = exchange(b'info\r', prompt)
-            check(reply.count(installation.INFO) == 1 and b'B0:INFO' not in reply
-                  and TITLE not in reply, 'startup repeated')
-        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+        exercise_ccp(exchange, self.limits)
 
     @staticmethod
     def replace_setting(path, image):
         with path.open('r+b') as stream:
             stream.seek(installer.OFFSET)
             stream.write(image[installer.OFFSET:installer.OFFSET+128])
+
+
+def exercise_ccp(exchange, limits):
+    prompt = reference.console.prompt()
+    if limits:
+        exchange(b'big\r', b' \r\n62 KiB COM passed\r\n' + prompt)
+        exchange(b'b0:xl\r', b' \r\n\r\nFILE WILL NOT FIT\r\n' + prompt)
+        exchange(b'big\r', b' \r\n62 KiB COM passed\r\n' + prompt)
+    else:
+        reply = exchange(b'info\r', prompt)
+        check(reply.count(installation.INFO) == 1 and b'B0:INFO' not in reply
+              and TITLE not in reply, 'startup repeated')
+    exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+class Minimal:
+    def __init__(self, *, damaged=False, limits=False):
+        self.damaged = damaged
+        self.limits = limits
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        if self.damaged:
+            failure = TITLE + b'Startup failed\r\n' + STACK + MENU
+            check(exchange(b'\r', MENU) == failure, 'bad startup accepted')
+        else:
+            check(exchange(b'R', MENU) == TITLE + MENU, 'missing minimal option')
+        unit = b'3' if self.limits else b'1'
+        reply = b'B: unit ' + unit + b'\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'\r\n'
+        prompt = reference.console.prompt()
+        check(exchange(b'm', prompt) == reply + installation.BANNER + prompt,
+              'unexpected command on minimal boot')
+        exercise_ccp(exchange, self.limits)
 
 
 class Automatic:
@@ -187,16 +226,59 @@ class Reload:
         exchange(b'R', b'!\r\nSystem halted', b'System halted')
 
 
+def minimal_trials(args, work, profile, image, template, report, data, pins, traces):
+    """Keep the same physical media across minimal and ordinary cold starts."""
+    split = report['split']
+    for case in ('minimal', 'minimal-stale', 'minimal-damaged', 'minimal-limits'):
+        root = work / case
+        disks = root / 'disks'
+        disks.mkdir(parents=True)
+        boot = bytearray(image)
+        limits = case == 'minimal-limits'
+        bad = case == 'minimal-damaged'
+        expected = data
+        if limits:
+            selected = installer.select(template, report, 3, 'B0:EXIT')
+            boot[installer.OFFSET:] = selected[installer.OFFSET:]
+            expected = (args.demo / profile / 'driveb.dsk').read_bytes()
+        if bad:
+            boot[installer.OFFSET+128] ^= 1
+        path = disks / 'drivea.dsk'
+        path.write_bytes(boot)
+        disk = disks / ('drived.dsk' if limits else 'driveb.dsk')
+        disk.write_bytes(expected)
+        if case == 'minimal-stale':
+            # An interrupted batch would run EXIT if it were resumed.
+            queue = work / 'queue'
+            queue.write_bytes(b'\x07B0:EXIT'.ljust(128, b'\0'))
+            subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', str(disk.resolve()),
+                            queue.name, '0:$$$.SUB'], cwd=work, check=True)
+            expected = disk.read_bytes()
+            entry = b'\0$$$     SUB'
+            check(expected.count(entry) == 1, 'stale queue not installed')
+            expected = expected.replace(entry, b'\xe5' + entry[1:])
+        _, traces[case], _, _ = reference.console.run_console(
+            root, args, split, case, scenario=Minimal(damaged=bad, limits=limits))
+        check(path.read_bytes() == boot and disk.read_bytes() == expected,
+              'unexpected minimal writes: ' + case)
+        if case == 'minimal':
+            _, traces['after-minimal'], _, _ = reference.console.run_console(
+                root, args, split, 'after-minimal', scenario=Automatic('enter'))
+            check(path.read_bytes() == boot and
+                  digest(disk.read_bytes()) == pins['minimal']['after_sha256'] and
+                  traces['after-minimal'] == traces['enter'], 'override survived cold start')
+
+
 def qualify(args, work, key, label, pins):
     source = args.images / key / label
     work.mkdir(parents=True)
-    image, report, stats = prepare(args, work, source)
+    image, template, report, stats = prepare(args, work, source)
     check(key == f"abi{report['abi']}" and label == f"{report['split']:04X}", 'wrong profile')
     data = (source / 'driveb.dsk').read_bytes()
     check(digest(data) == report['data_sha256'] == pins['data_sha256'], 'data disk drift')
     traces = {}
 
-    def run(name, boot, step=None, correct=False, limits=False):
+    def run(name, boot, step=None, restored=None, limits=False):
         root = work / name
         disks = root / 'disks'
         disks.mkdir(parents=True)
@@ -207,19 +289,19 @@ def qualify(args, work, key, label, pins):
             disk = disks / 'drived.dsk'
             demo = (args.demo / key / label / 'driveb.dsk').read_bytes()
             disk.write_bytes(demo)
-        elif not step or correct:
+        elif not step or restored is not None:
             disk = disks / 'driveb.dsk'
             disk.write_bytes(data)
         if name in ('unattended', 'enter', 'restart'):
             scenario = Automatic(name)
         else:
-            scenario = Dialogue(name, step, (path, image) if correct else None, limits)
+            scenario = Dialogue(name, step, (path, restored) if restored is not None else None, limits)
         _, trace, _, _ = reference.console.run_console(
             root, args, int(label, 16), name, scenario=scenario)
-        check(path.read_bytes() == (image if correct else boot), 'boot media changed')
+        check(path.read_bytes() == (restored if restored is not None else boot), 'boot media changed')
         if limits:
             check(disk.read_bytes() == demo, 'demo disk changed')
-        elif not step or correct:
+        elif not step or restored is not None:
             check(digest(disk.read_bytes()) == pins['minimal']['after_sha256'], 'unexpected writes')
         traces[name] = trace
 
@@ -228,10 +310,15 @@ def qualify(args, work, key, label, pins):
     for name, raw, step in damaged(image, report['components']):
         run(name, raw, step)
         if name == 'crc':
-            run('retry', raw, step, correct=True)
+            run('retry', raw, step, restored=image)
     # Change only the two settings, leaving the recovery code untouched.
-    selected = installer.select((source / 'drivea.dsk').read_bytes(), report, 3, '')
-    run('limits', image[:installer.OFFSET] + selected[installer.OFFSET:], limits=True)
+    selected = installer.select(template, report, 3, '')
+    limits = image[:installer.OFFSET] + selected[installer.OFFSET:]
+    run('limits', limits, limits=True)
+    invalid = bytearray(limits)
+    invalid[installer.OFFSET+126] ^= 1
+    run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
+    minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
     broken = bytearray(image)
     broken[RECORD*128] ^= 1
     disks = work / 'broken' / 'disks'
@@ -287,7 +374,7 @@ def main():
             for profile in profiles:
                 shutil.copytree(Path(folder) / profile / 'export', args.export / profile / 'disks')
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
-        'src/banked/recovery-boot.mac', 'src/banked/recovery.mac', 'src/banked/install.mac',
+        'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac', 'src/banked/recovery.mac', 'src/banked/install.mac',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',
         'src/system/command-record.inc', 'src/platform/z80pack/biosplat.inc',
         'tools/check_banked_recovery_console.py', 'tools/check_banked_installation.py',
