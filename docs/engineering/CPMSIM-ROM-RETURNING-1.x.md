@@ -2192,13 +2192,354 @@ done
 The records are `chain/chain.json`, `chain_control/chain-control.json`
 and `chain_xsub/chain-xsub.json` under `$OUT`.
 
+## Removing TEST before HELLO
+
+The [reverse removal check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+loads TEST from A0, appends HELLO from B0, then removes TEST first.
+Each change returns to the CCP for warm reconstruction. Function 182
+must report a clean TEST lookup miss in both A and the request status
+byte, return zero in HL and clear a deliberately nonzero service
+pointer. A generic lookup error would fail this check. HELLO still
+prints its message and returns 5253h through Function 198.
+
+[All 288 runs](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-remove.json)
+passed on the private restoration export. Each of the focused 332 KiB,
+focused 692 KiB and development 692 KiB disk sets ran all 32 PDS
+settings in protected, traced protected and paired RAM modes. The
+protected and traced sessions agreed on initial and final media,
+intermediate cache snapshots and stack margins. Minimum free stack
+space was 44 bytes for the loader and 12 each for the system and BDOS.
+
+For profile 001 the jump followed this sequence. The same 64-byte
+alignment gap remained separate from the native allocation throughout.
+
+| State | Gateway | Loaded RSX bytes | Largest COM |
+| --- | --- | ---: | ---: |
+| Bare | D506h | 0 | 54,272 |
+| TEST | CF06h | 1,536 | 52,736 |
+| TEST and HELLO | CA06h | 2,816 | 51,456 |
+| HELLO | CC06h | 2,304 | 51,968 |
+| Bare again | D506h | 0 | 54,272 |
+
+Removing TEST returns 512 bytes. HELLO retains its own 1,280 bytes
+and the shared 1,024-byte manager window until it unloads. The traced
+boot checks the public BDOS and WBOOT vectors and the private ceiling
+at every transient entry, plus the vectors at warm boot. Each mode
+checks complete STAT MEM maps with both providers, with HELLO alone
+and after the final unload.
+
+### Cache retirement
+
+The runner takes A disk snapshots at command prompts on each
+disposable boot. It reconstructs the expected two cache entries and
+their records independently from the carriers, including the footer
+page charge, source drive and user, slot, and header and full-carrier CRCs.
+Both caches must occupy previously free blocks. The complete image
+must then change by exactly one directory byte per unload.
+
+- Removing TEST marks `$$RSX00.RSC` deleted and leaves the HELLO cache
+  in slot 01 byte-for-byte intact.
+- Removing HELLO marks `$$RSX01.RSC` deleted. The final directory has
+  no live cache entries. The retired records remain in free space.
+
+### Repeat the reverse removal check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/chain_remove.py \
+  --prototype "$OUT" --output "$OUT/chain_remove"
+```
+
+The runner writes `$OUT/chain_remove/chain-remove.json`.
+
+## Removing the B0 source after loading
+
+The [reverse removal runner](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+also tests whether HELLO survives losing its source file. On a disposable
+B disk it changes the greeting to `Hello from B0 HELLO!` and recomputes the
+BRSX payload checksum. A0 keeps the original HELLO.RSX. Both files
+offer Function 198 and return 5253h, so the greeting identifies which
+code actually ran.
+
+The probe deletes B0 HELLO.RSX through Function 19, checks that
+Function 15 cannot reopen it and returns to the CCP. The test calls
+HELLO at three points.
+
+- With both providers loaded and both source files present.
+- After the deletion and warm boot, while TEST remains loaded.
+- After unloading TEST and reconstructing HELLO alone.
+
+The [source deletion results](evidence/2026-12-15-cpmsim-rom/rom-xsub-chain-source.json)
+cover all 32 PDS settings on each of the three private restoration
+images in protected, traced protected and paired RAM modes. All 288
+runs returned the B0 greeting and 5253h at all three points. The
+traced sessions checked the two additional transient entries and warm
+boots against the unchanged two-provider gateway.
+
+The B disk changed by one byte, the HELLO directory entry's user
+number from 00h to E5h. It stayed deleted through final cleanup.
+The entire A disk matched its pre-deletion snapshot, including the
+marked B0 payload in slot 01. Unloading TEST and then HELLO retired
+one cache entry at a time and restored the original memory map.
+These results cover ordinary file deletion with an intact A0 cache.
+The freed B0 records were neither erased nor reused.
+
+### Repeat the source deletion check
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/chain_remove.py \
+  --source-loss --prototype "$OUT" --output "$OUT/chain_source"
+```
+
+The runner writes `$OUT/chain_source/chain-source.json`.
+
+## Retrying an unload with a missing cache
+
+On the private restoration export, removing TEST requires the cache
+for HELLO, the provider that will remain. The
+[retry check](../../tests/fixtures/conformance/rom-xsub/chain_remove.py)
+deletes the marked B0 source as above. It then uses Function 23 to
+rename `$$RSX01.RSC` to `$$RSX01.TMP` on the disposable A disk.
+The original A0 HELLO.RSX remains available throughout.
+
+[All 288 runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-retry.json)
+passed across the 32 PDS settings, three disk sets and three boot modes.
+The following sequence took place within each boot.
+
+1. `RSX UNLOAD TEST` reported `RSX module or profile error`.
+   After warm boot, RSX LIST and STAT MEM matched the original
+   two-provider output byte for byte. SVCTEST found TEST and returned
+   5253h. Function 198 printed the B0 greeting and returned 5253h.
+2. Only the three extension bytes differed on A after the rename,
+   immediately after rejection and after the service and memory checks.
+   The B0 source stayed deleted. Restoring the cache name reproduced
+   the complete two-provider A disk image.
+3. The same unload command then succeeded. Function 182 reported
+   TEST absent and HELLO still printed the B0 greeting. Removing
+   HELLO restored the bare map. Both cache entries retired in order.
+
+Minimum free stack space on protected boots was 44 bytes for the
+loader and 12 each for the system and BDOS. The original reverse
+removal and source deletion controls also passed again on 576 boots.
+Their command output, gateway traces, stack margins and disk hashes
+matched the earlier records.
+
+### Before warm boot
+
+A [direct caller](../../tests/fixtures/conformance/rom-xsub/cache_return.mac)
+replaces the first unload command on the focused 332 KiB traced image.
+It asks Function 177 to unload TEST and requires FFh on return.
+Before another BDOS call, it compares the generation, chain head,
+allocation boundary, private ceiling, public operand and three gateway
+bytes with their saved values. The caller saves the operand separately
+because [the manager](../../src/system/r3entry.mac) can lower the
+workspace ceiling in the request at offset 16.
+
+The caller resolves TEST again through Function 182, checks that
+the service pointer is unchanged and calls both providers within the
+same transient. Both must return 5253h and HELLO must print the B0
+greeting before and after the failed request. The
+[traced runner](../../tests/fixtures/conformance/rom-xsub/cache_return.py)
+checks that no intervening warm boot occurred. It then verifies the
+successful retry and cleanup. [All 32 settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-return.json)
+passed. These probes use the private export's native addresses with
+no active XSUB hook.
+
+### Rejected unload during a DRI XSUB batch
+
+The [batch runner](../../tests/fixtures/conformance/rom-xsub/cache_xsub.py)
+places B:REJECT between B:XSUB and B:IN42 in the submitted commands.
+This leaves an input request and a final marker pending when Function
+177 tries to remove TEST. The marked B0 source is already deleted
+and the A0 cache for HELLO has the TMP extension.
+
+[All 16 compatible PDS settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-xsub.json)
+passed on the private 332 KiB traced restoration image. The caller
+received FFh. Before its next BDOS call it checked the chain head,
+generation, allocation boundary and ceiling, the page-zero jumps and
+saved hook fields, the three bytes at the public entry and the native
+gateway jump. Both services returned 5253h on each side of the request.
+HELLO printed the marked B0 greeting both times.
+
+XSUB then supplied BATCH42 to IN42 and the final marker ran. After
+the queue emptied, both services still worked. A second IN42 waited
+for MANUAL at the console. The trace showed WBOOT returning to F1A7h
+while CALL 5 still pointed into XSUB. The next transient entered
+through the original two-provider gateway. STAT MEM accounted for
+the release of the 2,566-byte XSUB reservation.
+
+Only the deleted `$$$.SUB` directory entry and six records in a
+previously free block could change on A during submission. The
+runner checked the six commands in reverse order. The disk stayed
+unchanged through release and the subsequent service checks.
+Restoring the cache name changed three bytes. The retry removed
+TEST, Function 182 confirmed its absence, and HELLO still returned
+the marked greeting. Removing HELLO restored the bare memory map.
+Each unload retired one cache entry. The B0 source stayed deleted.
+
+Minimum free stack space was 44 bytes for the loader and 12 each for
+the system and BDOS. The 32 native controls also passed again with
+unchanged gateway traces, console output, stack margins and disk
+hashes. Successful chain changes took place only after XSUB released
+control.
+
+### Repeat the missing cache checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-retry --prototype "$OUT" --output "$OUT/chain_retry"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_return.py" \
+  --prototype "$OUT" --output "$OUT/cache_return"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_xsub.py" \
+  --prototype "$OUT" --output "$OUT/cache_xsub"
+```
+
+The runners write `chain_retry/chain-retry.json`,
+`cache_return/cache-return.json` and `cache_xsub/cache-xsub.json`
+under `$OUT`.
+
+## Retrying an unload with a damaged HELLO cache
+
+On the private restoration export, the [record editor](../../tests/fixtures/conformance/rom-xsub/cache_swap.mac)
+opens A0:`$$RSX01.RSC` after the marked B0 source has been deleted.
+It swaps the first two letters of the greeting in the sixth 128-byte
+record, closes the file, reopens it and reads back the changed bytes.
+The repair command checks for the swapped pair and reverses the edit.
+
+Only bytes 672 and 673 of the cache file change, counting from zero.
+The swap preserves HELLO's additive payload checksum and the
+four-record header CRC of 4EE9h. The CRC over all five carrier records
+changes from 6C27h to 84DEh. The stored value remains 6C27h. This
+exercises the final comparison in [the cache reader](../../src/system/r3cache.mac)
+with a readable file and an intact header.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-corrupt.json)
+passed across the three disk sets, 32 PDS settings and protected,
+traced protected and paired RAM boots. RSX UNLOAD TEST reported a
+module or profile error. The listing and memory map remained identical
+to the initial two-provider reports. TEST returned 5253h and HELLO
+printed the original B0 greeting and returned 5253h. The damaged
+disk stayed unchanged through the failed request and the service checks.
+
+The repair reproduced the entire two-provider A disk. Retrying removed
+TEST and left HELLO callable. Function 182 confirmed TEST was absent.
+The two successful unloads each retired one cache entry, and the
+final memory map matched the bare system. The B0 source stayed deleted.
+The minimum free stack margins were 44 bytes for the loader and 12
+each for the system and BDOS.
+
+On the focused 332 KiB image, [32 direct callers](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-return-corrupt.json)
+and [16 batches with DRI XSUB](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-xsub-corrupt.json)
+also passed. Function 177 returned FFh with the chain and gateways
+intact. Both providers worked before warm boot. XSUB delivered BATCH42
+and later accepted MANUAL from the console. The only extra disk changes
+in these batches were the retired submission and its six records.
+The repair and successful unloads followed release of the hook.
+
+The 48 missing-cache controls passed again with matching gateway
+traces, disk hashes and stack margins. The revised checker also
+accepted all 288 saved command sessions from the missing-cache run.
+
+### Repeat the damaged cache checks
+
+Start with a completed [restoration export](#repeat-the-restoration-experiment)
+and fresh output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/chain_corrupt"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_return.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/return_corrupt"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_xsub.py" \
+  --cache-corrupt --prototype "$OUT" --output "$OUT/xsub_corrupt"
+```
+
+The reports are `chain-corrupt.json`, `cache-return-corrupt.json`
+and `cache-xsub-corrupt.json` in the respective output directories.
+
+## Distinguishing header and full cache CRC failures
+
+On the private restoration export, the manager rejected a damaged
+HELLO header **before requesting the payload record**. This matters
+because the full CRC also covers the header. The error message and
+the return code alone cannot identify which comparison failed.
+
+The [editor](../../tests/fixtures/conformance/rom-xsub/cache_swap.mac)
+changes one zero byte to 01h in unused space at carrier offset 416
+(cache file offset 544). It closes and reopens the file to verify the
+edit. The cache descriptor, both stored CRCs and the HELLO payload stay
+intact. The B0 source remains deleted throughout.
+
+[All 288 command runs](evidence/2026-12-16-cpmsim-rom/rom-xsub-chain-header.json)
+passed across the three disk sets, 32 PDS settings and three boot modes.
+The rejected TEST unload preserved the two-provider listing, memory
+map and both services. Restoring the one byte reproduced the entire
+two-provider A disk. The retry removed TEST, HELLO returned its
+marked greeting, and the final unload restored the bare memory map.
+Minimum free stack space on protected boots was 44 bytes for the
+loader and 12 each for the system and BDOS.
+
+### Which comparison failed
+
+The [trace runner](../../tests/fixtures/conformance/rom-xsub/cache_trace.py)
+uses a separate guarded simulator on the focused 332 KiB image.
+Its [observer](../../tests/fixtures/conformance/rom-xsub/cache_trace.h)
+tracks Function 177 from CALL 5 through return to the caller. It logs
+the manager's BDOS sequential reads of `$$RSX01.RSC`, derives the
+relocated worker base from the DISKCALL return address and records
+the CRC operands and the next instruction after each conditional
+jump. These are logical record requests. Physical sector transfers
+can include adjacent records.
+
+[All 48 pairs of traces](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-trace.json)
+matched the following sequences. Each pair used separate boots for
+header damage and payload damage. Record 0 is the cache descriptor,
+records 1 through 4 are the carrier header and record 5 is the payload.
+
+| Cache state | HELLO records requested | Computed and expected CRC | Branch in the cache reader | Function 177 |
+|---|---|---|---|---|
+| Damaged header | 0–4 once | 33D8h vs 4EE9h | POP2BAD at +022Eh | FFh |
+| Damaged greeting | 0–4 twice, then 5 | Header matched twice, full 84DEh vs 6C27h | POPBAD at +022Fh | FFh |
+| Repaired after either failure | 0–4 twice, then 5 | Header 4EE9h and full 6C27h matched | Continued at +01DBh | 00h |
+
+Both providers answered before warm boot on all 32 native settings
+and 16 settings with DRI XSUB. The pending input reached IN42, and
+the XSUB cases retried only after release. The payload controls
+reproduced the earlier gateway traces, disk hashes and stack margins.
+
+### Repeat the header and CRC branch checks
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and the same original qualification simulator. Start with fresh
+output directories.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
+  --cache-header --prototype "$OUT" --output "$OUT/chain_header"
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_trace.py" \
+  --prototype "$OUT" --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --output "$OUT/cache_crc"
+```
+
+The runners write `chain_header/chain-header.json` and
+`cache_crc/cache-trace.json` under `$OUT`.
+
 ## Next evidence
 
-Reverse the removal order in the private two-provider control.
-Remove TEST while HELLO remains. Verify that TEST lookup reports
-absence, HELLO still handles Function 198, and the gateway and map
-reflect HELLO alone after warm reconstruction. Then unload HELLO
-and verify the original bare boundary and cache cleanup.
+Check premature EOF after a valid four-record header. Shorten the
+disposable HELLO cache by one record, verify the attempted payload
+read and rejection, then restore the original length and retry.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h

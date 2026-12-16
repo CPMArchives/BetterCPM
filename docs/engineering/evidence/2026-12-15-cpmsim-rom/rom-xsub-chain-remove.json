@@ -1,0 +1,2431 @@
+{
+  "inputs": {
+    "chain_remove.py": "23caa9b6ab6f6a1fab29baf0ed78b26aac3c1dea375ba8170433033ae3a71830",
+    "rom-xsub-restore-lifecycle.json": "b37805df5247ebf9088400d87504b8b66f69769da74b21d76fa1821d40371457",
+    "chain_control.py": "96aaf00d75781ccdc0836884690daeada2b72347f7691d6631c053097335843e",
+    "chain.py": "3de3a615329b954bd2652df58b50be458a7a24b44dec992252c0348bb706ba75",
+    "matrix.py": "f142dcfa1fea725b0be27670f69a19aa23664439bc16b1c80b87400066898392",
+    "ownership.py": "beba25e7e4a1a8280ef4d8294527dbf63e595d98f368be0de7f41057b59427e0",
+    "qualify.py": "28f5716d0e3733d7ec4e6a5deaa6c98c1d7ce5090120fa1e63850de5e801bada"
+  },
+  "runs": {
+    "pair": {
+      "system_disk_sha256": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+      "ram_disk_sha256": "5597da2e864f4f5346dc6a1389235c8fa5c069a7bbf6f833b089b58dbca0ef03",
+      "profiles": {
+        "000": {
+          "hello_gate": "CCC6",
+          "bare_gate": "D5C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3d91671a0d433a64b1cfa983bb0f2992c281be856345d0c091137680a4c330f4",
+          "protected_sha256": "96397f68db7a45b6ed5da8e896c30548ba53ef468321caefadda90c1d94e7404",
+          "observed_sha256": "705ee3f8a061c8b8738d72b718799d8f96b32331a4a45d54d5dd08096d52eb5d",
+          "ram_sha256": "8e1f8abee22c411d0cdd06f43b7db87ea124740b6b280c930036c8273c657dbd",
+          "rom_disk_sha256": {
+            "initial": "48ffcfe29e54af855214f0f6ddf52fe04626744d26b5a5a7c33ad964cb56d9af",
+            "both": "0e049edcb68046251f323be8eca5c8bb65028d32f3f0934cbccb2aa04724f690",
+            "hello": "9cd97f3024b175686a0687fad16a0df02a9674fe787d428ac958c49c9b4d93d8",
+            "bare": "dede4919b08cd1cb3e34f4d0f18bf2bcbfafc8842258eb405266bd40d3d5ba42"
+          },
+          "ram_disk_sha256": {
+            "initial": "5ab189d04c87334eeb8d93a386567d19d1b6974587c2cbcb31e376944e3a4ca8",
+            "both": "a98f326f8cad0b5e3486f2cb55d258a974f1cdd0db8094fd3bca2ebae5f729be",
+            "hello": "7ac14679d775be317e96405e2a9031d71194e8936f733b2e823bfa31bcc57f30",
+            "bare": "fcbafea4b3ade747d6acf335c9245d8b2f7980d014e0e2ec48eb62e98d4fc9a6"
+          }
+        },
+        "001": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "ff3c3bb9d6fc082b698ee5fab32c9d1f04bda0cce17a13005c87c4a1fa832acc",
+          "observed_sha256": "ea076009810cab9de1c5c6c4ebba573f384f590cd03ef2eaf0746b3d83e4f54b",
+          "ram_sha256": "df610e6d74c149277460928b14b46ed38a638adb060585c7dd2154ff76bbca09",
+          "rom_disk_sha256": {
+            "initial": "8ff593d2a54134ae115203614827f02a4d6a133e8d237e53cdadd0e2861f9fec",
+            "both": "8b0587b771dc09ac1d94e2c116940e2162c61879c431a41e43be3a893009f652",
+            "hello": "c39cba5b2a088d191e916acdaee67d5d670fa8180f53f472157ea12e04d7e049",
+            "bare": "caaedb3109783428f6d12573f2c5024cc96a3dc41de7075342ff82d3a1481682"
+          },
+          "ram_disk_sha256": {
+            "initial": "6a0839657cca3d7357f524f4d6c2ae7c5b4b6b30cb75e705fa6d78971bfdc6d3",
+            "both": "83a0628b74c5853c847047f87cb740c6563602c2f45ee17ad75a43c48bdfd766",
+            "hello": "68167b7bce2e73713cb5d8eb6d99a34bcfad655f79dba3204574ad0f418f6757",
+            "bare": "6e59b9fe716d0a633f66ce17ed9a4f3f632c1bb2a49b14122479180df7e3c27f"
+          }
+        },
+        "002": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "f882e01f1dbc10a368976f8975829c15b033631d0957ff1411cf59b7b6d2d6d5",
+          "observed_sha256": "2c5cedf31c1889a1ffcfd70eb54adc7b8c05d1a22211e1ba552c64402d273fe7",
+          "ram_sha256": "0216270e9df5da2bfe8e81f1e1846483966daff6d4721b5ec59da68e293305e9",
+          "rom_disk_sha256": {
+            "initial": "c166a140fa1de3f7f034d09c5e4c6069ac6eae611beb6bf633f2b2590b9e3d74",
+            "both": "28db5557fc7f5ef7edffa13418425b0eaf62d2f009738c76ccdeedde749e7fba",
+            "hello": "bf1bd5934a870627ee2bf5a349469208730877667035cf8129ee2fe49e6c68db",
+            "bare": "3a6240c3f2b2909d99cc86cb52cf1bad8adfb261fd824620c88b9992a1128460"
+          },
+          "ram_disk_sha256": {
+            "initial": "5b26bf3ee5f6d6ca20201bf0b3ab1e2c960ea595f08b28da08829c8eb5707a96",
+            "both": "7b89e08e86c22290be6590da0bc1854f17328853c429453bdcc1dfeeb0c29de0",
+            "hello": "d176264141eef01e2bbfe709a454a94b1b385c89439c90332ad2cc0cb6aed517",
+            "bare": "e86519ed5d9e945b2895c8faf44fe09204ebe05612dcfba148049494e3f64cb9"
+          }
+        },
+        "003": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "c77f5ff932e118e2e124204b75d073ff358e6182bb04eac4bd308a719b0cb94d",
+          "observed_sha256": "d0d24077eb54b65f1bab00749713f6d5966776c69407cf512be7d7677560d55e",
+          "ram_sha256": "2c12ab619a46361fbd72a5b48ce42b2a74b882bcba033e44154ac79fd653545d",
+          "rom_disk_sha256": {
+            "initial": "e30b425491c51a1e1dae538934ca7f2242b4f7a2652661c3e5d3390dac605e93",
+            "both": "965c33a9447245f514e36410dbd124222f3810bdc935c16a60f6308c5c337b6a",
+            "hello": "0be451d6a5c6abfa9b5906863c88cbe1935b5dd107bb918e59401e7119abbec9",
+            "bare": "d8508252597b9e716ae0ed1333af129166a03bca2a06c51b0841e1650103489c"
+          },
+          "ram_disk_sha256": {
+            "initial": "3ac2f455a0dcd9e37165976b40420c16b04ed72f58bf877cfbd1a62f7aa8c78f",
+            "both": "67ef42155e7bd4b5fcbb22bc18416e0ee4461209f158765575651114516b72b8",
+            "hello": "800064f21896a45b856d1a42e1e952b9106df0526139c3712e01da354b58d408",
+            "bare": "7040c18551790cdd1cc3f1418a48a286c82a0adb4f413c349951964c22d90715"
+          }
+        },
+        "010": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "c0e8a9bb509fa4fc516d248207b73183e8cf3bf24f159298091d6ce72be9d982",
+          "observed_sha256": "919df9a7916974ca6e0a15d7c6a2254ad1158fff5c3e3fd3aa48bb1b52b0a477",
+          "ram_sha256": "0d60f3d8099b3aedf4cf3d72d92e0bfb236f3e94d5ae490c2ad14bc0bcebd886",
+          "rom_disk_sha256": {
+            "initial": "d779943ec54ce403a1f846decec1c5d7a56dafecaf507f1420cb8a11624944b3",
+            "both": "76ef6942f098861dba5444da06b230f6b03bd8709a6aaa1f274153dfbd816554",
+            "hello": "f85945764d6b2e1a5422bd802a34d1e20662fff5f1010c741024c7db76dc7057",
+            "bare": "7ef479c68b02accafaa1116da7f29a6eb3b2594d8b7d1b6c2b1dc7ee1b58716c"
+          },
+          "ram_disk_sha256": {
+            "initial": "e76daa2c3e7834829db34938133db053ce08ab01f4a91ca2b501a2997515bb3a",
+            "both": "fba114996f5504c4eb4b00d6a2099324c093920d016a2900d9a91e5418fd4e70",
+            "hello": "199a1c6399ecdd1e733858a992d2e6e0304a15a05dc727ceb7cbda4fd249cc20",
+            "bare": "ef00127cfb36516711f84521f54ff160046078d946da216585d838e1d5b21af2"
+          }
+        },
+        "011": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "21a16a88d1a0b27e52934a2ac4c28e92986f0d2b4a3bfc3d5f6194b24b7b5300",
+          "observed_sha256": "d67fc5c9799afc19c6644d31dd35c57c3f5d61603dc911d65d2fca1d08a03cd3",
+          "ram_sha256": "855a61a8be8372e829eec40daf7172705b09fca79ef49bcc6732be1fbd5413e8",
+          "rom_disk_sha256": {
+            "initial": "f77871b3ff65cb35965429d4cb47c03a7c033ffb4f5b8572dd2ad7d35e1d550b",
+            "both": "58d876da402b398b5e89021b54cfc270f5561efb921bba75468a1615fb49fbb2",
+            "hello": "51d7b6c70d17c13b71b42a12f821e25e2e2d0bb302c4d6907fc2739f4ec7b049",
+            "bare": "35ea20efbd3f9ea145212504e1635dc49839da68ef8efc131f5f850abd1fbcae"
+          },
+          "ram_disk_sha256": {
+            "initial": "4ad70fb99ca2020b7f851dea2f003fd9a7a50a08d2319bb3224436f7bb2ff0c9",
+            "both": "dc98df895bd5a153f19815e550885b4c578942eb363fd359d4d1bdbda6e59900",
+            "hello": "2234bc96f96b557e0fee11e9a20346bb24a7e66d5f2a2799b7b98bbbf821fd78",
+            "bare": "0044bbd9677561006975984b8f1bb5cdb63f4a2298bb5a590296d42caf17b0b1"
+          }
+        },
+        "012": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "0aed743cd96989e647cbc52fc1d265ed0c5c47a69441357616e3833b437f1035",
+          "observed_sha256": "2c47a74cb9ea2bba1881effbf91cc7a0d0e8750a295eb2483322b9a63a0e234e",
+          "ram_sha256": "5ab5acb0f9ebd2ed6e5d432ae2a48bd419cc0d94aa3e34b7a2c740157f848425",
+          "rom_disk_sha256": {
+            "initial": "632583b3d07412f84effc88fa68ea5299cef439491845c861a6a54dd4e210805",
+            "both": "132c9c2157aa761429c0b23c61623023589a5f9ad56a51840f0df43630f19db7",
+            "hello": "c74477f9e823419d744b556495c43ce4cd2fb6e5b1cb6afbf04a200c75194b69",
+            "bare": "9db5ccdc9c025751a0b04107cbb87a1368492d324522dc2d94057ddd9aeb4aaa"
+          },
+          "ram_disk_sha256": {
+            "initial": "5ed781326ad6d8212744d7b8182c0235f0159247dc224102cff3819124bc9ff9",
+            "both": "959bdcc71707eaa41638e2b7be56f4575374d3929df98294e0866c793064d5a5",
+            "hello": "554a86f5d42d8d6da2aae6648ebf81015cd370feebe7a31b81f97eb01aa28798",
+            "bare": "8ad7258d2998e3aeb4d4b342ae4030c2d5390cae88f50da6e6d32a07cec03d72"
+          }
+        },
+        "013": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "88946b32df37f269533adff7b8b50784d18d1c5be39481c78dc952ed6d49ea96",
+          "observed_sha256": "6076b5d2c1d267ed3b0f82e7c06379dba156859034e45e18fc104cfe547b9761",
+          "ram_sha256": "22c30fe954bb6ff9c1c3e651c55a227b92dd2d30e5b4ac084f3ec2436ba1d03d",
+          "rom_disk_sha256": {
+            "initial": "3b4e9e760eef2c212fafee2b54b82474ddc4afca2c74aec2349994ef78cf3d61",
+            "both": "35749c3774e3521906c78555655f724e60bda72a2bf5073f4fd02b577cf45612",
+            "hello": "a574f9c46210c759f6c330a5119566c913118372c912ed8a956c41ae2c607d01",
+            "bare": "abc1541a6c13946548ff5235c1c35dae4a94aad8f972955efa91a0e74ddb29b8"
+          },
+          "ram_disk_sha256": {
+            "initial": "0a1f8bafcbcaf3b7d704e4aaa8956e60d072749a21294d4ce83e23cd56be61df",
+            "both": "51d5a3d2c2aba0d17280ade8060fec8de78685d5e5de4617a326f39f97f66c30",
+            "hello": "bcee300b041ecde04d22e29f16dbf57e2d1692b8a563d3518c42bff5ac3cc53b",
+            "bare": "f51c91d7cbdf1759c8e84d4b2ce93191c1113bf9c6313d94ab004259e159adb7"
+          }
+        },
+        "100": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "f1ac3c61126f302b378d75516adcc1b4e51dd6199538ffeafdc4cf9dbc2f9143",
+          "observed_sha256": "c3fd3380b9bc8d3f2b52686aa66bc28e92a8184f446acab458377af1f0c56cd2",
+          "ram_sha256": "8fbba2089148ce225ca1fcc7b4bad02d1263264503d109cec4dd5d5f9888608e",
+          "rom_disk_sha256": {
+            "initial": "a4e95156ba963d49750c78c501bf580ad39b2ee632801317f67f1f6d54ac655f",
+            "both": "313f5bc16ebb65bbe8ceb3a0e6c608da15564e70de255d9aef23c69505cd2548",
+            "hello": "0d4f4d66215bf5759304e1736c95e55c7a6dd9874f2fd6f4f553ce91c4bef496",
+            "bare": "882555307fbaff0aebac3b69245f668a5560a4d1010b995ece1ba63b0b0c47fb"
+          },
+          "ram_disk_sha256": {
+            "initial": "f0a56a2c23c43ed8f021abba9ccbd0ba6574fdb5a50d35ddc8fe451afc7c4fd3",
+            "both": "60f9f3db5f213bf292fd9c62f09667e6e38b335f6f57c46fde2a4162394595ab",
+            "hello": "05a9cc41bb34fffa6dbbc4611cd164f6737220464335568d8fc103e03e92f3e9",
+            "bare": "ceb2afdc9c15d55a887c6c1953fdd754b02e3cb6cbc7128b098a9f6bb47753cd"
+          }
+        },
+        "101": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "097e04f1aac1f72a22f8e9189f2eb4443c39d4b990647f96cc76da2e1536b4d9",
+          "observed_sha256": "255e21bf709c7088ffa78d76ea40a65fa467979cd1895303abca21bd2d47b598",
+          "ram_sha256": "4291d5e21bd29733fc6fb8954011967207c3eb3578485a41d1272e153591b71e",
+          "rom_disk_sha256": {
+            "initial": "5beee725a2071f29f0059b9d30d7edfb81fb0bc6cefe245261bf31a0d988819c",
+            "both": "722889b4dd5f4e8102afd14771cda775248478d08ccb43c1b75cb48af6d1b6ff",
+            "hello": "89b4441f8a2c1bcf92ab5a983316f94b2b87550bd0a3f562dd121502fb24a98c",
+            "bare": "37e343a1bf21388e33ef22c21d5a8ae999313455acb271f637cb3e037096904c"
+          },
+          "ram_disk_sha256": {
+            "initial": "5acfda9d2dc9e3fae3a94856ecd24652adc6e2b8c729e32dcf08951f7a8f0ae0",
+            "both": "b29d85edc5083ec2723f78b4a5df4e1551bbc69c293c30f271f18bc445bc187f",
+            "hello": "aec77931d11d0d2d606bd37765d15d61ee8351b45d2dfadb303455fd4d9ba0c4",
+            "bare": "cd3496c238554f84d7e4815c3359d085f23840fd9d479af61e9964d649d76640"
+          }
+        },
+        "102": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "0c8a7d4a54cf70dfbe32c7247c3c4097a748f1fdb4b55f1e40f19d1d92cb7a2b",
+          "observed_sha256": "92c4e2a31a649ab68738e6b8fb1464a8bf94e7bee0e77ff73119e912fdabfb29",
+          "ram_sha256": "16a8ffb54475e2c672a88ce48a0e7e3780512cbca2ae1765ff27e94f8342c3d0",
+          "rom_disk_sha256": {
+            "initial": "be4983ef5b80e07c302788c454a0c39678af634fb18155cfc66cf95f0aec9a2f",
+            "both": "edbe74b87053356a334dc715804f82dfd0d62a8d6bd324d79524d151821e6d06",
+            "hello": "f8fc3952a247f4126928b06e89281821c6a2045a7282cf758332e47c1ff58ac9",
+            "bare": "ebdebc870ae9ad4ab8e5dc5a8940f7046f94b7a0f16327f2315b1cdb4162fca1"
+          },
+          "ram_disk_sha256": {
+            "initial": "ec7ebf1c6bca3bdf4712e80013c58d14aae958576b6583e443ca3042cbd9adf9",
+            "both": "2a7acde00270f7695f32bf73214627f3da8f08a36553b77cbc81037ec0dfaa5d",
+            "hello": "2608fb18c93f2a946657a6e1a85a8971a65b98e23e9d751466f57b97fe0d18d3",
+            "bare": "35fcbd904cb020b6c8f8064f707b14da62828445b796bc13e39559ae08a3640b"
+          }
+        },
+        "103": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "f2d9f276b6365f5eb61d63f501072b7b9af6ac7f923989f1b1c42fe942f9286b",
+          "observed_sha256": "863bc2af84023483c3a2a78275a6b43fc6ef8c950e7ffc21f21f528ae396e0df",
+          "ram_sha256": "47db5d55591da221b069a2ef8c52170313c144c878946566f95a08b149a02bb8",
+          "rom_disk_sha256": {
+            "initial": "8265ae4dc2ec5f2f7be33232b3538804178bc847515acf7ba3f2c0befabd44c4",
+            "both": "426d325960e23720c30150979d5b0b0675ec2494365a5b286c4da7d076cadecd",
+            "hello": "b456be2511182d0a4a23dd4da5439e3235e28d0ca1a43084c1fcbba4891305b9",
+            "bare": "d2366621cd60ff811a1a2fa8cbb0d4171f0794280bde08b310b70dcd62f79881"
+          },
+          "ram_disk_sha256": {
+            "initial": "20de3ee53bfae3d8187ea6cbeb85ce151c736ef5a858c40f2a61f4a7f3a84926",
+            "both": "38e66ccb170106185e33969573ee15476cb66f695ba873910cba8d5305f3b7a6",
+            "hello": "2010cede9d182fc72239ed320dcfbccd0cac7e25c23cbc4611e5b855e7ec2339",
+            "bare": "4b18ee34a330541a3b0d7be52603eaca2e533167ca3f17bd949f3a2cb8975d1d"
+          }
+        },
+        "110": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "973804e74e39fbfe4d11083a80804836f7f009fe6f7f7d511fc30af37204d5e6",
+          "observed_sha256": "b09f19985cd05a17ea115455c7bcde75152c69a4b12349002bce91c1110a800f",
+          "ram_sha256": "419ef701bad9753d0e2290858aee4388beeff8c4654955bc7f70f13ab857916e",
+          "rom_disk_sha256": {
+            "initial": "f323107b6f33c24752d387f7245b5c247e7399ecc95160a117b5d92cff6d1be4",
+            "both": "d515a13507c5e3fe9a755c7f683dd07ec332520a855577a045e043e9529bf307",
+            "hello": "c6ee22f0e03bc1a47a992ff2c7e530bd89c15aa303fadcb82f91892007d2f0f1",
+            "bare": "8977c4d8bf6bb33e78f6636c2acf2bcec39b5d7691707764a4d582ccc60a9a99"
+          },
+          "ram_disk_sha256": {
+            "initial": "1111d6781c191b273c4e74421ff78fa0e961200ee70ec838d2283f50ec1d888b",
+            "both": "d8349a8f70f71116f4e19aa15d01a3b0b9e2c4f24c41aca979e6fbe256a11225",
+            "hello": "04a1db363f26d82be7ce62a449f8b26f3f828750a5d18aca4372fa4946286da3",
+            "bare": "eaf9a40645962ff696ac81571f46f555359ece7c47f1e5bb63dc820d8b513536"
+          }
+        },
+        "111": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "6de89a7ab8148031a448bb33e8af8b6a8af18636dd1d8351c2a70e4cf86a8846",
+          "observed_sha256": "f238843eaf28e5a63bd655d0fc9eaaf7f42433f8722e2deb430639a01049d7cc",
+          "ram_sha256": "6d36490cf53b19435b4ce1ca80fba9ba7a3231aaed38b6cfe3818e08adc250cd",
+          "rom_disk_sha256": {
+            "initial": "fc087b666ae5a8bf7cb82fa674efa0c0056233210b024f2f6cbf422df3c0b83e",
+            "both": "0c674cda11caad8020d79b3dd7ce8ef289bd35382c69879b4e9a0a0d77e198ec",
+            "hello": "0b296e0db372f983cf5602b8a14be5e5e0e6a54b6b5f5474bc3322f21ca23723",
+            "bare": "29ca6f60eec7bc7058dee3218505ab704557e3f59204383b828216429d66ab41"
+          },
+          "ram_disk_sha256": {
+            "initial": "66fb43c54095a933b5bbb72d7c1b9a40f06578dd16a70294febb8ca31c192a62",
+            "both": "c90a30de78ebfd4e24c720676c876dbd5640ac45604f214ce8d09509d1d2c311",
+            "hello": "118cf3d57911c68380a2e91e33b774b607ba96f44a412559f3841e799107267e",
+            "bare": "3313808cd992910e656525d9598ff520e5b90d8a36b44a0059c08ca42b8185b6"
+          }
+        },
+        "112": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "ada667c288fbe8dcd2ad4b22b63be7354efc4d22f8a360dc2baa160a879fb5ce",
+          "observed_sha256": "31ce168a78d0795a3447136c7b68a99633245f58d13e04cc6fab9d952202cdf4",
+          "ram_sha256": "5d97f5a9a0bbaf55d1fbfd368f15f1c4458913373b5747aa9f910169615b7526",
+          "rom_disk_sha256": {
+            "initial": "0d6f82e6826621639b2ce017d4aa681fa867c69a9513bb0409d7e2104feb1b94",
+            "both": "07d73c40819382679c3d9640d1f1679f62db6cfbac3bdab9fd42a15245188269",
+            "hello": "186b12d53faf46203da1aca9929449d9d1aae5edc13fbb897f4318cd640c1fd2",
+            "bare": "19212bb406c64e1c70f3698aeeb81c844c400b65e045ffcffec3e5cf5897b4dc"
+          },
+          "ram_disk_sha256": {
+            "initial": "f328c37f2d6aea548936eb45a4cb8095e71a7ce5a4e025624349a862ab56711c",
+            "both": "706e05c1ff61424799ee3501393c10330590acd90dd0d5fb1b8d7c70c6b7944d",
+            "hello": "3b37120e8a30a0c0cdab1045558dae784219b6dccf8fb22391775b1833030c5d",
+            "bare": "dc9677aaad8cb0d87993f98c4a8c2e76f7426fcc5bc77a194ac2f136eae9f3df"
+          }
+        },
+        "113": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "581436f6a9c91987e000bf51587e5422eeb9c1f4232482cd46f4c4c59ecbe583",
+          "observed_sha256": "0c221e41f6f7309bd965525b96732f3a3b1c15ec0536a1eef87fdb368a2312a7",
+          "ram_sha256": "cad0b50fead2877335f1467e9af0b4ffef220905871719f2101f3a607a4425fd",
+          "rom_disk_sha256": {
+            "initial": "1ad7034c455e9ce97f457ebeb716fd34041a9cf16ef168906237767c21288e86",
+            "both": "3a0ab7a7697c81672ac19beafdbfd9104abd43336bb1e4878fbb832c93795e40",
+            "hello": "56ef22f26ead30716e5581dd38a4265a697d66aa0b9fb4eac49d4fbf83dbd867",
+            "bare": "940693a82c6c2ce4d9533d551143f06520ce7d703edd7f6fb3926cea718223c7"
+          },
+          "ram_disk_sha256": {
+            "initial": "7cfe97efffa447fada75c8c467ca64cb85f684edb5c730043c4036cf5be05503",
+            "both": "1e67b710f4d236bcad18040765d60a73b32ecfa3ba250601a1c5ff66bb2e2714",
+            "hello": "799fd0710b34196e49767276b7dca2ded312ca2a2513f01080d6725b69639274",
+            "bare": "293e5e2914f3ae516b90a470892eae966ab186011ed628f5052f4a0696d7592b"
+          }
+        },
+        "200": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "7d68405be9c63019a1d00fadd965ca78f3a58863ccb5e8d0bb3244c6c035f0e8",
+          "observed_sha256": "8ef754801a0065015f4768596079e477a43ad596a40e6ca6891b1b2faff112e3",
+          "ram_sha256": "8daa41442924561e1bc2a0a506e3d3bc6969243cec15b9edc9721280905d30fd",
+          "rom_disk_sha256": {
+            "initial": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+            "both": "7e8568215b1c9cd14a25a438bdaa99276a81c74b4f2d560511e1b138199fc302",
+            "hello": "84e56d99c46bbe23d54b805d99562fe4ed7b06ce0c0a27b4b9abcb278a871e65",
+            "bare": "03eaaacf64483666ad77754d1fe20e75cc94fff3ac747bfd9fdeb504405d1f70"
+          },
+          "ram_disk_sha256": {
+            "initial": "5597da2e864f4f5346dc6a1389235c8fa5c069a7bbf6f833b089b58dbca0ef03",
+            "both": "422060250cef837809850fedef47a1c7f08c3d3eda2afb344a2f02d918bdac9e",
+            "hello": "968fe70adb440a05ca327c542c883dd297f3f18b396791ab4f3ae7152ed38418",
+            "bare": "653653bb783a37658579c487830124ee64dc11a5e78d7a8c68401b449d81e748"
+          }
+        },
+        "201": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "2ffd5b56e7a716960c3e662558104d853ae9f19579a9497fa11ee0d755b9533e",
+          "observed_sha256": "c0fe59773c94976a8c555d77d0d2ab130af9dc8599c91b6572f8485ea1b49dc4",
+          "ram_sha256": "11d2cfcdccc2c58bf230b24e23119d8482f8f3e22e4ad19d4f4b826990e4224c",
+          "rom_disk_sha256": {
+            "initial": "b83c2be02eccd5aa9175c4c7c1ca91a5982388f1738c6ba98d06a6229baa205a",
+            "both": "4928ea62b31bd3a67d99708f5c970e01536f070c919038ce714b82c0f6bea350",
+            "hello": "39b425d944532ae951ac78f8a5a3e7ebd20faf22a7ae19726eaf7183486e9a1c",
+            "bare": "148228152d45552f220cd1af8e8a1172d2a1efcfaac3b9256880d450358988c2"
+          },
+          "ram_disk_sha256": {
+            "initial": "62ea56134122609eb44b5321301588e4185c2d8d515f672878c8090697d8e4d5",
+            "both": "362cddf3d324620b360fd8c138643693f70590036446bc123a32380cdfd80ace",
+            "hello": "0cb587eeea6748b52576e9f2711d45ba006a27274970241d9d9ac6d5eaa622c5",
+            "bare": "829a6cd3c924dc02f357689d35f261a3c24eb06bf95d7a82a1c352ffe8b94847"
+          }
+        },
+        "202": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "c08cf296690ad94191b9c7a4fa3324abee008766c9d0898ac606fd2a6f7e1b44",
+          "observed_sha256": "70a422c280e4dc81b095081f78d3a22c397cf425615a70ad47d34b90bbc31f47",
+          "ram_sha256": "8f8070cf97618befc7bfa9170f2f7df68b16c1864dd46bf09bc8ccda13dd3c8b",
+          "rom_disk_sha256": {
+            "initial": "afc96929f868ebeb209ad33cf3057bcef1f433866cb13b98d0fa46c8d9dbf184",
+            "both": "58b85703174ce9d0bd151d05222b0d5a6bf546a25f0e6f2e821361d0111db0c8",
+            "hello": "8af9763fd8aacaae8e9c054c26a31aac28cfe3a85968ac30ef7ea3d01cc2bb09",
+            "bare": "fcc8cf1d549f4c56172699d08aca3e00e00f47e69662d89112f9a001dfa7e399"
+          },
+          "ram_disk_sha256": {
+            "initial": "dbcac7c940c945a6b74cd2d1d6ae03723c0898e8e234e8cbed100db8b37378e1",
+            "both": "684bb82a8f3042d97c47905beead065d459f3f923203747cb8c7cc7391b3ca8a",
+            "hello": "1a234328e9069621dde5fb533ec72f0c37fedc1f166e5416d93f2087b29fc9f5",
+            "bare": "3fef3c3a3d053b655502af705ae2a3104a6054f6a281ed3284374d33e3c84340"
+          }
+        },
+        "203": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "c9e76840613edf0d1ffc98a79d214ad98c89a523f0e7f8d0f651a737eb1ade53",
+          "observed_sha256": "3561eaf3ff1f53cec68fdf2f191acf8c0e2d4284a693a52bc4e9ab96e04595d4",
+          "ram_sha256": "53659195f05a44534e6707677c976e0bbfcc703035784b0f57eebbc857dbd9f5",
+          "rom_disk_sha256": {
+            "initial": "b4924033aa0b5583cb6141d75dee70beefe4da45786bf8f70f01587931a99446",
+            "both": "7d730bd7c9a43f318808ad263151f790e56a6034af9b1c8a30a1823d8374bc70",
+            "hello": "7080e1cce1eecb20e0031c54f2ef9562980724d602497178e8eaea85e70063a3",
+            "bare": "fdf73fddd8bf4e8b8e509a89acbac67d8ead51afa6d4829c7e05f774b613fd99"
+          },
+          "ram_disk_sha256": {
+            "initial": "dd127d43fe9c1f50cc682c4e1f70b565ed116324b79896cc11243bb36ad4c4d4",
+            "both": "4a3b339c13787102708c947ecd6efa5450f519ed55bbc2a211299f6c40cbe3f6",
+            "hello": "51da4655056fc862cb516ae8c9342763119fc6465a10fff1f3493cc8b30ccca5",
+            "bare": "a3175c56eb92b99b8192027cbc52a55bc87cfe5393375820bd48e9af53eda5a8"
+          }
+        },
+        "210": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "9c38c8343fb09516f602c7825aadd8200f93cfb33b26db59c2477b16978c9dfb",
+          "observed_sha256": "124f86b93dd78376d1298c5b64f5361ead32603cfef300b9e9b38cf68c7e820a",
+          "ram_sha256": "d983ea88bb36d469dcd4f448985befcf7e9663b5a821780ab9c4271dd7d79792",
+          "rom_disk_sha256": {
+            "initial": "c88dbb097f7dc223ee3890730b0cd3ac30f4a69c6cb45230eb54964e5025ee6a",
+            "both": "645ec5e6a4e7d9e07cb4d7bbd1c4ae45460ed27519c26cc8d225e050e2cf3372",
+            "hello": "90d6d5d855c5d1ff40b3212ea7566cffa5bf45f3befce7442da30b5e179bb9b3",
+            "bare": "6f19e9448f1992178464f377d6d34f1c1c7126edc203b6ed07b53d717f758d48"
+          },
+          "ram_disk_sha256": {
+            "initial": "4772783c4c3bf005c39013b2c9be93c32f0c5f173eee0e3b3d81ea1b2caaf050",
+            "both": "0073b2cdf3c9d0ffeda7875503657b967467f44de77b72fce6dc109d880a59a5",
+            "hello": "4042ee911b54019dd7f84f4ba2ffebcb90baa3eeaf8b47f3dd79614dcd0feeac",
+            "bare": "dd72d43116b1ec1b5b2f413a338af81b80a67672ecd262454d2a79243b97378e"
+          }
+        },
+        "211": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "d2432ef9cf64e0af344bf6db512cb15eb7d39eafeac5812e97be498093ffca30",
+          "observed_sha256": "bb385e83bc998c7240445024166f2a48a6e31311d3e3e3d4855d02313417bf4b",
+          "ram_sha256": "be286a88c6b8c8dcef5259852a0632a08b143683fbd893114f2828e5c1d0e2a7",
+          "rom_disk_sha256": {
+            "initial": "5b3a3d6f282b6f99e184223ccc7a6c857848c9f5ca71c3efd9e0c7ff5498e16d",
+            "both": "43561029097fbdc1aad13feb3d9c30d78928db23384e986c878935829b75f9d7",
+            "hello": "f03bd4c001dca4beeed8901ea33d39c3caaeb0b52d0d928733d518308bb154b2",
+            "bare": "a7761557aa4d776482fd5c97da69a700fe56b5e5e863cdac08c69f9ffb074b26"
+          },
+          "ram_disk_sha256": {
+            "initial": "86321961aefc5d5a3c594182f789064fb9252f5e329902d76b83c3b7962bb89e",
+            "both": "aa669f0dbbe34eed50ca3d804165f5f34970da9742b7a8a9fd2cd8dfedba5363",
+            "hello": "00e45ad8c3bb55e7055659a479cb2d457e1dcad5f81bbbbd542d19981d9f36ec",
+            "bare": "2d2c8f285af2c5af6bd5c6f93cae2091b5cc9b850ca74c882bd2316600cfac48"
+          }
+        },
+        "212": {
+          "hello_gate": "CA86",
+          "bare_gate": "D386",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "f73ddf4105a5627c44d419a0a5d005d4129c43024030e704594fd45b9f3de581",
+          "protected_sha256": "78cac1eba4d6c23159033ba1656b50a3a075f729cf7948a9d0cb879326f3691b",
+          "observed_sha256": "654428c93299ff18660a4b0fb7f5ab204cffe42f1ad62ee310a305f96e3bea9e",
+          "ram_sha256": "9365c72128db407320c1fd5e5a3bb93522b61319e791657eafa6575d093d9216",
+          "rom_disk_sha256": {
+            "initial": "74b0ffbfb61c448d2a8de006ecdc9dd90fd39d4b54326f67aac7b101ff2f197a",
+            "both": "633cffe963fe240ee1b0811b744a9a215f19cfac93e8cdf25f82fb514f813797",
+            "hello": "84ad8ccfc3a13bab2ce07982f0bdb50d1414a56c0d66d37b98ac7c18aa3c932e",
+            "bare": "023fa8a01831ab19bca787ba62a23cc6de59c25aa48f90e198ca62fe0ab2a3bb"
+          },
+          "ram_disk_sha256": {
+            "initial": "25d70bf87737984b9210f76583f6372d66cd9fa111043baad96f7d580886c255",
+            "both": "ef5f191a6d1c8f01612ef2eae07a43fe9bc15258fb1b53cae4ca6d70cf883d94",
+            "hello": "a3b59ba918112ae593e88ec099a64ecd8884ab17bd703d0f27ec5d65f6f83e80",
+            "bare": "3d4286584f31d2823ed34f76a5e070d874412a2598aef218268cdf6465a7cfff"
+          }
+        },
+        "213": {
+          "hello_gate": "C986",
+          "bare_gate": "D286",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c7b94f66a6958dbdddc67f7fcffd79406f710f1821b87182fd2e1e95b6453255",
+          "protected_sha256": "6789896f156c7e55d059a52ee1910eb146dbd5091c79eb92e987de7768854cae",
+          "observed_sha256": "a76ff2de077ad9a49b46d9c96f2b3889a277e27c2d8292c72c97262d2f0195aa",
+          "ram_sha256": "46e1b6e2a7e76d9ddbc99aecf189609b19fa0da1d946d0738ac066d989d0febf",
+          "rom_disk_sha256": {
+            "initial": "2cff2c260b2d1ce2c477dda017178c4a7ca820dd657a49c5b3194d204ee279f4",
+            "both": "801d438de0c01654d4e3ab96598f72b728e2988f5f043119d078b89f6bc80c2d",
+            "hello": "efb3cecef19842ce8c397cfef4e0b001654fec7e6254cc992f59cb2657e4a882",
+            "bare": "7a6c9e3594ec2dd425425c1c84cd6e12ae6a3c43ff08f1153fcbda05fdc18288"
+          },
+          "ram_disk_sha256": {
+            "initial": "f655ca036fe3e71414489b78858053cdcafcb83a75fde28a1a48882e371487db",
+            "both": "81772154563e682a68c1f095dc335c39a1108265a0c55b87677f402175e129fa",
+            "hello": "6c7e7ba6e40ac6b78cebc8c0afa689ba3e818ed3e17e9dce440c565d8ed033cf",
+            "bare": "ad7668684b341a00a83855a87b533e19a3a217208d6561a23e5f196a32ae878f"
+          }
+        },
+        "300": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "affae232dd0574a1fb50a475b885cfeff3c06f126be4f5e3fa22edebdd842f45",
+          "observed_sha256": "10eb142c14065a264160c91e27547e6f0a08cd742d840b88e2ffaea19a3e9761",
+          "ram_sha256": "e9a0e81cd07911973d024311175aa373351c08e55a641efd35cec54c2502102b",
+          "rom_disk_sha256": {
+            "initial": "7163e7f62764b6d4e5bb60601bdd17b9ebc818671706d72554d39c96b7cdd8b1",
+            "both": "a20b45a3027ec3c0ad650c71f51f6eec9c134979732a4dd80c899565ac90aa45",
+            "hello": "ff6bf48708bf8ded9f49e69cf4beffe20d787d65a70fc0ac3a094de8d080a374",
+            "bare": "c489024fc2bd44dc449f873a0df85905dddc26a6e08b4916563a267761ed78b2"
+          },
+          "ram_disk_sha256": {
+            "initial": "b4d122563d788d8573ee0a9f8957adad2bb6384e6dd8ed1b3bbe3fa661c72fd2",
+            "both": "483ad935a537deaa17e163193e7910ed06b9cc2562d0ea99f67007edb0360376",
+            "hello": "60ce90df9db520c139510f2ee50b7f444d695dbf7da2f2ce813e489c7e94e584",
+            "bare": "b7fea11cf698c91567b5339bccc9154ec40f8ce22f911697d0f32b01d2ddb9ee"
+          }
+        },
+        "301": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "1f13f6f6797d9991ed23cf15913b14c564f4b807e4b69be5814fa1fa5273a199",
+          "observed_sha256": "e05250c1aef83fc0b72533b07dc4eeb7e5f1e42577dd150e292f2c7f35dd767b",
+          "ram_sha256": "5670f6e45dfce3f8101f511036a6e115d3e6fe110a49ff5fac6e18a1406063e9",
+          "rom_disk_sha256": {
+            "initial": "e2ffc35d30e6ce6e69b867c02cfb5d29bdb53622821e41d9354f5f3222a6c2ac",
+            "both": "5f6c9a9c6a88d1ad58c7dc993f536c3b6661a446a9a37a08a02657aacf5e8ad8",
+            "hello": "32cead3d89f1458150b18cab28989a35e11aaee63038f7e905eacb18b1df220b",
+            "bare": "b61a8e6c4b47c6a26163941d5e95540adc0bc03cb736edd4808dd1cf103d4fbd"
+          },
+          "ram_disk_sha256": {
+            "initial": "6ac22bb3cf4fdc8c12a1c190b5fbe122ecdabfbf74cb7a8923468e65780f2a93",
+            "both": "ea9fb6aa6a4ae3df58557cd2ee6adf2ba8b1db2ad454f78b03c9c68024f8540a",
+            "hello": "093ab7177a1ccd2de30e4273aea801c9dc2e8d7791bf389679ec31f37a036ae2",
+            "bare": "d8f5bd3f701c40227245a6a088cf3a9961a3064b9a81865e148c80c35c84b6aa"
+          }
+        },
+        "302": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "6165da2d3f1064f9c8459c1bb554799ed5a885fe27c30e361f605e84dc8a4ca4",
+          "observed_sha256": "66a4a3b4fc683bc8325f36b81837d4d019b2477dacfbf48002590304105a4ca4",
+          "ram_sha256": "255d898795d0b26a81205912ada8aac6f188f00e88b537dbc59631ac9cef29f2",
+          "rom_disk_sha256": {
+            "initial": "4617338e00d4be598448d8b8312ce15e6730efd950628ea11eec5f920a011d42",
+            "both": "a7b7040461c3a211142fd15d62ff2fa5d215d9ce70b0d11e6608ee556a57e89a",
+            "hello": "90e7cd89b0a3ac256a4e8cb303c69fbf7696e5ae6d1cdac9605d56e87df80ac7",
+            "bare": "54f58c69a46270dec82219208d76efde5cc1f9f6673c8eea62f42f02e029da39"
+          },
+          "ram_disk_sha256": {
+            "initial": "2ccb4f70208e51aa2a27a5e0f7173cc3593273882f1730fabfccedcddd5ada9a",
+            "both": "b40e45ef3a1dd32a6f38b97cb8d23caf6a3618d46f96a3b3c7974fac7a8779e1",
+            "hello": "2b2e703424a9de0484b909b0ba3e8e88b7ee5d6dde7b9d0b954f0fe45b3dcd18",
+            "bare": "5eaca9d034d0969efea22490daf3839ce6bf5165477264ca726e590d8687ed0a"
+          }
+        },
+        "303": {
+          "hello_gate": "C906",
+          "bare_gate": "D206",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c1097137406ec71ada112590ef40f3533de7a746a262ad076ef20445a06a1c96",
+          "protected_sha256": "65f51ea7ae5dd47d3f094403d5ac3cfc890fd83cf291bbd9533bf8a142931247",
+          "observed_sha256": "f5a2b48eaf21b139ef78dc542b611abce1dfecfa90d65282e52dc20876db347b",
+          "ram_sha256": "a9cdeaa3d570f993634f5970005eb6a148acffa1ca23376f534693190e95fe87",
+          "rom_disk_sha256": {
+            "initial": "be16e4283dba58defe977c65d53b85e3ee4dbde7d1a1db8505faf9f19afd1c0d",
+            "both": "3bccf950a04071a5aac7474bba4095834ddd6604e4915c3dcef2f18014ff77c9",
+            "hello": "8200e9fc05e2b22eb2e70c9269c330f60c86fb71d687906048aa30daaeeb392d",
+            "bare": "2264d9718a11e4a4baf99c0b77da767fe93fdd5f5fd18b02b35e7af4ba80c05f"
+          },
+          "ram_disk_sha256": {
+            "initial": "45a1adee5b1b28571a75befbc1ab79eb1318f3e19e8c047d2eb471c6f185060a",
+            "both": "71574669b1f2f6f1f34626ea2189ba6f43d598e8e9343d497e983aaa094d1ed7",
+            "hello": "4faa93eaaea8fdcc3d2c54d55834d57267ab60bed76407e072cc24b68734256a",
+            "bare": "ded81ff416aa7cfbd8e1eb69dbb98a50884111804f4875405bed25be38f7eb01"
+          }
+        },
+        "310": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "688dd6941785aa1692f925e95fa8a201d5389fc9f7e278c3033575df10e815f7",
+          "observed_sha256": "e6dc4f5292f5701eb8e412d36644eaf2c9f971f26ccda8198f329905c7c2aa7f",
+          "ram_sha256": "2350b2a7ec1cf0053527ffa4c38e8d3bd05f5aefe3bd5e366c39acc54cc9f9cf",
+          "rom_disk_sha256": {
+            "initial": "cf2be078888dbd93b4f26f567840324790d318961888bc97a2add8e736937a8e",
+            "both": "b931ea6bc4c7fd2d942d50cf766ecbd996dcc0133f241314422a1797dfb14087",
+            "hello": "90274c9428eae1364c3f4c6162fe6193df1174df43aa4c102939df6c24153961",
+            "bare": "2692e389f09d62db4936da9b999cb47ab896134b7e15f0c35cb3754d1927a866"
+          },
+          "ram_disk_sha256": {
+            "initial": "49667451321d39e709649a0983c821868f1e521dd6735c238a2a6425eaf2c2dd",
+            "both": "476bebc6c73cc0c35bb1717ceb4ad3bcc47473b3cf0b5d17f79ce63bf58af4c0",
+            "hello": "2f65a8e4b3db890afa00069c443f0ebd5c09fb7ae78fd5171cd04b90446f7f12",
+            "bare": "de7d7d0273f240fa067d3196c656124829517b912febf49f93c602ba032ac6a9"
+          }
+        },
+        "311": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "06f6dad38be0102992cab0456c878148c8fc1ae48817c8519fb8bf01e91176a2",
+          "observed_sha256": "e0a283aee450aa50f9061b0bc51d30be23423a2e8664a3287c6c661a3613f264",
+          "ram_sha256": "59b22bab509cfbda032768669c9b2c768321d3a63bcac7310a4db5b895ea9063",
+          "rom_disk_sha256": {
+            "initial": "7715f9478a1a9965a8b191dd287ff585ff848aa156a4def7ecdb3240fb95ceff",
+            "both": "f3a1f08521c60fd828cdcfb0c5a6fb3d3f35e009b1cfa145973e65d2baba8c3b",
+            "hello": "1afa3a0e04efa7d7cc70c72448e1cd496e953c93c912943ef5b4f2b33594dc9f",
+            "bare": "d2b27f0a8bd36715ad553d1bf48d6437ff82e572fc9a237a5b1680668059acd0"
+          },
+          "ram_disk_sha256": {
+            "initial": "a0e4490b9809c5fbe460f16302ce1c0e3a63c5cdc49eacf268061b14947d7eca",
+            "both": "e867b17a3f90876ab60c11129a9339716a6608f72670cb4e999347391154257c",
+            "hello": "bbe31ea2885c1ef79d1f75b300b8cb5d40f1c06fff1dafedbee5a021ab0efd61",
+            "bare": "abaeb03bdf279ff3c392edaebefe5980e992f33586e6d20c34798b0e3ec35728"
+          }
+        },
+        "312": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "f2d41907185a250437ae3e5ac0e31dc3226266b524ce52c960633cdf4a6bf940",
+          "observed_sha256": "f815d5d9b8aa7ce47b41f22623503369109fde36da250ddab955863c9a20a587",
+          "ram_sha256": "5f2fe192c85cfbcdb1ff73693e6fa5abb96332c07f492bb8b2201aa66a9a5442",
+          "rom_disk_sha256": {
+            "initial": "84d99b8e053af6873111c4c95f8af83113cc4016277860dcc327e3dc956485be",
+            "both": "e60f248f91e9131b9aa1be71bfe1eb93322dbf8613668de8f2bc13ecac8dbf1c",
+            "hello": "e6653e3ab061ee6da8b76be2ef7ee979ef2bdb0891848d0f3178eaf63f79bf82",
+            "bare": "6ab9e1fb77fda4ee57f22c938c810f9059a2c34e460671fbe27ee4814592ce75"
+          },
+          "ram_disk_sha256": {
+            "initial": "e39ac07d74243d19fa603257a5d7b1c11c6a4f034ed97310e3bc716b3ee104ba",
+            "both": "2a5872143bf1e6195c895959e5780c6e3612a9e84189be962f0bd7ac8535f17a",
+            "hello": "93169fdd4df6687f16d1837a013165a39fb1d536f5860208835e04672b5e8f7b",
+            "bare": "5c314a908832ee401cf51917a4d9c5d6e88c33e73fb8ebe270be5df93b64a1e0"
+          }
+        },
+        "313": {
+          "hello_gate": "C8C6",
+          "bare_gate": "D1C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3ddd00b806b332619d359e7ea37315d18e5b8551493840758b4d67ec89d34d08",
+          "protected_sha256": "d748e611b1884667c121ff4ec5b35f2cfbfde44aa06fc09106dd78068da33ae6",
+          "observed_sha256": "c8fb720dd14aa4f42fdd1216b001b2b40be39d44c16f5373557fe5066ab1a9ac",
+          "ram_sha256": "697500202faebf5d04a02cb836d14b8d08f57503292f0eb10375dc1702321257",
+          "rom_disk_sha256": {
+            "initial": "65a9f492093650442e9e2dadb094b8c6b46257e8a16b00960af63ee489c9d7f6",
+            "both": "67c25e7c7c0cf7c1d5b700d36a3c1c9fe630fd48908badd9d8204cb576ed7cad",
+            "hello": "1e039ffd04d256a6b4d26d6219aad3d9c576a3d5a809fff937432a73ee97266a",
+            "bare": "0272efc224b0f6eb911d5d5f2b29819e306bc576624b966f0531b54616112a64"
+          },
+          "ram_disk_sha256": {
+            "initial": "28f7b2566e6377b1696d65a606a8446f128b831655f1166c46c06c14002ac4c5",
+            "both": "7e66db86c2e796f092ffad1c7847cb8db40769a5d09d971b3eb7b8292cd3d591",
+            "hello": "74918749882a83e0256cdfab74fc4fcbfff8f783c5d0c09020503f67ec5c9682",
+            "bare": "acbae571ccc1a80b9408766f9bd4e29c4c39089a79b0995272d2290fa8a32e4f"
+          }
+        }
+      }
+    },
+    "pair692": {
+      "system_disk_sha256": "ba6f5e8ed5f52fe0066b3e278d7de163bfc44b367bb3e5a3d5220a235d5eaaee",
+      "ram_disk_sha256": "f2ae984e72975b5fb81508e134f61648e880dabbd1dc19d1a13645c9fd500614",
+      "profiles": {
+        "000": {
+          "hello_gate": "CCC6",
+          "bare_gate": "D5C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3d91671a0d433a64b1cfa983bb0f2992c281be856345d0c091137680a4c330f4",
+          "protected_sha256": "44dde6af26312bd6255b0ec54df12f25b93361d2e5025aebdca5bf21ca746f0f",
+          "observed_sha256": "6c693be0fd9a9a965a60b1400a5a92ca141e1786f5b090a9ed7708da1578b441",
+          "ram_sha256": "75f2492097d6408b10c3357c970740ec7bf8e2da7ed1d3c723242681ee1765e1",
+          "rom_disk_sha256": {
+            "initial": "5ddfa8d9ea2b290036ff8b264f762744d3969b6755cf3aaae60c5b2e19892a74",
+            "both": "a5ac5d497a5c2ac6671a66e048dbf80bc3304c76920ab401f8a085e41243cf85",
+            "hello": "bf8a321fac2a54793d952499797a16ad9fe139f518430145526acd4720f4fcc0",
+            "bare": "4707e4ee4ce9553c3ca5ad944e33556c08e275fa2f9bd40f85b4f9e9743fbba4"
+          },
+          "ram_disk_sha256": {
+            "initial": "9ff6910d366cc39d3f9b458a118de2c637bc4e0e825dd6553136d81fbf99a1b6",
+            "both": "d486b4b8fc51564030b00427a7d549d4bc1c67d22a663d5db9fca2c0420e90ca",
+            "hello": "58d6b8711b578be2281f5587801322767b31d652ff76ef3eeec5f8fc2e520607",
+            "bare": "a6979c57b3a54e23d56435d078b7d0e5451f4c2f19a83a342dfb415e4aab3d6d"
+          }
+        },
+        "001": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "fd30c11c030194c8a8af23c4bb28fd77293cc481b0cb849cf440678534af46db",
+          "observed_sha256": "a79a97636630532e726b2eef5115cdf823750bff879260683bd31598289ea41b",
+          "ram_sha256": "82a4612321565560329cfbc7de79962b7c77b90bd1b11ddef4914fc243891632",
+          "rom_disk_sha256": {
+            "initial": "eed525fd8ec45f10afe719000e8c45d3966407d3a5a73fa3fdbdf682eaec4b21",
+            "both": "97c88d731b6eed9ccbd05a7652f7117e28bbe85d8c1930f660aca79f488ab73c",
+            "hello": "ff992e1d3f66ed7fea0925871dd86593222a343ca47be617fc7d3bbb880b44ee",
+            "bare": "c0f04e94939f96d7e7e7c4434578783813f8b8eba8e78a7dd5ed772a21c1b328"
+          },
+          "ram_disk_sha256": {
+            "initial": "8b0f19545bbb2085c3b65b7d930548fe946a4e34cc249df699c6cfe234510086",
+            "both": "a72ab7f6def81e9af74530332eeea20d066f5208958ee546aecdca292b67077f",
+            "hello": "a2fa412ede25bebf1f90c97846a5d395397d106aea758c73392d5f0a46c879b0",
+            "bare": "de6b9f49e1f2cf0803f213d6eda449fe4273892d6ada61063a0042aefd01cb73"
+          }
+        },
+        "002": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "4b91829c3f49c88decf6f91e2d61023a2f1e037c3ed9f5b8935594d4fa856fe9",
+          "observed_sha256": "441fa4ce287c8d332b87723c78f43f96eee92dfafd00a6208ef98b851cb70d38",
+          "ram_sha256": "9e3c32629d79ff30053e0cd7327e42bea592213fe90410f2efc8ab508b242cfe",
+          "rom_disk_sha256": {
+            "initial": "7c01b5b1ab7bdcc5e53cb9968e58d2ea32015b473637a45fdde54e33d58d853d",
+            "both": "611319b6d2255e3f2ab5623306c1e2bb6ab4c43837ce13ca84f26209a1256bf2",
+            "hello": "3a300d3c2c4635083754763e4d92acf78055eac9ca23e8baff50f0f23890d67d",
+            "bare": "612a8bbe7af04569aa3d5c83936a13e6db542c60f19c6b48bdadbf2e38e83b98"
+          },
+          "ram_disk_sha256": {
+            "initial": "8503670ae4dbcc3125962b839fe88535cad01cb154e02a1a165a8a30619f4c7c",
+            "both": "3186cd888f2a2417fc12b37d7302cbfcf275847baa685a6150a237bfeed66bd6",
+            "hello": "59fe75046ebfd40ce8d31097b3f57a4db1bb017d4613db24a47f111c202b4098",
+            "bare": "9105bc25e34ef83b03a948c49016c54fb4fb7835bd5a7a5ccad60bf597088d40"
+          }
+        },
+        "003": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "a71450b399071cdd8fd9803807f314d0261b889ef0144f73979914560a2ab494",
+          "observed_sha256": "b17925909bfb409e9c7060d97d05ec0bb1cd13b4f94d3a6abe737074dace56d5",
+          "ram_sha256": "bd1b95d777662261954aa8a0423edb568a13aa324ad1f5079853e71d645fcf7c",
+          "rom_disk_sha256": {
+            "initial": "0a2fa0204c29f4ebe75561d9f03b192a665d7c53f920b6d8e95956164ed0fe5d",
+            "both": "a6c6dae5ccf247274e6a8ad7f872d932c099cb01005921836d0e5f14e7273197",
+            "hello": "d7a2789b3421bedb36c05662fa25d44252875f74882cfa68137185b6f737edcb",
+            "bare": "b25b9cf57777eff204ce01584dcfe16381ac4386070d72773faf7c4bf339a781"
+          },
+          "ram_disk_sha256": {
+            "initial": "a8d77338a7868fe9396e068bea85e4588af96e1b9f77593f7cc34ce01085be85",
+            "both": "14cfa4bca9a0e7305db464373f5a5011e3c0061f306106166aa7b08cebf5f8f7",
+            "hello": "c9c35c11e667764d2d61b362fd4ecfdb87a5671e6c743de5d1a8e2b3f164e4d2",
+            "bare": "6bccd5323c2adba376bdf945694cc377574789ae764619ccdc89d204c0a1a794"
+          }
+        },
+        "010": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "8a2dd40f7ed45032d24f614b2a170cab8807fd7fd1c5b860969b16c60c4578b5",
+          "observed_sha256": "c261f781349871e40299050da954dcc6ce27178a71414aef0851433b683c2d10",
+          "ram_sha256": "c490cc89d389dce9ebfeb2f8c6312d61c2ec845ea59228a36ffe69912f1001e5",
+          "rom_disk_sha256": {
+            "initial": "76941307e4a88296fcba8bcbe75ea7f82d5cee27e72137ad7e1e25ff483170c7",
+            "both": "b59d9f9f16c20714ec0a1d15cb8cd29311edd2c41207bdf3389c9166ae7a3518",
+            "hello": "31443c90ce9c8c91654ece63324f9777f04393c9cf626b45eb3c10891e66da56",
+            "bare": "221d029f7e0c33dd64e22f74a009fbaab8d05ba28d4aaf37f9fd31c0ed4ff774"
+          },
+          "ram_disk_sha256": {
+            "initial": "32b7ead9c63c2244179d1ef5b0613a300d8d251accfe83494a913ab07ae4d516",
+            "both": "fe30ab5e1a91083a7c86369c55bf7f6b4184777c9a5861b4e0e09e6a2321cd0a",
+            "hello": "2da72c770bfaf6cac5b11ecdc1a3fd780601ddb252f4b1e1fb1d86d4b037760f",
+            "bare": "9dd1a79cd643ab752e17cf6cd3cb4378e8d9464be067d383c9893dcba433c034"
+          }
+        },
+        "011": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "170f52a8fe4684f159069faec1586b265e9c860158fbd20a6cf3165ca1477f82",
+          "observed_sha256": "efe09ccaf266444db35e55068734094a9bec0a12794562e905bf7bd7548d18d7",
+          "ram_sha256": "94d2486f1d1e698339a801656c63ac79fd2b77f3e0f847b2179ff1e0b16ec2bc",
+          "rom_disk_sha256": {
+            "initial": "19d5c3fddb5ae511d320dfdd8959ab2223521156aaef9e23443bbbaa9a18c19c",
+            "both": "0bedab327b3887e132e49c473fc6e10b1eb5bf835b92a9643921992480f99621",
+            "hello": "a5e76063e3b401685c1f5a223b73d151f2643614998a053d3853e4144d7c0f22",
+            "bare": "469f7102bae8c255106891ca08483da0572b69699226422d91bcb045b39df525"
+          },
+          "ram_disk_sha256": {
+            "initial": "7c74e5291dde29007f4351293e472daed0022b3de194013e30dbcf3153000e6b",
+            "both": "832acff2414cff37863dc8ad2bedd244402b0bc8f27bd583d43c18e4521e3905",
+            "hello": "07d72df5cb91a7229dc0d1acae662fa72717f8b7cc00c14aec916d0b5c1c1b58",
+            "bare": "1bf64c7ec9d648bc3b9f5b25019dcf61956b1656fd4aa457b862fb435263a39f"
+          }
+        },
+        "012": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "e102513fb07e224dc44bb9a492259f9dee184069d0f589e8bf964cd0e209e98a",
+          "observed_sha256": "1ec0846bf08949e157e74c4dd6d5f0d4f0e7833dba8b327279be1701dda36cb6",
+          "ram_sha256": "e31832e94ba240099855298703a2468e67e3cc8004b038eaf6217e03e6c083cb",
+          "rom_disk_sha256": {
+            "initial": "a4bf05247d685740ef9ad075ca9a18785693af9a1880160219ae16a2f4656107",
+            "both": "c3323eff4640c528d724a015a725328caf10eeb35248f4ea1474cffb465f5751",
+            "hello": "ce51699715ff013ec4bbf324cbd33e6551ce0cdf2ee12e8a1f75d3580dafb67b",
+            "bare": "bfa8a45e97823ebb7094d38b1b9c48df1f7e257e1a30039e0f5674079f3bb2a8"
+          },
+          "ram_disk_sha256": {
+            "initial": "6223ee2a44fd1de6c9e36f5534de7873f18911f3c19168d6dd682b8579a15816",
+            "both": "3ef352ed9d0f0538884d2eb0132bdd3f1baab9beef02f69f140c2aa000c6dfcc",
+            "hello": "45a137dd72c4c325a63ba13ad02e8a32431f4403ff86e0b42de0f86749ade9eb",
+            "bare": "1e04cfce156ab81c36dd1afe1ca372872e6ff8a0c9ce8abecf5fb12df6d8870a"
+          }
+        },
+        "013": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "2da3732bc120bba0a1ae7f0925b74f081117296c5df0e81bb203c3abcc8dc7a3",
+          "observed_sha256": "e890a4d64a3342c70e02cc78b64de486c883abd3cf2fc6391b0d37c9877d861e",
+          "ram_sha256": "312a89959aa110fb82d093769ebd37359916af44d31ed226b6a3202c857513bd",
+          "rom_disk_sha256": {
+            "initial": "ba2f7c5ac0a998fcee6c57456a81dc3f56c38f216781ddbeeb1ef1298c912c04",
+            "both": "bd0d1c4ee83312c518850b8651e7d5317ef3ddc782bacfea2a99e9d1034dc518",
+            "hello": "4d5ef9020975fc9fce14689eb55ccfb5bdd2f8cbde8a84bdb3d4d4ea9316279b",
+            "bare": "096071325693ed6d2ced26f20acaff052db27de57829e4c7f021e25541fe3e70"
+          },
+          "ram_disk_sha256": {
+            "initial": "055c9101f40461e9f07ae87667b00196418aad4db94baf3cfe2a190d8c446f6e",
+            "both": "15b00a98a5b931a482a7b10f56417a41074c7ec3abfd05a5b51ebc637c263dfc",
+            "hello": "e8bd46c403d62b0e5ab2c10ecffeb157d542eb682f1c7323edf357d5d4d37320",
+            "bare": "7ae9b08c7b59bb0c6a19dab5b0678cb8a143f67b089596faaa8d4cea99f82884"
+          }
+        },
+        "100": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "839d15423ad9324073ef1e7f6d3852a0b1e0ce448ebc3a58e4ab0f88c33ac769",
+          "observed_sha256": "bb383a3d9aab50fc8ab45cbe60c045fd16b0f6f022354ce502ea43256f660d1b",
+          "ram_sha256": "8ffca4792a3502f28852ca8c684b36397a980e5a4672702bf8571936e61a1fb7",
+          "rom_disk_sha256": {
+            "initial": "0b39a9dfc13806ed5fa6bfa4bf0ed7e81ccd73ea6563e0774b70f60161899cf3",
+            "both": "09c2a7b265f49221ccf04b244d57b157dc3ce00869d94cda996ee2bb528d520e",
+            "hello": "82486fa8e46fbfbc1e79ca3186d34c092089ae81598ac15d5d503dcf085ffbe8",
+            "bare": "00e79297b15eaab5a66face7d716717f13ea9fefc10cadcbe8f3fac899921d8e"
+          },
+          "ram_disk_sha256": {
+            "initial": "b65593aa261037332eeb9921013ff9ffacba68623406d83dc5377f6511b731ff",
+            "both": "218ee66619a310efb3b81c2a55523247f361620fbf702885f16209673b74024b",
+            "hello": "91041a35643d97c193641e7a0435e6a92724bd7d68a6b8e5e96f119aacc618e9",
+            "bare": "8f50f6b43adb8b5dfde688a3d94d05afe583e76b58baa1295cc1f0c7e0c47cdc"
+          }
+        },
+        "101": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "18b4069e6af6681108ad4f0bb64882a4dfa6b729332680bba0f436400b12bbf7",
+          "observed_sha256": "0f3599293740699ce2808ec406d18086d19919be485ae03bf00f2b5c7424bcdf",
+          "ram_sha256": "0813bb089c8e1e09183c6899ac6c54cccd2d2dd5d1adf9d090b05cc4f92f0b82",
+          "rom_disk_sha256": {
+            "initial": "077247cfcfcfba37040c1169ceec35b9a6ba6d5dfe9386034e766984824a3437",
+            "both": "5080077f42c066d675fff528d8ffe8eda3c4bb3ce80cb3e5b9538337354d1c8b",
+            "hello": "e0f73fd8f77498b9ec1d8730daa52c7fbd65b508ab1be0f8a243941d5ed00cb7",
+            "bare": "8fe8eeb1a4f599e01e3bbf12edf8c3ea2e80c1964b2ca4da3a006590dd4ee6dc"
+          },
+          "ram_disk_sha256": {
+            "initial": "65900ce42baec3329427c9a6efe13ada686066d0aaac44db45994e5fb7ed1b0b",
+            "both": "af102b7631a23cc0152664d26b83602816b290f29b481950238dc2c4b1eb6d74",
+            "hello": "ee8863ec34607a9d27e705598b15711032444b75db0a878f85931ba25a7b207c",
+            "bare": "f3602f184a895a558da1f1f57dc14dc8f062e0ddc52af93d068a292b51b374d2"
+          }
+        },
+        "102": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "b9091fcaf3dd5f2f14b42a9031b8473509a231fe5b5c19fd013929df12898875",
+          "observed_sha256": "6fd2e044e8d4743fab378dd1408be7e36f2e4ffc79e25546064c034e7e8986fb",
+          "ram_sha256": "dd42438ea90763e77a8ad1de36d0be3e5fd0acbe2ab0dbeab01d3b607d69c88a",
+          "rom_disk_sha256": {
+            "initial": "a41d7d34be8ae81bd8157998651e8951669b5b55ebc294bb20fea9d762d2aa6e",
+            "both": "deaee442dac03d62d95289938cfa700c0e1e7ee51638ef271abcd18233df2d58",
+            "hello": "9ed1d4108b6f8cf1270a241e61f9091ece34fed05c56661479df6c345f355e91",
+            "bare": "1f0e9287ec9c090b1be50083f2a3defd19e0849a2606ac8160347023d6534410"
+          },
+          "ram_disk_sha256": {
+            "initial": "e6cd4cd98ae07fb77ed1fa023c8e517ee62813f7a8fa13d9b15457f62cf45ade",
+            "both": "3d15dc9371b395ae9ceaecb48dff8ce7a9678934a736b3b8f98c057dc1631dec",
+            "hello": "cf5de889e47215cf9461fd3ebd5b4e0237a0e1c88a4351055748adb53f66d0fd",
+            "bare": "a016ea1776406507ba415f307f9b02d2252df03fa4c366af91d0544ec1f8ed14"
+          }
+        },
+        "103": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "7b91e129ce6bdf7842ecfb5bd830b6b29f4d8e37ce99686e9f538676d78248f8",
+          "observed_sha256": "035f1b7d9056e2cd5b906c40c2cba0c7f10bcee5c424e19319fdc676d69fd1bf",
+          "ram_sha256": "848f9f83205d3f4e4b8ec0e8a9cebb095e7486de827f5054840f93a6caafe99c",
+          "rom_disk_sha256": {
+            "initial": "67098160ce340ad617274f9fa7b7b1901dc750f838258b6abb4e3c03df9e787d",
+            "both": "5f8fd74d526e17f94791da028b69d359434238f82f0ab1b0ef0b0f6b9000a1ee",
+            "hello": "22f2e20159b7be14edd8e5d8bae1055dba9ed3a8d533918cbe308c58bd46b676",
+            "bare": "5df4cf9ff45a7ffae365b1586a0a3fe64f755d99e60dbfec9d3e9e1cd7f59eac"
+          },
+          "ram_disk_sha256": {
+            "initial": "ff42ab237bfa1ef3194be32c904ab67c22b0b6a915bafd4f83984ac3e3dee19e",
+            "both": "df89e7ffd25b88f65611d8b6607e7ce82f71ffc9f31bea0ee58f1bfd60807909",
+            "hello": "5be326018356cd960910aa231266a03c4c34ea3ec533fb41b98939bac6fcfab1",
+            "bare": "aafcbc9fa170118c7c7f20e3f49c8bbd39d45ee953bcfb620e17a8b09f1f79ae"
+          }
+        },
+        "110": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "ab2dd98df07716406cb91c7e08068c883c4b991a758659c5a2b8e2489cb6af47",
+          "observed_sha256": "047bd0960399e64b0e7297a8c3f8e6816ecafb85890ef00d07c0d5c0f54dd2f3",
+          "ram_sha256": "c1a1aa9b1e6239e1ffee185d888de98932deb22d9e45ab53722f7b67960b2658",
+          "rom_disk_sha256": {
+            "initial": "9a703d3c1c891683918783fa4e5cf3b5a55109c9bda61b5bc2c204eb98ff6191",
+            "both": "9b25e6f982d983d0738c54c3122abfeb46d827d3a3915b0e4c654aaec7daa571",
+            "hello": "dbb3624cacff8a3c46148f3e948a76b6cc5c34df573e923a8d7b02ee9df100c7",
+            "bare": "f43bc0831fddecd83dc93c617a7e1c86ba73093e0f2bc6dbf299e4eb3c0095af"
+          },
+          "ram_disk_sha256": {
+            "initial": "57890c40115af8b36cb710b27a1f4d4c0ba49068ff08ea7d470febc18d0ea53f",
+            "both": "0ec902b031d09607daaaf2845dd5adcfc5702347b747023dc66cd01923b3cbe2",
+            "hello": "fb7630577ac9fc9b7016279810f4412eaf6b5e1bb94540bd174290d5769378a9",
+            "bare": "e096f5dba5a8d00694b8e040ad6d8115c4204cdd6b41f878c85c70105bbf166b"
+          }
+        },
+        "111": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "6589b478dc68e6f71d3871877ded33dfa53df527266d5dadab26351690f7e7a1",
+          "observed_sha256": "0825a9cfe0ff7c7ab234cf645665a554ccbc648045665794181f9542418ccea1",
+          "ram_sha256": "2277dca1ac2b19cdff9619d3b31075c12977d80c2575a8f211e7fde85d89511a",
+          "rom_disk_sha256": {
+            "initial": "90f3ec2a9b82882c792327d3686a0134a791123bde0a9e71c482e38786bd39fe",
+            "both": "2dd6f1895fec5a97aefdb11adb94dd9e2f627840f2daae79c3c43361357acac2",
+            "hello": "7586961b00571ed0b12260cf17706f3a8ecc75ace5571ee4961c453c2b98309f",
+            "bare": "bf84efb51d1fe01a96c409f0a92f4aa0044fb1c685a77fd9601b5dc0492d7403"
+          },
+          "ram_disk_sha256": {
+            "initial": "5cf8caca43ba9232370096a0864e84570d35fd13709864609ba242e1c6e648f4",
+            "both": "77603e32d86ac3d8c918dca2e05272c501643f5b96a2e8416aa52ffb5218b326",
+            "hello": "374c06168a99ac13b69a37f8821d1c1d06e48ed37af3edc0300c7b7c9046fdcb",
+            "bare": "8199d02fb9da00b17c61205fd08cc4643f9f5f0ae4359fdf02acbdfd50f4f361"
+          }
+        },
+        "112": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "f3b9cb96761805d32beb120b782f43f1b1c03fd3ad9b03d67de5aecc2e799f36",
+          "observed_sha256": "28f8c0d2056d961e4555631543265efb5fe8e524ac7157f5d2330339917be348",
+          "ram_sha256": "3e84601304ea5868b383b527894e0777482610874bc0a84d67c7e3426d50e24a",
+          "rom_disk_sha256": {
+            "initial": "0580d1dee8dfa7f77bccca8c89d8db6d457410ca408fcf4738243ce541d1b43d",
+            "both": "27f9e7e937b80fa85b560d5fcb4b753d6e83c8c8b76e663ebe92ef6102e999f6",
+            "hello": "356167fb079fb0265e932d65246f1f65bff450cb79c349970a3e1deb9c70cf1d",
+            "bare": "79945f4d9c5f667b5de0663fb0a8965916f345da30ccc66f9a3daec9f2a82fc7"
+          },
+          "ram_disk_sha256": {
+            "initial": "66d63e3f1a3271e338fa5a7cd4bdac4c77e0b81ff252f0562af9e53073494b59",
+            "both": "5f8d15875402239ab0e41337745f6e7ed3036a413ad49686dc1c9a9bb26a6e08",
+            "hello": "6a9e51ba5729dd7a086019d600f4eb9569a62e0646f001c6d25c4d30bc176234",
+            "bare": "0cfecfb567d8ff4d6c6953f5b918b0609c6d6b7c86c0f16d2fdef146ff370448"
+          }
+        },
+        "113": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "384bb0fc950de654141e35eb03d19152c10b9d23388f5920adab9cb9aa19fc05",
+          "observed_sha256": "653c33856689802f6547a19d772877c9fefe674fb316994cbf61c2293ef764ba",
+          "ram_sha256": "c77f922c645ef857348697ac6d95bd5291b2f98f18117ebc20447317ec961069",
+          "rom_disk_sha256": {
+            "initial": "6c60b6cc921acca5a1f888a2dc002130628c6b2648088abebf0c3b48ca9acf11",
+            "both": "3fcac9a83a666c59cd2375255ee0632dc5c91466eff9bc1e0f6bf6d2b8cada83",
+            "hello": "e78b47024f527f50665c6f4d8b00ffa8f3c4fa9fe551b4e299e6f5f056c42b6c",
+            "bare": "85ad5ed52c47576d1b7e02a29637befd9abc498bcb5ade5b4d2919b893b67d29"
+          },
+          "ram_disk_sha256": {
+            "initial": "67e5bbd42f1e908d342861ea853b1fb06f9f28074b278f1b4dbe3f9e5573b023",
+            "both": "b193e990cbeff827075ac20c23cb3e62fad0b934944e8b1e979b9dedb0e8acf7",
+            "hello": "d5cea93c49b6e16a62442fe86830a9046bca5015cae250ca48320ac1e7a056c8",
+            "bare": "3fc9cd819995f1b41604ee038cae43980c2e247085b64c16f285d5942cbd7b0d"
+          }
+        },
+        "200": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "a10641dd17bbb503d45baf99a627b23916186f9f3c5f6f9d0beabe256766ceae",
+          "observed_sha256": "e37eddd8c3d558eeeafce126d97b9de5c2829875fab693dbddd6cef02752bf13",
+          "ram_sha256": "104706538c6aca3c3f31543b5fdac606f6da4c42038fc62c01514f93f9484d08",
+          "rom_disk_sha256": {
+            "initial": "ba6f5e8ed5f52fe0066b3e278d7de163bfc44b367bb3e5a3d5220a235d5eaaee",
+            "both": "b159df3e8794a123635943c1e756715b9123b0093255a61d41dda3f0c05a4fec",
+            "hello": "97c255067cb2e5ab2f392d34cd8ecc6116d65c1b38ffbedc0c2c56ab25c5cc74",
+            "bare": "3adc13e69b11c5cef3c566c67e0d227e24b6228d5bddc7430b8e1477e0502858"
+          },
+          "ram_disk_sha256": {
+            "initial": "f2ae984e72975b5fb81508e134f61648e880dabbd1dc19d1a13645c9fd500614",
+            "both": "33c4ea18cbb37ce75a197698f37ca9178f863a9766f1cd066c81b465136fa04d",
+            "hello": "3b74d917f91951794e06ac4c86d482db42542cd8737655322db5f21097ed17d3",
+            "bare": "7985191e707090a7bedbbb16304289d64d8afc7a10f8bc510675121021baab29"
+          }
+        },
+        "201": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "08983650a53631798754d13ae71737084272d5d86868a8d33a4aeada38930cb7",
+          "observed_sha256": "33421fc3d6ef967144c47510ab9735d09587f41e45e9fef22f1ca79605e2d5aa",
+          "ram_sha256": "835e0d10253069beb97d3c3f1f13298f38792ea2be1b02e4d40e0df0b9fc8942",
+          "rom_disk_sha256": {
+            "initial": "384e43cf17fe2ef0b4c54598b43520033632ffe142fb875f4f1cfd973ac458aa",
+            "both": "06bc222d1d82ad30a8e1ce91df209de9983dbaeff0c85c6a535732332910ddf5",
+            "hello": "2d850a4720659f0237858276e8772466d65c732f4eada0825093fb5e0fe2d754",
+            "bare": "6e02789bc6d9fe44f2c4ff1e30c0b5d7e96f7e4e310068d438927ca9c75970d8"
+          },
+          "ram_disk_sha256": {
+            "initial": "23dc2b8933c8ccc1eec351a0a0a7748a140dd0e459990b238ce0177a64a4b08b",
+            "both": "1378c87278adef970eb008cfa0887eadf64ffc4a418d46ef0373af959103ed6e",
+            "hello": "d0d8ea3f7bef574b4299fa56c505b871386c5d5d73afe67b8c1d958d95f7926e",
+            "bare": "23b5a63e77a57be0c6dba1e201ef28153fa657975b7566bdec9ffdced76dbcc8"
+          }
+        },
+        "202": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "df077951f615419e551f6317823e090d185148a68fa10a98fc74c052d5394b67",
+          "observed_sha256": "3245018328bafe997a03c9b3e65aca960af809dd398a9ae504dcfa3eac4e7bd2",
+          "ram_sha256": "a61c86f70c534721abd67990f0978270c56125cb00794af5815a95c7dbaf1401",
+          "rom_disk_sha256": {
+            "initial": "3f3d48df9f908254213540222996e1d236d1e5e28927a91faa7f57ef458f9540",
+            "both": "180f585966d8e4c7107ddea59abf16efef33c860811fce4b17683f685937edc3",
+            "hello": "ab1bb6f5375c446bcccc714888f68b4a790d9f1a6eb090c42d868ee2cd1599ca",
+            "bare": "335dc6e5d4e6a715006de4e65739872ca40a3884ddfdf16d13aa2c2204945821"
+          },
+          "ram_disk_sha256": {
+            "initial": "bf9fd74b0c08b431ef8245cfcbab6945e3a0a53a7cb60435a7e28f7c2e7a634c",
+            "both": "6466e5b70e9bcc80c1ab7cd6232c762d978bf49350f3413b88981bc1281f5845",
+            "hello": "50b130fd82bb5066169823578ed5d8aa56a006cf6a4d4fe1cc5705667caeb913",
+            "bare": "4790ff4bce648e4032bd8418693b47bfe18320b69608606eb1aa5b2b8f4378c8"
+          }
+        },
+        "203": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "9cf990ab3c1f5b9782f339d84e9af0dd6e8de69f61e725c9772c8923a51cae5e",
+          "observed_sha256": "a1652739434086a645937792c739685200055918a3a33dce5cbc8b644a95a324",
+          "ram_sha256": "7cdada48645948697c0923dad5599953ff5aea4ddae724c34712c718f4f9d56c",
+          "rom_disk_sha256": {
+            "initial": "3301d9ab1e9db78002d1083e20f9b02ce05ec6267d89964ed9b44ad557af92c9",
+            "both": "27553996fc4f6b6bd9a5c7b7ffc46d9262e0e2286d8b242433905a2f228b57cf",
+            "hello": "072676e50b4c04ed4475a3b63bb2816e8c42c5f3b5ae0ab20a5c8676143ac1c2",
+            "bare": "6ffe7b26f8774984cc76ba7bf3e5c4183d4f5afe61e3879647525d95fd07cd41"
+          },
+          "ram_disk_sha256": {
+            "initial": "cfb36ce7f077f3b9ceecf37ca14e7f54a8ac5e8a42e9d68e0d4ed6758b9a667c",
+            "both": "41c5f1d2dbdd7d6eef183f4766c5bc8d560c256a6cb050b0b420898ed67d4439",
+            "hello": "ee9484eb33b3346a6efadd0faa2cd903687913aa64e106aace98840fa211a6ba",
+            "bare": "d9a77be091b165292348418c603a69dcd5bda4384b949ee1ccd3594fde4b4075"
+          }
+        },
+        "210": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "35bc50d9fef8c6cebd82607b5ce5842510db6512e8f7e3c7ec7ce7607b365346",
+          "observed_sha256": "bf8940cf60d20a6407e75974b863707f143ffb2f30f0df8077d451bf8f55afe4",
+          "ram_sha256": "40a7d8667e8ed93c420a4500ee0d4ebb746dc65f00056de99b3ea3b18bb8ceb8",
+          "rom_disk_sha256": {
+            "initial": "ced429b21f60c990e69aab8121dad807b51625586d1b82c88ac25308d1a6ea99",
+            "both": "a442b6107eaba088ca0403d26a01c74901d4c954db458d2b4ed54ee1069368b6",
+            "hello": "0f5cf4775c663e15cb58bf900149665d73a6c3efb05c682e2db83c1157e30673",
+            "bare": "8d64528f7fc14312de652b077267c67e5089cffe5e30fffef408d10fe2e087ba"
+          },
+          "ram_disk_sha256": {
+            "initial": "973d70f07f866701913d687b9b290b6010e921ea3e39e90ab65094e473fd8f5a",
+            "both": "5ab10a8855c8b65fb5d0c35f0bf2e8b1d0c0d5cc89fb4602c388a981ac886fd8",
+            "hello": "8a9f7263d2699321a180e669925f3610a1af421ea22037abebb0247e123c1f97",
+            "bare": "67122691b707535a1fcfcbf9eb423b3d693582d6b9dcfa820c771a15ccc8261b"
+          }
+        },
+        "211": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "d319e7a4e1af300af9acf22e1c0177e015bcfbf503c4ff86b578f98aee2bd7a2",
+          "observed_sha256": "aefe5381e7820c4413fab8ee9f9eba7de6199a46b40c90c1b4a9fa0de83d894d",
+          "ram_sha256": "ecf66f037d9d5aaa49058abed104018be90603ef435f395177f39e0e86383a57",
+          "rom_disk_sha256": {
+            "initial": "cc640b8980f916aac31df1badfb7bd2fe8749d494bf4b2b8337db193698ca20e",
+            "both": "a7197e673bf349ba64957b6ce6b816da7d45b5dd49dc0fc37afdc46505f3cbb7",
+            "hello": "fa6994d96608c312a2da20122d947afa35ce9277db4d0684d8b43841ca17dbe5",
+            "bare": "684e57b9be00b89e1633ac5826ce0f661b2c33ef2a603c683f45a711f222b0ca"
+          },
+          "ram_disk_sha256": {
+            "initial": "05358f01e8e277144ff900018dba8189b3bf6ef40437fc6564e440fe83f0f18c",
+            "both": "3452b88cd5b0728fe6febf56adae6f41516e7d14e2fcd0fcbd2c4c19603daeda",
+            "hello": "2ca0e1e5b7234f19d50407a73d950008bfcdbcad10510ebbe04433d79a93ca3d",
+            "bare": "c08b653b147c06cb142d465305163028f95d059e645ab31e7c3910adccccef5d"
+          }
+        },
+        "212": {
+          "hello_gate": "CA86",
+          "bare_gate": "D386",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "f73ddf4105a5627c44d419a0a5d005d4129c43024030e704594fd45b9f3de581",
+          "protected_sha256": "bb82ceb3da570ba3a1486e8e2ef7215fd6146036d11b9b9c04988da7b610b426",
+          "observed_sha256": "a3a8866fbae9d071b9a63c0b95f02956c51e12d9bd7914c0f36e14fa634a6c18",
+          "ram_sha256": "4c6b26a7c74da7c3412052d54e260cba695be75048b13d5b7f5fa228fb739c9a",
+          "rom_disk_sha256": {
+            "initial": "7aa5149334e0ec29dd6b472acb0db1ac4fd7d50efa2c32d8efa4372955b236a6",
+            "both": "d552a8a4614365d9e9d9f8192e4d153e3b2d3f1c81a27e883cf770bb62176c19",
+            "hello": "52515664db15ba9d897bca71f781e5201dfe2471b34341cd335a876a024ec512",
+            "bare": "316d803d87b4cfd3818704f740223a122973c263fd5193c9b8cc4c89083605d6"
+          },
+          "ram_disk_sha256": {
+            "initial": "136f8be91ddd95206a1dc857eda71250202c51363af9394e2429432f3bccdcad",
+            "both": "9c872b741b7c3033b04c3179b733777208c8cf8a4f3283beadd7ff4432121fa5",
+            "hello": "60ab893e2a0d3e795763c3c6c17efe23107e0d0c8380aff544925d2375551b33",
+            "bare": "07a4d3cf2ba63b8c597afaefeef08bdc47344e7d2ac808989d0c1be7a7397a66"
+          }
+        },
+        "213": {
+          "hello_gate": "C986",
+          "bare_gate": "D286",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c7b94f66a6958dbdddc67f7fcffd79406f710f1821b87182fd2e1e95b6453255",
+          "protected_sha256": "b1732193f8e75ab5c7670d054635858746d344ced0020319c94751b877766160",
+          "observed_sha256": "44d6b54796701761817a04043537ff94701f8c165e91a709774784baae8501a5",
+          "ram_sha256": "82c6d09e247c70df9342203e4fd3a683f754ebe2bd0ec72dd1051699f4e5907b",
+          "rom_disk_sha256": {
+            "initial": "9a000de30c328a12906d9be2493a12f2f9c3e82e753389f283bc73d37f6df703",
+            "both": "3882629b2af3970e73b93984f543819d5148e39bd2182ad098b87679edfcb0f2",
+            "hello": "276a548b5f52108be13bee9b342d051a6a168ca49e8b637ae923a90e185f0bd3",
+            "bare": "6a3c2d5932e974eaf5ec2ee493981b5dfbc4d0ce3fd655f53fc01f7b438054a7"
+          },
+          "ram_disk_sha256": {
+            "initial": "92c1e1218bf316901ec56027962423aba36aafa4532ea9b3b14cbeaf8b6aeeaa",
+            "both": "a8f1f98c3515c7ce6a27e1971c42ab9ff7ed3c2dd00f13405f664bd014f7b84e",
+            "hello": "3a7fa2ebb0e193a87950bd9dfa44eb2c657a7cd254fcce0b555936fd9f0e892a",
+            "bare": "bf07dfcf06aab196db86e39907657fa160f2930108c4d4cd4c3a6b8ae9f3957f"
+          }
+        },
+        "300": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "cf05f155e61b5de4265b4ca6ebe9df444927599e8bc9b06c026fe9a6118a87b0",
+          "observed_sha256": "868b1192abd1c246c53a00b7cf262fcda020f47d35292256626b25342f20e4fd",
+          "ram_sha256": "df4eaa74b79b80e81335cadd198735b6f9316a0c7b5978980f7bfa3ad314b895",
+          "rom_disk_sha256": {
+            "initial": "ee20e1e6597dfe8fd42be3b7c2b50297def853cf18d98ab4fdb6857f3f09b336",
+            "both": "687a85176dbdc28932e7ffe8d9c3839118a64c0fe5cb266e347fb145e5fc583f",
+            "hello": "58d50c8854609fbd143814cec08eec4c61b1c7953aefd22579d318e81b6357a0",
+            "bare": "58efea58317559d52101d6a0971b5271b4c0016906317eda32899e56c4e60f4f"
+          },
+          "ram_disk_sha256": {
+            "initial": "2615f29820316441a709f0b614d7f9f3c96a3551ad87ffaa1324ef369e1c26b5",
+            "both": "d86c882e0c72696ef9e363e0eee54ffd3ba7b8b1b6c2f64f89396b00b5dc5d1e",
+            "hello": "72c22891cc6208f4f7fc832e9fd174d739339d0585b6e7fe5cd48556b5843e62",
+            "bare": "7fb2ca84141cccf19d64a4a0302ba413b475b2ca5ca17dc20699e956680038e0"
+          }
+        },
+        "301": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "84f8fab6f722a1deb2caba9f876251feabc1765ddbee020e618339a69fa5a043",
+          "observed_sha256": "53b5e62ca6fbdc311f374016b83ffaa0171c8954442d8024dca63cad1f451678",
+          "ram_sha256": "507167cfedc46f7e47fff804697f46e5ba04609076efeb91327643dea76f128a",
+          "rom_disk_sha256": {
+            "initial": "068f9fbd8ff6079d532add451091a7fc6fc90d77321ae5ed69d2f99d092843cd",
+            "both": "2b1cd1229b61d4d327158a52e46193c4ba08381e5712f8e09956621dc46cf800",
+            "hello": "313aba7fba867bca26985f0a622fb4bff1c8eb5fae43b8ca9b73591e0c9a1962",
+            "bare": "351cb086fd4ad2413219f9709e2640472091307bdf084786ee9027200b8b6f5b"
+          },
+          "ram_disk_sha256": {
+            "initial": "a7eb4ca459384d88f4ad806033aac2e47561ea09158df8abc420e5f3672e4f30",
+            "both": "a5e681f7893907f5012b0f84995e32f64d3df006c5a4ff189586a1deaf5c89cd",
+            "hello": "3dfe28e695ce0da8ee5f25fa26135e2647ed57c3b672439e05ce442faadfa16e",
+            "bare": "f25617ee5c5fcc4b7081b40380651c363275abd0304815dc5a30fc8592c3ea6c"
+          }
+        },
+        "302": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "0a577c50755905587569f02ae6d777e9214914dc60397434cf897c9103030c7c",
+          "observed_sha256": "9b90636d50c4bd0203bdcf758bb8269a7b20ef9cc4a2ebde297c28a2ab68e3d3",
+          "ram_sha256": "ae68af7a8326e16e2bd54372b32745347038faa55175878d5aacbbe120c70660",
+          "rom_disk_sha256": {
+            "initial": "bd0819ba96601324156630ad73414b71dd92052ed37a60e2fa04c65dd77e5b9c",
+            "both": "5f8fb7636c0886e41c90e79f30732971d41d07560598db9a5915ed2bc4a1b4b0",
+            "hello": "e76f4275fa141a04d007164489f645ce1ffe756a1af33417afcd3bc9cba17f2d",
+            "bare": "0666fc18cde0bd047a7124fc0430125f44fd3e1a96b4ebf364d6e80ca7f8a076"
+          },
+          "ram_disk_sha256": {
+            "initial": "c0dc04ba9b2d520f6181a5c3513844c39de84f7ff3d9aa5943b7c7e0a5368855",
+            "both": "bc853214ba06d2f0a7f52f7cf6d186b2afaaf13caaeac28a432fc037f83b2994",
+            "hello": "d1eff2b735081545525fc7bc7f7db55b8bfececa07436576e1d0ac3eb2a0eec0",
+            "bare": "238cff43fa14497f2dff0a504c21dc3c060df73ae6fde00bdb80b1e5752894d5"
+          }
+        },
+        "303": {
+          "hello_gate": "C906",
+          "bare_gate": "D206",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c1097137406ec71ada112590ef40f3533de7a746a262ad076ef20445a06a1c96",
+          "protected_sha256": "65d6603578f6af347a1c1580229169af30bd2428fa08bfef66af55868e756f22",
+          "observed_sha256": "77d6cbfc0336fa88d578df8dbeb4103ad47dda55f862b0fbf90279e641f3dea9",
+          "ram_sha256": "c0bcb3753d98300a5f6164d8ce9e3aca2e9b71ac8be3fa84825c17617f0817bb",
+          "rom_disk_sha256": {
+            "initial": "41950b2aaaa56b9438911d115a8d66f0404f15804a83a098a46c4a780d1d8927",
+            "both": "e2b92eba8d3cb135eca11efead0ecde27e41a052f8e013f25ab53c664dba04a2",
+            "hello": "3c60758b62029f40e5fb3470843f814b34146299ba2bc38e6bd8c665ac26d5dc",
+            "bare": "af7cee7431d17dc78de68f4bad1b1dd800e046e29a5bda63f6c8e505bef3a5d7"
+          },
+          "ram_disk_sha256": {
+            "initial": "435ac1d1ae68cf93bf64d7941fa4f89234f5f6a42591d9467fcf60d8ec43e466",
+            "both": "d5b9ace0c3053768f000bc38240f2acac6326ef1fb552ebba09e0d164f219800",
+            "hello": "6f2ae71f6d5bee2ee5f7808b5ffddb24367ea6fe0a1282a3742dd05bb61d8317",
+            "bare": "3c8ace6da979da16e98c36069c68777596deb0bbeaedfc7358f1384a4fb53aa3"
+          }
+        },
+        "310": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "b974c1f211efebfea29c44accbfcc960299b836be30a98679cdc54f7840c68b2",
+          "observed_sha256": "d5c5314ddf8aa65c82165512d3762a0ec0b9f48f6a1c0bf24c193c57db7e70c1",
+          "ram_sha256": "eb066127657786521737f01d036dc1ec62e182abf808a2a9cb0e8981445b878f",
+          "rom_disk_sha256": {
+            "initial": "d8d98510c5b8e58743b088211979bb71188d7ead2ed8963d32313f7d2ebbb932",
+            "both": "397b994a402a2161b8cff7a136d6088a042390dab1122cf65bcf19e03573d1ae",
+            "hello": "3bc04b52c375c911177356fead349233d180a2482b71325fe5206faf14ddaf44",
+            "bare": "c278ae8e20a85646d25bb94afd17241d8e888d5da48cf7ddfb7dfe25689d154d"
+          },
+          "ram_disk_sha256": {
+            "initial": "e07f98f676a65efaf3b941e9bebefe275b1ce809dbb4dd3227affa1a623386d6",
+            "both": "1bb6955937fe0113993a11165e2dd7f03e122bb45a1493285f37e02c1d6794d1",
+            "hello": "8f00771b3887f7189b99aaf2185b5abe85adcb94fde2ecd636ce9a3ef7f539ea",
+            "bare": "5f0f41a076b7a920c89d82740f872b1d776213171eb55b1b70ffa6518396da4f"
+          }
+        },
+        "311": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "63ba414ac7c896a61a292e4e7116719d719737f3920f7ef6cf6b41218799fd28",
+          "observed_sha256": "e16cd0c6fbd27674fd22d0dbfcac1a8b1b08e5c7fdafd9bd5aa7d8059840e513",
+          "ram_sha256": "4f99d94b3a93fc7a28823cd64cfc2ec4843d3a64ef15c94f94e34f0a33e7d31e",
+          "rom_disk_sha256": {
+            "initial": "da12ce905f6ab20babe0d7eee80a6639ed5383c3ab174c133ffbd1023453e93d",
+            "both": "2c431b6746fc3fdf914c93a194fd3b25bfb36e6fb7db41b4d0ee9e06d0c733fb",
+            "hello": "4221ce68c234aa1df4487b6c9a0fa15f852e20c329c236fbafa06fa6fd4e755a",
+            "bare": "d907afcd4e19758899bb730fe884bc0d5a8fdb3e4729dbf613587ff4b40f1e33"
+          },
+          "ram_disk_sha256": {
+            "initial": "b1420de255e0fdd17f537fc66ab2b53f40f66fd1c685387e4fa356862e680120",
+            "both": "9e4329235dc3a7a15082a0cbf3caa97e090badde6a04a5a83155bd7ba9067da4",
+            "hello": "c7ddd6f1b3dc9bcc6f9116538b46bd658ed350b344e4cbb66d5993c2f6a664a9",
+            "bare": "5b5d557157b2a5cd665a2eecc88b09df986d3b1765aca0ad76b720b69a79e33a"
+          }
+        },
+        "312": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "345b886864ba1fe14f5d564c36835f2d8a87e580e88da62da781214c4d5db739",
+          "observed_sha256": "bba1f779da74d8469a6f65d43ec91f5d0b9b8c18b1ace2eb2441e597f23ce7d1",
+          "ram_sha256": "b140c1381ed17458d50c2d30ec80161330921a585b79b0c8869796eba4cca3cb",
+          "rom_disk_sha256": {
+            "initial": "18e99308f310f8bd3536282d52bfb5f9ebf19d17e009b6438353e1cfeb684824",
+            "both": "cbd1a197ce57a8944792ec3620340ffc17ec3993fc41c2c4a4b3a1a158d1ef3c",
+            "hello": "57c3751aa4c13e794b8c8eb99bd3b80c2777431a2e127a4fbda3d66f3d0e7db5",
+            "bare": "f8dc3f71875f4becffbf44354506a2bdee2020bd33fc7f5b8935e1f7b979fbf1"
+          },
+          "ram_disk_sha256": {
+            "initial": "668b3b7e838cd58fe8b2b96195eddcd2591914844214db52a7c460638d8c1102",
+            "both": "c97afd5f561c3ca99f87de11659a0ab86434faefe998756ed0976bd00e3875ee",
+            "hello": "61863660a52accd11db85285d697fe6de3dcf963e4800e8abc432aaaa83c5a18",
+            "bare": "98ed71ac71120375437ed9276b13353c028a341d967489efec17100191fc47f8"
+          }
+        },
+        "313": {
+          "hello_gate": "C8C6",
+          "bare_gate": "D1C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3ddd00b806b332619d359e7ea37315d18e5b8551493840758b4d67ec89d34d08",
+          "protected_sha256": "7c536f70ffc7a96deeaa7c36ebe9df63f6ed45202d4e8ac32e6402cbd1b5b9e3",
+          "observed_sha256": "43e4709f8babd80b05a016848042031f3291585bca647cad112ffc13c1090d4e",
+          "ram_sha256": "72369c5e52f286b946dc927d3e902d59143dbe952a73100f206b62657df5a36d",
+          "rom_disk_sha256": {
+            "initial": "894a382449ba5b6fce5de8af72ba00e13adf802fdc095adc037307c438741f77",
+            "both": "a4af68d6ec06e1e772edf534652459d5c6f8d8f213b0f24a00d6c3e9c4b0e4a0",
+            "hello": "cc432ab1baad9ddf4c21178b0dc42cef47c210b17d7df9e97d8ba00f456ee34b",
+            "bare": "9d3650cce0028b6dc6812c59ac98006024f63afe0e095e8684d15979bf2cccd4"
+          },
+          "ram_disk_sha256": {
+            "initial": "bd33b8b6826442cde0083e68f86d252e32ed0c2a9669b0fb8e3fa428ce474c5f",
+            "both": "1dc3e9b3a31dadee6e79062e7abbddd8eb94dacd2b19c901c8e013c006b3da93",
+            "hello": "7abe68082b21e25ca27b58a06d7aa3f7ed70acf98494da391d7bd80e1504967a",
+            "bare": "6b24c317d141ba2b1210bfbd61a25ace1bbeda6389866f4c8a89a374a5a166cf"
+          }
+        }
+      }
+    },
+    "full692": {
+      "system_disk_sha256": "08523dcb393467dab17942974b585ec3b9e04ffea4b47e7b34c03fff9fc2c0a3",
+      "ram_disk_sha256": "14db618357b44e5bc776b550d4b5e89df25b70ef9b54c43fed6e17ba7b72ce8b",
+      "profiles": {
+        "000": {
+          "hello_gate": "CCC6",
+          "bare_gate": "D5C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3d91671a0d433a64b1cfa983bb0f2992c281be856345d0c091137680a4c330f4",
+          "protected_sha256": "49b2d354b0b5c1ebf4de7b1a973bae7741356c4c2d79bc500bbae6e382f1182c",
+          "observed_sha256": "74d276ba2ef98c35f658deac95a7da31eed34e6f924f51f3da62298c081ff557",
+          "ram_sha256": "cc330ed4b22f2cb32a0bdc0eaf696add78ae942eeda1f48f5f6fe91c672b6fae",
+          "rom_disk_sha256": {
+            "initial": "105fa69baad76c29e456de539aa0fb3c4e9afc3e041a0ef0c6b850a7d4fcfc15",
+            "both": "5ee30a95e938d097ec076c68028a38acd06cb67d5eb1ff7b7b01ad89c1a93592",
+            "hello": "d57e831a8d82976cf51d4498de14c7394976214980dca9efc637d51e1983912e",
+            "bare": "089581a5df01a03c804c19a59e225e20a36e6b5c54d4a9098b7454d08258a3b4"
+          },
+          "ram_disk_sha256": {
+            "initial": "b67e07dfab88b46b81bd7792287bbed06f62b7f52bf6fcdbb711b479214578d3",
+            "both": "6597a173a8d7750d0fdf934356a0d544b5e6700a2c1cb23b86a9b66f4862725c",
+            "hello": "e4592c849422d657dfe766512d6da47db77bcfaf6e460080efe51dc5b7708147",
+            "bare": "8e2c6618fa66acf4f51e39d2c0ed5fa55ef6f49eb2f540845dd23c397c543e74"
+          }
+        },
+        "001": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "ce78011c172bb9e307e04235d6b1c04a767ae7ca2dec416a8d26e5c468e1febb",
+          "observed_sha256": "a3fefbd7a219b11d311579b65b8388aef2ca731d8c700f1f37b740a1b6fcefea",
+          "ram_sha256": "dbf2d02fcc1304b1279804dd111f927091a603b050e2506fff2104f8e93c7e88",
+          "rom_disk_sha256": {
+            "initial": "1f9f445528a4b859540a609d671248f1c4643f2effa776856a06704dd3105652",
+            "both": "556081ed8244e5b8aac544845c7af38502e5770157524d91f5f3f6fe406b5f1e",
+            "hello": "693a486f645bff27b0340d4704b682270fc8bf5b82f7f7988a9e74841024a3ff",
+            "bare": "d5cb012257d8210b13efe26323538325c9cde554c123684cec2c027464a914dd"
+          },
+          "ram_disk_sha256": {
+            "initial": "097311ffc1f83f685d1b1aa9bb3af10a6ab9533138e54fa63d52dcc3749f0e64",
+            "both": "e7ac8e4c725726fa3728669464b34a66b54db91820ba584d3782e4a558591b98",
+            "hello": "6d1e5758784dfc3b7679036de2f480a2227b9018a1bfe65cb846554d1eb6c8a5",
+            "bare": "ea40b11a6653f5ed034323b24153ecf7a78a9bdce0471eaae3e6e2db3865a584"
+          }
+        },
+        "002": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "895a03c3e57633b7d06819b40f4fb07699a75668154679b6350f054cd2bb911a",
+          "observed_sha256": "32ab5b49f545f2e8e7c14d7059050368c878d86454844eb71f51ce766dfa2dfa",
+          "ram_sha256": "cb9875a1e418e95c1f3e52f21d6de7d73ccabfcc1ba7b0395917f989edf834c8",
+          "rom_disk_sha256": {
+            "initial": "3b56a5526862f881994ff4fb0dfed758efb234295af8a28f23dd1ec52ee821c6",
+            "both": "9fcdca1278f7f8c31e3943bea8b8b7b7b49fbb33002cd6893c3a57c9d4479ac1",
+            "hello": "405e99942cc59a7755185f8a34a483aaa0451b4e0393ae56096cfe310193c8aa",
+            "bare": "3cee4d449129932fc9044c33e5f50ee3c20deb308088d49b98ae62e5637ec97b"
+          },
+          "ram_disk_sha256": {
+            "initial": "17080900fb35dd43a396783eabdca51f2c75144b716e862fd3e1132b89342b5a",
+            "both": "35a938eea3b152c3b0a3bec9b3dd3089d9e98ecd85add526e1facc88edfd3821",
+            "hello": "6baf5d8079386250efbbf0dea299e5f37ce6cbe65d15f2570a441aa1b8864adc",
+            "bare": "f5a4974aa276f981b8d88fc4ca17688660c36b77d13d857a761542128acba036"
+          }
+        },
+        "003": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "f92b075bffcdcf1db63babfd1b47968c49a0f3ba9b2f153ef7b236245dbf1092",
+          "observed_sha256": "43252ed47eabad45cce54e8f5679ed6655b71d13b5772c87f3d112c3e84f80b6",
+          "ram_sha256": "362e96b87a336299b9ce229a22c2760ccaa6c2f172b42f34141046f039265c07",
+          "rom_disk_sha256": {
+            "initial": "6e93981f9eade8ce70f370dcee8c055df4321e84024378c8f8f8eb923c72f580",
+            "both": "bcd00337a69398022ef50bfa6fda480a64fdddd2a4b54b3b48a3ab3dc8fd254d",
+            "hello": "2281648b43d497436ba2acc37c553252eada4c7bf2308621bcfba0e0f0fe2082",
+            "bare": "9c775ca534bcdd42af0e93ddf5e23e18625767f1802a71bd4b75041166f3ae8f"
+          },
+          "ram_disk_sha256": {
+            "initial": "ea317d6be4932aff8170c13854c806647d68229ce2a3eb5c659c8a643e454a71",
+            "both": "ff33b44e55d4ba9f2de98afb90dba45fb6eb2d89ab8af9a6d93a403ff42ac9bd",
+            "hello": "c8b4702047c321e7b345b75bb97bd75a7fb089d02cb27bd041d827e81e76d23c",
+            "bare": "a746aa470276ee8852cfc8cb2fa14820052fda07ec30cf8851ac85bed914646d"
+          }
+        },
+        "010": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "39472a5b9054a916b2743ed3fe0ef9c04701f463217760c87cca1447b642e696",
+          "observed_sha256": "a415383abb18ebec5de21c9f0163c7f44b6d2ab03bce327b699ceecc5f7374c6",
+          "ram_sha256": "749c4d38d13aa5c5ed2a46e4b00457f8ab32d66b5050ffe7f8930742147cfd32",
+          "rom_disk_sha256": {
+            "initial": "026d856eebc584c035370565e598ffba55234aae5e84b36d488a975bb070d99e",
+            "both": "b80fe56f673c664e54ba5c03c1398c481c9f3d492cdc6d022e251a483e4a966e",
+            "hello": "aace02e489bb7034d92b7c21696afd8ab6fd2faac2d4197fd510008db05fbe92",
+            "bare": "c47fb32835c53decd7c3581437fef8c5051f06df9c9569066901a0cb855d365e"
+          },
+          "ram_disk_sha256": {
+            "initial": "776ccb842968f91427ad2c25ac47f8ceed2f010f69dd49713350c97dd3a6d6ea",
+            "both": "c9aa4dc05a24d4eb03774dc109a9343b5e86a2d58d9f78a8ef4a1a3690149aa8",
+            "hello": "c9d5487229c4e3bcc8343fd901f89511c673a8cbbd6f64f0810caede47afe67a",
+            "bare": "1f428018243bf6bb8ff98a00914daee2d33678f299b1d02ed76129b3cfb62876"
+          }
+        },
+        "011": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "a1ea3d9203fbfc1b0191d3bdc4daa84c2e789fcb2f88ec37f595e781a9271c35",
+          "observed_sha256": "71f7f540f075c3e229c5c44c01a4f7004619b2ffc666baf12ae7c9072c1b83a4",
+          "ram_sha256": "a9f991d0e7f67bf1cbd663c50807d7cdff4a0d3045d203cf5315438d20dcbe6a",
+          "rom_disk_sha256": {
+            "initial": "a99433eabb4abc3ea89f7eb6ed68df9d74ee6de3ad0764401d4dca1ec4078744",
+            "both": "402af070b1b300b1d4a84dacd1dc3266452eba3d99949a68e9e9ce72f1cb09ab",
+            "hello": "0ea82db1aa8e1e6ec26a48f160c2a008e99a24e208307bca22f371b75589ac21",
+            "bare": "015a604f5bf33644e053791c1e93ea16e49d0c3a77908b68cb2369f295f15974"
+          },
+          "ram_disk_sha256": {
+            "initial": "527adc6190e276d50263685ca758f8090a36abde76e156497618c24d95233729",
+            "both": "96b4813c61b2f980e473563d8330762616f564bb2936bf177b827b9d58bd47a2",
+            "hello": "534f2ab380a95a18be9363d29aafe6ad3956fe82c9e240a8c91a0faaff1acc1e",
+            "bare": "c4716c213c5b91be9d7026df87c4dfebeac7f496069df1dcfb8338a21b372b9c"
+          }
+        },
+        "012": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "41353ecfc86b0ff0e48766336f1b78375472a79d2cf409a6abe10733e80d423f",
+          "observed_sha256": "995a7f6f8d4ef27765b6af3fd9464c6c50740a37488b175b088989b2bfbeb0bf",
+          "ram_sha256": "0c9675b6bc555c5894442cc0708c15083d6d6ce455d6f5211ad2e606637919f1",
+          "rom_disk_sha256": {
+            "initial": "1dfcf1b76d7696271810a5666086ae63168ad2fa442f88008457cab6f6af9e43",
+            "both": "ef7435d041ee973c538c3fcb733e3e274f2c3a36ac5bbb104b74c36eeb9a9fa0",
+            "hello": "dbe906f14c2ee88ff128cc5d88a947a1667467f7a6bca50bc33e230538ef216a",
+            "bare": "14a76787d611af6a3d5a1a812bd15f0b80ec0fb9e66662ec121dc9c6e251d8c1"
+          },
+          "ram_disk_sha256": {
+            "initial": "a6767712025593df2d81af0b2f25e2cc537e725630e5d0271f7e9e9ee25211a8",
+            "both": "fcfc0de5274bdc9e13e6c8d265d12c7f78e5d542d2d170ed3233cdbc3588e43c",
+            "hello": "cbc9adbaab13be3d4ee56ab37e107243ade0a8b61b1541f6bb7297e169fd36a6",
+            "bare": "1839ac8ceafe4604eb2ec176322c751941830a7bc8c2280f19b7a2fcf0cc4019"
+          }
+        },
+        "013": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "1ca9b204f84a522ab8a23c62c4528e4618ba287bf9d86be1dd1de4286c2b8d74",
+          "observed_sha256": "20598b8fb4d763d782c471a4ed7748c9d0e5da9f60a567f9a3c4d0191a5a58d3",
+          "ram_sha256": "287752ee4e2ba8858ee3a165b2efdf4aed923cd4a889b282f8bbc9255e6ff785",
+          "rom_disk_sha256": {
+            "initial": "b609ffca2c6d7972fdd7764856703560ab5dca5df007e2ad3234997f8977b662",
+            "both": "395b36861510fa2c73d524295c5a4ea22bdb2781b4e0edb1d1f95a8ea273c9c4",
+            "hello": "a155cbd070095360f5453160769b8fecb9280ff27cfc7aef06d4ce8196937c34",
+            "bare": "262d870232e7ad39b6067f23869a12d6e71a97adee02738e56a7b55315880e3c"
+          },
+          "ram_disk_sha256": {
+            "initial": "0b752f62e449823b74f695b2eb56e2f99c6efe0e6feea2b8e311f4ab740855b1",
+            "both": "d023d69f432d3630602a252aeccca309b5b47507c0bf6c5237f0ab054875d1c4",
+            "hello": "1b5267b4f528cb351b4ed9a4aacea99910152860692dee767f6ba7de331d9504",
+            "bare": "98aba59a570616da541622c7d5be9bc84b9215d4def98622e59001983a71a4b1"
+          }
+        },
+        "100": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "bdde2c1a2db1ca8c36ae3ee631d022e4afdfbc8218aa541596deaa0989b46001",
+          "observed_sha256": "52b6885c6f7b05cbb56b0de0977f6ce31507bac6001fb42d904d488a4ed5296f",
+          "ram_sha256": "2185751c8faf12474370f52bf816c2fbf40d92c355692737554382f0fa064885",
+          "rom_disk_sha256": {
+            "initial": "d2770a028bea519772f8f5131cc9b868c4933dd5d7bb72bb09b0bc8f2a0eab46",
+            "both": "b1a12d447d749706f62ed13d8754b17524b7f46a4ca6755901156b18f8bb6dad",
+            "hello": "949cf412a063c62690c78b8df170946f443509ba528ec5793bdfb23a4dfc38a8",
+            "bare": "3619aab054ae2187fd0a0c5d934a2f2e9be80d61b7a523fd156c78d3b699ea52"
+          },
+          "ram_disk_sha256": {
+            "initial": "2b4b956cc6576b249f68d50e3a51ed854fde7e58c0b8ecd7ae93906fe521d171",
+            "both": "891d76f94abda968c906f6a015057eac4f2e26c2da0793e8bc778c14b4be39dd",
+            "hello": "c8998e9372889d6035c8fa4e388c3d8a442a4b0c65b34eb076a012b24e463bf4",
+            "bare": "bdf588ee8f9e91c2182a8b87e652e8df2eaa3c38d05314f8939ec7db675d6844"
+          }
+        },
+        "101": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "95b30ea166a911d84aa0768a6789309311a733ae8ea15a181efe0880471a5b9c",
+          "observed_sha256": "cecce04702df162d949623c7e8fdc82e6f08c13daed30533faa4df8d6e097bac",
+          "ram_sha256": "678387e6b341eaa6760ced4cc860c9cee839c6d1a7a285c3ba801c6bea1818d8",
+          "rom_disk_sha256": {
+            "initial": "d533eb3a3b0e12f6554bc3a5ea95cce440f9e20aa9baac7d2a99413dadfaa2eb",
+            "both": "3a6a030479e3d9dd2ba1a1c6e6f181314dc7320466befabe9fbe70487950cb3c",
+            "hello": "bdd1a29b24882be5823a6abdc9bbf516663fb02dcd0da6e0ac309e3a955ae085",
+            "bare": "393d59824f33079746b5cd8104a6a262e4e535644ff77ccda5949877a055d127"
+          },
+          "ram_disk_sha256": {
+            "initial": "fe37876aebc14e8487e8e40f7cf959313efa6ff441755af36e1aa945b477bba6",
+            "both": "41653e11bb9ec983bdf92585b048ae103d883e1ab5b89e9dd68bdb1c1defd700",
+            "hello": "f488d6147c59a2c9a65dbc6cb477f380192e3d1e9721d8fffe6a7012b222af10",
+            "bare": "2f9754808125e64871a0a97eba058ee5fb3b5b2aef94f0677eec193d89f13a26"
+          }
+        },
+        "102": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "abd275b342bece2bcc1e93617a80e8f13fb93632057494d596d33f21e620c8bc",
+          "observed_sha256": "d6acfdad4b7ce927b18912369adfe3781e88e4f5ef06de5727e5431851886638",
+          "ram_sha256": "5baac44439f17fbf521ff84ea06324d1e03a8fc32ff688207d5157c72e858452",
+          "rom_disk_sha256": {
+            "initial": "b0c9204adec391a395c629c68f12b7cb26d0838fefc56700882e3c47739e0daa",
+            "both": "918f5607d092e587d9a73261ee35f485af028adf00a5b75aa38a1c11d11e6e8b",
+            "hello": "151ebfaf788869ac1bcdb5d5495af1b897262eead5673fe04d19a565ab8d24b0",
+            "bare": "6d1cd443e4fdcd6bf0979eb7065830520bb29ed4f2c2cfd911b78166ef9c5611"
+          },
+          "ram_disk_sha256": {
+            "initial": "af5cb239319482f21747130500db665728102092c49f48bc21f384d07d9fec69",
+            "both": "8be1bd676b4ceb92e699680b4c2145c28fa16c4e6eab608a160d0d7b06b5656c",
+            "hello": "0864912d35a72bdd0290d9db2e899cfeccdd90e8e4b5dd86e5fa90fc5ae803e6",
+            "bare": "d41459f594d4d5d0847aeb9f8c9f300dbd5127604efbc5c462a443f07743a0c0"
+          }
+        },
+        "103": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "797c7ebfda61e04075f7041138be3ce53c9c00b3df855e6d33ba80e205df34f4",
+          "observed_sha256": "ef5d3ab8550fbdccb2bbd12e8768a8702190e85f0900042ee38b48e7a60312f8",
+          "ram_sha256": "33c45a00764019939b76e1f60547ed1fb1ec3d2737a7988510e2955568a18dbd",
+          "rom_disk_sha256": {
+            "initial": "7bea802626bd23da4eba27fda416167939b07d97f355056d45065fab6e7fd62d",
+            "both": "fdfd9ad62727adb2242d23d649dcc9ad2fd3efddd167d5e78bcbc40cc2bb62f3",
+            "hello": "2a256e3e75eda3df15c9f1b656ab6a5a3a2d7b1ec2abd41c79695dcac0f4e1af",
+            "bare": "7777b0e495bc1cb370d12d8b76713fb3c2915e58811cbea4e82da8c2168f1502"
+          },
+          "ram_disk_sha256": {
+            "initial": "2aa385e65be1a44334e073624724f490185d1a1d2357716814e500537c701472",
+            "both": "47cd2a9251cfe0e78077440c64e16a80098651f64c4e6496516551391d86f369",
+            "hello": "e59428852d9512100a52fb8431b3b23e62e1b44c106f40ea6784aa903ac9ea62",
+            "bare": "447c647453802ef3cc328538be85cf64d851e4dc05cec740639a2eee9812f1b3"
+          }
+        },
+        "110": {
+          "hello_gate": "CBC6",
+          "bare_gate": "D4C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3595177a601bf77baacbcc67dcc7db83e8dbdfd7d8b3a6b5620494569566f4dd",
+          "protected_sha256": "10446f8e9f8f2acad5e7c37abcc36489c506f438926f7139281d58941badf345",
+          "observed_sha256": "c1b980069563a0b382c2ccc82669314452631ddbf6bc08fe87861925edbec7d1",
+          "ram_sha256": "1b5783dc479fbea1c6389c771a01d18f263610c191d1afe0fdb9de9e4b650373",
+          "rom_disk_sha256": {
+            "initial": "fcf2b9c14ab04887dc7d95013dddb7058047f9d2197a6c76ebdb122a38886816",
+            "both": "b5a037453992e956bcaef52596dfa8be548b440823585426d07b9116748deca4",
+            "hello": "8863dd83bf6f32cf913a285156c5580d843a3b35d0893900f5d990b20b3a9e22",
+            "bare": "edd2ec1095fef7401976f161d0d190eb08f82089ac4482d2c1509305888f7b4c"
+          },
+          "ram_disk_sha256": {
+            "initial": "8282cfbc86ccec48fc4176545f401b51b80cac59d5ed756612a673ff34d3ec98",
+            "both": "08c175126ed2a21f70065367b67d6e371de1e513d984aa72879c3ff7df1fcd1e",
+            "hello": "22e7c955f2a009312975cd434ceed26e6f22a1b1782ceb948a12f8766a3051de",
+            "bare": "b7c1ae09b19b3471968e49192cdbbadd93abdfdec0bbbddf06c9fc9c0d3e5d76"
+          }
+        },
+        "111": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "e86641a5d3b96c1c1c90ab9a250882256a309bdcb56301b8f0e6aa4cb2af5266",
+          "observed_sha256": "caf8dbdcfa18cd95abe82f21a6854382b73e78174c19679a2e5cd35ecc9db4c9",
+          "ram_sha256": "fea53000f986dc2f03d71d57334389065317269bb9253e3c55480bc773a1b0d7",
+          "rom_disk_sha256": {
+            "initial": "7cecf8fb24a035d97a471fe399b99603daab14bc69a0948d7daac54ae729052e",
+            "both": "8feb40389e06cc975f7c0d70a0d1449fe908293d3c3f8b18c21278216c46b7ef",
+            "hello": "224d197cc752c951779451f9c0cb08e025417b703a9129b5af4406c6b777e7e2",
+            "bare": "e4a86bafc2117802d53dcc1440ff606e8519ba2b0e710d20829d2989350a127a"
+          },
+          "ram_disk_sha256": {
+            "initial": "e5f4dad129b86f634812e557ec6ae4dca1a345c8123cbe09a4b899ace04376a4",
+            "both": "d7ca0d0e59257489d20425cf0b0f557998b5f22b151922949f86d5d6a6bb3db0",
+            "hello": "89a77b4f6419b843914ff4a0b2f8e7ba50b699b9b4be0b617ca2194914942398",
+            "bare": "530927fab62952961def2de3a5be9fe7403d56adb0907ef3e9fcccd8355a055b"
+          }
+        },
+        "112": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "387f47949502a7c58809a2eb53bde22c4140bca7d478206266a5a76056780550",
+          "observed_sha256": "1f5b70425dfa1c6b23d561a07f95963c85b4b5f3ed91e42f91a098fa65ffdfdd",
+          "ram_sha256": "508fdd8d48077867acf8de523775a2c9455774493a0431e67bc0b4d04158bccd",
+          "rom_disk_sha256": {
+            "initial": "57df1f48f0ce1c75d2cd1e648450a407319f64a0813305d5f221e15894c11985",
+            "both": "d9bee7a105d4aa01e42c56bc16a27f5bfb72cc2c8408bb488c76058aad813743",
+            "hello": "4546f0775c2072eaa2d74c5c00306ca098cec1cab43cbcd70c7bf78e4019d80c",
+            "bare": "010c5f9cf40614ccc0413cb772a9f9efc623917891b0fb9775a2a1ccd42f88ee"
+          },
+          "ram_disk_sha256": {
+            "initial": "d0ae89f86c114c1f3396be7f386bdcccb36ab5cfaac445342ae92301ca43f198",
+            "both": "90b4617d6119b345326718564940bc89157488fe17628b16deea31420b93e576",
+            "hello": "95310d0df9648ea7229ba797063c356f05fe7e2e6d87428f0fbf3a482f5fa9c9",
+            "bare": "b1507bded9b1247a99c2fb43759ca032761c03cbe1a34d3aa8343a213c348861"
+          }
+        },
+        "113": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "00031afa3e36804fb9859a71f28078c1ac9485618fc4ceb2ed801faf814177aa",
+          "observed_sha256": "6ce4cf887bc53163ac5cd6134db85df0ab816c1cc09b4d3d5c442ddbda503a13",
+          "ram_sha256": "21d65d0a308edf4852bb43a86a1f504d79b14b2652519e919724765a4e780c4a",
+          "rom_disk_sha256": {
+            "initial": "32afbdf397e6f89840875b3edf2adbeb6466f87ebefaaf4ba8bb33d03f05d68a",
+            "both": "0771ff6be92597dbaff37b24f41ef9a5081663d4ab60a286a9ffcd8a00d2bbc4",
+            "hello": "e1faea71c579e4158e0caec3602878bd0bf2c8c2425e836f232865c02588142e",
+            "bare": "555290c536699cf6b7f9009a167c3d2cc294df6afc64096cbb9672b9373512e4"
+          },
+          "ram_disk_sha256": {
+            "initial": "8abe026ce8224170627aab7e1513179ded2081e7dfda250414ec735659c99564",
+            "both": "64b01ce62748828267c77a307ea3348635af0bf0331b64597d2a7c2a12bd9618",
+            "hello": "d736634a32da715791930396401f1bfa96b1a9eced605bf41a89038b04cb69a9",
+            "bare": "90a306d35e96dbb9759233c6fa889044ec1c3e28a2d224e382a641a9e85598a4"
+          }
+        },
+        "200": {
+          "hello_gate": "CC06",
+          "bare_gate": "D506",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "4474f688d0f85decbd565bff1045121934fa8ecc94710e7683c45941ecc74afb",
+          "protected_sha256": "861f423a1fcb0faef87c205fd7ccb1c2df7452af6e155deb2afb20ab639a2ac3",
+          "observed_sha256": "80cfe8f88459a315563d0b2efca60e5115505406e789ec6cefedb783460416d3",
+          "ram_sha256": "b0a8f92b8104b4ae13dfbaea110e318e279462eba6f839b10364373b0c0e0f32",
+          "rom_disk_sha256": {
+            "initial": "08523dcb393467dab17942974b585ec3b9e04ffea4b47e7b34c03fff9fc2c0a3",
+            "both": "10f7f4e1808b0821f8424507387bf8b1b9f80428ba965c406df06e8489207454",
+            "hello": "e015e304fdd99f5f9439e7ee9c5c8c71020b88da67e1021d7ad722f381eeccc9",
+            "bare": "a66922f8b10f391a9f4c585c2105d33ef43c7681aa2f65fa0fe99d8f55c23ebc"
+          },
+          "ram_disk_sha256": {
+            "initial": "14db618357b44e5bc776b550d4b5e89df25b70ef9b54c43fed6e17ba7b72ce8b",
+            "both": "7c51038653dd74fdd68781c6abc7c049f80fc04e21486562399cd8ac30fe241c",
+            "hello": "6ea0b10c2fe9cd113104a78481f7c404b16d9834eda0c5582bc8e270b45b9cea",
+            "bare": "aefe30124671d79ae1ec29ebca575db5102a619995ee1d36f3b6b663e554ca14"
+          }
+        },
+        "201": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "3de559ba3b8a6604e4c6d5a3c438a8aa05a85bbae5599ed988e79c14b28d77c0",
+          "observed_sha256": "ac12b6d3409cc06796e5450bd2bd82dd8df9656d747aee5d70d68dbf7ba7c591",
+          "ram_sha256": "b7eec82bac28de338e1a62fa6ff7ef9f9a82319bad29a9f1f026f3030263c891",
+          "rom_disk_sha256": {
+            "initial": "7844c521c9bea8c5cd2c6e83fd165d7352752e4a73f9ecfbd3c5044e8ec5e28d",
+            "both": "f22c9449cefc307d4f335263ed166062f877aa8c35d25df489f9b77c93413c5b",
+            "hello": "1229a9676bc49c40ab6a671b92e55d828fe44ef2a4205928f404a93eed389d90",
+            "bare": "242294caa03e7ecb796e1fb7e377c936b5bde814a552905c4a231c78b34b6943"
+          },
+          "ram_disk_sha256": {
+            "initial": "fd38c23858a23eac4fa492a42fcf7f265176903985d6b6a1ebac89fee6f4ce3a",
+            "both": "19c06c04bdc10624364a24df0cefac9ac600c4a2ce39fa13a6319ce97618af60",
+            "hello": "2bafe4faab1bb4eebdeccf02382bfbf2c85f7ab0fd417e4714f97ee228d6f58d",
+            "bare": "bf84cf54ec346112a5b54b6a61c077b153a04db399b11ea6e3cba155b04dda86"
+          }
+        },
+        "202": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "7dd9979819b9312884d52714f4f5d5efc5df8834d1d41bdf271b7e8cceba5d9a",
+          "observed_sha256": "153f20942167bc851c11c272d0f8221c677106719f9cee8fe9b0f2f62bf2909f",
+          "ram_sha256": "44d17c2048b3002820cb00b0c65df4c4c1d086113ed20fb3f6471ef1103e668b",
+          "rom_disk_sha256": {
+            "initial": "81d885eb770472e38b50200f3795fa7ecac3ef23ade9fd771d93fb3202fa694a",
+            "both": "6a5c8cc1e58bb7ae039718b28e8d121bbbd361ad0192c170f26ebdb585343c5d",
+            "hello": "c89ae9f5a70921b4a9f5ba7690e3284a6b35fb8b27a63909f902e605b323f343",
+            "bare": "b77ed1d46ea0528fa27774e8c7868836a8881d09b4dbfafa0c56f2bd51954349"
+          },
+          "ram_disk_sha256": {
+            "initial": "017d8249abc297ffa8b8aa364ae855d547f89f04fc5104dccc0546524dfb5e16",
+            "both": "6081fae00ef11d8b0566108e580226c3c55450ad9450ba3e6ce7a5c438e869cc",
+            "hello": "9911673c652b10e6b05f10069bc18adde0d952b529c22f30da3356acd6247eab",
+            "bare": "c98c6504d0e5913d9612579d23294caaa9286dabd10e1cfba2d26bb6f561c1cb"
+          }
+        },
+        "203": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "cc709c7baa86c6b96e02d34150212e0778b845f8b9e41a68805d6c75ae155cd3",
+          "observed_sha256": "015b06816efd2dc3c5a2712f4b19cc96321db00620bf2279cb064ad42d3b3cb9",
+          "ram_sha256": "858d701fa51ad2d6a7f3fa9532af47be0fd9d2852b94d265c623f978bee9def7",
+          "rom_disk_sha256": {
+            "initial": "be9e7a7234e0a49ae49d45b5e793577f8907bbf6d2a4a7217b98e2fa3bcec7b9",
+            "both": "964d8149f28b7024edc317d0ad4b4c36ed0890861dd8886e34b0247de7b24336",
+            "hello": "82e325680cdc6713fb4fb3b085a44d7176702139297d2658199727aaa4b5b764",
+            "bare": "b3e9448b31f34e473743cc60ad57ae809ff07c2d4e399a753d98db292fe96e63"
+          },
+          "ram_disk_sha256": {
+            "initial": "6be0f475c737eb57e1a3855175189cdef06dfca1db5b06cae837a0bfad4f93f8",
+            "both": "f63863e7e2f7fa9784718a06cd61604e2def1e793673a25abc77b2978ff796f0",
+            "hello": "84000996852b9779292f236a422a83362c2ea7a9d889425ed3dfd5f9c182f65f",
+            "bare": "36dd3b0207eba9bea84ac09d323d093bf5c58cfa7c198741c0990daa4f272650"
+          }
+        },
+        "210": {
+          "hello_gate": "CB86",
+          "bare_gate": "D486",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "0453fefe4a39c6f4d3cf5b23806c7de4e0c140b0231d3667f8046c4079408725",
+          "protected_sha256": "91c64dbfc857bb2abdd71556949a2d473e1d2e52b7992721df060b9b1f389c5f",
+          "observed_sha256": "1e7203077d0a23564b2db1b073ea226d24e7440792d6c0fe4500c5cdc62e89bd",
+          "ram_sha256": "c484caa708ae2a77ee2786ddde7da92be8f7567b2b325dec729035f89d01f233",
+          "rom_disk_sha256": {
+            "initial": "328d11a89734a349f87df7bade864ac1d5983aba2c5483ddd22da729ac80299d",
+            "both": "2c5406ff63f5efc45185960d8d0e7e3dc7cfbb1ffefa51d61b182cd57f14bb73",
+            "hello": "a290c23381970875bb93c309c6e14ccf8e84adb2c2f254ab96da8110e7dd77fd",
+            "bare": "8f6a33081408be67591f85767290515542ef0c96d5c2e69a7349b1e18b1f6b9e"
+          },
+          "ram_disk_sha256": {
+            "initial": "6d490023a5c000236c71dcfd40c4fe7a68d4b9cc11e15e2bc196382e44fb40fb",
+            "both": "c5381fd67a2339d7f62741330fb09e94d8140d57818ad93298d1e5b826b94b62",
+            "hello": "e3cef9a1fceaccb337b752908bca733bfdc042a73fc1d4a84393655af35ef841",
+            "bare": "e2f17759aac821d051a992fa874c248f663735572ba990d6ecd135b144858424"
+          }
+        },
+        "211": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "ad6dd6500aa07a5435986818f2f0145f44ad9af4c408b67e1cf1c23b0498bb9e",
+          "observed_sha256": "5a3ca1a6cc5ecd70fd11ce2044eb977d9eeba8bd3b3326c518573b9d759247d1",
+          "ram_sha256": "05691b552f49e13f0af2aa944a82489b85f60617c1707ed439759f1256367b4e",
+          "rom_disk_sha256": {
+            "initial": "f5a071c06d9935c75ec3e184a5c7ae6a9e698cfdf63f435c4f16333286d86699",
+            "both": "ac2d5132b8630cedb94a9727e5c77bce1b579398a629c8fd7612c710bb98395e",
+            "hello": "1d448e6b0fd446d8950cd7f7520a3a095b8221def93f3c0214c3ff65e7c28de8",
+            "bare": "78bcecf1032ec3922243a70b8eaee7a0389b63bfa5dda97dcdbb7a4b80a17ba2"
+          },
+          "ram_disk_sha256": {
+            "initial": "cff8b15f92fc2404669a58b97195516cc5351398e06ad58966710fef8e80db53",
+            "both": "d34962330e6be41d18a65eee9c5d1090ab4ebac5ec19d58ec9fe11420364d472",
+            "hello": "757558df05594d2d0458bf55f6ef58dcad6dad971d0a986e9f1f2ff09358681f",
+            "bare": "fc5be09c419444674c1b4b238f6544edc661f8b046c1d4958690d008f335aed2"
+          }
+        },
+        "212": {
+          "hello_gate": "CA86",
+          "bare_gate": "D386",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "f73ddf4105a5627c44d419a0a5d005d4129c43024030e704594fd45b9f3de581",
+          "protected_sha256": "2af5950005164d32c0a79f6ea798591a1852b4fce949b9931683e8795ae2a316",
+          "observed_sha256": "807ba292ef4a37c98faca0a42d8149c9d4d30dfe17bd05f187f2b68fc8a1aa78",
+          "ram_sha256": "e85555f945ad1641b02cd408756538d70aeac769b4b3cc833157d5ab6c11780a",
+          "rom_disk_sha256": {
+            "initial": "6a0d86b687afa3ccc69dbc585f910a6c9321643cc8fbacdb0e8df34b19c0cdbc",
+            "both": "d7c322af0d7736cb3e92832afe8cd59a004891317417c85ff01a4fad442a6145",
+            "hello": "6b506699b4187e907e14567ac40713fce795675d46fa2c7f7939cbb2fd233d5d",
+            "bare": "bc83c5c9c2bbfcb838222dca8870a9d67d60f3f38d921a694c6256933ff8b6e0"
+          },
+          "ram_disk_sha256": {
+            "initial": "822e075999eb2404b9bb9610f7e311bd70d5dc3dbcfdaaa5594235c458aa461f",
+            "both": "265d14f419d70ddd0747a7c193468b239f24d496e0214456c575abc263e2a0f7",
+            "hello": "42ef7de0aaed8078133f88d8ca204132b7a56f472bef4d06e6993f9838fc87ba",
+            "bare": "aabf5fbd3f592e34b9b16216a0aba35300654cc564fc878342d4961e52567c46"
+          }
+        },
+        "213": {
+          "hello_gate": "C986",
+          "bare_gate": "D286",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c7b94f66a6958dbdddc67f7fcffd79406f710f1821b87182fd2e1e95b6453255",
+          "protected_sha256": "bea4ca41fc925889bd0d41db66f44f47a1914188e29cc7a60f3e2c18ca3c4747",
+          "observed_sha256": "3af34adc5f54556be6ad64c639f17d71ddd1d94f01c055c0761817d8d8e9380f",
+          "ram_sha256": "086cbf383af4fb598c6bf9e6d36196941fcbe9de6bd4fbbce337c24998c8a420",
+          "rom_disk_sha256": {
+            "initial": "c89e3179daf7097695cf3fcd09de843452e754d3f471c1a6f9589990926a9d39",
+            "both": "e5f2c4452ad633d24898b7416fd361bc3cbb7bd3d2067b1085c8440bc055e5e1",
+            "hello": "4a51d0c7ea40cc892180feef620eb15d92f13f39742b13a5f0e6c2678a928823",
+            "bare": "e4c120e22ae4bffc131e16bd21d0c56d543cc933c682d3e7b5c734daa064e979"
+          },
+          "ram_disk_sha256": {
+            "initial": "6f11f720f44ed6fa076ee94de0ec736fbd659fdd21af5819a32f4798c8f11046",
+            "both": "b6369da3620a228fffe22df034e6e4f0a433760b76eb078fa4b677d0ba5a893a",
+            "hello": "7dca060ea295c4647530f91a49074f711381ba3e7f9756acf1bba41f8d2fb415",
+            "bare": "55d01209e04eb786695fd5d577e0dfb79d7b72e1660ab9ec0b258394efaa147b"
+          }
+        },
+        "300": {
+          "hello_gate": "CB06",
+          "bare_gate": "D406",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2a9da5d3d682027ca736d370ce38bb57f7ca947a42d62c0dfe6a25bb03585d8f",
+          "protected_sha256": "21ede4db7954e2347405e1a797c8aa332f24bb6339855ee1a93facd903399a35",
+          "observed_sha256": "6e4b94e1b6fa16e1e6bfe625ac5a03ffdddd9345dfcc45b9f2e86fcbacc54e52",
+          "ram_sha256": "cd9d0978c7dd67909b01cae9ed19310a02105e3f9b79d875a2a0e6e1bb9c6adf",
+          "rom_disk_sha256": {
+            "initial": "d96b5ccf67402117d95b99720f9a57e8d014192eca2b5f1cf6e64ac7e64ff875",
+            "both": "04573274693b020bb476b56b3946b2eed36f61f52e4e88991d7bbefed0be44f1",
+            "hello": "ba27030e77cea06662fe46cc14869027e8e7f15e3d978734bca6fc7f5077ae48",
+            "bare": "c4f99067d8402f71e1469ae324c2c63e8634490f734f637f753f7ccb28593c19"
+          },
+          "ram_disk_sha256": {
+            "initial": "39d668916226515a0cd3cb03707507d7f43b31c2a2ea9c129af71a8b7cffba61",
+            "both": "2f290fc2d13c8d4b280454a2c48c38ed8d5a0e7c8810ec069d1ecb3823cd950b",
+            "hello": "4384fdcf2b7c6ab4be64592b867b71925021d8e98f40371e5c046367402b3770",
+            "bare": "252ab1edc930db053d0f371f64e5d61d9d42427ebec194ef86f2485cd14e311a"
+          }
+        },
+        "301": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "3c0b9584b5445ee109d8d47e11a0d8a7ac89e938a9544348cda9ffb1bef9a4de",
+          "observed_sha256": "2792f35ee89600358b0428af8b2c3b86b34aa1e737bad821fae6730e20aefdc9",
+          "ram_sha256": "13d0fcd1594df11beef8adaf744c9d58dcb7b64d7ec267e38828fa1f47434bb5",
+          "rom_disk_sha256": {
+            "initial": "3fd1a3a3dcc1cb21e7a1d0c265d65a51fc00763f67e35093bd6f5907484e923a",
+            "both": "7b377be437fa9eb6693b990f07ed016e054fead26441e08962f9ff037619fc26",
+            "hello": "c7013c0920cee1202f3c551fbaad24e780033e142edc85ee06e70da6ccfab0e0",
+            "bare": "3f214ca2c7c48373dd82d0d3373225e26c4eac3e791f7486bc382a2d723761d0"
+          },
+          "ram_disk_sha256": {
+            "initial": "aeb5228401d726715ac86107a562c4f2b6cc179b486dd630d8d33f1d34789ffd",
+            "both": "1828246cec0a550761cd23f30b90c631ec27e72ac4891ea446cac8faa0f4db19",
+            "hello": "8bde1622337310c3b602bf9b2e557995496f32598a3790728ae945176207cd05",
+            "bare": "4c5aceac9730541d182db5c19994666e3aa925e88c121d9d24fa5887595b5757"
+          }
+        },
+        "302": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "4e03ff203dfb9e92190b109207f66a102316af8e45a0507d815f124e4b94d389",
+          "observed_sha256": "b72502f96aeb5e556ea92830ad76f94efb3326f78782ce0bd39944c1693d332f",
+          "ram_sha256": "a528e90ce0622b8b32b4de3223c56782ea71aceacbd8d808d95b198e989fda54",
+          "rom_disk_sha256": {
+            "initial": "361ef45aefe4ebbfc06797d61a50607b3aec2147df786f5ae77d840eb9d50268",
+            "both": "594cedaed491a74729cb4e2f756cd71659b895f1e1d540a0afd54c091ef483c9",
+            "hello": "26e208e71b2e75c8b55babb0258fa308375d5dfeb3629fa7a6a41dd7a16b23a9",
+            "bare": "a314fa35fc28f2a1ae1455f2312b079c503e6b4958de5b11430c12c3fb6912ed"
+          },
+          "ram_disk_sha256": {
+            "initial": "80dd6856e1554913a07b87a4920a1bde3ae9fa04cee7dc84bd8e79811caab92c",
+            "both": "6c5efa29a322b06ea0c273ee0d013f5ec9e6cdeca80e5a19b0db05e158fbcd0b",
+            "hello": "98e6c1d76106497f6bbdfa754ac92d1ffda59b7f379b87ccf48ef5da1e4f7bfe",
+            "bare": "c7aceaee40b1af545120e7feeb9fabb76e1a59b401f02c7daa9d442f91d8e8d2"
+          }
+        },
+        "303": {
+          "hello_gate": "C906",
+          "bare_gate": "D206",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "c1097137406ec71ada112590ef40f3533de7a746a262ad076ef20445a06a1c96",
+          "protected_sha256": "705e6b1484ff4136efb12f57fbd2bc0c78b4d55b5fdce1353bcfdf60efc86296",
+          "observed_sha256": "07485e1c6ef70bbfb45e46afe17408c63e1bf733243fc1a77165adc7fe01233c",
+          "ram_sha256": "21146f67e26bed5c7a9147802d37fd266bac0fc2811616cc363953560ffdc379",
+          "rom_disk_sha256": {
+            "initial": "4b15d3c9f81ad5f7577fe59db6dd3a55a75915bca6065a3429013aa11c1312cd",
+            "both": "94271462f6a9aef088d5cb8a9e2e602ee42817f0e76133688cac8a7b2661449c",
+            "hello": "476f3b8d6a084ebe0593541a7271643f1cb7514d133841684a446a6e15349da7",
+            "bare": "4955de418e0c6e68801d88ccaa6aa376a69f37eceb60598d9192c2be98427d8b"
+          },
+          "ram_disk_sha256": {
+            "initial": "4fad2372cd35df957853c269d411d26cf7a0e238e05578c519db39bb43f1b03c",
+            "both": "4b0ae7d54727a7d3ef2536314e8c37ffbd47a818d5b3a9592fc2bad15b3e4dec",
+            "hello": "df4ed85be0c53dfa92a9a6554e44f94ed01729504ef9e9f3ce33574265577006",
+            "bare": "7e726298cdc4f488e52336e9b86fbae0c6db6dc02f0f9c448a0f8c4c08b0848e"
+          }
+        },
+        "310": {
+          "hello_gate": "CAC6",
+          "bare_gate": "D3C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "a1747e2ab43c13c853665ef4a43a72242d1ca6445805589b86542728cc458b72",
+          "protected_sha256": "d8e08fe450a19a7a7b76b6fa7b4544db82640f259b78264ece1e0399996ae649",
+          "observed_sha256": "bfc7b777135788e27a3342c3756ebc6cf3e4ab18a64ddf914cf09efa5d1381d4",
+          "ram_sha256": "5c34be56ca3581198b89488754d473e46f81dec7a3c8b3d4ebd274dc8d30da45",
+          "rom_disk_sha256": {
+            "initial": "fc51f7e6417a8bf50247f4fd0e55a85d8c0d5497961f11dddd0e63ec2d4c5ba2",
+            "both": "abd68e57acf077e3e94c89b7c1277a1666451efcd17789200498e686c79a1044",
+            "hello": "fb74eb61d314efff5a2be187b1bfbae02b0744593c24791a246aebd4825b395a",
+            "bare": "10f7710eba4b3836cdc06b162d4a65fb2b1c1dca73c7e546cd99086293cfdd6a"
+          },
+          "ram_disk_sha256": {
+            "initial": "b0e3e39314a3c2940d5c7a047a422cbfd1530af408bbf5647204ef2a4bbb0b9b",
+            "both": "40a56a1856d9a29c1b39b06b0e981ed570abe523bf5e71a435a532d0fa8dd928",
+            "hello": "72a7ef8725f7004404f426b5d99563b15634de8e9499bb2c2ed54b8b54759186",
+            "bare": "3a841f708eb94566fe0f68799554a619329c00635fcfa47a3d496895c6922f7b"
+          }
+        },
+        "311": {
+          "hello_gate": "CA06",
+          "bare_gate": "D306",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "2d7c81ce30f3f4f66f2b22be0c07e1904ba802831cd224baa2897d6009fca6b6",
+          "protected_sha256": "ebf5d8174c80be7b123849d774f99a5f3796a5647f402ad086fe740aa9dcb1d2",
+          "observed_sha256": "b484eb3b51debc38c62f1219dec5075a6372fbc1248592897a3e290d00dca7c9",
+          "ram_sha256": "26564d4d9558e4deddd196c3a883cd1f241a1d383a855e5d0ae8dc489a69c26c",
+          "rom_disk_sha256": {
+            "initial": "3d7b5d0b993a48b25d79a8198212e080727242e58b9b93d1c995cc4a44c35dd9",
+            "both": "4636738060e3f95b84d3644b9ae1b96b4370cad27aafe944864c77116f38352c",
+            "hello": "667d27997fbb8b193f9f448f7ea50d96c54f7134c0fc9e595c82e4b0a1b6bf0f",
+            "bare": "964c78c5950bb1c8a7a40fd84701d98beb8b0345cbb0cc114fc9fdd1dc92ee68"
+          },
+          "ram_disk_sha256": {
+            "initial": "0d11cac8dc3212832e205ecbe73fa398ed783bd1eadb3faa4bcbf302b3ff5c8e",
+            "both": "428bb0d179a92208b9a14c58a8bec4a836389ac2df83e581044b6360ab76eac8",
+            "hello": "a9906ff3da3870b1cd5bcd2ceafa579a78154c134babc93eb6ec33fcb9a2c267",
+            "bare": "39e9426204ec49a03304737b73aea90cf7d0d0ff8eb8615bd23ff5712e471c38"
+          }
+        },
+        "312": {
+          "hello_gate": "C9C6",
+          "bare_gate": "D2C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "9ac22b91a35b91653e9b6edf4e97ac43e3743c0613172e716360490313a76010",
+          "protected_sha256": "7c3c746084ed42147bca2c2a3510953fcd82c049a8860071e96f066185fd3fab",
+          "observed_sha256": "e09a5c0f7e5f5a327fc00010176544a71aee06f274a05943c42e13e57635f0b6",
+          "ram_sha256": "e63f1b8b60d471ab73465e51c735546eca78978e7808476b9c8bea3fcc87eac4",
+          "rom_disk_sha256": {
+            "initial": "b2eb2b1b30371d27093840d6f14b3247a646a76248a07962bc97c7e016feac18",
+            "both": "b444fecaa0110de06396ba11a0d00a8de1874fac4b14c0c58dcc9356135fb817",
+            "hello": "3dc9ed721be1d2d38d6da0ffa6e91119b79416b90dc882daea753ea9f7a38d5a",
+            "bare": "dc77667154a6f1441cef0eab679fa7f43b1da6f747b725d2da314bf21618ee16"
+          },
+          "ram_disk_sha256": {
+            "initial": "b60906b4c1320d0280b3d4c4fe360fda08bf16f986582a813abf72576298f519",
+            "both": "4c82f86670f89a80c0fb9813e2615ede60f687f81aa716d9339d5d0500daae47",
+            "hello": "d3837b79391ff8974a0163712040bd6167cb9f8b8091adfea95ef1c10750fe4f",
+            "bare": "7d7bc990d237f85ebcc58eacf3f03d5d099e0785191ce104947829d6a7a63238"
+          }
+        },
+        "313": {
+          "hello_gate": "C8C6",
+          "bare_gate": "D1C6",
+          "stack_free": {
+            "loader": 44,
+            "system": 12,
+            "bdos": 12
+          },
+          "trace_sha256": "3ddd00b806b332619d359e7ea37315d18e5b8551493840758b4d67ec89d34d08",
+          "protected_sha256": "7f269e925433d81451a855c7ec70bea7ba620400222f0e3693c9656c2a29551a",
+          "observed_sha256": "dd5aed293a62b1f9cb057720538caa49bd87de98dc11d2d23a57801cbc56c414",
+          "ram_sha256": "8212d97b3e2cb4170f6dcf838cd9d225c426576a46e2b249bb2e0e8b4a4465ce",
+          "rom_disk_sha256": {
+            "initial": "2018c17ac09b9025d65126d47f417fb6def255fa02e0bc7a5a6ccfa96d1a452d",
+            "both": "49050219a37ba8b6262c1bd39b46ae981de95384a128c053b61bfdadb09ba43c",
+            "hello": "c1e796509720a087738351230c65668f1b7496c88a0a34ec693bd64db602d520",
+            "bare": "b2b3c7bfe9073a243f0492a1d2b765599388336cb1a5b8ce386b90a5afd20110"
+          },
+          "ram_disk_sha256": {
+            "initial": "aed633e93bc0f0539bccfbc5cb42a47857eb7de524e5f398018e7209ac02ceb2",
+            "both": "b09a8c5379bf5a4a7d2960df2184ccfd4c01eca4c6c369bad7519c741f73b4e4",
+            "hello": "6035c6d95437c121c7f5274994ba8a9d5d1df1d3b9e353deba593e37f98a63e6",
+            "bare": "bb38293eb221b0cb19b007ee01bda0a265c589dee46a05a9c6f1a9d6d6cb5ab3"
+          }
+        }
+      }
+    }
+  }
+}
