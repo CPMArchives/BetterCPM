@@ -18,6 +18,11 @@ branches. Banked RSX 2.0 has no RSX 1 binary compatibility requirement.
 
 ## 1. Composition and ownership
 
+The [logical architecture](34%20Banked%20Logical%20Architecture.md)
+defines ten subsystems. Its diagrams show operational dependencies,
+system-wide infrastructure and the hierarchy used for subsystem design.
+The same numbers identify the owners below.
+
 For each component, make three separate decisions. Choose its build inputs,
 its placement in memory and when it may be replaced. Keep the native system
 bootable with runtime loading disabled.
@@ -27,17 +32,16 @@ change. Several responsibilities can share one binary or bank.
 
 | Owner | Contract | Binding and lifetime |
 | --- | --- | --- |
-| System builder | Select compatible components, symbols, layout, resource limits and boot order | Reproducible image and map per installed profile |
-| Platform BIOS and bank manager | Hardware operations, memory maps, transfers, interrupt entry and recovery console | Fixed for the boot |
-| BDOS | CP/M calls, visible drive/user, FCB and DMA results, errors and compatibility | Permanent CP/M 2.2 implementation |
-| Execution services | COM loading, application vectors, entry and warm return | Permanent, independent of the selected CCP |
-| Character and block I/O | Device discovery, routing and access to hardware or virtual devices | Permanent routing with built-in or installed drivers |
-| Terminal services | Console personality, rendering and portable capabilities | Basic console always available, one active monitor at a time |
-| Filesystem services | Resolve logical drives, own mount identity and coordinate media changes | Permanent routing and native CP/M support |
-| CONFIG and startup | Construct a validated candidate and apply installed defaults | Cold defaults distinct from live values |
-| Command processor | Prompt, editing, grammar, command expansion, CPX dispatch and presentation | Resident outside the TPA, replaceable at installation or boot |
-| System services | Named directories, search path, variables and other published operations | Owner stays available for the lifetime of its data |
-| RSX 2.0 manager | Admit, bind, call and safely retire separately managed code | Boot or runtime according to the component contract |
+| 01 Command Processor (CCP) | Prompt, editing, grammar, command expansion, CPX dispatch and presentation | Resident outside the TPA, replaceable at installation or boot |
+| 02 Program Execution | COM loading, application vectors, entry and warm return | Permanent, independent of the selected CCP |
+| 03 BDOS | CP/M calls, visible drive/user, FCB and DMA results, errors and compatibility | Permanent CP/M 2.2 implementation |
+| 04 System Services | Named directories, search path, variables and other published operations | Owner stays available for the lifetime of its data |
+| 05 Filesystem Services | Resolve logical drives, own mount identity and coordinate media changes | Permanent routing and native CP/M support |
+| 06 I/O Services | Character and block routing, device discovery, drivers, terminal personality, rendering and capabilities | Permanent routing, built-in or installed drivers, one active monitor and a basic fallback console |
+| 07 Module Management (RSX 2.0) | Admit, bind, call and safely retire separately managed code | Boot or runtime according to the component contract |
+| 08 Configuration and Initialization | Construct a validated candidate and apply installed defaults | Cold defaults distinct from live values |
+| 09 Memory Management | Memory ownership, mapping, interbank transfers and accounting | Bank manager fixed for the boot |
+| 10 Platform BIOS | Hardware operations, bank-selection primitives, interrupt entry and recovery console | Fixed for the boot |
 
 A permanent service can live in a private bank. Keep the implementation
 free to change placement without changing the caller's view of an operation.
@@ -46,6 +50,8 @@ another component's internal labels, buffers or bank numbers.
 
 ## 2. Build, configuration and startup
 
+The system builder is a host tool. It selects compatible components,
+symbols, layout, resource limits and boot order for each installed profile.
 The host build produces a complete CP/M 2.2 reference system from maintained
 sources. It must be possible to build and boot it without running an
 application test to assemble or patch the OS. Preserve experimental builds
