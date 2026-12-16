@@ -3,7 +3,15 @@
         ASEG
         ORG INITBASE
         INCLUDE startup-events.inc
-START:  XOR A
+; Consume the recovery selection before any monitor I/O or activation.
+START:  LD HL,SKIPMON
+        LD A,(HL)
+        LD (HL),0
+        OR A
+        JR Z,LOADMON
+        LD A,EVSKIP
+        JR FALLBACK
+LOADMON: XOR A
         OUT (10),A
         OUT (17),A
         LD HL,MONIMAGE

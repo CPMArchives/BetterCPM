@@ -46,8 +46,25 @@ ENTER:  LD HL,TITLE
         CALL SAY
 PROMPT: LD HL,MENU
         CALL SAY
+        IF HASANSI EQ 1
+        LD A,(NOANSI)
+        OR A
+        LD HL,ANSON
+        JR Z,SETTING
+        LD HL,ANSOFF
+SETTING: CALL SAY
+        ENDIF
         CALL PL_CONIN
         AND 0DFH
+        IF HASANSI EQ 1
+        CP 'S'
+        JR NZ,NEXTKEY
+        LD A,(NOANSI)
+        XOR 1
+        LD (NOANSI),A
+        JP PROMPT
+NEXTKEY:
+        ENDIF
         CP 'H'
         JP Z,HALTCPU
 ; Page zero still contains the original loader. Restart rereads the dialogue.
@@ -154,8 +171,14 @@ AGAIN:  LD D,(IX+1)
         JP Z,STAGE
         CP 'V'
         JP Z,PROMPT
-; The checked core reloads SKIPCMD as zero on every attempt. Publish
-; only after all required spans have passed, never into saved media.
+; Each core read restores zero handoff bytes. The menu choice survives
+; verification and preflight errors, but reloading the dialogue clears it.
+        IF HASANSI EQ 1
+        LD HL,NOANSI
+        LD B,(HL)
+        LD HL,SKIPMON
+        LD (HL),B
+        ENDIF
         CP 'M'
         JR NZ,LAUNCH
         LD (SKIPCMD),A
@@ -271,7 +294,15 @@ SPANS:  DW NDRPOS
 ACTION: DB 0
 HINT:   DB 13,10,'R: recovery  Enter: boot',13,10,0
 TITLE:  DB 'BetterCP/M recovery',13,10,0
-MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt > ',0
+MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt '
+        IF HASANSI EQ 1
+        DB '[S] ANSI=',0
+ANSON:  DB 'on > ',0
+ANSOFF: DB 'off > ',0
+NOANSI: DB 0
+        ELSE
+        DB '> ',0
+        ENDIF
 UNIT:   DB 'B: unit '
 NUMBER: DB '0',13,10,0
 ENABLED: DB 'Startup enabled',13,10,0

@@ -18,6 +18,8 @@ BASE = 0x7000
 RECORD = build.CCP_RECORD + build.CCP_COUNT
 HINT = b'\r\nR: recovery  Enter: boot\r\n'
 MENU = b'\r\n[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt > '
+ANSI_MENU = MENU[:-2] + b'[S] ANSI=on > '
+OFF_MENU = MENU[:-2] + b'[S] ANSI=off > '
 TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
@@ -65,6 +67,7 @@ def prepare(args, folder, source, *, pause=False, builder_class=build.Builder, m
                                RECORDPOS=build.position(installer.OFFSET // 128),
                                BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
                                ABI=report['abi'], SKIPCMD=build.SKIP_CMD, PAUSE=int(pause),
+                               HASANSI=int(monitor), SKIPMON=build.SKIP_MON,
                                **build.select(symbols, 'READ CRC16 FAIL RELOAD'),
                                **build.select(builder.log, 'LGINIT LGSHOW LGADD'), **spans)
     check(BASE + len(code) <= build.LOG_BASE, 'dialogue overlaps startup log')
@@ -160,6 +163,8 @@ class Dialogue:
         else:
             check(exchange(b'r', MENU) == TITLE + MENU, 'late recovery request')
         check(exchange(b'?', MENU) == MENU, 'unexpected recovery action')
+        if self.case == 'retry':
+            check(exchange(b'S', MENU) == MENU, 'basic profile offered ANSI suppression')
         if self.step:
             keys = (b'v', b'B') if self.step == 'Startup' else (b'v', b'B', b'M')
             for key in keys:
@@ -596,13 +601,20 @@ class UnreadableMonitor(build.Builder):
         return super().component(name, start, limit, *args, **kwargs)
 
 
-class RejectingMonitor(build.Builder):
-    """A correctly checksummed test image that declines activation."""
+class ProbeMonitor(build.Builder):
+    """Print a raw marker on entry to the test initializer."""
+    prefix = "        LD A,'~'\n        OUT (1),A\n"
+
     def assemble(self, name, origin, source=None, *args, **kwargs):
         if name == 'ansi':
             check(source.count('D_ACTIVATE:\n') == 1, 'ANSI initializer moved')
-            source = source.replace('D_ACTIVATE:\n', 'D_ACTIVATE:\n        LD A,1\n        RET\n')
+            source = source.replace('D_ACTIVATE:\n', 'D_ACTIVATE:\n' + self.prefix)
         return super().assemble(name, origin, source, *args, **kwargs)
+
+
+class RejectingMonitor(ProbeMonitor):
+    """A correctly checksummed test image that declines activation."""
+    prefix = '        LD A,1\n        RET\n'
 
 
 class BasicConsole:
@@ -615,7 +627,7 @@ class BasicConsole:
         warning = b'ANSI ' + self.reason + b' failed, using basic console\r\n'
         prompt = reference.console.prompt()
         if self.minimal:
-            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor affected early menu')
+            check(exchange(b'R', ANSI_MENU) == TITLE + ANSI_MENU, 'monitor affected early menu')
             prefix = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'\r\n'
             key, startup = b'M', b''
         else:
@@ -627,8 +639,9 @@ class BasicConsole:
 
 
 class AnsiConsole:
-    def __init__(self, minimal=False):
+    def __init__(self, minimal=False, marker=b''):
         self.minimal = minimal
+        self.marker = marker
 
     @staticmethod
     def row(text):
@@ -641,7 +654,7 @@ class AnsiConsole:
         prompt = self.row(b'B31> _ ') + self.row(b'B31> ')
         banner = self.row(installation.BANNER.splitlines()[0])
         if self.minimal:
-            check(exchange(b'R', MENU) == TITLE + MENU, 'monitor ran before recovery')
+            check(exchange(b'R', ANSI_MENU) == TITLE + ANSI_MENU, 'monitor ran before recovery')
             first = exchange(b'M', prompt)
             check(first.startswith(b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n'
                                    + STACK + b'\r\n' + banner), 'ANSI minimal boot')
@@ -652,7 +665,7 @@ class AnsiConsole:
                 check(self.row(expected) in exchange(command+b'\r', prompt), 'ANSI TPA boundary')
         else:
             first = exchange(b'\r', prompt)
-            check(first.startswith(banner) and self.row(b'B31> B0:INFO') in first,
+            check(first.startswith(self.marker + banner) and self.row(b'B31> B0:INFO') in first,
                   'ANSI startup or saved command')
             info = self.row(installation.INFO.splitlines()[0])
             check(first.count(info) == 1, 'missing ANSI startup output')
@@ -667,9 +680,53 @@ def log_text(events):
     return b'Startup log\r\n' + b''.join(row+b'\r\n' for row in rows)
 
 
-def check_menu_log(exchange, events):
-    expected = b'\r\n' + log_text(events) + MENU
-    check(exchange(b'L', MENU) == expected, 'unexpected recovery history')
+def check_menu_log(exchange, events, menu=MENU):
+    expected = b'\r\n' + log_text(events) + menu
+    check(exchange(b'L', menu) == expected, 'unexpected recovery history')
+
+
+class SkipMonitor:
+    """Exercise the ANSI choice independently of the startup command."""
+    def __init__(self, case):
+        self.case = case
+
+    def exercise(self, exchange):
+        exchange(b'', HINT)
+        check(exchange(b'R', ANSI_MENU) == TITLE + ANSI_MENU, 'initializer ran before menu')
+        check(exchange(b's', OFF_MENU) == OFF_MENU, 'skip not armed')
+        prefix = b'B: unit 1\r\nStartup '
+        passed = b'\r\nChecks passed\r\n' + STACK + b'\r\n'
+        skipped = b'ANSI skipped, using basic console'
+        prompt = reference.console.prompt()
+        if self.case == 'mapper':
+            for key, status in ((b'B', b'enabled'), (b'M', b'skipped')):
+                check(exchange(key, OFF_MENU) == prefix + status + b'\r\nCore failed\r\n' + STACK + OFF_MENU,
+                      'suppression bypassed required mapper')
+            exchange(b'H', b'\r\nSystem halted', b'System halted')
+            return
+        if self.case == 'probe':
+            check(exchange(b'S', ANSI_MENU) == ANSI_MENU, 'toggle did not restore ANSI')
+            check(exchange(b'S', OFF_MENU) == OFF_MENU, 'toggle did not suppress ANSI')
+            check(exchange(b'V', OFF_MENU) == prefix + b'enabled' + passed + OFF_MENU[2:],
+                  'verification changed selection or ran initializer')
+            check_menu_log(exchange, [b'Verify', b'Checks passed'], OFF_MENU)
+            expected = (prefix + b'enabled' + passed + skipped + b'\r\n' + installation.BANNER +
+                        b'\r\nB31> B0:INFO\r\n' + installation.INFO + prompt)
+            check(exchange(b'B', prompt) == expected, 'initializer ran or saved startup changed')
+            exercise_ccp(exchange, False)
+            return
+        if self.case == 'startup':
+            check(exchange(b'B', OFF_MENU) == prefix + b'failed\r\n' + STACK + OFF_MENU,
+                  'suppression bypassed startup validation')
+        expected = prefix + b'skipped' + passed + skipped + b'\r\n' + installation.BANNER + prompt
+        check(exchange(b'M', prompt) == expected, 'unexpected monitor or startup activity')
+        if self.case == 'startup':
+            events = [b'Normal boot', b'Startup failed', b'Minimal boot', b'Checks passed',
+                      skipped, b'Starting CCP']
+            exchange(b'stat log\r', b'stat log \r\n' + log_text(events) + prompt)
+            exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+        else:
+            exercise_ccp(exchange, True)
 
 
 class LogSession:
@@ -688,8 +745,14 @@ class LogSession:
             check_menu_log(exchange, events)
             exchange(b'R', HINT)
             events.append(b'Restart')
-        exchange(b'r', MENU)
-        check_menu_log(exchange, events)
+        menu = ANSI_MENU if self.case in ('log-ansi', 'log-fallback', 'log-stale') else MENU
+        exchange(b'r', menu)
+        if self.case == 'log-ansi':
+            exchange(b'S', OFF_MENU)
+            exchange(b'R', HINT)
+            events.append(b'Restart')
+            check(exchange(b'R', ANSI_MENU) == TITLE + ANSI_MENU, 'restart retained suppression')
+        check_menu_log(exchange, events, menu)
         if self.case == 'log-full':
             for _ in range(7):
                 exchange(b'V', b'Checks passed\r\n' + STACK + MENU)
@@ -773,9 +836,10 @@ def monitor_trials(args, work, source, data, pins, traces, basic):
     damaged[part['offset'] + part['capacity'] - 1] ^= 1
     result = dict(image=stats['image'], bytes=part['code_bytes'], records=part['capacity']//128,
                   first_record=part['offset']//128, address=part['address'],
+                  dialogue_bytes=stats['dialogue_bytes'], skip_address=report['components']['skip-monitor']['address'],
                   init_bytes=report['components']['monitor-init']['size'])
 
-    def run(case, raw, scenario, disk_data, expected):
+    def run(case, raw, scenario, disk_data, expected, *, reboot=None):
         disks = root / case / 'disks'
         disks.mkdir(parents=True)
         boot, disk = disks / 'drivea.dsk', disks / 'driveb.dsk'
@@ -785,18 +849,31 @@ def monitor_trials(args, work, source, data, pins, traces, basic):
             disks.parent, args, report['split'], case, scenario=scenario)
         check(boot.read_bytes() == raw and digest(disk.read_bytes()) == expected,
               'unexpected monitor writes: ' + case)
+        if reboot:
+            # A new cpmsim process boots the very same files, without restaging either disk.
+            _, traces[case + '-cold'], _, _ = reference.console.run_console(
+                disks.parent, args, report['split'], case + '-cold', scenario=reboot)
+            check(boot.read_bytes() == raw and digest(disk.read_bytes()) == expected,
+                  'cold boot changed selection or submission')
 
     after = pins['minimal']['after_sha256']
+    demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
     for name, builder in [('read', UnreadableMonitor), ('init', RejectingMonitor)]:
         folder = root / name
         folder.mkdir()
         trial, _, _, fixture = prepare(args, folder, source, builder_class=builder, monitor=True)
         result[name + '_fixture'] = fixture['image']
         run('ansi-' + name, trial, BasicConsole(name.encode()), data, after)
+        if name == 'read':
+            run('skip-read', trial, SkipMonitor('read'), demo, digest(demo))
     run('ansi-crc', damaged, BasicConsole(b'CRC'), data, after)
-    demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
     run('ansi-minimal', damaged, BasicConsole(b'CRC', minimal=True), demo, digest(demo))
 
+    folder = root / 'activation'
+    folder.mkdir()
+    trial, _, _, fixture = prepare(args, folder, source, builder_class=ProbeMonitor, monitor=True)
+    result['activation_fixture'] = fixture['image']
+    run('skip-probe', trial, SkipMonitor('probe'), data, after, reboot=AnsiConsole(marker=b'~'))
     run('ansi-active', image, AnsiConsole(), data, after)
 
     # Leave an OSC string pending at warm boot. Without a parser reset it
@@ -815,6 +892,10 @@ TEXT:   DB 'Partial',27,']ignored$'""", 0x100))
     probe = target.read_bytes()
     run('ansi-partial', image, AnsiConsole(minimal=True), probe, digest(probe))
     exported, result['utilities'] = log_trials(args, root, report, image, traces, basic=basic)
+    for name in ('mapper', 'startup'):
+        bad = bytearray(image)
+        bad[report['components'][name]['offset']] ^= 1
+        run('skip-' + name, bad, SkipMonitor(name), exported, digest(exported))
     if args.export:
         dest = root / 'export'
         dest.mkdir()

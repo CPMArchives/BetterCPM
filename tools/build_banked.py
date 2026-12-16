@@ -27,6 +27,7 @@ WARM_KIT = 0x1003  # Immediately after the bank 0 dispatch jump.
 LOADER_COPY = 0x1080
 NDR_FAIL = 0x5880  # After the cold installation check and before the PDS worker.
 RELOAD = 2  # recovery-boot.mac alternate entry, checked against the listing.
+SKIP_MON = 0x117e  # ANSI trial only. Independent of CCP startup.
 SKIP_CMD = 0x117f  # Recovery trial only, last byte of private boot state.
 CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
@@ -338,7 +339,7 @@ class Builder:
         self.store('ansi', MON_RECORD*128, padded, len(padded))
         self.map['ansi'].update(address=MON_BASE, code_bytes=len(code))
         return self.component('monitor-init', 0x4200, 0x4300, INITBASE=0x4200, MONIMAGE=MON_BASE,
-                              MONDISK=position(MON_RECORD), MONRECS=len(padded)//128,
+                              MONDISK=position(MON_RECORD), MONRECS=len(padded)//128, SKIPMON=SKIP_MON,
                               MONCRC=crc(padded), MP_MON=bios['MP_MON'],
                               **select(self.log, 'LGADD LGLINE'), **select(reader, 'READ CRC16'),
                               **select(labels, 'D_ACTIVATE D_ENTRY'))
@@ -504,8 +505,11 @@ class Builder:
                            **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
         for dest, target in [('DOCOLD', cold), ('DOWARM', k['RESTART']), ('OSDISP', k['DISPATCH'])]:
             self.place(dest, g[dest], g[dest]+3, jump(target))
-        self.place('boot-state', 0x1100, SKIP_CMD if self.recovery else 0x1180,
+        state_end = SKIP_CMD if self.recovery else 0x1180
+        self.place('boot-state', 0x1100, SKIP_MON if self.monitor else state_end,
                    struct.pack('<HHHBBH', 0, 0, position(NDR_RECORD+4), 0, 1, 0))
+        if self.monitor:
+            self.place('skip-monitor', SKIP_MON, SKIP_CMD, bytes(1))
         if self.recovery:
             self.place('skip-command', SKIP_CMD, 0x1180, bytes(1))
         links.update(SYS=0x1800, LY_SYS=0x1800, LY_LERR=ub['COM_ERR'], LY_FCB=0x4900+109,
