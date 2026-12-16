@@ -90,7 +90,8 @@ class Fault(NamedTuple):
 
 
 FAULTS = {"retry": Fault("HIDE", "hidden", b"RENAMED TMP", b"RENAMED RSC"),
-          "corrupt": Fault("DAMAGE", "damaged", b"CACHE DAMAGED", b"CACHE RESTORED")}
+          "corrupt": Fault("DAMAGE", "damaged", b"CACHE DAMAGED", b"CACHE RESTORED"),
+          "header": Fault("HEADER", "header", b"HEADER DAMAGED", b"HEADER RESTORED")}
 
 
 def rename_cache(src, dst):
@@ -118,12 +119,17 @@ def fault_probes(case):
     if case == "retry":
         return [(name, rename_cache("RSC", "TMP")), ("RESTORE", rename_cache("TMP", "RSC"))]
 
+    # Record zero is the cache descriptor. Records 1..4 carry the
+    # header and record 5 contains HELLO's executable and greeting.
+    record, original, damaged = (4, b"\0\0", b"\1\0") if case == "header" else (5, b"He", b"eH")
+
     def swap(before, after, message):
-        return (SWAP.read_text().replace("@BEFORE@", str(int.from_bytes(before, "little")))
+        return (SWAP.read_text().replace("@RECORD@", str(record))
+                .replace("@BEFORE@", str(int.from_bytes(before, "little")))
                 .replace("@AFTER@", str(int.from_bytes(after, "little")))
                 .replace("@RESULT@", message.decode("ascii")))
 
-    return [(name, swap(b"He", b"eH", changed)), ("RESTORE", swap(b"eH", b"He", restored))]
+    return [(name, swap(original, damaged, changed)), ("RESTORE", swap(damaged, original, restored))]
 
 
 def damaged_record(data):
@@ -139,6 +145,18 @@ def damaged_record(data):
             or crc_hqx(bad, 0xffff) == int.from_bytes(data[2:4], "little")):
         raise AssertionError("failed to isolate the full cache CRC")
     return bad[512:]
+
+
+def damaged_header(data):
+    # Carrier offset 416 is clear padding after the relocation list.
+    # The full CRC changes too. The observer checks the earlier branch.
+    header = bytearray(data[128:640])
+    if any(header[384:]):
+        raise AssertionError("expected zero-filled last header record")
+    header[416] = 1
+    if crc_hqx(header, 0xffff) == int.from_bytes(data[26:28], "little"):
+        raise AssertionError("header CRC unchanged")
+    return header[384:]
 
 
 def commands(case):
@@ -274,15 +292,17 @@ def check_cache(g, work, case="remove", *, queue=()):
         for i in range(6):
             offset = submit.resident.offset(g, block * (g.block_bytes // 128) + i)
             expected[offset:offset+128] = data[i*128:i*128+128]
-        records[name] = (offset, data)  # last record address and complete cache image
+        records[name] = (block, data)
     if both != expected:
         raise AssertionError(f"wrong cache data or unrelated disk changes in {work}")
     if case in FAULTS:
         stage = FAULTS[case].stage
         altered = expected.copy()
-        if case == "corrupt":
-            last, data = records[b"HELLO   "]
-            altered[last:last+128] = damaged_record(data)
+        if case in ("corrupt", "header"):
+            block, data = records[b"HELLO   "]
+            index, edit = (4, damaged_header) if case == "header" else (5, damaged_record)
+            start = submit.resident.offset(g, block * (g.block_bytes // 128) + index)
+            altered[start:start+128] = edit(data)
         else:
             ext = positions[1] + 9
             altered[ext:ext+3] = b"TMP"
@@ -433,7 +453,7 @@ def main(prototype, output, case="remove", jobs=4):
     output.mkdir(parents=True)
     inputs = [Path(__file__), chain.REFERENCE, Path(control.__file__), Path(chain.__file__),
               Path(matrix.__file__), Path(ownership.__file__), Path(qualify.__file__)]
-    if case == "corrupt":
+    if case in ("corrupt", "header"):
         inputs.append(SWAP)
     record = dict(inputs={p.name: sha(p) for p in inputs}, runs={})
     for name in ("pair", "pair692", "full692"):
@@ -472,6 +492,8 @@ if __name__ == "__main__":
                        help="delete the B0 source, hide HELLO's cache, then restore and retry")
     modes.add_argument("--cache-corrupt", dest="case", action="store_const", const="corrupt",
                        help="swap two bytes in HELLO's cache, then restore and retry")
+    modes.add_argument("--cache-header", dest="case", action="store_const", const="header",
+                       help="damage one unused header byte in HELLO's cache, then restore and retry")
     parser.set_defaults(case="remove")
     args = parser.parse_args()
     main(args.prototype.resolve(), args.output.resolve(), args.case, args.jobs)

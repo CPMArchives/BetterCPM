@@ -1,5 +1,6 @@
-; Disposable test media only. Swap the H and e in the B0 greeting
-; in record 5 of HELLO's A0 cache. Leave both stored CRCs untouched.
+; Disposable test media only. Edit the word at offset 32 in the
+; selected record of HELLO's A0 cache. Leave the stored CRCs untouched.
+RECORD  EQU @RECORD@
         ORG 100H
         CALL READ
         LD HL,(0080H+32)
@@ -9,7 +10,7 @@
         JP NZ,FAIL
         LD HL,@AFTER@
         LD (0080H+32),HL
-        LD A,5
+        LD A,RECORD
         LD (FCB+32),A
         LD DE,FCB
         LD C,21
@@ -38,7 +39,7 @@ READ:   LD HL,TEMPLATE
         CALL 5
         CP 4
         JP NC,FAIL
-        LD A,5
+        LD A,RECORD
         LD (FCB+32),A
         LD DE,FCB
         LD C,20
