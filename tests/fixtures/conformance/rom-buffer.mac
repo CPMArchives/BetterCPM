@@ -1,0 +1,54 @@
+; Confirm a usable CCP after the Ctrl-C case. Check the left margin at
+; column 5, then fill the largest legal buffer without a line terminator.
+        ORG 100H
+        LD DE,MARGIN
+        LD C,9
+        CALL 5
+        LD DE,SHORT
+        LD C,10
+        CALL 5
+        LD A,(SHORT+1)
+        CP 1
+        RET NZ
+        LD A,(SHORT+2)
+        CP 'X'
+        RET NZ
+        LD DE,READY
+        LD C,9
+        CALL 5
+        LD DE,BUFFER
+        LD C,10
+        CALL 5
+        LD HL,(BUFFER)
+        LD DE,0FFFFH
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD HL,BUFFER+2
+        LD B,255
+        LD C,'A'
+CHECK:  LD A,(HL)
+        CP C
+        RET NZ
+        INC HL
+        INC C
+        LD A,C
+        CP 'Z'+1
+        JR NZ,NEXT
+        LD C,'A'
+NEXT:   DJNZ CHECK
+        LD A,(HL)
+        CP 05AH
+        RET NZ
+        LD DE,GOOD
+        LD C,9
+        JP 5
+MARGIN: DB 'EDIT>','$'
+READY:  DB 13,10,'MAX>','$'
+GOOD:   DB 13,10,'BUFFER 255 OK',13,10,'$'
+SHORT:  DB 8,0
+        DS 8
+BUFFER: DB 255,0
+        DS 255
+        DB 05AH
+        END

@@ -38,8 +38,10 @@ brought those totals to 345 and 347. The
 brought those totals to 349 and 351. The
 [DRI SUBMIT check](#original-dri-submit-and-xsub)
 brought coverage to 350 and 352. The [console character checks](#console-character-input-and-output)
-brought cumulative coverage per disk set to **379 of 430** with the
-default A0 fallback and **381 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 379 and 381. The
+[buffered console checks](#buffered-console-input)
+brought cumulative coverage per disk set to **396 of 430** with the
+default A0 fallback and **398 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1723,6 +1725,68 @@ python3 -B tools/run_validation_rom_character.py \
 The runner writes `rom-character.json`, `default/cards.tsv` and
 `cards.tsv` under the output directory. The previous ledgers are
 under `previous/default` and `previous/combined`.
+
+## Buffered console input
+
+The [Function 10 runner](../../tools/run_validation_rom_buffered.py)
+checked 17 required CONSTEST cases on each of the three maintained
+D501h disk sets. Each set ran on the stock protected simulator, a
+protected simulator with a [read-only observer](../../tools/cpmsim_buffer_trace.h)
+and the paired RAM system. All nine sessions produced identical command
+responses. Each required case counts once per disk set.
+
+| Cards | What the caller and operator saw |
+| --- | --- |
+| 0106–0109 | Function 10 used the buffer in DE. The caller supplied the limit at DE+0 and received the count at DE+1 and data starting at DE+2. |
+| 0111–0114 | CR and LF ended input and stayed out of the count. Ordinary characters echoed. A one-byte buffer returned on the first key. |
+| 0115–0116, 0122 | Both Backspace and DEL removed B from AB. Editing stopped at the prompt margin. |
+| 0117 | Initial Ctrl-C took the warm restart path. The CCP accepted and ran the next command. |
+| 0118–0121 | Ctrl-E continued on a new line and Ctrl-R redisplayed the line. Both retained ABCD. Ctrl-U and Ctrl-X discarded AB and returned CD with distinct visible editing effects. |
+| 0123 | The caller received two bytes, AB. The following byte retained the A5h test pattern. Applications use the count. Card 0110 leaves unused bytes unspecified. |
+
+For the 16 returning cases, the runner compares the exact echo and
+reported buffer with the expected bytes before confirming the result.
+The observer independently records the maximum on entry, counts BIOS
+CONIN calls and reads the buffer at the caller's return address and
+stack pointer. For 0117, the observer saw a single input call, a jump
+through 0000h and WBOOT with the Function 10 call still outstanding.
+CONSTEST produces no score for this case. Credit also requires a fresh
+prompt and successful execution of the next transient.
+
+The [companion transient](../../tests/fixtures/conformance/rom-buffer.mac)
+tries Backspace and DEL at the left edge of a five-column prompt,
+types and erases A, tries another erase and enters X. Only the A was
+erased. CONSTEST exercises a maximum of 255 with a short line, so the
+companion also fills all 255 positions without Enter. The trace shows
+exactly 255 CONIN calls. The transient checked both header bytes, the
+entire repeating alphabet and a guard byte just past the allocation.
+
+The [run record](evidence/2026-12-17-cpmsim-rom/rom-buffered.json)
+includes inputs, expected edited bytes, trace and transcript hashes,
+media identities and stack margins. Installed disks remained unchanged.
+Minimum spare stack space was 44 bytes for the loader, 20 for the
+system and 12 for BDOS. Both previous ledger hashes reproduced before
+the 17 rows moved from `NOT_CAPTURED` to `PASS_CONTROLLED`. The default
+ledger has 34 required cases open. Including 0493 and 0494 under
+`PATH $$` leaves 32 open.
+
+### Repeat the buffered checks
+
+Use the [character check inputs](#repeat-the-character-checks) and
+a fresh output directory. The simulator source tree is needed to
+build the observer. Both protected builds run the guard controls.
+
+```sh
+python3 -B tools/run_validation_rom_buffered.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-buffered.json`, `default/cards.tsv` and
+`cards.tsv`. Each disk set retains the three transcripts and the
+observer's `observed/buffer.trace`.
 
 ## Isolated DRI XSUB prototype
 
