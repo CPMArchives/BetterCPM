@@ -93,7 +93,8 @@ class Fault(NamedTuple):
 FAULTS = {"retry": Fault("HIDE", "hidden", b"RENAMED TMP", b"RENAMED RSC"),
           "corrupt": Fault("DAMAGE", "damaged", b"CACHE DAMAGED", b"CACHE RESTORED"),
           "header": Fault("HEADER", "header", b"HEADER DAMAGED", b"HEADER RESTORED"),
-          "eof": Fault("SHORTEN", "short", b"CACHE EOF", b"PAYLOAD RESTORED")}
+          "eof": Fault("SHORTEN", "short", b"CACHE EOF", b"PAYLOAD RESTORED"),
+          "departing": Fault("DEPART", "departing", b"TEST SIZE CHANGED", b"TEST SIZE RESTORED")}
 
 
 def rename_cache(src, dst):
@@ -128,12 +129,18 @@ def fault_probes(case):
 
         return [(name, resize(6, 5, changed)), ("RESTORE", resize(5, 6, restored))]
 
-    # Record zero is the cache descriptor. Records 1..4 carry the
-    # header and record 5 contains HELLO's executable and greeting.
-    record, original, damaged = (4, b"\0\0", b"\1\0") if case == "header" else (5, b"He", b"eH")
+    # Record 0 is the descriptor, 1..4 the carrier header and 5 the payload.
+    # Slot 00 holds the departing TEST. Its cached allocation includes
+    # the extra footer page. Change the low byte of that word only.
+    slot, record, field, original, damaged = {
+        "header": (1, 4, 32, b"\0\0", b"\1\0"),
+        "corrupt": (1, 5, 32, b"He", b"eH"),
+        "departing": (0, 1, 14, b"\0\2", b"\1\2"),
+    }[case]
 
     def swap(before, after, message):
-        return (SWAP.read_text().replace("@RECORD@", str(record))
+        return (SWAP.read_text().replace("@SLOT@", str(slot))
+                .replace("@RECORD@", str(record)).replace("@FIELD@", str(field))
                 .replace("@BEFORE@", str(int.from_bytes(before, "little")))
                 .replace("@AFTER@", str(int.from_bytes(after, "little")))
                 .replace("@RESULT@", message.decode("ascii")))
@@ -312,6 +319,12 @@ def check_cache(g, work, case="remove", *, queue=()):
             index, edit = (4, damaged_header) if case == "header" else (5, damaged_record)
             start = submit.resident.offset(g, block * (g.block_bytes // 128) + index)
             altered[start:start+128] = edit(data)
+        elif case == "departing":
+            block, data = records[b"TEST    "]
+            if int.from_bytes(data[142:144], "little") != 512:
+                raise AssertionError("unexpected TEST allocation")
+            start = submit.resident.offset(g, block * (g.block_bytes // 128) + 1)
+            altered[start+14] ^= 1
         elif case == "eof":
             # Change only the CP/M directory record count, not the
             # descriptor, allocation or bytes beyond logical EOF.
@@ -466,7 +479,7 @@ def main(prototype, output, case="remove", jobs=4):
     output.mkdir(parents=True)
     inputs = [Path(__file__), chain.REFERENCE, Path(control.__file__), Path(chain.__file__),
               Path(matrix.__file__), Path(ownership.__file__), Path(qualify.__file__)]
-    if case in ("corrupt", "header"):
+    if case in ("corrupt", "header", "departing"):
         inputs.append(SWAP)
     elif case == "eof":
         inputs.append(EOF)
@@ -511,6 +524,8 @@ if __name__ == "__main__":
                        help="damage one unused header byte in HELLO's cache, then restore and retry")
     modes.add_argument("--cache-eof", dest="case", action="store_const", const="eof",
                        help="shorten HELLO's cache by one record, restore its length and retry")
+    modes.add_argument("--departing-header", dest="case", action="store_const", const="departing",
+                       help="damage the cached allocation of TEST itself, then restore and retry")
     parser.set_defaults(case="remove")
     args = parser.parse_args()
     main(args.prototype.resolve(), args.output.resolve(), args.case, args.jobs)

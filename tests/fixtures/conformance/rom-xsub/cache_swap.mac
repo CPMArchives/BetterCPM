@@ -1,15 +1,16 @@
-; Disposable test media only. Edit the word at offset 32 in the
-; selected record of HELLO's A0 cache. Leave the stored CRCs untouched.
+; Disposable test media only. Edit a selected word in the
+; specified A0 cache record. Leave the stored CRCs untouched.
 RECORD  EQU @RECORD@
+FIELD   EQU @FIELD@
         ORG 100H
         CALL READ
-        LD HL,(0080H+32)
+        LD HL,(0080H+FIELD)
         LD DE,@BEFORE@
         OR A
         SBC HL,DE
         JP NZ,FAIL
         LD HL,@AFTER@
-        LD (0080H+32),HL
+        LD (0080H+FIELD),HL
         LD A,RECORD
         LD (FCB+32),A
         LD DE,FCB
@@ -20,7 +21,7 @@ RECORD  EQU @RECORD@
         CALL CLOSE
 ; Verify the record can be read back through a freshly opened FCB.
         CALL READ
-        LD HL,(0080H+32)
+        LD HL,(0080H+FIELD)
         LD DE,@AFTER@
         OR A
         SBC HL,DE
@@ -53,7 +54,7 @@ CLOSE:  LD DE,FCB
         CP 4
         RET C
         JP 0
-TEMPLATE: DB 1,'$$RSX01 RSC'
+TEMPLATE: DB 1,'$$RSX0@SLOT@ RSC'
         DW 0,0,0,0,0,0,0,0,0,0,0,0
 FCB:    DS 36
 OK:     DB '@RESULT@',13,10,'$'

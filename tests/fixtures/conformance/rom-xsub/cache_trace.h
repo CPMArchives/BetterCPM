@@ -6,7 +6,7 @@ static void observe_cache(void)
     static FILE *trace;
     static WORD caller, caller_sp, worker;
     static int checking, payload;
-    static WORD read_sp;
+    static WORD read_sp, drop;
     observe_submit();
     if (PC == 5 && C == 177) {
         WORD request = ((WORD)D << 8) | E;
@@ -19,7 +19,7 @@ static void observe_cache(void)
         }
         caller = submit_word(SP);
         caller_sp = SP + 2;
-        worker = 0;
+        worker = drop = 0;
         fputs("unload TEST\n", trace);
     }
     if (!caller)
@@ -31,13 +31,17 @@ static void observe_cache(void)
         return;
     }
     if (PC == BDOS && C == 20 && D == 0xd7 && E == 0x75) {
-        const char *name = "$$RSX01 RSC";
+        /* Identify both cache files, including the departing provider. */
+        int slot = getmem(0xd775 + 7) - '0';
+        if (slot != 0 && slot != 1)
+            return;
+        const char *name = slot ? "$$RSX01 RSC" : "$$RSX00 RSC";
         for (int i = 0; i < 11; i++)
             if (getmem(0xd776 + i) != name[i])
                 return;
         worker = submit_word(SP) - 0x469;
         unsigned record = getmem(0xd775 + 32);
-        fprintf(trace, "read %u\n", record);
+        fprintf(trace, "%s read %u\n", slot ? "HELLO" : "TEST", record);
         if (record == 5) {
             payload = 1;
             read_sp = SP + 2;
@@ -51,9 +55,32 @@ static void observe_cache(void)
         fprintf(trace, "payload status %02X\n", A);
         payload = 0;
     }
-    if (checking) {
+    /* The NEXT return address locates R3DROP after relocation.
+     * Check the adjacent RD_BAD and RD_HEADER targets before using
+     * offsets from the pinned removal helper's listing. */
+    if (PC == worker + 0x18b) {
+        WORD ret = submit_word(SP);
+        WORD base = ret - 0x151;
+        if (getmem(ret) == 0xc2 && submit_word(ret + 1) == base + 0x38e &&
+            getmem(ret + 3) == 0xcd && submit_word(ret + 4) == base + 0x28c)
+            drop = base;
+    }
+    if (checking == 1)
         fprintf(trace, "next %04X\n", (WORD)(PC - worker));
-        checking = 0;
+    else if (checking == 2) {
+        fprintf(trace, "drop %04X\n", (WORD)(PC - drop));
+        if (PC == drop + 0x38e)
+            drop = 0;
+    }
+    checking = 0;
+    if (drop && PC == drop + 0x151) {
+        fprintf(trace, "scan %u\n", getmem(drop + 0x3c7));
+        checking = 2;
+    }
+    if (drop && PC == drop + 0x161 && getmem(PC) == 0xcd && submit_word(PC + 1) == drop + 0x37e) {
+        fprintf(trace, "allocation %u %04X\n", getmem(drop + 0x3c7), ((WORD)D << 8) | E);
+        /* A later helper can reuse this address. Wait for the next NEXT call. */
+        drop = 0;
     }
     if (PC == worker + 0x200)
         fprintf(trace, "readerr %02X\n", A);
