@@ -37,8 +37,11 @@ brought those totals to 345 and 347. The
 [device checks](#raw-disk-and-character-devices)
 brought those totals to 349 and 351. The
 [DRI SUBMIT check](#original-dri-submit-and-xsub)
-brought cumulative coverage per disk set to **350 of 430** with the
-default A0 fallback and **352 of 430** when 0493 and 0494 use `PATH $$`.
+brought coverage to 350 and 352. The [console character checks](#console-character-input-and-output)
+brought those totals to 379 and 381. The
+[buffered console checks](#buffered-console-input)
+brought cumulative coverage per disk set to **396 of 430** with the
+default A0 fallback and **398 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1564,8 +1567,8 @@ The [runner](../../tools/run_validation_rom_submit.py) at `d2755bcd`
 reproduced both device ledgers and added **0620**. **0621 failed** with
 the original XSUB and remains open. The [record](evidence/2026-12-15-cpmsim-rom/rom-submit.json)
 keeps this failure separate from the passing BetterCP/M control. There
-are 80 open required cases under the default PATH and 78 in the combined
-ledger. Earlier passes retain their original inputs.
+were 80 open required cases under the default PATH and 78 in the combined
+ledger at this stage. Earlier passes retain their original inputs.
 
 Each of three cases ran on stock protected ROM, observed protected ROM
 and conventional RAM on all three disk sets. Of 27 sessions, nine verified
@@ -1661,6 +1664,129 @@ python3 -B tools/run_validation_rom_submit.py \
   --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
   --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
 ```
+
+## Console character input and output
+
+The [character runner](../../tools/run_validation_rom_character.py)
+ran 29 individual CONSTEST cases on each maintained D501h disk set
+and on the paired RAM disks. All 174 executions passed. Only the 29
+distinct protected cases count towards coverage. The original DRI XSUB
+failure remains open.
+
+| Cards | BDOS functions | Observations |
+| --- | --- | --- |
+| 0052–0058 | 2 and 9 | Single characters, dollar as data or terminator, empty string, address and embedded CR/LF |
+| 0059–0062 | 2 and 9 | Formatted TAB after A produced seven spaces, including when Function 2 printed A and Function 9 printed TAB |
+| 0075–0077 | 6 | D and Q appeared unchanged. The TAB between A and B was a single 09h byte |
+| 0081–0085 | 6 and 11 | No-key reads returned 00h without input. K and U returned 4Bh and 55h without echo. Status was zero after consuming the start key |
+| 0091–0100 | 1 | Blocking input, returned characters, graphic and control echo, backspace and TAB with shared column state |
+
+The runner checks the pinned CONSTEST.COM and reads back its B0
+installation. It compares each response with independently specified
+bytes before sending Y. It then checks the transcript again, including
+the case number, single required pass, summary and prompt. For 0092,
+the runner requires one second of silence before supplying B. For
+0081 and 0082, it sends no key before the result and allows one second
+for the response after the probe heading. These are host observation
+windows, not CPU timing measurements.
+
+CONSTEST displays the editing effects of backspace and TAB in 0097,
+0098 and 0100 but does not preserve the returned A register. A
+[companion transient](../../tests/fixtures/conformance/rom-echo.mac)
+compares A with 08h and 09h immediately after Function 1. The runner
+also requires the echoed backspace and seven spaces after A. The
+measurements cover the output stream. Physical screen rendering,
+printer echo and scrolling control are separate checks.
+
+The [record](evidence/2026-12-17-cpmsim-rom/rom-character.json)
+includes the exact response bytes, test and image identities, disk
+and transcript hashes and stack margins. Command responses matched
+across all six sessions. No installed disk changed. Minimum spare
+stack space was 44 bytes for the loader, 20 for the system and 12 for
+BDOS on these protected runs. Both ledgers reproduced their previous
+hashes before the same 29 required rows moved from `NOT_CAPTURED` to
+`PASS_CONTROLLED`. This leaves 51 open by default and 49 when the
+two earlier current-only PATH cases are included.
+
+### Repeat the character checks
+
+Use the same three maintained images, simulator and pinned suite as
+the [submission checks](#repeat-the-submission-checks). Choose a new
+output directory. The private XSUB export uses a different layout.
+
+```sh
+python3 -B tools/run_validation_rom_character.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-character.json`, `default/cards.tsv` and
+`cards.tsv` under the output directory. The previous ledgers are
+under `previous/default` and `previous/combined`.
+
+## Buffered console input
+
+The [Function 10 runner](../../tools/run_validation_rom_buffered.py)
+checked 17 required CONSTEST cases on each of the three maintained
+D501h disk sets. Each set ran on the stock protected simulator, a
+protected simulator with a [read-only observer](../../tools/cpmsim_buffer_trace.h)
+and the paired RAM system. All nine sessions produced identical command
+responses. Each required case counts once per disk set.
+
+| Cards | What the caller and operator saw |
+| --- | --- |
+| 0106–0109 | Function 10 used the buffer in DE. The caller supplied the limit at DE+0 and received the count at DE+1 and data starting at DE+2. |
+| 0111–0114 | CR and LF ended input and stayed out of the count. Ordinary characters echoed. A one-byte buffer returned on the first key. |
+| 0115–0116, 0122 | Both Backspace and DEL removed B from AB. Editing stopped at the prompt margin. |
+| 0117 | Initial Ctrl-C took the warm restart path. The CCP accepted and ran the next command. |
+| 0118–0121 | Ctrl-E continued on a new line and Ctrl-R redisplayed the line. Both retained ABCD. Ctrl-U and Ctrl-X discarded AB and returned CD with distinct visible editing effects. |
+| 0123 | The caller received two bytes, AB. The following byte retained the A5h test pattern. Applications use the count. Card 0110 leaves unused bytes unspecified. |
+
+For the 16 returning cases, the runner compares the exact echo and
+reported buffer with the expected bytes before confirming the result.
+The observer independently records the maximum on entry, counts BIOS
+CONIN calls and reads the buffer at the caller's return address and
+stack pointer. For 0117, the observer saw a single input call, a jump
+through 0000h and WBOOT with the Function 10 call still outstanding.
+CONSTEST produces no score for this case. Credit also requires a fresh
+prompt and successful execution of the next transient.
+
+The [companion transient](../../tests/fixtures/conformance/rom-buffer.mac)
+tries Backspace and DEL at the left edge of a five-column prompt,
+types and erases A, tries another erase and enters X. Only the A was
+erased. CONSTEST exercises a maximum of 255 with a short line, so the
+companion also fills all 255 positions without Enter. The trace shows
+exactly 255 CONIN calls. The transient checked both header bytes, the
+entire repeating alphabet and a guard byte just past the allocation.
+
+The [run record](evidence/2026-12-17-cpmsim-rom/rom-buffered.json)
+includes inputs, expected edited bytes, trace and transcript hashes,
+media identities and stack margins. Installed disks remained unchanged.
+Minimum spare stack space was 44 bytes for the loader, 20 for the
+system and 12 for BDOS. Both previous ledger hashes reproduced before
+the 17 rows moved from `NOT_CAPTURED` to `PASS_CONTROLLED`. The default
+ledger has 34 required cases open. Including 0493 and 0494 under
+`PATH $$` leaves 32 open.
+
+### Repeat the buffered checks
+
+Use the [character check inputs](#repeat-the-character-checks) and
+a fresh output directory. The simulator source tree is needed to
+build the observer. Both protected builds run the guard controls.
+
+```sh
+python3 -B tools/run_validation_rom_buffered.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-buffered.json`, `default/cards.tsv` and
+`cards.tsv`. Each disk set retains the three transcripts and the
+observer's `observed/buffer.trace`.
 
 ## Isolated DRI XSUB prototype
 
@@ -2241,6 +2367,50 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_slots.py" \
 ```
 
 The report is `$OUT/cache_slots/cache-slots.json`.
+
+### Cache exhaustion inside a DRI XSUB job
+
+On the private 332 KiB restoration build, [all 16 compatible settings](evidence/2026-12-16-cpmsim-rom/rom-xsub-cache-slots-xsub.json)
+finished the submitted job and returned control to the keyboard.
+Twelve of these settings used a 64-byte alignment gap.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_slots_xsub.py)
+filled the same four names after loading TEST. It ran the
+[direct caller](../../tests/fixtures/conformance/rom-xsub/chain.mac)
+immediately after original DRI XSUB installed. The caller requested
+an intact B0 HELLO. Function 177 returned FFh and TEST returned 5253h
+before and after the request, within that transient. The caller checked
+the generation, provider address, allocation boundary, public jump,
+private ceiling and saved native gateway.
+
+Function 10 then consumed `BATCH42` from the job. Its final command
+ran and the queue was gone. TEST still answered. A second Function 10
+call waited for `MANUAL` from the console. The trace showed WBOOT
+returning to its native address first. The next transient used the
+native TEST gateway. The memory map matched the one before submission.
+
+While all five names were occupied, the only changes on A were a
+retired `$$$.SUB` entry and its six counted records in reverse order.
+The disk stayed byte-identical from job completion through console
+release. Renaming the user file in slot 04 changed three extension
+bytes. The native retry reused the queue's directory entry and block
+for HELLO's six cache records. From that point through the final
+unload and filename restoration, every disk checkpoint matched the
+native control. All four user files matched their original contents.
+The loader, system and BDOS had at least 44, 12 and 12 bytes of stack
+space left respectively.
+
+Use the same restoration export and the committed native results.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_slots_xsub.py" \
+  --prototype "$OUT" --output "$OUT/cache_slots_xsub"
+```
+
+The report is `$OUT/cache_slots_xsub/cache-slots-xsub.json`. Only
+the rejected append took place during the job. The successful retry
+followed release of XSUB. Requirement 0621 remains open on D501h.
 
 ## Removing TEST before HELLO
 

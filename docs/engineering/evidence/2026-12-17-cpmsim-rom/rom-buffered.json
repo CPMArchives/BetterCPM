@@ -1,0 +1,736 @@
+{
+  "scope": "Measured on default PATH. Combined retains the earlier PATH $$ checks for 0493/0494.",
+  "default": {
+    "cards_sha256": "c9837dbef35f96561ff0b5e9fcf092a6459790d5a32edaa25aee2b5cfe3ccf7b",
+    "required": {
+      "P": 273,
+      "PASS_CONTROLLED": 123,
+      "-": 18,
+      "NOT_CAPTURED": 16
+    },
+    "controlled_phases": {
+      "0424": "empty_B,seed_C,return_B",
+      "0425": "seed_C,repeat_C",
+      "0426": "empty_B,final_B",
+      "0427": "return_B,closed_B,deleted_B",
+      "0431": "empty_B,seed_C",
+      "0432": "empty_B,seed_C,return_B",
+      "0433": "return_B,changed_B,restored_B,final_B",
+      "0449": "bios.transfers",
+      "0450": "bios.selection_hl,bios.samples",
+      "0453": "translation.boundaries",
+      "0454": "translation.vectors",
+      "0456": "application_dma,directory_dma",
+      "0457": "faults,recovery",
+      "0458": "writes",
+      "0465": "programmed_wboot",
+      "0466": "opcode_repair",
+      "0464": "programmed_boot",
+      "0468": "status",
+      "0469": "input",
+      "0470": "output",
+      "0471": "reader",
+      "0473": "layers",
+      "0475": "prompts",
+      "0477": "edited",
+      "0479": "blank",
+      "0480": "tab",
+      "0481": "case",
+      "0482": "builtins",
+      "0483": "exact",
+      "0484": "precedence",
+      "0485": "selection",
+      "0486": "prefix",
+      "0487": "primary",
+      "0488": "preparation",
+      "0489": "recovery",
+      "0495": "explicit_drive",
+      "0025": "jump_zero",
+      "0028": "entry_word",
+      "0501": "partial_read",
+      "0504": "exit_comparison",
+      "0026": "function_zero",
+      "0595": "reconstruction",
+      "0390": "bios_read",
+      "0391": "bios_write",
+      "0405": "sequential",
+      "0516": "limits",
+      "0420": "line_buffer",
+      "0519": "drive_resources",
+      "0392": "controller",
+      "0393": "eof,operator",
+      "0394": "bad_sector",
+      "0395": "ignore",
+      "0396": "abort",
+      "0397": "ccp_restart",
+      "0581": "wait",
+      "0586": "abandon",
+      "0587": "verify",
+      "0540": "missing,partial,oversized",
+      "0013": "drive_prefix",
+      "0014": "wildcards",
+      "0015": "case_padding",
+      "0020": "uppercase_tail",
+      "0570": "directory",
+      "0574": "rename",
+      "0578": "users",
+      "0569": "precedence",
+      "0575": "save",
+      "0572": "erase",
+      "0577": "type",
+      "0579": "recovery",
+      "0590": "overlay",
+      "0593": "cold",
+      "0600": "raw_disk",
+      "0606": "character_layers",
+      "0607": "device_paths",
+      "0612": "stat",
+      "0620": "submitted_stream",
+      "0052": "CONSTEST/0052",
+      "0053": "CONSTEST/0053",
+      "0054": "CONSTEST/0054",
+      "0055": "CONSTEST/0055",
+      "0056": "CONSTEST/0056",
+      "0057": "CONSTEST/0057",
+      "0058": "CONSTEST/0058",
+      "0059": "CONSTEST/0059",
+      "0060": "CONSTEST/0060",
+      "0061": "CONSTEST/0061",
+      "0062": "CONSTEST/0062",
+      "0075": "CONSTEST/0075",
+      "0076": "CONSTEST/0076",
+      "0077": "CONSTEST/0077",
+      "0081": "CONSTEST/0081",
+      "0082": "CONSTEST/0082",
+      "0083": "CONSTEST/0083",
+      "0084": "CONSTEST/0084",
+      "0085": "CONSTEST/0085",
+      "0091": "CONSTEST/0091",
+      "0092": "CONSTEST/0092",
+      "0093": "CONSTEST/0093",
+      "0094": "CONSTEST/0094",
+      "0095": "CONSTEST/0095",
+      "0096": "CONSTEST/0096",
+      "0097": "CONSTEST/0097,ECHO",
+      "0098": "CONSTEST/0098,ECHO",
+      "0099": "CONSTEST/0099",
+      "0100": "CONSTEST/0100,ECHO",
+      "0106": "CONSTEST/0106",
+      "0108": "CONSTEST/0108",
+      "0109": "CONSTEST/0109",
+      "0111": "CONSTEST/0111",
+      "0112": "CONSTEST/0112",
+      "0113": "CONSTEST/0113,BUFFER",
+      "0114": "CONSTEST/0114",
+      "0115": "CONSTEST/0115",
+      "0116": "CONSTEST/0116",
+      "0122": "CONSTEST/0122,BUFFER",
+      "0107": "CONSTEST/0107,BUFFER",
+      "0118": "CONSTEST/0118",
+      "0119": "CONSTEST/0119",
+      "0120": "CONSTEST/0120",
+      "0121": "CONSTEST/0121",
+      "0123": "CONSTEST/0123",
+      "0117": "CONSTEST/0117"
+    }
+  },
+  "cards_sha256": "fae6b195bff572b7682764e00b2a28675cc934282cf7608e85ce77db096ffdf2",
+  "required": {
+    "P": 273,
+    "PASS_CONTROLLED": 125,
+    "-": 16,
+    "NOT_CAPTURED": 16
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output",
+    "0471": "reader",
+    "0473": "layers",
+    "0475": "prompts",
+    "0477": "edited",
+    "0479": "blank",
+    "0480": "tab",
+    "0481": "case",
+    "0482": "builtins",
+    "0483": "exact",
+    "0484": "precedence",
+    "0485": "selection",
+    "0486": "prefix",
+    "0487": "primary",
+    "0488": "preparation",
+    "0489": "recovery",
+    "0493": "current_drive",
+    "0494": "current_user",
+    "0495": "explicit_drive",
+    "0025": "jump_zero",
+    "0028": "entry_word",
+    "0501": "partial_read",
+    "0504": "exit_comparison",
+    "0026": "function_zero",
+    "0595": "reconstruction",
+    "0390": "bios_read",
+    "0391": "bios_write",
+    "0405": "sequential",
+    "0516": "limits",
+    "0420": "line_buffer",
+    "0519": "drive_resources",
+    "0392": "controller",
+    "0393": "eof,operator",
+    "0394": "bad_sector",
+    "0395": "ignore",
+    "0396": "abort",
+    "0397": "ccp_restart",
+    "0581": "wait",
+    "0586": "abandon",
+    "0587": "verify",
+    "0540": "missing,partial,oversized",
+    "0013": "drive_prefix",
+    "0014": "wildcards",
+    "0015": "case_padding",
+    "0020": "uppercase_tail",
+    "0570": "directory",
+    "0574": "rename",
+    "0578": "users",
+    "0569": "precedence",
+    "0575": "save",
+    "0572": "erase",
+    "0577": "type",
+    "0579": "recovery",
+    "0590": "overlay",
+    "0593": "cold",
+    "0600": "raw_disk",
+    "0606": "character_layers",
+    "0607": "device_paths",
+    "0612": "stat",
+    "0620": "submitted_stream",
+    "0052": "CONSTEST/0052",
+    "0053": "CONSTEST/0053",
+    "0054": "CONSTEST/0054",
+    "0055": "CONSTEST/0055",
+    "0056": "CONSTEST/0056",
+    "0057": "CONSTEST/0057",
+    "0058": "CONSTEST/0058",
+    "0059": "CONSTEST/0059",
+    "0060": "CONSTEST/0060",
+    "0061": "CONSTEST/0061",
+    "0062": "CONSTEST/0062",
+    "0075": "CONSTEST/0075",
+    "0076": "CONSTEST/0076",
+    "0077": "CONSTEST/0077",
+    "0081": "CONSTEST/0081",
+    "0082": "CONSTEST/0082",
+    "0083": "CONSTEST/0083",
+    "0084": "CONSTEST/0084",
+    "0085": "CONSTEST/0085",
+    "0091": "CONSTEST/0091",
+    "0092": "CONSTEST/0092",
+    "0093": "CONSTEST/0093",
+    "0094": "CONSTEST/0094",
+    "0095": "CONSTEST/0095",
+    "0096": "CONSTEST/0096",
+    "0097": "CONSTEST/0097,ECHO",
+    "0098": "CONSTEST/0098,ECHO",
+    "0099": "CONSTEST/0099",
+    "0100": "CONSTEST/0100,ECHO",
+    "0106": "CONSTEST/0106",
+    "0108": "CONSTEST/0108",
+    "0109": "CONSTEST/0109",
+    "0111": "CONSTEST/0111",
+    "0112": "CONSTEST/0112",
+    "0113": "CONSTEST/0113,BUFFER",
+    "0114": "CONSTEST/0114",
+    "0115": "CONSTEST/0115",
+    "0116": "CONSTEST/0116",
+    "0122": "CONSTEST/0122,BUFFER",
+    "0107": "CONSTEST/0107,BUFFER",
+    "0118": "CONSTEST/0118",
+    "0119": "CONSTEST/0119",
+    "0120": "CONSTEST/0120",
+    "0121": "CONSTEST/0121",
+    "0123": "CONSTEST/0123",
+    "0117": "CONSTEST/0117"
+  },
+  "controlled": {
+    "0106": "CONSTEST/0106",
+    "0108": "CONSTEST/0108",
+    "0109": "CONSTEST/0109",
+    "0111": "CONSTEST/0111",
+    "0112": "CONSTEST/0112",
+    "0113": "CONSTEST/0113,BUFFER",
+    "0114": "CONSTEST/0114",
+    "0115": "CONSTEST/0115",
+    "0116": "CONSTEST/0116",
+    "0122": "CONSTEST/0122,BUFFER",
+    "0107": "CONSTEST/0107,BUFFER",
+    "0118": "CONSTEST/0118",
+    "0119": "CONSTEST/0119",
+    "0120": "CONSTEST/0120",
+    "0121": "CONSTEST/0121",
+    "0123": "CONSTEST/0123",
+    "0117": "CONSTEST/0117"
+  },
+  "withheld": {
+    "0027": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0503": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0509": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0621": "DRI XSUB rejects the D501h gateway at 015Dh before testing the resident signature"
+  },
+  "baseline_sha256": "d2c564e3271eeeebf32c7da2b7228dda6d367853776d091c7d89e5d4d4176a15",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "layout": {
+    "CCPBASE": 54876,
+    "DRIVE": 54988,
+    "USERNO": 54989,
+    "CCP_READLN": 328,
+    "CCP_EDFIN": 1599,
+    "CCP_DISPATCH": 93,
+    "CCP_COUNT": 7063,
+    "CCP_DATA": 7064,
+    "V_COMMAND": 6217,
+    "CCP_NAVIGATE": 1865,
+    "CCP_CORE": 1994,
+    "CPX_DISPATCH": 3929,
+    "CCP_LOAD": 4103,
+    "CCP_LOOP": 71,
+    "CCP_SAVE": 3219,
+    "CPX_RETURN": 3957,
+    "EDIT_KEY": 701,
+    "CCP_MKTAIL": 2231,
+    "CCP_LOP": 4367,
+    "CCP_FCB": 5483,
+    "DMA": 54990,
+    "WARM_VECTOR": 61868,
+    "COMDONE": 57091,
+    "COM_JUMP": 57117
+  },
+  "suite_ledger_sha256": "2e5cbbd461078867103f24d2012d18fa3c904f092853b91ddb44c4c8d778846e",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "observer_sha256": "60793c708f4952c69011f74f296cfb09db4b6dc8cb9c02ef8617ddf7d2708331",
+  "header_sha256": "d24364d257214e114af86c7658e243d047212a56af257b9a82129dd3eabc298c",
+  "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+  "witness_sha256": "d58890360ee9b331eecf139f9807e448fcb99d8bb0e41b862b7c8b40867c7b58",
+  "runner_sha256": "9a8e24f63db548fdd379b1f2da9dcb98f324c9ff59f4d5d5240f1844a84bc44e",
+  "helpers": {
+    "constest_input_cases": "b86a8045347e9be2ff77deb71ebd5c8a69e9aed4b8f570aca811c0eda6adbda8",
+    "run_validation_rom_ccp": "f2f5ca4975eb35a311696f80358df6f427748a8f53e7a9272b301e8dd9cb2019",
+    "run_validation_rom_lookup": "1282a02258fd6c0207bc591676cf0e430a2650b8a47d8232e404ddd941a27f24",
+    "run_validation_rom_retry": "1ea9bf41d228a388231c189d9d5fda0a238c6c5a440ac387f959a01872351e56",
+    "run_validation_rom": "f871a6d2c7589f51c39a874e465a821b602b41001ccbfbd60c21f467a4af1804",
+    "run_validation_rom_submit": "8b96e49144c0a05929e224ee087b4b18bc0cf7eb0982e5289da6dcb94466b15a",
+    "run_validation_rom_tables": "95a71030b67c98881fe4ae1a2a2f81c79891c8922c3e2e0022742f5fd85c1a15",
+    "run_validation_rom_character": "2ad8340071156f350eccc80dba77fc481ba3812018b952a1d484442baf0712f3"
+  },
+  "script_sha256": "5d74d9b31e96c4f5fa7492dd7eea62266cbafb6c18c50104a8a5234f224b3bfb",
+  "cases": {
+    "0106": [
+      {
+        "input_hex": "41420d",
+        "maximum": 8,
+        "data_hex": "4142",
+        "echo_hex": "4142"
+      }
+    ],
+    "0108": [
+      {
+        "input_hex": "4142430d",
+        "maximum": 8,
+        "data_hex": "414243",
+        "echo_hex": "414243"
+      }
+    ],
+    "0109": [
+      {
+        "input_hex": "58595a0d",
+        "maximum": 8,
+        "data_hex": "58595a",
+        "echo_hex": "58595a"
+      }
+    ],
+    "0111": [
+      {
+        "input_hex": "41420d",
+        "maximum": 8,
+        "data_hex": "4142",
+        "echo_hex": "4142"
+      }
+    ],
+    "0112": [
+      {
+        "input_hex": "41420a",
+        "maximum": 8,
+        "data_hex": "4142",
+        "echo_hex": "4142"
+      }
+    ],
+    "0113": [
+      {
+        "input_hex": "5a",
+        "maximum": 1,
+        "data_hex": "5a",
+        "echo_hex": "5a"
+      }
+    ],
+    "0114": [
+      {
+        "input_hex": "4d0d",
+        "maximum": 8,
+        "data_hex": "4d",
+        "echo_hex": "4d"
+      }
+    ],
+    "0115": [
+      {
+        "input_hex": "414208430d",
+        "maximum": 8,
+        "data_hex": "4143",
+        "echo_hex": "414208200843"
+      }
+    ],
+    "0116": [
+      {
+        "input_hex": "41427f430d",
+        "maximum": 8,
+        "data_hex": "4143",
+        "echo_hex": "414208200843"
+      }
+    ],
+    "0122": [
+      {
+        "input_hex": "414208430d",
+        "maximum": 8,
+        "data_hex": "4143",
+        "echo_hex": "414208200843"
+      }
+    ],
+    "0107": [
+      {
+        "input_hex": "5a",
+        "maximum": 1,
+        "data_hex": "5a",
+        "echo_hex": "5a"
+      },
+      {
+        "input_hex": "510d",
+        "maximum": 255,
+        "data_hex": "51",
+        "echo_hex": "51"
+      }
+    ],
+    "0118": [
+      {
+        "input_hex": "41420543440d",
+        "maximum": 8,
+        "data_hex": "41424344",
+        "echo_hex": "41420d0a4344"
+      }
+    ],
+    "0119": [
+      {
+        "input_hex": "41421243440d",
+        "maximum": 8,
+        "data_hex": "41424344",
+        "echo_hex": "4142230d0a41424344"
+      }
+    ],
+    "0120": [
+      {
+        "input_hex": "41421543440d",
+        "maximum": 8,
+        "data_hex": "4344",
+        "echo_hex": "4142230d0a4344"
+      }
+    ],
+    "0121": [
+      {
+        "input_hex": "41421843440d",
+        "maximum": 8,
+        "data_hex": "4344",
+        "echo_hex": "41420820080820084344"
+      }
+    ],
+    "0123": [
+      {
+        "input_hex": "41420d",
+        "maximum": 8,
+        "data_hex": "4142",
+        "echo_hex": "4142"
+      }
+    ],
+    "0117": [
+      {
+        "input_hex": "03",
+        "maximum": 8,
+        "data_hex": null,
+        "echo_hex": null
+      }
+    ]
+  },
+  "margin_hex": "087f410808580d",
+  "full_hex": "4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455565758595a4142434445464748494a4b4c4d4e4f505152535455",
+  "runs": {
+    "332-focused": {
+      "source_disks": {
+        "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "image_sha256": "06f87ce91bda2efd94fe6c449f162c238c4da64ed37d6317a6b18795b543f43a",
+      "hex_sha256": "ae8f5a0afe3114f4159180e7d8f18204825ede11a31194d239bcef2580abe965",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+          "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        }
+      },
+      "buffered": {
+        "stock": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "California Computer Systems (40T, DS, DD, 332K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "509d1cd1b3e1d09dae07a84bd850411fbe5421812d8e6d7f8f8dd0c974513f9c",
+          "initial": {
+            "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+            "driveb.dsk": "466b522dff1ba24342a557daf24dcc652879703beea83a898f1a8ac1b074b9c5",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+            "driveb.dsk": "466b522dff1ba24342a557daf24dcc652879703beea83a898f1a8ac1b074b9c5",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd"
+        },
+        "observed": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "California Computer Systems (40T, DS, DD, 332K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "c88c4c761e44794c487ddadc6d8a228489bee10bb8a16ad85aa494934a624a29",
+          "initial": {
+            "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+            "driveb.dsk": "466b522dff1ba24342a557daf24dcc652879703beea83a898f1a8ac1b074b9c5",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "final": {
+            "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+            "driveb.dsk": "466b522dff1ba24342a557daf24dcc652879703beea83a898f1a8ac1b074b9c5",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd",
+          "trace_sha256": "cc28d4c2265118c428e4abf4ee72053bc1b71af7bb250b476e7df1f830846302"
+        },
+        "ram": {
+          "disks": {
+            "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+            "driveb.dsk": "466b522dff1ba24342a557daf24dcc652879703beea83a898f1a8ac1b074b9c5",
+            "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+            "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+          },
+          "transcript_sha256": "9b0c6d966671ec78bc3a15b0b77f5b2917785c6436b18df0b99f0f5e32cca1f5"
+        }
+      }
+    },
+    "692-focused": {
+      "source_disks": {
+        "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "buffered": {
+        "stock": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "3f061a91a65f38b3f67c0835f19c8bba3dd0ff7a8451de1f4e9a846f4729536c",
+          "initial": {
+            "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd"
+        },
+        "observed": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "2df92115b7579c6042ef31d366001bd3a7d29a4d14659ba42aab94a12a55a0ed",
+          "initial": {
+            "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd",
+          "trace_sha256": "cc28d4c2265118c428e4abf4ee72053bc1b71af7bb250b476e7df1f830846302"
+        },
+        "ram": {
+          "disks": {
+            "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "fe314ad2ece27a8c9080f4ab995bd95c3228c34601b715d0258a00b18ae09cd6"
+        }
+      }
+    },
+    "692-development": {
+      "source_disks": {
+        "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "buffered": {
+        "stock": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "22b4afedb145dd9cc4a8bc17b97f26814d26eb058679eb87965e4a32f4726fcb",
+          "initial": {
+            "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd"
+        },
+        "observed": {
+          "command": "B:CONSTEST",
+          "exit_status": 0,
+          "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+          "program_sha256": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "transcript_sha256": "664424a2fb94129e6320b40de89ce8c82cf50a33d7f471ff73309263b133e6f9",
+          "initial": {
+            "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "final": {
+            "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "stack_free": {
+            "loader": 44,
+            "system": 20,
+            "bdos": 12
+          },
+          "frames_sha256": "e4eb3e97e7187aa503c5e1e79dd6f8dfaa02fddf1afc5a4ba486a242be3d24a6",
+          "buffer_sha256": "0baf875f4bb66b669ccaf82ad303e8d554183209c4227b8fefa53c8fd93ac8cd",
+          "trace_sha256": "cc28d4c2265118c428e4abf4ee72053bc1b71af7bb250b476e7df1f830846302"
+        },
+        "ram": {
+          "disks": {
+            "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+            "driveb.dsk": "27db2e090d9e716f39607abc2da49e7a43baa490f691f007da912d795fba8263",
+            "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+            "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+          },
+          "transcript_sha256": "044767f36dce8aa40a708413b263ce3535bfd3d805f8e4383c4d1436f7f7c826"
+        }
+      }
+    }
+  }
+}
