@@ -1,7 +1,10 @@
-; Bank 0 only, before PUBLISH and before the CCP retires page zero.
+; Bank 0 only. Cold entry still has the loader, warm entry restored it.
 ; Abandon this attempt. Never invoke the candidate to clean it up.
         ASEG
         ORG NDRFAIL
+        JP COLD
+        JP WARMMSG
+COLD:
         DI
         IN A,(21)
         OR A
@@ -22,4 +25,7 @@ NEXT:   LD A,(HL)
 RETRY:  INC A                       ; NZ tells the loader to enter the menu
         JP RELOAD
 MESSAGE: DB 'NDR admission failed',13,10,0
+WARMMSG: LD HL,LOSTMSG
+        JR NEXT
+LOSTMSG: DB 'NDR binding lost',13,10,0
         END

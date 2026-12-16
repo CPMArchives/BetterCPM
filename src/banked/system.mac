@@ -154,7 +154,7 @@ REBUILD:
 BADDIR: LD HL,PRIMARY+4
         INC (HL)
 RECHECK:
-        CALL VALIDATE
+        INCLUDE warm-validate.inc
         JP NZ,RECOVER
         ; Reuse the discarded candidate directory for generation 2.
         LD HL,PRIMARY
@@ -416,8 +416,7 @@ RECOVER:
         LD (GRANT),A
         LD HL,0
         LD (HEAD),HL
-        LD A,'X'
-        JP FINISH
+        INCLUDE invalid-live.inc
 FAIL:   LD A,'!'
         JP FINISH
 DONE:   LD A,(OPENED)

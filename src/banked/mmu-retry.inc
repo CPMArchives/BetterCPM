@@ -5,3 +5,4 @@
         JR NZ,CHECKMMU
         INCLUDE mmu-init.inc
 CHECKMMU:
+        CALL WARMKIT

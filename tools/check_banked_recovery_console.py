@@ -22,14 +22,14 @@ TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
 
-def prepare(args, folder, source, *, pause=False):
+def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
     report = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
     check(installer.select(boot, report) == boot, 'installation mismatch')
     # Relink the CCP and its normal checksums for this trial only. Keep
     # the source profile and command, with a distinct installation ID.
     command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
-    builder = build.Builder(args.workspace, folder, args.assembler, recovery=True)
+    builder = builder_class(args.workspace, folder, args.assembler, recovery=True)
     trial = builder.build(report['abi'], report['split'], command, installable=True)
     trial['data_sha256'] = digest(builder.data_disk())
     check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
@@ -349,6 +349,100 @@ def admission_trials(args, work, source, image, report, data, pins, traces):
     return stats['image']
 
 
+class WarmBuilder(build.Builder):
+    """Pause only in the disposable fixture, after dispatch has closed."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'system':
+            # 0 leaves both slots alone, 1 damages PRIMARY, 2 also
+            # damages the loader copy, 3 damages SECOND alone.
+            includes = kwargs['includes']
+            includes['warm-validate.inc'] = f"""        LD A,'~'
+        OUT (1),A
+WAITRET: IN A,(0)
+        RRCA
+        JR NC,WAITRET
+        IN A,(1)
+        CP '0'
+        JR Z,CONTINUE
+        CP '2'
+        JR NZ,DIRFAULT
+        LD HL,{build.LOADER_COPY}
+        INC (HL)
+DIRFAULT: LD HL,PRIMARY
+        CP '3'
+        JR NZ,FLIP
+        LD HL,SECOND
+FLIP:   INC (HL)
+CONTINUE:
+""" + includes['warm-validate.inc']
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class WarmReturn:
+    def __init__(self, case, path):
+        self.case = case
+        self.path = path
+
+    def exercise(self, exchange):
+        prompt = reference.console.prompt()
+        exchange(b'', HINT)
+        check(exchange(b'\r', prompt) == installation.BANNER + prompt, 'warm fixture startup')
+
+        def launch():
+            reply = exchange(b'info\r', b'~')
+            check(reply.count(installation.INFO) == 1, 'missing application return')
+
+        launch()
+        if self.case in ('warm-second', 'warm-retained'):
+            check(exchange(b'0', prompt) == prompt, 'healthy warm return')
+            launch()
+        if self.case == 'warm-shadow':
+            stop = b'!]\r\nSystem halted'
+            check(exchange(b'2', stop, b'System halted') == stop, 'bad loader copy accepted')
+            return
+        rejected = b'NDR binding lost\r\n'
+        if self.case == 'warm-reload':
+            with self.path.open('r+b') as stream:
+                stream.seek(RECORD*128)
+                stream.write(b'\0')
+            stop = rejected + b'!\r\nSystem halted'
+            check(exchange(b'1', stop, b'System halted') == stop, 'bad dialogue accepted')
+            return
+        fault = b'3' if self.case == 'warm-second' else b'1'
+        check(exchange(fault, MENU) == rejected + TITLE + MENU, 'warm rejection')
+        minimal = self.case == 'warm-second'
+        status = b'skipped' if minimal else b'disabled'
+        passed = b'B: unit 1\r\nStartup ' + status + b'\r\nChecks passed\r\n' + STACK
+        check(exchange(b'M' if minimal else b'B', prompt) ==
+              passed + b'\r\n' + installation.BANNER + prompt, 'warm retry blocked')
+        launch()
+        check(exchange(b'0', prompt) == prompt, 'bad return after recovery')
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+def warm_trials(args, work, source, data, traces):
+    folder = work / 'warm'
+    folder.mkdir()
+    image, template, report, _ = prepare(args, folder, source, builder_class=WarmBuilder)
+    selected = installer.select(template, report, 1, '')
+    raw = image[:installer.OFFSET] + selected[installer.OFFSET:]
+    for case in ('warm-primary', 'warm-second', 'warm-retained', 'warm-shadow', 'warm-reload'):
+        root = folder / case
+        disks = root / 'disks'
+        disks.mkdir(parents=True)
+        boot = disks / 'drivea.dsk'
+        boot.write_bytes(raw)
+        disk = disks / 'driveb.dsk'
+        disk.write_bytes(data)
+        _, traces[case], _, _ = reference.console.run_console(
+            root, args, report['split'], case, scenario=WarmReturn(case, boot))
+        expected = bytearray(raw)
+        if case == 'warm-reload':
+            expected[RECORD*128] = 0
+        check(boot.read_bytes() == expected and disk.read_bytes() == data, 'warm disk drift')
+    return digest(raw)
+
+
 def qualify(args, work, key, label, pins):
     source = args.images / key / label
     work.mkdir(parents=True)
@@ -400,6 +494,9 @@ def qualify(args, work, key, label, pins):
     run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
     minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
     stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
+    stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
+    stats['warm_bytes'] = report['components']['recovery-warm']['size']
+    stats['shadow_bytes'] = report['components']['loader-shadow']['size']
     stats['return_bytes'] = report['components']['recovery-return']['size']
     broken = bytearray(image)
     broken[RECORD*128] ^= 1
@@ -458,7 +555,8 @@ def main():
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
         'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
-        'src/banked/system.mac', 'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
+        'src/banked/recovery-warm.mac', 'src/banked/system.mac',
+        'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',
         'src/system/command-record.inc', 'src/platform/z80pack/biosplat.inc',
         'tools/check_banked_recovery_console.py', 'tools/check_banked_installation.py',
