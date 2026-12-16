@@ -1,0 +1,31 @@
+; Bank 0 only. Cold entry still has the loader, warm entry restored it.
+; Abandon this attempt. Never invoke the candidate to clean it up.
+        ASEG
+        ORG NDRFAIL
+        JP COLD
+        JP WARMMSG
+COLD:
+        DI
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        LD (OPENED),A
+        LD (GRANT),A
+        LD (STATE),A
+        LD HL,0
+        LD (HEAD),HL
+        LD (ACTIVE),HL
+        LD HL,MESSAGE
+NEXT:   LD A,(HL)
+        OR A
+        JR Z,RETRY
+        OUT (1),A
+        INC HL
+        JR NEXT
+RETRY:  INC A                       ; NZ tells the loader to enter the menu
+        JP RELOAD
+MESSAGE: DB 'NDR admission failed',13,10,0
+WARMMSG: LD HL,LOSTMSG
+        JR NEXT
+LOSTMSG: DB 'NDR binding lost',13,10,0
+        END

@@ -1,0 +1,63 @@
+; Recovery trial only. Bank 0 page zero becomes CCP workspace.
+        ASEG
+        ORG WARMKIT
+        JP KEEP
+        JP CHECK
+        JP LOST
+
+; Snapshot sector zero on each verified cold entry, before CCP installation.
+KEEP:   LD HL,0
+        LD DE,SHADOW
+        LD BC,128
+        LDIR
+        CALL SUM
+        LD (SEAL),HL
+        RET
+SUM:    LD HL,0FFFFH
+        LD DE,SHADOW
+        LD BC,128
+        JP CRC16
+SEAL:   DW 0
+
+; Never follow a suspect pointer. After the first warm return, SECOND
+; is live. Check it before rebuilding from the retained PRIMARY directory.
+CHECK:  LD HL,(ACTIVE)
+        LD DE,PRIMARY
+        OR A
+        SBC HL,DE
+        JP Z,VALIDATE
+        LD DE,SECOND-PRIMARY
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD IY,SECOND+16
+        XOR A
+        LD (KIND),A
+        CALL MANAGE
+        OR A
+        RET NZ
+        JP VALIDATE
+
+; RECOVER has already closed dispatch. Discard the caller's stack and
+; restore only a checked loader. Its own reader reloads the raw dialogue.
+LOST:   DI
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        LD SP,07000H
+        LD (STATE),A
+        LD HL,0
+        LD (ACTIVE),HL
+        CALL SUM
+        LD DE,(SEAL)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,SHADOW
+        LD DE,0
+        LD BC,128
+        LDIR
+        XOR A
+        OUT (17),A
+        JP NDRFAIL+3
+        END

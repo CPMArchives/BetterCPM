@@ -16,20 +16,20 @@ from check_banked_calls import check, digest
 
 BASE = 0x7000
 RECORD = build.CCP_RECORD + build.CCP_COUNT
-HINT = b'\r\nR for recovery, Enter to boot\r\n'
+HINT = b'\r\nR: recovery  Enter: boot\r\n'
 MENU = b'\r\n[V]erify [B]oot [M]inimal [R]estart [H]alt > '
 TITLE = b'BetterCP/M recovery\r\n'
 STACK = b'Stack (hex) 06'
 
 
-def prepare(args, folder, source):
+def prepare(args, folder, source, *, pause=False, builder_class=build.Builder):
     report = json.loads((source / 'map.json').read_text())
     boot = (source / 'drivea.dsk').read_bytes()
     check(installer.select(boot, report) == boot, 'installation mismatch')
     # Relink the CCP and its normal checksums for this trial only. Keep
     # the source profile and command, with a distinct installation ID.
     command = build.startup_record.parse(boot[installer.OFFSET+128:], system_base=installer.BASE)
-    builder = build.Builder(args.workspace, folder, args.assembler, recovery=True)
+    builder = builder_class(args.workspace, folder, args.assembler, recovery=True)
     trial = builder.build(report['abi'], report['split'], command, installable=True)
     trial['data_sha256'] = digest(builder.data_disk())
     check(trial['data_sha256'] == report['data_sha256'], 'relinked data disk drift')
@@ -64,12 +64,13 @@ def prepare(args, folder, source):
     code, _ = builder.assemble('recovery', BASE, includes=shared, RECBASE=BASE, STAGE=0x100,
                                RECORDPOS=build.position(installer.OFFSET // 128),
                                BCSTPOS=build.position(build.STARTUP), LY_SYS=installer.BASE,
-                               ABI=report['abi'], SKIPCMD=build.SKIP_CMD,
+                               ABI=report['abi'], SKIPCMD=build.SKIP_CMD, PAUSE=int(pause),
                                **build.select(symbols, 'READ CRC16 FAIL'), **spans)
     padded = code + bytes(-len(code) % 128)
     check(len(padded) <= 8*128, 'recovery exceeds eight reserved records')
     loader, final = builder.assemble('recovery-boot', 0, RECLEN=len(padded),
                                      RECCRC=build.crc(padded), **first)
+    check(final['RELOAD'] == build.RELOAD, 'loader retry entry moved')
     for key in ('READ', 'CRC16', 'FAIL'):
         check(symbols[key] == final[key], 'reader moved')
     start = RECORD * 128
@@ -269,6 +270,179 @@ def minimal_trials(args, work, profile, image, template, report, data, pins, tra
                   traces['after-minimal'] == traces['enter'], 'override survived cold start')
 
 
+class Admission:
+    """Change the candidate only while the test dialogue waits at handoff."""
+    def __init__(self, path, image, case):
+        self.path = path
+        self.image = image
+        self.case = case
+
+    def replace(self, start, data):
+        with self.path.open('r+b') as stream:
+            stream.seek(start)
+            stream.write(data)
+        self.image[start:start+len(data)] = data
+
+    def exercise(self, exchange):
+        start = build.NDR_RECORD * 128
+        good = self.image[start:start+512]
+        bad = self.image[start+512:start+1024]
+        check(good != bad, 'missing negative candidate')
+        exchange(b'', HINT)
+        check(exchange(b'\r', b'~') == b'~', 'handoff pause')
+        rejected = b'NDR admission failed\r\n'
+        self.replace(start, bad)
+        if self.case == 'late-reload':
+            self.replace(RECORD*128, b'\0')
+            exchange(b' ', rejected + b'!\r\nSystem halted', b'System halted')
+            return
+        menu = rejected + TITLE + MENU
+        check(exchange(b' ', MENU) == menu, 'late NDR rejection')
+        # The new dialogue must read the disk again, even for minimal boot.
+        check(exchange(b'M', MENU) == b'B: unit 1\r\nStartup skipped\r\nNDR failed\r\n'
+              + STACK + MENU, 'minimal bypassed the required provider')
+        self.replace(start, good)
+        minimal = b'B: unit 1\r\nStartup skipped\r\nChecks passed\r\n' + STACK + b'~'
+        check(exchange(b'M', b'~') == minimal, 'minimal retry blocked')
+        if self.case == 'late-normal':
+            # A failed minimal attempt must not suppress a later normal boot.
+            self.replace(start, bad)
+            check(exchange(b' ', MENU) == b'\r\n' + menu, 'repeat NDR rejection')
+            self.replace(start, good)
+            check(exchange(b'B', b'~') == b'B: unit 1\r\nStartup enabled\r\nChecks passed\r\n'
+                  + STACK + b'~', 'normal retry blocked')
+        prompt = reference.console.prompt()
+        startup = b'\r\nB31> B0:INFO\r\n' + installation.INFO if self.case == 'late-normal' else b''
+        check(exchange(b' ', prompt) == b'\r\n' + installation.BANNER + startup + prompt,
+              'cold startup after rejection')
+        exercise_ccp(exchange, self.case == 'late-minimal')
+
+
+def admission_trials(args, work, source, image, report, data, pins, traces):
+    folder = work / 'handoff'
+    folder.mkdir()
+    paused, _, _, stats = prepare(args, folder, source, pause=True)
+    start = RECORD * 128
+    end = start + stats['records'] * 128
+    check(paused[128:start] == image[128:start] and paused[end:] == image[end:],
+          'test pause changed the core, providers or configuration')
+    for case in ('late-normal', 'late-minimal', 'late-reload'):
+        root = folder / case
+        disks = root / 'disks'
+        disks.mkdir(parents=True)
+        boot = disks / 'drivea.dsk'
+        boot.write_bytes(paused)
+        disk = disks / 'driveb.dsk'
+        if case == 'late-normal':
+            disk.write_bytes(data)
+        elif case == 'late-minimal':
+            demo = (args.demo / source.parent.name / source.name / 'driveb.dsk').read_bytes()
+            disk.write_bytes(demo)
+        expected = bytearray(paused)
+        _, traces[case], _, _ = reference.console.run_console(
+            root, args, report['split'], case, scenario=Admission(boot, expected, case))
+        check(boot.read_bytes() == expected, 'admission retry wrote raw media')
+        if case != 'late-reload':
+            check(expected == paused, 'provider not restored')
+            target = digest(demo) if case == 'late-minimal' else pins['minimal']['after_sha256']
+            check(digest(disk.read_bytes()) == target, 'unexpected writes after retry')
+    return stats['image']
+
+
+class WarmBuilder(build.Builder):
+    """Pause only in the disposable fixture, after dispatch has closed."""
+    def component(self, name, start, limit, *args, **kwargs):
+        if name == 'system':
+            # 0 leaves both slots alone, 1 damages PRIMARY, 2 also
+            # damages the loader copy, 3 damages SECOND alone.
+            includes = kwargs['includes']
+            includes['warm-validate.inc'] = f"""        LD A,'~'
+        OUT (1),A
+WAITRET: IN A,(0)
+        RRCA
+        JR NC,WAITRET
+        IN A,(1)
+        CP '0'
+        JR Z,CONTINUE
+        CP '2'
+        JR NZ,DIRFAULT
+        LD HL,{build.LOADER_COPY}
+        INC (HL)
+DIRFAULT: LD HL,PRIMARY
+        CP '3'
+        JR NZ,FLIP
+        LD HL,SECOND
+FLIP:   INC (HL)
+CONTINUE:
+""" + includes['warm-validate.inc']
+        return super().component(name, start, limit, *args, **kwargs)
+
+
+class WarmReturn:
+    def __init__(self, case, path):
+        self.case = case
+        self.path = path
+
+    def exercise(self, exchange):
+        prompt = reference.console.prompt()
+        exchange(b'', HINT)
+        check(exchange(b'\r', prompt) == installation.BANNER + prompt, 'warm fixture startup')
+
+        def launch():
+            reply = exchange(b'info\r', b'~')
+            check(reply.count(installation.INFO) == 1, 'missing application return')
+
+        launch()
+        if self.case in ('warm-second', 'warm-retained'):
+            check(exchange(b'0', prompt) == prompt, 'healthy warm return')
+            launch()
+        if self.case == 'warm-shadow':
+            stop = b'!]\r\nSystem halted'
+            check(exchange(b'2', stop, b'System halted') == stop, 'bad loader copy accepted')
+            return
+        rejected = b'NDR binding lost\r\n'
+        if self.case == 'warm-reload':
+            with self.path.open('r+b') as stream:
+                stream.seek(RECORD*128)
+                stream.write(b'\0')
+            stop = rejected + b'!\r\nSystem halted'
+            check(exchange(b'1', stop, b'System halted') == stop, 'bad dialogue accepted')
+            return
+        fault = b'3' if self.case == 'warm-second' else b'1'
+        check(exchange(fault, MENU) == rejected + TITLE + MENU, 'warm rejection')
+        minimal = self.case == 'warm-second'
+        status = b'skipped' if minimal else b'disabled'
+        passed = b'B: unit 1\r\nStartup ' + status + b'\r\nChecks passed\r\n' + STACK
+        check(exchange(b'M' if minimal else b'B', prompt) ==
+              passed + b'\r\n' + installation.BANNER + prompt, 'warm retry blocked')
+        launch()
+        check(exchange(b'0', prompt) == prompt, 'bad return after recovery')
+        exchange(b'exit\r', b'exit \r\n\r\nSystem halted', b'System halted')
+
+
+def warm_trials(args, work, source, data, traces):
+    folder = work / 'warm'
+    folder.mkdir()
+    image, template, report, _ = prepare(args, folder, source, builder_class=WarmBuilder)
+    selected = installer.select(template, report, 1, '')
+    raw = image[:installer.OFFSET] + selected[installer.OFFSET:]
+    for case in ('warm-primary', 'warm-second', 'warm-retained', 'warm-shadow', 'warm-reload'):
+        root = folder / case
+        disks = root / 'disks'
+        disks.mkdir(parents=True)
+        boot = disks / 'drivea.dsk'
+        boot.write_bytes(raw)
+        disk = disks / 'driveb.dsk'
+        disk.write_bytes(data)
+        _, traces[case], _, _ = reference.console.run_console(
+            root, args, report['split'], case, scenario=WarmReturn(case, boot))
+        expected = bytearray(raw)
+        if case == 'warm-reload':
+            expected[RECORD*128] = 0
+        check(boot.read_bytes() == expected and disk.read_bytes() == data, 'warm disk drift')
+    return digest(raw)
+
+
 def qualify(args, work, key, label, pins):
     source = args.images / key / label
     work.mkdir(parents=True)
@@ -319,6 +493,11 @@ def qualify(args, work, key, label, pins):
     invalid[installer.OFFSET+126] ^= 1
     run('retry-limits', invalid, 'Installation', restored=limits, limits=True)
     minimal_trials(args, work, Path(key) / label, image, template, report, data, pins, traces)
+    stats['handoff_fixture'] = admission_trials(args, work, source, image, report, data, pins, traces)
+    stats['warm_fixture'] = warm_trials(args, work, source, data, traces)
+    stats['warm_bytes'] = report['components']['recovery-warm']['size']
+    stats['shadow_bytes'] = report['components']['loader-shadow']['size']
+    stats['return_bytes'] = report['components']['recovery-return']['size']
     broken = bytearray(image)
     broken[RECORD*128] ^= 1
     disks = work / 'broken' / 'disks'
@@ -374,7 +553,10 @@ def main():
             for profile in profiles:
                 shutil.copytree(Path(folder) / profile / 'export', args.export / profile / 'disks')
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
-        'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac', 'src/banked/recovery.mac', 'src/banked/install.mac',
+        'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
+        'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
+        'src/banked/recovery-warm.mac', 'src/banked/system.mac',
+        'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',
         'src/system/command-record.inc', 'src/platform/z80pack/biosplat.inc',
         'tools/check_banked_recovery_console.py', 'tools/check_banked_installation.py',
