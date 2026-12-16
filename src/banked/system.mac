@@ -4,10 +4,7 @@
         ORG 0100H
         XOR A
         OUT (23),A
-        LD A,SPLIT/256
-        OUT (22),A
-        LD A,3
-        OUT (20),A
+        INCLUDE mmu-setup.inc
         IN A,(22)
         CP SPLIT/256
         JP NZ,FAIL
@@ -64,14 +61,14 @@ PROVIDER:
         LD IY,PRIMARY+16
         LD DE,GOODDISK
         CALL FRESH
-        JP NZ,FAIL
+        INCLUDE reject-ndr.inc
         LD A,1
         LD (KIND),A
         CALL LEAF
         OR A
-        JP NZ,FAIL
+        INCLUDE reject-ndr.inc
         CALL VALIDATE
-        JP NZ,FAIL
+        INCLUDE reject-ndr.inc
         LD IX,PRIMARY
         CALL PUBLISH
         LD A,'C'

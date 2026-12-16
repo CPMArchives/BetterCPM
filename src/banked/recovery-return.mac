@@ -1,0 +1,25 @@
+; Bank 0 only, before PUBLISH and before the CCP retires page zero.
+; Abandon this attempt. Never invoke the candidate to clean it up.
+        ASEG
+        ORG NDRFAIL
+        DI
+        IN A,(21)
+        OR A
+        JP NZ,FAIL
+        LD (OPENED),A
+        LD (GRANT),A
+        LD (STATE),A
+        LD HL,0
+        LD (HEAD),HL
+        LD (ACTIVE),HL
+        LD HL,MESSAGE
+NEXT:   LD A,(HL)
+        OR A
+        JR Z,RETRY
+        OUT (1),A
+        INC HL
+        JR NEXT
+RETRY:  INC A                       ; NZ tells the loader to enter the menu
+        JP RELOAD
+MESSAGE: DB 'NDR admission failed',13,10,0
+        END

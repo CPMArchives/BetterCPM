@@ -23,6 +23,8 @@ BANK = SRC / 'banked'
 PLATFORM = SRC / 'platform/z80pack'
 FORMAT = install_banked.FORMAT
 COMMON = 0xf900
+NDR_FAIL = 0x5880  # After the cold installation check and before the PDS worker.
+RELOAD = 2  # recovery-boot.mac alternate entry, checked against the listing.
 SKIP_CMD = 0x117f  # Recovery trial only, last byte of private boot state.
 CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
@@ -414,11 +416,25 @@ class Builder:
                                  'TOUSER WINDOW VECTOR ABORT BIOS WARM'),
                      **select(ub, 'UB_STACK UB_ENTRY FSBDOS RESETDMA'), **select(reader, 'READ CRC16'),
                      **select(batch, 'XS_ZERO XS_MANAGER'), **select(dispatch, 'TRANSIENT'))
-        k = self.component('system', 0x100, 0x540, **links)
+        mmu = (BANK / 'mmu-init.inc').read_text().rstrip()
+        reject = '        JP NZ,FAIL'
+        if self.recovery:
+            if not install_id:
+                raise ValueError('recovery requires the installable profile')
+            mmu = (BANK / 'mmu-retry.inc').read_text().rstrip()
+            reject = '        JP NZ,NDRFAIL'
+        k = self.component('system', 0x100, 0x540,
+                           includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject},
+                           **({'NDRFAIL': NDR_FAIL} if self.recovery else {}), **links)
         cold = k['START']
         if install_id:
             cold = 0x5800
-            self.component('install', cold, 0x5900, INSTALLBASE=cold, ABI=abi, MAPID=install_id,
+            if self.recovery:
+                self.component('recovery-return', NDR_FAIL, 0x5900, RELOAD=RELOAD, NDRFAIL=NDR_FAIL,
+                               **select(k, 'OPENED GRANT ACTIVE FAIL'),
+                               **select(links, 'STATE HEAD'))
+            self.component('install', cold, NDR_FAIL if self.recovery else 0x5900,
+                           INSTALLBASE=cold, ABI=abi, MAPID=install_id,
                            RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
                            **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
         for dest, target in [('DOCOLD', cold), ('DOWARM', k['RESTART']), ('OSDISP', k['DISPATCH'])]:

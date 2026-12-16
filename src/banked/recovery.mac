@@ -1,7 +1,9 @@
-; Stage 5B cpmsim dialogue. Enter before the MMU, core, installed drivers
-; or profile have run. All disk reads use the copy of READ in sector zero.
+; Stage 5B cpmsim dialogue. The raw loader runs before configuration
+; or reloads us after cold NDR rejection. READ is still in sector zero.
         ASEG
         ORG RECBASE
+        EX AF,AF'
+        JR NZ,ENTER                 ; never auto-retry a rejected provider
         LD HL,HINT
         CALL SAY
 ; cpmsim seconds register. Count changes, independent of BCD or decimal.
@@ -45,8 +47,7 @@ PROMPT: LD HL,MENU
         AND 0DFH
         CP 'H'
         JP Z,HALTCPU
-; Page zero still contains the original loader. Restart before any
-; mapping changes, rereading and verifying the raw dialogue itself.
+; Page zero still contains the original loader. Restart rereads the dialogue.
         CP 'R'
         JP Z,0
         CP 'M'
@@ -112,6 +113,13 @@ AGAIN:  LD D,(IX+1)
         LD HL,OK
         CALL REPORT
         CALL STACK
+        IF PAUSE EQ 1
+        ; Test image only. Let the harness change removable media after
+        ; verification but before the core reads the installed provider.
+        LD A,'~'
+        OUT (1),A
+        CALL PL_CONIN
+        ENDIF
         LD A,(ACTION)
         OR A
         JP Z,STAGE
@@ -223,7 +231,7 @@ SPANS:  DW NDRPOS
         DW CORECRC,COREERR
         DB 0,0,0
 ACTION: DB 0
-HINT:   DB 13,10,'R for recovery, Enter to boot',13,10,0
+HINT:   DB 13,10,'R: recovery  Enter: boot',13,10,0
 TITLE:  DB 'BetterCP/M recovery',13,10,0
 MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [R]estart [H]alt > ',0
 UNIT:   DB 'B: unit '
