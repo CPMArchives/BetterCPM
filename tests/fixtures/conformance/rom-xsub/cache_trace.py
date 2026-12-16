@@ -1,4 +1,4 @@
-"""Observe the two cache CRC decisions during failed and successful TEST unloads."""
+"""Observe cache CRC decisions and premature EOF during failed and successful TEST unloads."""
 from __future__ import annotations
 
 import argparse
@@ -28,9 +28,10 @@ GOOD = READS + ["crc 01BB 4EE9 4EE9", "next 01BE"]
 FULL = GOOD * 2 + ["read 5"]
 REJECT = {
     "header": READS + ["crc 01BB 33D8 4EE9", "next 022E"],
-    "corrupt": FULL + ["crc 01D8 84DE 6C27", "next 022F"],
+    "corrupt": FULL + ["payload status 00", "crc 01D8 84DE 6C27", "next 022F"],
+    "eof": FULL + ["payload status 01", "readerr 01", "cached 01", "next 0230"],
 }
-RETRY = ["unload TEST"] + FULL + ["crc 01D8 6C27 6C27", "next 01DB", "return 00"]
+RETRY = ["unload TEST"] + FULL + ["payload status 00", "crc 01D8 6C27 6C27", "next 01DB", "return 00"]
 
 
 def expected(case):
@@ -40,7 +41,7 @@ def expected(case):
 def check_trace(work, case):
     path = work / "cache.trace"
     if path.read_text().splitlines() != expected(case):
-        raise AssertionError(f"wrong cache reads, CRC branch or Function 177 result in {path}")
+        raise AssertionError(f"wrong cache reads, rejection path or Function 177 result in {path}")
     return sha(path)
 
 
@@ -54,7 +55,8 @@ def observe(image, simulator, output):
     return qualify.lookup.observer(simulator, output, fields, source=source, callback="observe_cache")
 
 
-def main(prototype, simulator, output):
+def main(prototype, simulator, output, include_eof):
+    cases = tuple(REJECT) if include_eof else ("header", "corrupt")
     image, _, base, reference = direct.inputs(prototype)
     files = {k: (prototype / "pair/observed" / k).read_bytes() for k in ("XSUB.COM", "SUBMIT.COM", "IN42.COM")}
     if any(tables.digest(data) != reference["files"][k] for k, data in files.items()):
@@ -63,9 +65,11 @@ def main(prototype, simulator, output):
     observer = observe(image, simulator, output)
     base = dict(base, simulator_sha256=sha(observer))
     sources = [Path(__file__), HEADER, submit.HEADER, direct.SOURCE, remove.SWAP, chain.REFERENCE]
+    if include_eof:
+        sources.append(remove.EOF)
     sources.extend(Path(m.__file__) for m in (direct, batch, remove, control, chain, matrix, ownership, qualify))
     record = dict(observer_sha256=sha(observer), guard_sha256=sha(simulator), worker_sha256=WORKER,
-                  system_disk_sha256=base["source_disks"][A_DISK], traces={case: expected(case) for case in REJECT},
+                  system_disk_sha256=base["source_disks"][A_DISK], traces={case: expected(case) for case in cases},
                   runs={})
     for mode, count in (("return", 32), ("xsub", 16)):
         prior = EVIDENCE / f"rom-xsub-cache-{mode}-corrupt.json"
@@ -74,8 +78,8 @@ def main(prototype, simulator, output):
 
         def run(profile):
             label = "".join(map(str, profile[0]))
-            pair = {}
-            for case in REJECT:
+            results_by_case = {}
+            for case in cases:
                 work = output / mode / label / case
                 if mode == "xsub":
                     row = batch.exercise(image, observer, base, files, work, profile, case)
@@ -88,9 +92,9 @@ def main(prototype, simulator, output):
                         if row[key] != controls[label][key]:
                             raise AssertionError(f"changed {key} in {work}")
                 row["cache_trace_sha256"] = check_trace(work, case)
-                pair[case] = row
+                results_by_case[case] = row
             print(mode, label, "PASS", flush=True)
-            return label, pair
+            return label, results_by_case
 
         profiles = [p for p in matrix.profiles() if mode == "return" or p[2] & 255 in (6, 0x46)]
         with ThreadPoolExecutor(max_workers=6) as pool:
@@ -99,12 +103,14 @@ def main(prototype, simulator, output):
             raise AssertionError(f"incomplete {mode} coverage")
         record["runs"][mode] = results
     record["inputs"] = {p.name: sha(p) for p in sources}
-    (output / "cache-trace.json").write_text(json.dumps(record, indent=2) + "\n")
+    name = "cache-trace-eof.json" if include_eof else "cache-trace.json"
+    (output / name).write_text(json.dumps(record, indent=2) + "\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("prototype", "simulator", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--cache-eof", action="store_true", help="also trace premature EOF and recovery")
     args = parser.parse_args()
-    main(args.prototype.resolve(), args.simulator.resolve(), args.output.resolve())
+    main(args.prototype.resolve(), args.simulator.resolve(), args.output.resolve(), args.cache_eof)

@@ -80,6 +80,7 @@ BEFORE_DROP = COMMANDS.index("RSX UNLOAD TEST")
 # Repeat the same listing, service calls and memory map after rejection.
 RETRY = ["RSX UNLOAD TEST", *COMMANDS[2:BEFORE_DROP], "B:RESTORE"]
 SWAP = matrix.HERE / "cache_swap.mac"
+EOF = matrix.HERE / "cache_eof.mac"
 
 
 class Fault(NamedTuple):
@@ -91,7 +92,8 @@ class Fault(NamedTuple):
 
 FAULTS = {"retry": Fault("HIDE", "hidden", b"RENAMED TMP", b"RENAMED RSC"),
           "corrupt": Fault("DAMAGE", "damaged", b"CACHE DAMAGED", b"CACHE RESTORED"),
-          "header": Fault("HEADER", "header", b"HEADER DAMAGED", b"HEADER RESTORED")}
+          "header": Fault("HEADER", "header", b"HEADER DAMAGED", b"HEADER RESTORED"),
+          "eof": Fault("SHORTEN", "short", b"CACHE EOF", b"PAYLOAD RESTORED")}
 
 
 def rename_cache(src, dst):
@@ -118,6 +120,13 @@ def fault_probes(case):
     name, _, changed, restored = FAULTS[case]
     if case == "retry":
         return [(name, rename_cache("RSC", "TMP")), ("RESTORE", rename_cache("TMP", "RSC"))]
+
+    if case == "eof":
+        def resize(before, after, message):
+            return (EOF.read_text().replace("@BEFORE@", str(before)).replace("@AFTER@", str(after))
+                    .replace("@RESULT@", message.decode("ascii")))
+
+        return [(name, resize(6, 5, changed)), ("RESTORE", resize(5, 6, restored))]
 
     # Record zero is the cache descriptor. Records 1..4 carry the
     # header and record 5 contains HELLO's executable and greeting.
@@ -303,6 +312,10 @@ def check_cache(g, work, case="remove", *, queue=()):
             index, edit = (4, damaged_header) if case == "header" else (5, damaged_record)
             start = submit.resident.offset(g, block * (g.block_bytes // 128) + index)
             altered[start:start+128] = edit(data)
+        elif case == "eof":
+            # Change only the CP/M directory record count, not the
+            # descriptor, allocation or bytes beyond logical EOF.
+            altered[positions[1] + 15] = 5
         else:
             ext = positions[1] + 9
             altered[ext:ext+3] = b"TMP"
@@ -455,6 +468,8 @@ def main(prototype, output, case="remove", jobs=4):
               Path(matrix.__file__), Path(ownership.__file__), Path(qualify.__file__)]
     if case in ("corrupt", "header"):
         inputs.append(SWAP)
+    elif case == "eof":
+        inputs.append(EOF)
     record = dict(inputs={p.name: sha(p) for p in inputs}, runs={})
     for name in ("pair", "pair692", "full692"):
         image = prototype / "source/build" / name
@@ -494,6 +509,8 @@ if __name__ == "__main__":
                        help="swap two bytes in HELLO's cache, then restore and retry")
     modes.add_argument("--cache-header", dest="case", action="store_const", const="header",
                        help="damage one unused header byte in HELLO's cache, then restore and retry")
+    modes.add_argument("--cache-eof", dest="case", action="store_const", const="eof",
+                       help="shorten HELLO's cache by one record, restore its length and retry")
     parser.set_defaults(case="remove")
     args = parser.parse_args()
     main(args.prototype.resolve(), args.output.resolve(), args.case, args.jobs)

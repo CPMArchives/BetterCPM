@@ -1,0 +1,61 @@
+; Private cpmsim restoration images only. Publish a different record
+; count through Close, keeping the one-block allocation and all data.
+BEFORE  EQU @BEFORE@
+AFTER   EQU @AFTER@
+        ORG 100H
+        CALL OPEN
+        LD A,(FCB+15)
+        CP BEFORE
+        JP NZ,FAIL
+        LD A,AFTER
+        LD (FCB+15),A
+        LD HL,FCB+14
+        RES 7,(HL)              ; S2 bit 7 clear marks the FCB dirty
+        CALL CLOSE
+        CALL OPEN
+        LD A,(FCB+15)
+        CP AFTER
+        JP NZ,FAIL
+; The final header record must remain readable in either state.
+        LD A,4
+        LD (FCB+32),A
+        CALL READ
+        OR A
+        JP NZ,FAIL
+        CALL READ
+        IF AFTER EQ 5
+        CP 1                    ; sequential EOF at the payload
+        JP NZ,FAIL
+        ELSE
+        OR A
+        JP NZ,FAIL
+        LD HL,(0080H+32)        ; restored greeting starts with He
+        LD DE,06548H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ENDIF
+        CALL CLOSE
+        LD DE,OK
+        LD C,9
+        JP 5
+OPEN:   LD HL,TEMPLATE
+        LD DE,FCB
+        LD BC,36
+        LDIR
+        LD C,15
+        JR FILE
+CLOSE:  LD C,16
+FILE:   LD DE,FCB
+        CALL 5
+        CP 4
+        RET C
+FAIL:   JP 0
+READ:   LD DE,FCB
+        LD C,20
+        JP 5
+TEMPLATE: DB 1,'$$RSX01 RSC'
+        DW 0,0,0,0,0,0,0,0,0,0,0,0
+FCB:    DS 36
+OK:     DB '@RESULT@',13,10,'$'
+        END
