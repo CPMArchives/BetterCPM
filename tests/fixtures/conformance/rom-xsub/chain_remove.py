@@ -76,19 +76,55 @@ COMMANDS = ["RSX LOAD TEST", "B:APPEND", "RSX LIST", "SVCTEST", "B:PROVE", "STAT
 SNAPSHOTS = {"B:APPEND": "both.dsk", "RSX UNLOAD TEST": "hello.dsk"}
 EXTRA = ["B:DROPFILE", "B:PROVE"]
 BEFORE_DROP = COMMANDS.index("RSX UNLOAD TEST")
+# Repeat the same listing, service calls and memory map after rejection.
+RETRY = ["B:HIDE", "RSX UNLOAD TEST", *COMMANDS[2:BEFORE_DROP], "B:RESTORE"]
 
 
-def commands(source_loss):
-    return COMMANDS[:BEFORE_DROP] + (EXTRA if source_loss else []) + COMMANDS[BEFORE_DROP:]
+def rename_cache(src, dst):
+    # Function 23 uses two 16-byte FCB halves. Target only A0 slot 01.
+    return f"""        ORG 100H
+        LD DE,FCB
+        LD C,23
+        CALL 5
+        CP 255
+        RET Z
+        LD DE,OK
+        LD C,9
+        JP 5
+FCB:    DB 1,'$$RSX01 {src}'
+        DS 4
+        DB 1,'$$RSX01 {dst}'
+        DS 8
+OK:     DB 'RENAMED {dst}',13,10,'$'
+        END
+"""
 
 
-def script(source_loss):
+def commands(case):
+    extra = [] if case == "remove" else EXTRA
+    if case == "retry":
+        extra = extra + RETRY
+    return COMMANDS[:BEFORE_DROP] + extra + COMMANDS[BEFORE_DROP:]
+
+
+def script(case):
     result = ccp.START
-    for cmd in commands(source_loss):
+    hidden = False
+    for cmd in commands(case):
         result += chain.lines([cmd])
-        if cmd in SNAPSHOTS:
+        if cmd == "B:HIDE":
+            hidden = True
+            result += f"file copy disks/{A_DISK} hidden.dsk\n"
+        elif cmd == "B:RESTORE":
+            hidden = False
+            result += f"file copy disks/{A_DISK} restored.dsk\n"
+        elif hidden and cmd == "RSX UNLOAD TEST":
+            result += f"file copy disks/{A_DISK} rejected.dsk\nfile copy disks/{B_DISK} rejected-b.dsk\n"
+        elif hidden and cmd == "STAT MEM":
+            result += f"file copy disks/{A_DISK} checked.dsk\n"
+        elif cmd in SNAPSHOTS:
             result += f"file copy disks/{A_DISK} {SNAPSHOTS[cmd]}\n"
-        if source_loss and cmd == "B:APPEND":
+        if case != "remove" and cmd == "B:APPEND":
             result += f"file copy disks/{B_DISK} loaded-b.dsk\n"
         if cmd == "B:DROPFILE":
             result += f"file copy disks/{B_DISK} deleted-b.dsk\nfile copy disks/{A_DISK} deleted-a.dsk\n"
@@ -139,7 +175,7 @@ def cache_image(carrier, name, slot, original_size):
     return header.ljust(128, b"\0") + payload
 
 
-def check_cache(g, work, source_loss=False):
+def check_cache(g, work, case="remove"):
     original = (work / "configured.dsk").read_bytes()
     both = (work / "both.dsk").read_bytes()
     expected = bytearray(original)
@@ -166,7 +202,7 @@ def check_cache(g, work, source_loss=False):
         entry = b"\0" + filename + bytes((0, 0, 0, 6)) + block.to_bytes(width, "little")
         expected[pos:pos+32] = entry.ljust(32, b"\0")
         carrier = tables.readback(work / "disks" / A_DISK, name.decode().strip() + ".RSX")
-        if source_loss and name == b"HELLO   ":
+        if case != "remove" and name == b"HELLO   ":
             carrier = tagged(carrier)
         data = cache_image(carrier, name, slot, size)
         for i in range(6):
@@ -174,6 +210,18 @@ def check_cache(g, work, source_loss=False):
             expected[offset:offset+128] = data[i*128:i*128+128]
     if both != expected:
         raise AssertionError(f"wrong cache data or unrelated disk changes in {work}")
+    if case == "retry":
+        # Account for exactly three extension bytes. No cache rewrite,
+        # early retirement or change to any other record is permitted.
+        hidden = expected.copy()
+        ext = positions[1] + 9
+        hidden[ext:ext+3] = b"TMP"
+        for stage in ("hidden", "rejected", "checked"):
+            if (work / f"{stage}.dsk").read_bytes() != hidden:
+                raise AssertionError(f"wrong disk at {stage} in {work}")
+        if ((work / "restored.dsk").read_bytes() != both
+                or (work / "rejected-b.dsk").read_bytes() != (work / "deleted-b.dsk").read_bytes()):
+            raise AssertionError(f"cache restoration or B0 source changed in {work}")
     # Each removal may change exactly one directory user byte to E5h.
     for pos, disk in zip(positions, (work / "hello.dsk", work / "disks" / A_DISK)):
         expected[pos] = 0xe5
@@ -184,13 +232,20 @@ def check_cache(g, work, source_loss=False):
         ("hello", "hello.dsk"), ("bare", "disks/" + A_DISK))}
 
 
-def check(work, g, profile, fixed, initial_b=None):
+def check(work, g, profile, fixed, case, initial_b):
     _, lengths, old, maximum = profile
     gap = 64 if old & 255 == 0x46 else 0
-    source_loss = initial_b is not None
-    outputs = ownership.frames(work, commands(source_loss))
+    outputs = ownership.frames(work, commands(case))
     proof = PROOF
-    if source_loss:
+    if case == "retry":
+        start = BEFORE_DROP + len(EXTRA)
+        attempt = slice(start, start + len(RETRY))
+        expected = [b"RENAMED TMP\r\n\r", b"\r\nRSX module or profile error\r\n\r",
+                    *outputs[2:BEFORE_DROP], b"RENAMED RSC\r\n\r"]
+        if outputs[attempt] != expected:
+            raise AssertionError(f"unload failed to preserve both providers or memory map in {work}")
+        del outputs[attempt]
+    if case != "remove":
         proof = PROOF.replace(GREETING, TAGGED)
         extra = slice(BEFORE_DROP, BEFORE_DROP + len(EXTRA))
         if outputs[extra] != [b"B0 SOURCE REMOVED\r\n\r", proof]:
@@ -207,17 +262,20 @@ def check(work, g, profile, fixed, initial_b=None):
         raise AssertionError(f"wrong provider sequence in {work}: {absent!r} {survivor!r} {remaining!r} {gone!r}")
     for data, size in ((both, control.BOTH), (single, HELLO), (final, 0)):
         qualify.memory(data, fixed, False, size, lengths=lengths, gap=gap)
-    hashes = check_cache(g, work, source_loss)
-    if source_loss:
+    hashes = check_cache(g, work, case)
+    if case == "retry":
+        hashes["hidden"] = sha(work / "hidden.dsk")
+    if case != "remove":
         hashes.update(check_deletion(g, work, initial_b))
     return hashes
 
 
-def exercise(image, simulator, observer, base, root, profile, source_loss=False):
+def exercise(image, simulator, observer, base, root, profile, case="remove"):
     ids, _, old, _ = profile
     bare = old - (64 if old & 255 == 0x46 else 0)
 
-    session_script = script(source_loss)
+    source_loss = case != "remove"
+    session_script = script(case)
     writable = {A_DISK, B_DISK} if source_loss else {A_DISK}
 
     def configure(g, disks):
@@ -233,6 +291,9 @@ def exercise(image, simulator, observer, base, root, profile, source_loss=False)
                     "ABSENT.COM": capacity.assemble_probe(disks.parent, "ABSENT", ABSENT)}
         if source_loss:
             fixtures["DROPFILE.COM"] = capacity.assemble_probe(disks.parent, "DROPFILE", DROPFILE)
+        if case == "retry":
+            for name, src, dst in (("HIDE", "RSC", "TMP"), ("RESTORE", "TMP", "RSC")):
+                fixtures[name + ".COM"] = capacity.assemble_probe(disks.parent, name, rename_cache(src, dst))
         for name, data in fixtures.items():
             tables.put(disk, name, data)
             if tables.readback(disk, name) != data:
@@ -243,8 +304,7 @@ def exercise(image, simulator, observer, base, root, profile, source_loss=False)
         work = root / mode
         g, _, report = tables.session(image, binary, work, dict(base, simulator_sha256=sha(binary)),
                                       "APPEND", install, writable, session_script, install_drive="b")
-        report["cache"] = check(work, g, profile, capacity.ROM,
-                                report["initial"][B_DISK] if source_loss else None)
+        report["cache"] = check(work, g, profile, capacity.ROM, case, report["initial"][B_DISK])
         return g, report
 
     g, stock = session("protected", simulator)
@@ -253,7 +313,7 @@ def exercise(image, simulator, observer, base, root, profile, source_loss=False)
         raise AssertionError(f"observer changed {root}")
     trace = root / "observed/submit.trace"
     rows = trace.read_text().splitlines()
-    count = 5 + (len(EXTRA) if source_loss else 0)
+    count = 5 + len(commands(case)) - len(COMMANDS)
     gates = [bare, bare-chain.TEST] + [bare-control.BOTH]*count + [bare-HELLO]*5 + [bare]*4
     vectors = [f"F1A7 {gate:04X}" for gate in gates]
     if (matrix.entry_vectors(rows) != vectors or matrix.owner_rows(rows) != [f"owner {v:04X} 00" for v in gates]
@@ -274,8 +334,7 @@ def exercise(image, simulator, observer, base, root, profile, source_loss=False)
     ram_cache = {}
 
     def validate(_):
-        ram_cache.update(check(ram, g, profile, qualify.maps.RAM,
-                               stock["initial"][B_DISK] if source_loss else None))
+        ram_cache.update(check(ram, g, profile, qualify.maps.RAM, case, stock["initial"][B_DISK]))
         if source_loss:
             writes[B_DISK] = ram_cache["deleted_b"]
         writes[A_DISK] = ram_cache["bare"]
@@ -287,7 +346,7 @@ def exercise(image, simulator, observer, base, root, profile, source_loss=False)
                 rom_disk_sha256=stock["cache"], ram_disk_sha256=ram_cache)
 
 
-def main(prototype, output, source_loss=False):
+def main(prototype, output, case="remove"):
     simulator = prototype / "monitor/cpmsim/cpmsim"
     observer = prototype / "observer/cpmsim/cpmsim"
     reference = json.loads(chain.REFERENCE.read_text())
@@ -308,7 +367,7 @@ def main(prototype, output, source_loss=False):
 
         def run(profile):
             label = "".join(map(str, profile[0]))
-            result = exercise(image, simulator, observer, base, output / name / label, profile, source_loss)
+            result = exercise(image, simulator, observer, base, output / name / label, profile, case)
             print(name, label, "PASS", flush=True)
             return label, result
 
@@ -318,7 +377,7 @@ def main(prototype, output, source_loss=False):
             raise AssertionError(f"incomplete reverse removal matrix on {name}")
         record["runs"][name] = dict(system_disk_sha256=base["source_disks"][A_DISK],
                                     ram_disk_sha256=base["ram"]["disks"][A_DISK], profiles=profiles)
-    filename = "chain-source.json" if source_loss else "chain-remove.json"
+    filename = f"chain-{case}.json"
     (output / filename).write_text(json.dumps(record, indent=2) + "\n")
 
 
@@ -326,6 +385,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prototype", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--source-loss", action="store_true", help="delete the marked B0 source before unloading TEST")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--source-loss", dest="case", action="store_const", const="source",
+                       help="delete the marked B0 source before unloading TEST")
+    modes.add_argument("--cache-retry", dest="case", action="store_const", const="retry",
+                       help="delete the B0 source, hide HELLO's cache, then restore and retry")
+    parser.set_defaults(case="remove")
     args = parser.parse_args()
-    main(args.prototype.resolve(), args.output.resolve(), args.source_loss)
+    main(args.prototype.resolve(), args.output.resolve(), args.case)
