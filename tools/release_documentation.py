@@ -73,9 +73,22 @@ def resolve_link(name, target):
     return (posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name), fragment
 
 
+def link_spans(text):
+    """Locate targets in prose, retaining offsets even in a link with a code label."""
+    def mask(match):
+        return re.sub(r'[^\n]', '_', match[0])
+
+    # A code span closes with a run of exactly the opening length. Never
+    # pair an unmatched backtick with one from a different paragraph.
+    prose = re.sub(r'(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$', mask, text)
+    prose = re.sub(r'(?s)(?<![\\`])(`+)(?!`)(?:(?!\n[ \t]*\n).)*?(?<!`)\1(?!`)', mask, prose)
+    for pattern in (r'\[[^\n]*?\]\(([^\n]*?)\)', r'(?m)^\s*\[[^\]]+\]:\s*(\S+)', r'href=["\']([^"\']+)["\']'):
+        for match in re.finditer(pattern, prose):
+            yield match.span(1)
+
+
 def links(text):
-    text = re.sub(r'```.*?```', '', text, flags=re.S)
-    return re.findall(r'\[[^\n]*?\]\(([^\n]*?)\)', text) + re.findall(r'(?m)^\s*\[[^\]]+\]:\s*(\S+)', text) + re.findall(r'href=["\']([^"\']+)["\']', text)
+    return [text[start:end] for start, end in link_spans(text)]
 
 
 def excluded(name):
@@ -128,11 +141,14 @@ def remap_links(source, dest, data, mapping, software, overrides):
             override = overrides.get(old, {})
             result = 'https://github.com/CPMArchives/BetterCPM/blob/' + override.get('revision', software) + '/' + urllib.parse.quote(override.get('path', old), safe='/')
         return result + ('#' + fragment if fragment else '')
-    parts = re.split(r'(```.*?```)', data.decode(), flags=re.S)
-    for i in range(0, len(parts), 2):
-        text = re.sub(r'\[([^\n]*?)\]\(([^\n]*?)\)', lambda m: '[' + m[1] + '](' + target(m[2]) + ')', parts[i])
-        text = re.sub(r'(?m)^(\s*\[[^\]]+\]:\s*)(\S+)', lambda m: m[1] + target(m[2]), text)
-        parts[i] = re.sub(r'(href=["\'])([^"\']+)(["\'])', lambda m: m[1] + target(m[2]) + m[3], text)
+    text = data.decode()
+    parts = []
+    pos = 0
+    for start, end in sorted(link_spans(text)):
+        if start >= pos:
+            parts.extend((text[pos:start], target(text[start:end])))
+            pos = end
+    parts.append(text[pos:])
     return ''.join(parts).encode()
 
 
