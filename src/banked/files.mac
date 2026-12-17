@@ -36,6 +36,13 @@ FSBDOS: LD (FUNC),A
         XOR A
         LD (DIRBANK),A
         LD A,(FUNC)
+; @native@
+; Function 37 takes a drive mask in DE. End the public search above,
+; then let the shared BDOS clear login and read-only bits for that mask.
+        CP 37
+        JP Z,UB_ENTRY
+; @reference@
+; @end-drives@
         LD (CALLFCB),DE
         CP 17
         JP Z,DIRFIRST
