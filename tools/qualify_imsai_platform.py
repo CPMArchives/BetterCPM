@@ -31,6 +31,7 @@ def main():
        ('adapter','test_imsai_adapter.py',['--image-dir',str(src)]),
        ('runtime-formats','test_imsai_runtime.py',['--image-dir',str(src)]),
        ('format-integrity','test_imsai_format.py',['--image-dir',str(src)]),
+       ('collection-install','qualify_imsai_install.py',['--image-dir',str(src),'--collection']),
        ('native-install','qualify_imsai_install.py',['--image-dir',str(src)]),
        ('display-transport','test_imsai_display_transport.py',['--build-root',str(root)]),
        ('stage-unpack','test_imsai_stage_unpack.py',['--image-dir',str(src)]),

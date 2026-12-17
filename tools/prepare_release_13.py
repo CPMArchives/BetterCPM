@@ -1,8 +1,9 @@
-"""Build/inspect 1.3 media without repeating engineering qualification campaigns.
+"""Build/inspect Standard media without repeating engineering qualification campaigns.
 
 Native smoke remains explicitly pending. All outputs retain source/image hashes.
 """
 import argparse
+from platform_release import VERSION
 import json
 from pathlib import Path
 import shutil
@@ -22,7 +23,7 @@ def align_model4_install_startup(files, command):
     """The ordinary install package must carry the same BCST as the disk.
 
     The native host reference deliberately starts with an empty command. Only
-    the 1.3 distribution derivative receives the selected distribution startup;
+    the Standard distribution derivative receives the selected distribution startup;
     native reference products and historical release preparation stay intact.
     """
     from startup_record import build as startup_record
@@ -56,7 +57,7 @@ def prepare(output, simulator, target, inner=False):
         raise ValueError('refusing to overwrite prepared media')
     if target == 'trs80m2':
         from trs80m2_distribution import build_system
-        build_system(work, out, identity, Path('/unused'), False, ROOT, pending_smoke=True, pending_policy="1.3-focused", release_version="1.3")
+        build_system(work, out, identity, Path('/unused'), False, ROOT, pending_smoke=True, pending_policy=VERSION+"-focused", release_version=VERSION)
         return
     if target == 'z80pack' and not inner:
         profile = PROFILES['cpmsim-fullram']
@@ -107,7 +108,7 @@ def prepare(output, simulator, target, inner=False):
     report = {'target':target, 'image':name, 'sha256':digest(binary), 'source':identity,
               'manifest_sha256':digest((ROOT/'metadata/distribution.json').read_bytes()),
               'included':included, 'omitted':omitted, **totals,
-              'release_policy':'1.3-focused', 'build_root':str(root),
+              'release_policy':VERSION+'-focused', 'build_root':str(root),
               'work_image_sha256':digest(work_image), 'work_image_inventory':'PASS',
               'validation':{'filesystem':'PASS', 'file_integrity':'PASS',
                             'config_fingerprint':'PASS', 'boot':'PENDING_SMOKE'}}

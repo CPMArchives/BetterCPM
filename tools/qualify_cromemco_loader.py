@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from platform_release import HEADING
 import shutil
 import subprocess
 from cromemco_media import image
@@ -32,7 +33,7 @@ def main():
         t.send('B:AAPI','CROMEMCO GEOMETRY API PASS')
         t.send('B:AFILE','CROMEMCO BDOS FILE IO PASS')
         t.send('B:ATPA','CROMEMCO 56K TPA OVERWRITE PASS')
-        t.send('VER','BetterCP/M 1.3');t.send('RSX LOAD B:ECHO')
+        t.send('VER',HEADING);t.send('RSX LOAD B:ECHO')
         t.send('RSX LIST','ECHO : BDOS 199');t.send('B:AECHO','Hello from ECHO.RSX')
         t.send('RSX UNLOAD ECHO');t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
         t.send('B:',drive='B');t.send('\x03',drive='B')

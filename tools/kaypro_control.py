@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from platform_release import KAYPRO_BANNER
 import queue
 import re
 import subprocess
@@ -111,7 +112,7 @@ class KayproSession:
 
     def wait_screen(self, marker, timeout=30):
         deadline = time.monotonic()+timeout
-        banner = 'BetterCP/M 1.3 - Kaypro'
+        banner = KAYPRO_BANNER
         while time.monotonic()<deadline:
             screen = self.screen()
             if marker == 'A0>':

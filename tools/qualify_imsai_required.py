@@ -6,6 +6,7 @@ Never infer a pass from an unexecuted/manual catalog row.
 """
 import argparse,hashlib,json,os,re,select,shutil,subprocess,time
 from pathlib import Path
+from platform_release import HEADING
 from test_imsai_system import Terminal
 from imsai_media import image
 from build_ccp import assemble
@@ -209,7 +210,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
     if n==116:t.expect(r'DEL.*\(Y/U; U=untested\)');os.write(t.master,b'Y')
     if n==117:
      t.expect('Press any key to start the test:');os.write(t.master,b'Z');self.drain(t,.03);os.write(t.master,b'\x03');t.prompt('B');assert b'OBSERVED: Function 10 returned' not in t.data
-     t.send('A:VER','BetterCP/M 1.3',drive='B');row.update(status='PASS_EXTERNAL',predicate='Initial Ctrl-C leaves the Function-10 call through WBOOT; following VER succeeds.');return
+     t.send('A:VER',HEADING,drive='B');row.update(status='PASS_EXTERNAL',predicate='Initial Ctrl-C leaves the Function-10 call through WBOOT; following VER succeeds.');return
     t.expect(r'(?:data \[[A-Z]*\]|count 03|no additional character is required|without Enter|prompt column|no CR stored|no LF stored).*:')
     seq={106:b'AB\r',107:b'Z',108:b'ABC\r',109:b'XYZ\r',111:b'AB\r',112:b'AB\n',113:b'Z',114:b'M\r',115:b'AB\x08C\r',116:b'AB\x7fC\r',118:b'AB\x05CD\r',119:b'AB\x12CD\r',120:b'AB\x15CD\r',121:b'AB\x18CD\r',122:b'AB\x08C\r',123:b'AB\r'}
     self.sendbytes(t,seq[n])
@@ -306,7 +307,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
     if item=='0464':t.expect(r'cold BOOT first resume.*\(Y/N\)\?');os.write(t.master,b'Y')
     t.prompt('B');row[item]=self.suite_row(t,item)
    row['status']='PASS_SUITE' if all(row[x]['status']=='PASS_SUITE' for x in row['items']) else 'FAIL'
-   t.send('A:VER','BetterCP/M 1.3',drive='B')
+   t.send('A:VER',HEADING,drive='B')
   except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
   finally:
    if t:self.end(t,w)
@@ -324,7 +325,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
     t=self.start(w);t.type_command(owner+' /'+item+':REPORT')
     if owner=='DISKTEST':t.expect('Enter its configured drive letter');os.write(t.master,b'D')
     if int(item) in (368,369) or 379<=int(item)<=384:
-     t.expect('File R/O|Disk R/O',timeout=4);t.expect(r'[ABCD]0> .*_',timeout=5);t.type_command('A:VER');t.expect('BetterCP/M 1.3');t.expect(r'[ABCD]0> .*_')
+     t.expect('File R/O|Disk R/O',timeout=4);t.expect(r'[ABCD]0> .*_',timeout=5);t.type_command('A:VER');t.expect(HEADING);t.expect(r'[ABCD]0> .*_')
      unchanged=(w/'disks/drived.dsk').read_bytes()==before['d']
      row.update(status='PASS_EXTERNAL' if unchanged else 'FAIL',predicate='Read-only mutation prints required R/O diagnostic, abandons caller to usable CCP; target bytes unchanged.',media_unchanged=unchanged)
      if item in ('0368','0369','0370','0371'):assert (w/'disks/driveb.dsk').read_bytes()==before['b']
@@ -352,7 +353,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
    if (self.out/'entry'/item/'result.json').exists():continue
    w=self.work('entry/'+item,owner);t=None;row={'item':item,'status':'HARNESS_ERROR','owner':owner}
    try:
-    t=self.start(w);t.type_command(owner+' /'+item+':REPORT');t.expect('Press Enter to run the test:');os.write(t.master,b'\r');t.prompt('B');t.send('A:VER','BetterCP/M 1.3',drive='B');assert b'FAIL:' not in t.data
+    t=self.start(w);t.type_command(owner+' /'+item+':REPORT');t.expect('Press Enter to run the test:');os.write(t.master,b'\r');t.prompt('B');t.send('A:VER',HEADING,drive='B');assert b'FAIL:' not in t.data
     row.update(status='PASS_EXTERNAL',predicate='Executed documented nonreturning termination path; B CCP returned and VER succeeded.')
    except Exception as e:row.update(error=str(e))
    finally:
@@ -403,7 +404,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      # Ordinary errors must be reported and must leave the command environment usable.
      failures=[]
      for cmd in ('DIR MISSING.TMP','ERA MISSING.TMP','REN NEW.TMP=MISSING.TMP','SAVE X BAD.DAT','TYPE MISSING.TMP'):
-      failures.append(self.command(t,cmd));self.command(t,'A:VER','BetterCP/M 1.3')
+      failures.append(self.command(t,cmd));self.command(t,'A:VER',HEADING)
      verdict('0579',all('?' in x or re.search(r'NO FILE|No file|not found|No matching|No files|NO MATCH',x,re.I) for x in failures),'Ordinary missing-file/count/syntax errors are reported; each is followed by successful VER.')
      row['error_outputs']=failures
     elif scenario=='users':
@@ -431,7 +432,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      for address in range(0x100,0x200,32):
       self.command(t,'POKE '+format(address,'04X')+' '+' '.join('A5' for _ in range(32)))
      t.type_command('PEEK 0100 01FF');t.expect('A5 A5 A5 A5');self.drain(t,.1);row['peek_before_save']=t.data.decode('latin1')[-3000:];t.expect(r'\^C quit');self.drain(t,.05);os.write(t.master,b'\x03');t.prompt('B')
-     self.command(t,'SAVE 1 PAGE.BIN');self.command(t,'A:VER','BetterCP/M 1.3')
+     self.command(t,'SAVE 1 PAGE.BIN');self.command(t,'A:VER',HEADING)
     elif scenario=='load-rejection':
      bad=self.compile(w,'bad-entry',"        ORG 100H\n        LD DE,MSG\n        LD C,9\n        CALL 5\n        JP 0\nMSG: DB 'INVALID ENTRY EXECUTED',13,10,'$'\n        END\n")
      # More than the advertised 57344-byte COM boundary. No entry may execute.
@@ -439,7 +440,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('BAD.COM',oversized),('EMPTY.COM',b'')]))
      t=self.start(w)
      for cmd in ('BAD','EMPTY'):
-      text=self.command(t,cmd);verdict('0540' if cmd=='BAD' else '0501','INVALID ENTRY EXECUTED' not in text and ('FILE WILL NOT FIT' in text or 'EMPTY PROGRAM' in text),'Oversized COM / zero-record truncated COM rejected with command error and no entry execution; following VER verifies recovery.');self.command(t,'A:VER','BetterCP/M 1.3')
+      text=self.command(t,cmd);verdict('0540' if cmd=='BAD' else '0501','INVALID ENTRY EXECUTED' not in text and ('FILE WILL NOT FIT' in text or 'EMPTY PROGRAM' in text),'Oversized COM / zero-record truncated COM rejected with command error and no entry execution; following VER verifies recovery.');self.command(t,'A:VER',HEADING)
     elif scenario=='batch':
      (w/'allow-submit-system-temp').write_text('SUBMIT may create/delete its native queue on private System copy; reserved tracks and every live System file must remain identical.\n')
      # XSUB is tested with a program which actually calls buffered Function 10.
@@ -448,8 +449,8 @@ HOOK: DB '''+','.join(map(str,h))+'''
      xs=self.blob_file_from_collection('XSUB.COM',w)
      files=[('XSUB.COM',xs),('BATCHIO.RSX',self.blob_file_from_collection('BATCHIO.RSX',w)),('INPUT.COM',inputcode),('T.SUB',b'DIR\r\nA:VER\r\n\x1a'),('X.SUB',b'B:XSUB B:\r\nB:INPUT\r\nOK\r\nDIR\r\nA:RSX UNLOAD BATCHIO\r\nA:VER\r\n\x1a')]
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),files));t=self.start(w)
-     text=self.command(t,'A:SUBMIT B:T','BetterCP/M 1.3');verdict('0620','DIR' in text,'SUBMIT T runs DIR then VER from the submitted command stream.')
-     text=self.command(t,'A:SUBMIT B:X','BetterCP/M 1.3');verdict('0621','XSUB BUFFER OK' in text and 'XSUB BUFFER BAD' not in text,'XSUB supplies OK to a real transient Function-10 input call, then DIR and VER run from the remaining script.')
+     text=self.command(t,'A:SUBMIT B:T',HEADING);verdict('0620','DIR' in text,'SUBMIT T runs DIR then VER from the submitted command stream.')
+     text=self.command(t,'A:SUBMIT B:X',HEADING);verdict('0621','XSUB BUFFER OK' in text and 'XSUB BUFFER BAD' not in text,'XSUB supplies OK to a real transient Function-10 input call, then DIR and VER run from the remaining script.')
     elif scenario=='devices':
      code=self.compile(w,'iobyte',"        ORG 100H\n        LD A,(3)\n        LD (OLD),A\n        LD C,7\n        CALL 5\n        LD HL,OLD\n        CP (HL)\n        JR NZ,BAD\n        CP 055H\n        LD DE,ALT\n        JR Z,SHOW\n        CP 095H\n        LD DE,ORIG\n        JR Z,SHOW\nBAD: LD DE,FAIL\nSHOW: LD C,9\n        CALL 5\n        JP 0\nALT: DB 'IOBYTE 55 ALTERNATE',13,10,'$'\nORIG: DB 'IOBYTE 95 ORIGINAL',13,10,'$'\nOLD: DB 0\nFAIL: DB 'IOBYTE BAD',13,10,'$'\n        END\n")
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('IOBYTE.COM',code)]));t=self.start(w)
@@ -460,7 +461,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      code=self.compile(w,'coremore',(ROOT/'tests/fixtures/conformance/coremore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('CORE.COM',code),('BTONE.DAT',b'ONE'.ljust(128,b'\x1a'))]));t=self.start(w);t.type_command('CORE');t.expect('COREMORE: type AB then Enter:');self.drain(t,.05);self.sendbytes(t,b'AB\r');t.expect('0519 P R');t.expect(r'B0> .*_');verdict('0420 0519',b'0420 P R' in t.data and b' F R ' not in t.data,'Function 10 DE buffer and DMA canary followed by a read; all A-D BIOS DPH DPB/ALV pointers match BDOS queries.')
     elif scenario=='overlay-ret':
      source=(ROOT/'tests/fixtures/conformance/fullreturn.mac').read_text().replace('@COUNT@',str(57344-256)).replace('@ROUTE@','RET').replace('@EXIT@','        RET')
-     code=self.compile(w,'fullret',source);assert len(code)<=256;data=code.ljust(57344,b'\xa5');(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FULLRET.COM',data)]));t=self.start(w);self.command(t,'FULLRET','FULL-TPA RET ENTERED');self.command(t,'A:VER','BetterCP/M 1.3');verdict('0590',b'PATTERN OR RETURN FAILED' not in t.data,'A full 56 KiB COM verifies bytes through E100h, overwrites the discarded CCP, then entry RET reconstructs a usable command environment.')
+     code=self.compile(w,'fullret',source);assert len(code)<=256;data=code.ljust(57344,b'\xa5');(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FULLRET.COM',data)]));t=self.start(w);self.command(t,'FULLRET','FULL-TPA RET ENTERED');self.command(t,'A:VER',HEADING);verdict('0590',b'PATTERN OR RETURN FAILED' not in t.data,'A full 56 KiB COM verifies bytes through E100h, overwrites the discarded CCP, then entry RET reconstructs a usable command environment.')
     row['status']='PASS' if all(v['status'].startswith('PASS') for v in row['verdicts'].values()) else 'MIXED_RESULTS'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
    finally:
@@ -503,7 +504,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
    files.append(('FDMAKE.COM',code));(w/'disks/drivec.dsk').write_bytes(image(bytes(20480),files))
    full=image(bytes(20480),[('SOURCE.DAT',bytes((i*29+7)&255 for i in range(16384)))]+[(f'F{i:07}.DAT',b'') for i in range(63)])
    (w/'disks/driveb.dsk').write_bytes(full);t=self.start(w)
-   seq=self.command(t,'C:FDSEQ','SEQ STATUS 01');rand=self.command(t,'C:FDRAND','RAND STATUS 05');self.command(t,'C:FDMAKE','MAKE STATUS FF');self.command(t,'A:VER','BetterCP/M 1.3')
+   seq=self.command(t,'C:FDSEQ','SEQ STATUS 01');rand=self.command(t,'C:FDRAND','RAND STATUS 05');self.command(t,'C:FDMAKE','MAKE STATUS FF');self.command(t,'A:VER',HEADING)
    assert 'Bad Sector' not in seq+rand
    assert (w/'disks/driveb.dsk').read_bytes()==full
    b=re.search(r'BEFORE ([0-9A-F]{72})',seq)[1];a=re.search(r'AFTER ([0-9A-F]{72})',seq)[1];assert a==b
@@ -559,7 +560,7 @@ HOOK: DB '''+','.join(map(str,h))+'''
      cases=[('TEXT.TXT',b'FIRST\r\nLAST\x1aHIDDEN'),('EMPTY.TXT',b''),('CTRL.TXT',b'A\tB\x08C\r\nEND\x1aHIDDEN'),('LONG.TXT',b'START\r\n'+b'0123456789'*30+b'\r\nFINISH\x1aHIDDEN')]
      (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),cases));t=self.start(w);outputs={}
      for filename,_ in cases:outputs[filename]=self.command(t,'TYPE '+filename)
-     outputs['missing']=self.command(t,'TYPE MISSING.TXT');self.command(t,'A:VER','BetterCP/M 1.3')
+     outputs['missing']=self.command(t,'TYPE MISSING.TXT');self.command(t,'A:VER',HEADING)
      ok=('FIRST\r\nLAST' in outputs['TEXT.TXT'] and all('HIDDEN' not in x for x in outputs.values()) and 'A       B\x08C\r\nEND' in outputs['CTRL.TXT'] and '0123456789'*30 in outputs['LONG.TXT'] and 'FINISH' in outputs['LONG.TXT'] and 'NO FILE' in outputs['missing'])
      verdict('0577',ok,'TYPE covers text, empty, embedded TAB/backspace/CR/LF, Ctrl-Z hidden suffix, multi-record data and missing-file recovery. Physical serial stream is captured.');row['outputs']=outputs
     elif name=='ret-path':
@@ -576,7 +577,7 @@ OLD:    JP 0
 MSG: DB 'ENTRY RET INVOKED WBOOT',13,10,'$'
         END
 """
-     code=self.compile(w,'RETPATH',source);control=self.compile(w,'JMPPATH',source.replace('        RET\nHOOK:', '        JP 0\nHOOK:'));(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('RETPATH.COM',code),('JMPPATH.COM',control)]));t=self.start(w);text=self.command(t,'RETPATH');self.command(t,'A:VER','BetterCP/M 1.3');controltext=self.command(t,'JMPPATH');self.command(t,'A:VER','BetterCP/M 1.3');assert 'ENTRY RET INVOKED WBOOT' in controltext,'positive control failed'
+     code=self.compile(w,'RETPATH',source);control=self.compile(w,'JMPPATH',source.replace('        RET\nHOOK:', '        JP 0\nHOOK:'));(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('RETPATH.COM',code),('JMPPATH.COM',control)]));t=self.start(w);text=self.command(t,'RETPATH');self.command(t,'A:VER',HEADING);controltext=self.command(t,'JMPPATH');self.command(t,'A:VER',HEADING);assert 'ENTRY RET INVOKED WBOOT' in controltext,'positive control failed'
      verdict('0509','ENTRY RET INVOKED WBOOT' not in text,'Controlled page-zero WBOOT operand records whether entry RET enters WBOOT. Required distinction: RET returns through CCP without WBOOT; RET does not hit the public WBOOT operand; the JP 0000h positive control does. All termination paths restore a usable CCP.')
      good=all(json.loads((self.out/'entry'/i/'result.json').read_text())['status']=='PASS_EXTERNAL' for i in ('0025','0026','0027','0028','0595'))
      verdict('0503 0504',good,'Pinned entry RET, Function 0 and JP 0000h each restore the B command environment and execute VER; RET/WBOOT distinction is separately instrumented under 0509.')
@@ -605,7 +606,7 @@ DATA: DB {','.join(map(str,code))}
      setup=self.compile(w,'LFAULT',installer)
      source=(ROOT/'tests/fixtures/conformance/fullreturn.mac').read_text().replace('@COUNT@',str(57344-256)).replace('@ROUTE@','RET').replace('@EXIT@','        RET')
      program=self.compile(w,'FULLRET',source).ljust(57344,b'\xa5');state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text())
-     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('LFAULT.COM',setup),('FULLRET.COM',program),('STATE.COM',state)]));t=self.start(w);self.command(t,'LFAULT');t.type_command('FULLRET');t.expect('Bad Sector',timeout=10);os.write(t.master,b'\x03');t.prompt('B');self.command(t,'STATE','STATE D=01 U=00 TOP=E106');self.command(t,'A:VER','BetterCP/M 1.3')
+     (w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('LFAULT.COM',setup),('FULLRET.COM',program),('STATE.COM',state)]));t=self.start(w);self.command(t,'LFAULT');t.type_command('FULLRET');t.expect('Bad Sector',timeout=10);os.write(t.master,b'\x03');t.prompt('B');self.command(t,'STATE','STATE D=01 U=00 TOP=E106');self.command(t,'A:VER',HEADING)
      verdict('0501 0540',b'FULL-TPA RET ENTERED' not in t.data and b'PATTERN OR RETURN FAILED' not in t.data,'Declared one-shot final BIOS READ failure after the large COM reached C000h and overwrote the CCP prefix. Entry marker never executes; Ctrl-C reconstructs B, original TPA and usable VER. Missing/oversize/zero-size cases recorded separately.')
     row['status']='PASS' if row['verdicts'] and all(v['status'].startswith('PASS') for v in row['verdicts'].values()) else 'MIXED_RESULTS'
    except Exception as e:row.update(status='HARNESS_ERROR',error=str(e))
@@ -840,7 +841,7 @@ FAIL: DB 'NATIVE RAW IO FAIL',13,10,'$'
      good=(b'NATIVE-RAW-BEGIN[AL\tB]NATIVE-RAW-END' in b and b'FORMATTED:\r\nA       B\r\n' in b and b'NATIVE RAW INPUT READY:NATIVE RAW INPUT PASS' in b)
      verdict('0606 0607',good,'Actual unmodified native BIOS: raw console A/TAB/B, independent LIST L on configured CRT, PUNCH sink emits no P, READER returns its documented EOF, CONIN returns K without echo. BDOS formatted TAB expands separately. Native absent-reader and sink semantics are declared; no attached paper-tape/printer claim.')
     elif name=='overlay-wboot':
-     candidate=self.a.candidate_dir.resolve() if self.a.candidate_dir else self.a.baseline.resolve().parent/'candidate';code=(candidate/'atpa.bin').read_bytes();(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('OVERLAY.COM',code)]));t=self.start(w);self.command(t,'OVERLAY','IMSAI 56K TPA OVERWRITE PASS');self.command(t,'A:VER','BetterCP/M 1.3')
+     candidate=self.a.candidate_dir.resolve() if self.a.candidate_dir else self.a.baseline.resolve().parent/'candidate';code=(candidate/'atpa.bin').read_bytes();(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('OVERLAY.COM',code)]));t=self.start(w);self.command(t,'OVERLAY','IMSAI 56K TPA OVERWRITE PASS');self.command(t,'A:VER',HEADING)
      verdict('0590',True,'Original profile-bound TPA diagnostic adopts SP=1F00h, overwrites/rechecks 2000h..E100h including discarded CCP/CPX bytes, then JP 0000h (not RET) reconstructs a usable CCP.')
     elif name=='both-error-suspend':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code),('BTONE.DAT',b'healthy'.ljust(128,b'\x1a'))]));before=(w/'disks/driveb.dsk').read_bytes();t=self.start(w);t.type_command('FAULT');t.expect('Bad Sector');self.drain(t,.25);assert b'READ CALLER RESUMED' not in t.data

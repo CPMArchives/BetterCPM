@@ -4,6 +4,7 @@
 Use prepared final-media receipts. Operate only on newly created private copies;
 this is a focused release gate, not the wider DUP/configuration campaign.
 """
+from platform_release import VERSION
 import argparse
 import hashlib
 import json
@@ -64,7 +65,7 @@ def main():
             cold = session(args.simulator.resolve(),disks,
                            [(b'VER\r',b'A0> _ ',60),(b'STAT MEM\r',b'A0> _ ',60),
                             (b'STAT /VER\r',b'A0> _ ',60)],out/'cold-transcript.txt').decode(errors='replace')
-            assert all(x in cold for x in ('1.3','57344 bytes','STAT 1.0')),cold[-3000:]
+            assert all(x in cold for x in (VERSION,'57344 bytes','STAT 1.0')),cold[-3000:]
             # Cold startup may create/delete $$$.SUB on this private boot copy.
             assert (disks/'drivea.dsk').read_bytes()[:reserved] == actual[:reserved]
         else:
@@ -135,7 +136,7 @@ def main():
             actions += [('STAT MEM\r',None,8000),('STAT /VER\r',None,8000)]
             cold = phase('cold',dest,None,actions)
             floor = '57344 bytes' if target=='trs80m2' else '54272 bytes'
-            assert all(x in cold for x in ('1.3',floor,'STAT 1.0')), cold[-5000:]
+            assert all(x in cold for x in (VERSION,floor,'STAT 1.0')), cold[-5000:]
             assert raw(dest.read_bytes())[:reserved] == raw(saved)[:reserved], 'cold boot modified protected records'
         assert original.read_bytes() == master, 'release master changed'
         result.update(status='PASS_FOCUSED_INSTALL',filesystem_unchanged=True,

@@ -2,6 +2,7 @@
 """Check native TCAP/legacy cells, protected mapping, HELP and RSX relocation."""
 import argparse,json,shutil,time,subprocess
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from build_ccp import assemble
 from kaypro_media import image
 from kaypro_control import KayproSession,compile_harness
@@ -200,8 +201,8 @@ def main():
     p.add_argument('--emulator-home',type=Path,default=Path.home()/'CPM/VirtualKaypro')
     a=p.parse_args();src=a.image_dir.resolve();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
     candidate=json.loads((src/'candidate.json').read_text());model=candidate['model'];sides=1 if model=='II' else 2
-    jar=a.emulator_home/'VirtualKaypro.jar';prov=compile_harness(jar,out/'classes');checks=[]
-    for personality in ['ADM3A','VT52']:
+    jar=a.emulator_home/'VirtualKaypro.jar';prov=compile_harness(jar,out/'classes')
+    def exercise(personality):
         work=out/personality;work.mkdir()
         shutil.copyfile(src/'disks/drivea.logdisk',work/'drivea.logdisk')
         probe=fixture(work,personality)
@@ -259,7 +260,9 @@ def main():
             command(s,'RSX UNLOAD '+personality,timeout=180)
             command(s,'STAT MEM','Maximum loadable COM: 57344 bytes',180)
             print(f'PASS: Kaypro {model}: {personality} unloaded, 56 KiB restored',flush=True)
-        checks.append({'personality':personality,'status':'PASS','phases':6,'shadow_ram_unchanged':True,'low_stack_guard':True,'iff_preserved':True,'help_frame':True,'relocation_and_unload':True})
+        return {'personality':personality,'status':'PASS','phases':6,'shadow_ram_unchanged':True,'low_stack_guard':True,'iff_preserved':True,'help_frame':True,'relocation_and_unload':True}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        checks = list(pool.map(exercise, ['ADM3A','VT52']))
     (out/'result.json').write_text(json.dumps({'status':'PASS','model':model,'compatibility_id':candidate['contract']['compatibility_id'],'provenance':prov,'checks':checks},indent=2)+'\n')
 
 

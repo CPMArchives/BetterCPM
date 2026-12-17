@@ -1,4 +1,4 @@
-BetterCP/M 1.3 - Altair Z80 / Tarbell
+BetterCP/M 1.4 - Altair Z80 / Tarbell
 
 Use a Z80 CPU, 64 KiB RAM, 88-2SIO console and Tarbell 1011D controller.
 The package qualifies this configuration under the pinned z80pack emulator.

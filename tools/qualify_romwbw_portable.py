@@ -31,7 +31,8 @@ def main():
         t.type_command('ED B:EDIT.TXT');t.expect(r'\*')
         os.write(t.master,b'#A\r');t.expect(r'\*')
         os.write(t.master,b'BSALPHA\x1aGAMMA\x1a\r');t.expect(r'\*')
-        os.write(t.master,b'E\r');t.prompt('B');t.send('A:')
+        # ED edits the B: file. WBOOT restores the invoking A: drive.
+        os.write(t.master,b'E\r');t.prompt('A')
         t.send('SEARCH "GAMMA" B:EDIT.TXT','GAMMA')
         checks.append('ED reads, substitutes and saves; SEARCH finds the edited text')
         t.send('RSX LOAD ANSISCRN');t.send('RSX LOAD ANSI')
@@ -41,10 +42,11 @@ def main():
         t.type_command('EX');t.prompt();t.send('RSX UNLOAD ANSI');t.send('RSX UNLOAD ANSISCRN')
         checks.append('TED edits and saves through the shipped integrated ANSI personality')
         t.send('B:',drive='B')
-        for name in ('MAIN','PART'):t.send('A:ZSM4 '+name+'='+name,'Errors: 0',drive='B')
-        t.send('A:LINK CHECK=MAIN,PART[A]',drive='B');t.send('CHECK','TOOLCHAIN OK',drive='B')
+        # Use A0 fallback so the toolchain runs in the B: source directory.
+        for name in ('MAIN','PART'):t.send('ZSM4 '+name+'='+name,'Errors: 0',drive='B')
+        t.send('LINK CHECK=MAIN,PART[A]',drive='B');t.send('CHECK','TOOLCHAIN OK',drive='B')
         assert b'MODULE OK' in t.data and b'TOOLCHAIN FAILED' not in t.data
-        t.send('A:ZSM4 BAD=BAD','Errors: 1',drive='B')
+        t.send('ZSM4 BAD=BAD','Errors: 1',drive='B')
         checks.append('shipped ZSM4 macros/includes/indexed code, LINK relocation and executable output; invalid source diagnosed')
     finally:t.close()
     def extract(disk,name):

@@ -33,7 +33,7 @@ def main():
         left=(root/relative).read_bytes();right=(a.imsai_root/relative).read_bytes()
         if relative!='build/ccp/ccp.bin':assert left==right,'shared executable body differs at matched addresses: '+relative
         results.append({'artifact':relative,'comparison_bytes':len(left),'imsai_bytes':len(right),'comparison_sha256':hashlib.sha256(left).hexdigest(),'imsai_sha256':hashlib.sha256(right).hexdigest(),'status':'IDENTICAL' if left==right else 'PLATFORM_FOREIGN_HOOK_REBINDING'})
-    baseline='55612e001027bce02978d1cd010ee56e63549402'
+    baseline=identity['revision']
     sources={}
     for folder in ('src/bdos','src/ccp','src/cpx'):
         for path in sorted((ROOT/folder).rglob('*')):
@@ -42,7 +42,7 @@ def main():
             expected=(a.imsai_root/relative).read_bytes()
             assert expected==path.read_bytes()==(root/relative).read_bytes(),'shared source differs: '+relative
             sources[relative]=hashlib.sha256(expected).hexdigest()
-    report={'status':'PASS','identity_state':state,'mainline_base':baseline,'artifacts':results,'shared_core_sources':sources,'comparison_profile':identity['profile'],
+    report={'status':'PASS','identity_state':state,'source_revision':baseline,'artifacts':results,'shared_core_sources':sources,'comparison_profile':identity['profile'],
             'reuse_boundary':'BDOS, RCP and file loader build identically for the common cpmsim sources linked at matching addresses. CCP shares exactly the same source, with the IMSAI foreign-hook rebinding conditional enabled. Compatibility fixes change shared sources: historical executable equivalence is not claimed. All required cards and platform gates must be rerun on the new media.'}
     (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
     print('PASS: common sources verified; BDOS, RCP and file loader identical at matched addresses; CCP platform hook conditional recorded')

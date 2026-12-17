@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from platform_release import KAYPRO_BANNER
 
 from kaypro_control import KayproSession, compile_harness, sha
 from test_kaypro_admin import ready
@@ -49,16 +50,16 @@ def main():
     disks = [out/'drivea.logdisk', out/'driveb.logdisk']
     with KayproSession(jar, out/'classes',
                        config(args.emulator_home, out, model, disks), out) as session:
-        screen = session.wait_screen('BetterCP/M 1.3 - Kaypro', 120)
+        screen = session.wait_screen(KAYPRO_BANNER, 120)
         prompt = ready(session, 120)
-        if 'BetterCP/M 1.3 - Kaypro' not in prompt:
+        if KAYPRO_BANNER not in prompt:
             prompt = screen + '\n' + prompt
-        if 'BetterCP/M 1.3 - Kaypro' not in prompt:
+        if KAYPRO_BANNER not in prompt:
             raise AssertionError('Default banner did not appear before the prompt')
         (out/'cold-boot-screen.txt').write_text(prompt)
 
     result = {'status': 'PASS', 'model': model,
-              'saved_startup': startup, 'banner': 'BetterCP/M 1.3 - Kaypro II/IV',
+              'saved_startup': startup, 'banner': KAYPRO_BANNER + ' II/IV',
               'startup_file_sha256': sha(startup_file),
               'system_image_sha256': sha(image/'disks/drivea.logdisk'),
               'emulator': provenance}

@@ -1,4 +1,4 @@
-BetterCP/M 1.3 for RomWBW / HBIOS
+BetterCP/M 1.4 for RomWBW / HBIOS
 
 Qualified configuration: romwbw_emu 1.51, emu_avw RomWBW 3.5.1 ROM,
 512-byte sectors, 8 MiB filesystem plus 128 KiB reserved system surface.

@@ -32,6 +32,7 @@ class BuildProfiles(unittest.TestCase):
         before = SOURCE.read_bytes()
         for name, bdos, bios, top, tpa, reserved in [
                 ('imsai-fullram', 0xE2CD, 0xF591, 0x10000, 57344, 0),
+                ('cpmsim-e101-compare', 0xE2C8, 0xF591, 0x10000, 57344, 0),
                 ('cpmsim-imsai-compare', 0xE2CD, 0xF591, 0x10000, 57344, 0),
                 ('kaypro-ii', 0xE2C8, 0xF491, 0x10000, 57344, 0),
                 ('kaypro-iv', 0xE2C8, 0xF491, 0x10000, 57344, 0),
