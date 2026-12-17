@@ -1,0 +1,62 @@
+; cpmsim reference bindings. Operation 44h copies three five-byte rows
+; to application DE. Operation 45h takes D=0 (CON) or 3 (LST), E=row.
+; Only an accepted route may update both copies of the IOBYTE.
+        ASEG
+        ORG 0110AH
+DEVICES:
+        CP 044H
+        JR NZ,BIND
+        LD A,D
+        OR A
+        JR Z,BAD
+        PUSH DE
+        LD HL,ROWS
+        LD DE,WINDOW
+        LD BC,15
+        LDIR
+        POP HL
+        LD C,15
+        CALL PUT
+        JR RESULT
+BIND:   LD A,E
+        CP 3
+        JR NC,BAD
+        LD HL,ROWS+3
+        LD C,A
+        ADD A,A
+        ADD A,A
+        ADD A,C
+        LD C,A
+        LD B,0
+        ADD HL,BC
+        LD A,D
+        OR A
+        JR Z,CON
+        CP 3
+        JR NZ,BAD
+        BIT 1,(HL)
+        JR Z,BAD
+        INC HL
+        LD A,(3)
+        AND 03FH
+        OR (HL)
+        JR APPLY
+CON:    BIT 0,(HL)
+        JR Z,BAD
+        LD A,(3)
+        AND 0FCH
+        OR 1
+APPLY:  LD E,A
+        LD C,8
+        JP PUBIO
+BAD:    LD A,255
+RESULT: LD L,A
+        LD H,0
+        LD B,H
+        OR A
+        RET
+; Name, role mask (CON=1, LST=2), list selector. CRT is bidirectional.
+ROWS:   DB 'CRT',3,040H
+        DB 'SER',2,0
+        DB 'NUL',2,0C0H
+        END

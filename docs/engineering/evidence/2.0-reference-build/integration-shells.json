@@ -1,0 +1,102 @@
+{
+  "ansi/abi1/8000": {
+    "boot": "b4e61c8c02623e048986ee5c4806b0117277ab9ebc36df1157e4453dd9098caa",
+    "data": "9538cb74db89f2f7d40038c3fe4d03df40f412554705abec96cc22bf11bbd96a",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "814323ce277cd35298a98c89357d585d99f2ab2c128c9a75f7d0a44a1941587d",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18
+    },
+    "tpa": 63488
+  },
+  "ansi/abi1/C000": {
+    "boot": "9686119d1db73b75a2988820a1cc5c6c7d0515d3de1a9a78e7bba8f78b63f7b0",
+    "data": "1348fd6c12910aa259f49d1409f49e0b0f98260c62dc3dfc53019a798c2f984d",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "ee625801a284bc80e3da38db500908e9a76c3ba7ddc7d93d69790fd4a405336c",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18
+    },
+    "tpa": 63488
+  },
+  "ansi/abi2/8000": {
+    "boot": "df4fd17a3d02c13a101b6444ffdd98826961d2472b890d0023ff2231028ec2b5",
+    "data": "9a58ea638d7ea45288f709728ea55a44d097a54ed08372a0ef3366985d7469c4",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "8eeb3329df0c7c57770630f992b7883baf732710cf76924ae84cb9b81790f730",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18
+    },
+    "tpa": 63488
+  },
+  "ansi/abi2/C000": {
+    "boot": "d557d4a34b5d8319aae4ae15fe1d9cc0acd6e9dd70b0a9cd5a64cfddca980a15",
+    "data": "e2ad6d81122a2674a87d2ab52c3662c82a577d35218db78af64cad114fc69566",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "c5f637435dd5ddf979ee4d9adcee29e485dddb10fde9495cbdcce59ef6e82761",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18
+    },
+    "tpa": 63488
+  },
+  "basic/abi1/8000": {
+    "boot": "05e9c5e1d859f09f700e04f8a5be8055e741fba5ed97ab3dd82f089e713357c8",
+    "data": "72e21ad3c1a99ed0298385a9f27151fdeb9841f5464d3cfb2b7726ee862d9c46",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "a67003601c526ed6903e5233b39ca5dc67ab84366eca3b8604b6a6e3b61f2d10",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi1/C000": {
+    "boot": "38800828456e5fdaa7d92cfe10b0915ba1eda31613cbb43a492fb0aea035146d",
+    "data": "d33db9683b198c875f9fa780f206e4d077cea86927ff41780f2f78c32b219204",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "8c15b52584a834e556c0241e2910020f277d0b42a5dc54256f7ae3581ddd9cc3",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi2/8000": {
+    "boot": "4279b465a21daaf2ebfdae564991a188e38f5e11bba4f7afc17f4c2588db8384",
+    "data": "b7066d78d786d15ac9f30343c4a46842a8b22e9cf5c2eef0bd493af11305f8dc",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "0dc96f87935bda821e83650b26ba8d8f632147d701559729e03e37bc1c23e4b1",
+    "steps": {
+      "damaged": 4,
+      "default": 33,
+      "installed": 18,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi2/C000": {
+    "boot": "f4ef6fed8961e73ef7d341e1ca4345272aefea3d7558f87ca1d3bcdb02f56326",
+    "data": "560fefc9d0f929b743f0d03923bba757932e2ca614387bf3e92e36b2db001d7c",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "c3d173f94362755bf90c6832c29a920c1c0583f3eaf5d6919be04c3b94e3f4e1",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "startup": 3
+    },
+    "tpa": 63488
+  }
+}

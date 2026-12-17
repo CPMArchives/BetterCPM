@@ -1,0 +1,43 @@
+; Test control only. Automatic loader without the recovery console.
+; Keep the disk layout, startup log, installed kernel and runtime identical.
+        ASEG
+        ORG RECBASE
+        EX AF,AF'
+        JP NZ,FAIL
+        CALL LGINIT
+        LD DE,2
+        LD HL,STAGE
+        LD B,CORECOUNT
+        CALL READ
+        JP NZ,FAIL
+        LD DE,STAGE
+        LD BC,CORECOUNT*128
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,CORECRC
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD DE,MAPPOS
+        LD HL,MAPBASE
+        LD B,MAPLEN/128
+        CALL READ
+        JP NZ,FAIL
+        LD DE,MAPBASE
+        LD BC,MAPLEN
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,MAPCRC
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,MAPIMAGE
+        LD DE,LOADMAP
+        LD BC,MAPSIZE
+        LDIR
+        CALL LOADMAP
+        JP NZ,FAIL
+        CALL FDFCHECK
+        JP NZ,FAIL
+        JP STAGE
+        END

@@ -1,0 +1,44 @@
+; Exercise both LST paths on the current route. CP/M page zero points
+; to WBOOT, so LIST and LISTST are at offsets 12 and 42 respectively.
+        ASEG
+        ORG 0100H
+        LD HL,(1)
+        LD DE,12
+        ADD HL,DE
+        LD (DIRECT+1),HL
+        LD DE,30
+        ADD HL,DE
+        LD (READY+1),HL
+READY:  CALL 0
+        INC A
+        JR NZ,BAD
+        LD HL,TEXT
+LOOP:   LD A,(HL)
+        OR A
+        JR Z,DONE
+        PUSH HL
+        LD E,A
+        LD C,5
+        CALL 5
+        POP HL
+        INC HL
+        JR LOOP
+DONE:   LD HL,TEXT
+MORE:   LD A,(HL)
+        OR A
+        JR Z,OK
+        PUSH HL
+        LD C,A
+DIRECT: CALL 0
+        POP HL
+        INC HL
+        JR MORE
+OK:     LD DE,GOOD
+        JR REPORT
+BAD:    LD DE,ERROR
+REPORT: LD C,9
+        JP 5
+TEXT:   DB 'LST-5E',10,0
+GOOD:   DB 'List ready',13,10,'$'
+ERROR:  DB 'List unavailable',13,10,'$'
+        END
