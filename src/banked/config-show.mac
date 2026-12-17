@@ -1,0 +1,148 @@
+; Stage 5C read-only CONFIG front end. Discover the installed system,
+; then identify the current format from the binding, never from a letter.
+        ASEG
+        ORG 0100H
+        LD HL,0081H
+        LD A,(0080H)
+        LD B,A
+        CALL SPACES
+        JR Z,SHOW
+        LD DE,OPTION
+PARSE:  LD A,(DE)
+        OR A
+        JR Z,TAIL
+        CP (HL)
+        JR NZ,USAGE
+        INC DE
+        INC HL
+        DJNZ PARSE
+        LD A,(DE)
+        OR A
+        JR NZ,USAGE
+        JR SHOW
+TAIL:   CALL SPACES
+        JR Z,SHOW
+USAGE:  LD DE,HELP
+        JP DONE
+SPACES: LD A,B
+        OR A
+        RET Z
+        LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        DJNZ SPACES
+        XOR A
+        RET
+SHOW:   LD BC,181
+        CALL 5
+        LD A,H
+        OR L
+        JP Z,UNSUPPORTED
+        LD DE,EXPECTED
+        LD B,8
+        CALL SAME
+        JP NZ,UNSUPPORTED
+        LD DE,TITLE
+        CALL PRINT
+NEXT:   LD A,(REQ)
+        ADD A,'A'
+        CALL CHAR
+        LD DE,PREFIX
+        CALL PRINT
+        LD DE,REQ
+        LD B,3
+        LD C,181
+        CALL 5
+        OR A
+        JR NZ,FAILED
+        LD A,(REQ+1)
+        CP 255
+        JR Z,UNBOUND
+        CP 16
+        JR NC,FAILED
+        LD HL,REQ+2
+        LD DE,BINDING
+        LD B,63
+        CALL SAME
+        LD DE,FORMAT
+        JR Z,IDENTIFIED
+        LD DE,UNKNOWN
+IDENTIFIED:
+        CALL PRINT
+        LD DE,UNIT
+        CALL PRINT
+        LD A,(REQ+1)
+        CALL DECIMAL
+        LD DE,TRACK
+        CALL PRINT
+        LD A,(REQ+66)
+        OR A
+        JR NZ,FAILED
+        LD A,(REQ+65)
+        CALL DECIMAL
+        JR NEWLINE
+UNBOUND:
+        LD DE,UNASSIGNED
+        CALL PRINT
+NEWLINE:
+        LD DE,NL
+        CALL PRINT
+        LD HL,REQ
+        INC (HL)
+        LD A,(HL)
+        CP 16
+        JR NZ,NEXT
+        JP 0
+FAILED: LD DE,ERROR
+        JR DONE
+UNSUPPORTED:
+        LD DE,BADABI
+DONE:   CALL PRINT
+        JP 0
+SAME:   LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ SAME
+        RET
+; Unsigned decimal for the fixed map's 8-bit unit and track values.
+DECIMAL:
+        CP 10
+        JR C,DIGIT
+        LD B,0
+DIVIDE: INC B
+        SUB 10
+        CP 10
+        JR NC,DIVIDE
+        PUSH AF
+        LD A,B
+        CALL DECIMAL
+        POP AF
+DIGIT:  ADD A,'0'
+CHAR:   LD E,A
+        LD C,2
+        JP 5
+PRINT:  LD C,9
+        JP 5
+OPTION: DB '/SHOW',0
+TITLE:  DB 'BetterCP/M Banked  Active drives (read only)',13,10
+        DB 'MMF017  '
+        INCLUDE profile-name.inc
+PREFIX: DB ':  $'
+UNIT:   DB '  unit $'
+TRACK:  DB '  first track $'
+UNASSIGNED: DB 'unassigned$'
+UNKNOWN: DB 'unknown$'
+NL:     DB 13,10,'$'
+HELP:   DB 'Use CONFIG /SHOW. This build is read only.',13,10,'$'
+ERROR:  DB 'Drive query failed.',13,10,'$'
+BADABI: DB 'Banked drive queries unavailable.',13,10,'$'
+EXPECTED:
+        INCLUDE query-id.inc
+FORMAT: DB 'MMF017$'
+BINDING:
+        INCLUDE profile-binding.inc
+REQ:    DS 80,0
+        END

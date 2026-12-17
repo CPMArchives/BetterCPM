@@ -672,7 +672,7 @@ class Builder:
                                **select(g, 'WARM GET WINDOW'))
         return dispatch, batch
 
-    def system(self, g, ub, abi, split, reader, install_id, bios):
+    def system(self, g, ub, abi, split, reader, install_id, bios, mapper):
         dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
         ccp, checksum = self.ccp()
         worker = self.worker()
@@ -720,9 +720,12 @@ class Builder:
                                     **select(raw, 'RAWDRIVE RAWTRACK RAWSECTOR RAWDMA RAWREAD RAWWRITE'),
                                     **select(g, 'BV DIRBUF ALVIEW DPVIEW GET WINDOW'),
                                     LY_TAB=self.tables, **select(bios, 'ROUTE'), LY_BIOS=LAYOUT['LY_BIOS'])
+            query = self.component('drive-query', 0x5f40, 0x6000, SLICE_TRACKS=self.format.raw_tracks,
+                                   **select(mapper, 'Z_PHYSICAL Z_DPH'), **select(bios, 'ROUTE'),
+                                   **select(g, 'WINDOW GET PUT BDCF'))
             adapter = self.component('public-bdos', 0x1350, 0x1400,
                                      **select(ub, 'UB_ENTRY RESETDMA USERDMA UB_DRIVE FSBDOS'),
-                                     **select(raw, 'RAWDMA RAWDRIVE'),
+                                     **select(raw, 'RAWDMA RAWDRIVE'), **select(query, 'DRIVEQUERY'),
                                      INSTALL=0x5800, WARMKIT=WARM_KIT, **select(g, 'GET PUT WINDOW VECTOR'),
                                      DEFAULT=0 if 'A' in self.volumes else 1)
             links.update(select(public, 'PUBLICBIOS'))
@@ -925,8 +928,11 @@ LGOTHER: CALL    ISMEM
                  '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
         if self.drive_map:
             import build_rcp_transients as rcp
-            base, symbols = self.assemble('dir', rcp.ORIGIN, rcp.dir_source(drive_map=self.drive_map))
+            base, symbols = self.assemble('dir', rcp.ORIGIN, rcp.dir_source(banked=True))
             files['0:DIR.COM'] = rcp.transient(base, symbols['BC_DIR'], symbols['UV_CHECK'], symbols['UV_TDIR'])
+            files['0:CONFIG.COM'] = self.assemble('config-show', 0x100, includes={
+                'profile-name.inc': directives(self.format.name.encode('ascii') + b'\r\n\r\n$'),
+                'profile-binding.inc': directives(self.format.binding(1)[1:])})[0]
         if stat is not None:
             files['31:STAT.COM'] = stat
         self.write_diskdefs()
@@ -964,7 +970,7 @@ LGOTHER: CALL    ISMEM
             raise ValueError('map ID placeholder')
         self.place('memquery', 0x540, symbols['MAPID'], query[:-16])
         guard, ccp = self.system(g, ub, abi, split, linked['reader'],
-                                 symbols['MAPID'] if installable else None, bios)
+                                 symbols['MAPID'] if installable else None, bios, linked['mapper'])
         self.store('startup', STARTUP*128, startup_record.build(startup, system_base=LAYOUT['LY_SYS']), 256)
         end = install_banked.OFFSET if installable else len(self.disk)
         tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]

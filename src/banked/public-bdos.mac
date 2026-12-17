@@ -80,13 +80,13 @@ PUBDMA: CALL FSBDOS
         LD DE,(USERDMA)
         LD (RAWDMA),DE
         RET
-; Unsupported CP/M selectors return zero. Keep the explicit negative
-; response for the unimplemented BetterCP/M configuration extension.
+; Unsupported CP/M selectors return zero. Keep configuration queries
+; out of the file adapter so they do not cancel an active search.
 PUBTAIL:
         CP 41
         JP C,FSBDOS
         CP 181
-        JP Z,FSBDOS
+        JP Z,DRIVEQUERY
         LD C,38
         JP UB_ENTRY
         END

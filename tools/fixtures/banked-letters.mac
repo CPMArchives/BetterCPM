@@ -9,7 +9,7 @@
         LD DE,0FFFFH
         CALL RESET
         CALL MASKS
-; The public DPH follows the map. Function 181 remains private.
+; The public DPH follows the map. Selection leaves the default intact.
         LD HL,(1)
         LD DE,24
         ADD HL,DE
@@ -21,15 +21,11 @@ SELDSK: CALL 0
         OR A
         JR Z,HOLE
         CALL VISIBLE
-        JR DISCOVER
+        JR CHECKB
 HOLE:   LD A,H
         OR L
         JP NZ,BAD
-DISCOVER:
-        LD B,0
-        CALL DENIED
-        LD B,3
-        CALL DENIED
+CHECKB:
         CALL ISB
 NEXT:   LD A,(NUMBER)
         ADD A,'A'
@@ -115,20 +111,6 @@ ADVANCE:
         CALL MASKS
         LD DE,OK
         JP PRINT
-
-DENIED: LD DE,REQUEST
-        LD C,181
-        CALL 5
-        INC A
-        JP NZ,BAD
-        LD DE,255
-        OR A
-        SBC HL,DE
-        JP NZ,BAD
-        LD A,(REQUEST+1)
-        CP 05AH
-        JP NZ,BAD
-        RET
 
 ; Login includes B again after returning there. Compare both vectors
 ; before returning to B, and after a targeted high-bit reset at the end.
@@ -216,8 +198,6 @@ BITVAL: DW 1
 SEEN:   DW 0
 FCB:    DB 0,'LETTER  DAT'
         DS 24,0
-REQUEST: DB 15
-        DS 79,05AH
 TABLE:
         INCLUDE letters.inc
         END

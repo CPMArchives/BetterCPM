@@ -202,7 +202,7 @@ CT_NAMEMSG: DB 13,10,'INVALID DESTINATION NAME',13,10,'$'
     return text.replace(marker, scope + state + usage + "\n" + help_check + query + marker, 1)
 
 
-def dir_source(*, drive_map=None) -> str:
+def dir_source(*, banked=False) -> str:
     """Self-contained DIR selectors with transient-only collection/reporting."""
     text = SOURCE.read_text(encoding="ascii")
     text = text.replace("CPXBASE         EQU     08000H",
@@ -224,30 +224,27 @@ def dir_source(*, drive_map=None) -> str:
     start, end = text.index('RD_SEARCH:\n'), text.index('BC_DBAD:\n')
     text = text[:start] + (ROOT / 'src/utilities/dir-report.inc').read_text(
         encoding='ascii') + '\n' + text[end:]
-    if drive_map is not None:
-        # Four bytes of DU_MAP per drive, one bit per user. Validate the
-        # complete selection before changing either drive or user.
+    if banked:
         start = text.index('        ; Both supported platform bindings')
-        end = text.index('        LD A,(DW_MODE)', start)
-        checks = []
-        for index, letter in enumerate('ABCDEFGHIJKLMNOP'):
-            if letter not in drive_map:
-                checks.append(f"""        LD HL,DU_MAP+{4*index}
-        LD A,(HL)
-        INC HL
-        OR (HL)
-        INC HL
-        OR (HL)
-        INC HL
-        OR (HL)
-        JP NZ,BC_BDERR
-""")
-        text = text[:start] + ''.join(checks) + text[end:]
+        end = text.index('        LD BC,0\n        LD (RD_INDEX),BC', start)
+        domain = (ROOT / 'src/banked/dir-domain.inc').read_text(encoding='ascii')
+        text = text[:start] + domain + text[end:]
     metrics = (ROOT / 'src/utilities/common/dirmetrics.inc').read_text(encoding='ascii')
     options = (ROOT / 'src/utilities/dir-options.inc').read_text(encoding='ascii')
     whereis = (ROOT / 'src/utilities/dir-whereis.inc').read_text(encoding='ascii')
     raw = (ROOT / 'src/utilities/common/eraraw.inc').read_text(encoding='ascii')
     raw = raw[:raw.index('; ER_WRITE:')] + raw[raw.index('ER_POS:'):]
+    if banked:
+        # Widen the global loop, physical-unit checks and ER_OPEN only.
+        for prefix, count in (('        INC (HL)\n        LD A,(HL)', 1),
+                              ('        LD A,(DW_BIND+1)', 2)):
+            bound = prefix + '\n        CP 4'
+            if whereis.count(bound) != count:
+                raise ValueError('unexpected WHEREIS drive bounds')
+            whereis = whereis.replace(bound, prefix + '\n        CP 16')
+        if raw.count('ER_OPEN:\n        CP 4') != 1:
+            raise ValueError('unexpected raw drive bound')
+        raw = raw.replace('ER_OPEN:\n        CP 4', 'ER_OPEN:\n        CP 16')
     whereis += raw
     paging = (ROOT / 'src/utilities/dir-paging.inc').read_text(encoding='ascii')
     columns = (ROOT / 'src/utilities/dir-columns.inc').read_text(encoding='ascii')

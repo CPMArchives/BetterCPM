@@ -1,0 +1,246 @@
+; Exercise the public service from an ordinary COM. The host supplies
+; complete expected 80-byte replies, independent of the guest's tables.
+        ASEG
+        ORG 0100H
+REQ     EQU SPLIT-40
+EDGE    EQU 0F900H-80
+        LD SP,04000H
+        LD IX,01234H
+        LD IY,05678H
+        LD BC,181
+        LD DE,0FFFFH
+        CALL 5
+        CP L
+        JP NZ,BAD
+        LD A,B
+        CP H
+        JP NZ,BAD
+        CP 0F9H
+        JP C,BAD
+        LD DE,ID
+        LD B,16
+        CALL EQUAL
+
+; Empty both vectors. Discovery, queries and denied modifications must
+; leave both empty and the original default drive selected.
+        LD DE,0FFFFH
+        LD C,37
+        CALL 5
+        LD A,'A'
+        LD (STEP),A
+        LD HL,EXPECTED
+        LD (WANT),HL
+NEXT:   LD A,(STEP)
+        SUB 'A'
+        LD (INDEX),A
+        LD B,3
+        CALL CHECK
+        LD B,1
+        CALL CHECK
+        LD HL,STEP
+        INC (HL)
+        LD A,(HL)
+        CP 'Q'
+        JR C,NEXT
+
+; No request write on invalid indexes, setters, format or unknown calls.
+        LD A,16
+        LD (REQ),A
+        CALL SNAP
+        LD B,3
+        CALL INVALID
+        LD B,1
+        CALL INVALID
+        LD A,255
+        LD (REQ),A
+        CALL SNAP
+        LD B,3
+        CALL INVALID
+        LD A,1
+        LD (REQ),A
+        CALL SNAP
+        LD B,2
+        CALL DENIED
+        LD B,4
+        CALL DENIED
+        LD B,5
+        CALL DENIED
+        LD B,6
+        CALL DENIED
+        LD B,255
+        CALL DENIED
+
+; Last legal request, first overrun, wrapped pointer and page zero.
+        LD A,'T'
+        LD (STEP),A
+        LD A,1
+        LD (EDGE),A
+        LD DE,EDGE
+        LD B,3
+        CALL QUERY
+        JP NZ,BAD
+        LD HL,EDGE+1
+        LD DE,EXPECTED+161         ; B's logical binding
+        LD B,66
+        CALL EQUAL
+        LD A,1
+        LD (EDGE+1),A
+        LD HL,EDGE
+        LD DE,SAVED
+        LD BC,80
+        LDIR
+        LD DE,EDGE+1
+        CALL REJECT
+        LD DE,0FFFFH
+        CALL REJECT
+        LD DE,0080H
+        CALL REJECT
+        LD HL,EDGE
+        CALL COMPARE
+        PUSH IX
+        POP HL
+        LD DE,01234H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        PUSH IY
+        POP HL
+        LD DE,05678H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD C,24
+        CALL 5
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD C,29
+        CALL 5
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+; A query may be interposed during a live file search. Check both
+; Search Next and the caller's retained DMA by clearing its old result.
+        LD A,'S'
+        LD (STEP),A
+        LD DE,06000H
+        LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,17
+        CALL 5
+        CP 4
+        JP NC,BAD
+        LD HL,06000H
+        LD DE,06001H
+        LD BC,127
+        LD (HL),0E5H
+        LDIR
+        LD A,15
+        LD (REQ),A
+        LD DE,REQ
+        LD B,3
+        CALL QUERY
+        JP NZ,BAD
+        LD C,18
+        CALL 5
+        CP 4
+        JP NC,BAD
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        LD L,A
+        LD H,060H
+        LD A,(HL)
+        CP 31
+        JP NZ,BAD
+        LD DE,OK
+        JP PRINT
+
+CHECK:  PUSH BC
+        LD HL,REQ-1
+        LD DE,REQ
+        LD (HL),05AH
+        LD BC,81
+        LDIR
+        LD A,(INDEX)
+        LD (REQ),A
+        POP BC
+        LD DE,REQ
+        CALL QUERY
+        JR NZ,BAD
+        LD A,(REQ-1)
+        CP 05AH
+        JR NZ,BAD
+        LD A,(REQ+80)
+        CP 05AH
+        JR NZ,BAD
+        LD DE,(WANT)
+        LD HL,REQ
+        LD B,80
+        CALL EQUAL
+        LD (WANT),DE
+        RET
+SNAP:   LD HL,REQ
+        LD DE,SAVED
+        LD BC,80
+        LDIR
+        RET
+DENIED: LD DE,REQ
+        CALL QUERY
+        CP 2
+        JR NZ,BAD
+        JR UNCHANGED
+INVALID:
+        LD DE,REQ
+        CALL STATUS
+UNCHANGED:
+        LD HL,REQ
+COMPARE:
+        LD DE,SAVED
+        LD B,80
+EQUAL:  LD A,(DE)
+        CP (HL)
+        JR NZ,BAD
+        INC DE
+        INC HL
+        DJNZ EQUAL
+        RET
+REJECT: LD B,3
+STATUS: CALL QUERY
+        CP 1
+        JR NZ,BAD
+        RET
+QUERY:  LD C,181
+        CALL 5
+        CP L
+        JR NZ,BAD
+        LD A,H
+        OR B
+        JR NZ,BAD
+        LD A,L
+        OR A
+        RET
+BAD:    LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'Drive queries passed',13,10,'$'
+ERROR:  DB 'Drive query failed on '
+STEP:   DB '?',13,10,'$'
+INDEX:  DB 0
+WANT:   DW 0
+SAVED:  DS 80,0
+FCB:    DB 0,'????????COM'
+        DS 24,0
+ID:     DB 'BDCF',7,16,16,64
+        DW 0,0,0,0
+EXPECTED:
+        INCLUDE replies.inc
+        END
