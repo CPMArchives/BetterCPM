@@ -448,6 +448,9 @@ A separate [single-byte payload check](CPMSIM-ROM-RETURNING-1.x.md#one-changed-b
 verified refusal, continued service and recovery after restoring
 one record. It passed on 32 native settings and 16 XSUB settings
 with each of two test helper revisions on the private 332 KiB build.
+With [slot 00 occupied during the same failure](CPMSIM-ROM-RETURNING-1.x.md#hello-recovery-with-slot-00-occupied),
+TEST used slot 01 and HELLO used slot 02. The unrelated user file
+survived rejection, repair and cleanup in all 96 sessions.
 
 ## Reproduction
 
