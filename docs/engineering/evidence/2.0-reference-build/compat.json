@@ -18,7 +18,7 @@
   },
   "profiles": {
     "8000": {
-      "boot": "819df04aed9c4843be27943e6366813fa6fe3be0ecb8ccbdd629065ba05bc87e",
+      "boot": "bc31acf25c26ed033ea563e18df77041f0ade9a4e092a8090d428fdd2d397d87",
       "count": 239,
       "programs": {
         "BDOSTEST": {
@@ -48,7 +48,7 @@
         },
         "DIRTEST": {
           "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
-          "trace": "63ed75eb1a4c8ab7a8ca18e5f0c8334e2eea7e44200797cb6e3d4d1368d69e89",
+          "trace": "7f3eb26f528679603c83b2370c0f1102721674eea41f248f7a5c69905850fa51",
           "passed": 49
         },
         "DISKTEST": {
@@ -73,18 +73,18 @@
         },
         "FILETEST": {
           "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
-          "trace": "871b4b63aef8923b29d6da42ae271b84a8acad3a8e82cc7f4c9ec6b886d9d7e0",
+          "trace": "7f343403a7353a2e2532f1df5797cdc5553d253f9fc21e2d91938a2770d49d54",
           "passed": 28
         },
         "RANDTEST": {
           "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
-          "trace": "b27b9f6e0a2738f956311165a8d7ac1c5ba83dd960f6dc211a8bcf13f5c6194c",
+          "trace": "161e5ad87f486e5581f7e9efbf286c8e477c58810c7690f1eaf9c10a3d95b8cf",
           "passed": 39
         }
       }
     },
     "C000": {
-      "boot": "66aa629019dbdb7f2448b0758c7a6efdcf3d539c93ab57e11cd41ed9566689ac",
+      "boot": "007640004c31bac0f5beed0ea118e3e78c521c652dd8602bbf45ee4c1c3df73f",
       "count": 239,
       "programs": {
         "BDOSTEST": {
@@ -114,7 +114,7 @@
         },
         "DIRTEST": {
           "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
-          "trace": "63ed75eb1a4c8ab7a8ca18e5f0c8334e2eea7e44200797cb6e3d4d1368d69e89",
+          "trace": "7f3eb26f528679603c83b2370c0f1102721674eea41f248f7a5c69905850fa51",
           "passed": 49
         },
         "DISKTEST": {
@@ -139,12 +139,12 @@
         },
         "FILETEST": {
           "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
-          "trace": "871b4b63aef8923b29d6da42ae271b84a8acad3a8e82cc7f4c9ec6b886d9d7e0",
+          "trace": "7f343403a7353a2e2532f1df5797cdc5553d253f9fc21e2d91938a2770d49d54",
           "passed": 28
         },
         "RANDTEST": {
           "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
-          "trace": "b27b9f6e0a2738f956311165a8d7ac1c5ba83dd960f6dc211a8bcf13f5c6194c",
+          "trace": "161e5ad87f486e5581f7e9efbf286c8e477c58810c7690f1eaf9c10a3d95b8cf",
           "passed": 39
         }
       }

@@ -1,6 +1,6 @@
 {
   "sources": {
-    "tools/build_banked.py": "17e0e744e76c78e4b9f86f793beedc7e15df17fe0f9974cf1f6c18e0c4e5f280",
+    "tools/build_banked.py": "fc6611aca87308526885df9804f7207c9c9adf06cacc42cb2d673e12a81dfb2f",
     "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3",
     "tools/check_banked_mapper.py": "eef860186a278465c690db8a2a75170cc9e57ead818482d829c674d12602b6e0",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",

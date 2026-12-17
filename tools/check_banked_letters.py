@@ -34,6 +34,7 @@ class Session:
         def line(keys, expected, *where):
             reply = exchange(keys+b'\r', prompt(*where))
             check(row(expected) in reply, f'{keys!r}: {reply[-320:]!r}')
+            return reply
 
         exchange(b'', recovery.HINT)
         menu = recovery.ANSI_MENU if self.ansi else recovery.MENU
@@ -44,7 +45,25 @@ class Session:
         exchange(b'public\r', row(b'LCP?'))
         reply = exchange(b'K', prompt())
         check(row(b'Public calls passed') in reply, f'public: {reply[-320:]!r}')
+        line(b'queries', b'Drive queries passed')
         line(b'letters', b'Drive map passed')
+        report = line(b'config /show', b'BetterCP/M Banked  Active drives (read only)')
+        for index, letter in enumerate(LETTERS):
+            desc = (f'MMF017  unit {index or 15}  first track {0 if index else 80}'
+                    if letter in self.letters else 'unassigned')
+            check(row(f'{letter}:  {desc}'.encode()) in report, f'wrong CONFIG row for {letter}')
+        line(b'config /save', b'Use CONFIG /SHOW. This build is read only.')
+        results = line(b'dir /whereis letter.dat', b'B31:LETTER.DAT')
+        summary = f"{len(self.letters)} MATCH" + ('ES' if len(self.letters) != 1 else '')
+        check(row(summary.encode()) in results and row(b'Search incomplete.') not in results,
+              'partial global scan')
+        for letter in LETTERS:
+            hit = row(f'{letter}31:LETTER.DAT'.encode())
+            check(results.count(hit) == int(letter in self.letters), f'WHEREIS scope {letter}')
+        if 'P' in self.letters:
+            line(b'dir /whereis p0:same.dat', b'P0:SAME.DAT')
+        else:
+            line(b'dir /whereis p0:same.dat', b'DIR: P: unavailable.')
         if not self.ansi:
             line(b'dir p:', b'LETTER' if 'P' in self.letters else b'INVALID DRIVE')
             line(b'dir b0:', b'DIR')
@@ -88,6 +107,18 @@ def seed(builder, image, letter, letters, demo, split, bios):
         probe, _ = builder.assemble('letters', 0x100, FIXTURE.read_text(),
                                     SPLIT=split, includes={'letters.inc': build.directives(table)})
         put('31:letters.com', probe)
+        replies = bytearray()
+        for index, drive in enumerate(LETTERS):
+            unit = index or 15
+            logical = (builder.format.binding(unit) + bytes([0 if index else 80, 0])
+                       if drive in letters else b'\xff' + bytes(65))
+            active = index and (drive in letters or (index == 15 and 'A' in letters))
+            physical = bytes([5, 40, 2, 0, 0, 0]) if active else bytes(6)
+            for content in (logical, physical):
+                replies.extend((bytes([index]) + content).ljust(80, b'Z'))
+        code = FIXTURE.with_name('banked-queries.mac').read_text()
+        put('31:queries.com', builder.assemble('queries', 0x100, code, SPLIT=split,
+            includes={'replies.inc': build.directives(replies)})[0])
         public = FIXTURE.with_name('banked-public.mac').read_text()
         put('31:public.com', builder.assemble('public', 0x100, public, BIOS=bios, SPLIT=split,
                                               DEFAULT=0 if 'A' in letters else 1)[0])
@@ -181,6 +212,9 @@ def main():
                         profiles[key] = trial(args, Path(folder), variant, letters, abi, split)
     sources = {name: digest((ROOT / name).read_bytes()) for name in (
         'tools/build_banked.py', 'tools/check_banked_letters.py', 'tools/fixtures/banked-letters.mac',
+        'src/banked/drive-query.mac', 'src/banked/query-id.inc', 'src/banked/config-show.mac',
+        'src/banked/dir-domain.inc', 'tools/fixtures/banked-queries.mac',
+        'src/utilities/dir-whereis.inc', 'src/utilities/common/eraraw.inc',
         'tools/fixtures/banked-public.mac', 'tools/build_rcp_transients.py',
         'src/banked/public-bdos.mac', 'src/banked/public-bios.mac', 'src/banked/rawio.mac',
         'src/banked/files.mac', 'src/banked/system.mac', 'src/banked/launch.mac', 'src/banked/recovery-warm.mac',

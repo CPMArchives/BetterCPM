@@ -1,0 +1,100 @@
+; Read-only Function 181 for mapped CCS. B=0 returns a borrowed common
+; descriptor. Other operations use a checked, caller-owned 80-byte record.
+        ASEG
+        ORG 05F40H
+DRIVEQUERY:
+        LD A,B
+        OR A
+        JR NZ,REQUEST
+        LD HL,HEADER
+        LD DE,BDCF
+        LD BC,16
+        LDIR
+        LD HL,BDCF
+        JR RETURN
+HEADER:
+        INCLUDE query-id.inc
+        DW 0,0,0,0                 ; never publish a private table pointer
+REQUEST:
+        LD A,D
+        OR A
+        JR Z,INVALID               ; protect page zero
+        EX DE,HL
+        PUSH HL
+        PUSH BC
+        LD C,80
+        CALL GET                   ; rejects wrapped or protected spans
+        POP BC
+        POP DE
+        OR A
+        JR NZ,INVALID
+        LD A,(WINDOW)
+        CP 16
+        JR NC,INVALID
+        LD A,B
+        CP 1
+        JR Z,PHYSICAL
+        CP 3
+        JR Z,LOGICAL
+        LD HL,2                    ; setters, format and other operations
+        JR RETURN
+INVALID:
+        LD HL,1
+RETURN: LD A,L
+        LD B,H
+        OR A
+        RET
+
+; Fetch the actual six-byte mapper profile. All-zero records include
+; the raw reader on unit 0 and units with no configured data volume.
+PHYSICAL:
+        PUSH DE
+        LD A,(WINDOW)
+        LD L,A
+        LD H,0
+        ADD HL,HL
+        LD D,H
+        LD E,L
+        ADD HL,HL
+        ADD HL,DE
+        LD DE,Z_PHYSICAL
+        ADD HL,DE
+        LD BC,6
+        JR COPY
+
+; Resolve through the same selector as SELDSK without selecting the
+; medium. Preserve the 64-byte native binding. Bytes 65-66 distinguish
+; A's upper slice from P on the same physical unit.
+LOGICAL:
+        PUSH DE
+        LD HL,0
+        LD (WINDOW+65),HL
+        LD A,(WINDOW)
+        CALL ROUTE
+        JR NZ,HOLE
+        OR A
+        JR NZ,BOUND
+        LD HL,SLICE_TRACKS
+        LD (WINDOW+65),HL
+BOUND:  CALL Z_DPH
+        LD DE,16
+        ADD HL,DE
+        LD BC,64
+COPY:   LD DE,WINDOW+1
+        LDIR
+        JR SEND
+HOLE:   LD HL,WINDOW+1
+        LD (HL),255
+        INC HL
+        LD (HL),0
+        LD DE,WINDOW+3
+        LD BC,62
+        LDIR
+SEND:   POP HL
+        LD C,80
+        CALL PUT
+        OR A
+        JR NZ,INVALID
+        LD HL,0
+        JR RETURN
+        END
