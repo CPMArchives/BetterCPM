@@ -11,13 +11,25 @@ class BuildSequence(unittest.TestCase):
         def run(command,**kwargs):
             called.append(Path(command[1]).stem)
             self.assertTrue(kwargs['check'])
-        def package(*args):
+        def package(*args, model2_system):
+            self.assertIsNone(model2_system)
             self.assertIn('build_patch',called)
             self.assertIn('build_compare',called)
             self.assertIn('build_noah',called)
         with patch.object(sys,'argv',['build_utilities_disk.py','--build']),patch.object(disk.subprocess,'run',side_effect=run),patch.object(disk,'build',side_effect=package) as build:
             disk.main()
         build.assert_called_once()
+
+    def test_model2_build_uses_the_supplied_system(self):
+        system = Path('qualified-model2')
+        with patch.object(sys, 'argv', ['build_utilities_disk.py', '--model2-system', str(system)]), \
+             patch.object(disk.subprocess, 'run') as run, patch.object(disk, 'build') as build:
+            disk.main()
+        self.assertIn('build_batch.py', [Path(call.args[0][1]).name for call in run.call_args_list])
+        build.assert_called_once()
+        self.assertEqual(build.call_args.kwargs['model2_system'], system)
+        self.assertEqual(build.call_args.args[0].name, 'model2-utilities-disks')
+
     def test_failed_builder_stops_packaging(self):
         import subprocess
         with patch.object(sys,'argv',['build_utilities_disk.py','--build']),patch.object(disk.subprocess,'run',side_effect=subprocess.CalledProcessError(1,'builder')),patch.object(disk,'build') as build:
