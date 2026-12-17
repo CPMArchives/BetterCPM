@@ -14,7 +14,8 @@ program input, cancellation and return across warm boot.
 
 ## Later flow-control investigation (1.4 candidate)
 
-**Planning status:** documentation-only later candidate, likely BetterCP/M 1.4.
+The [Standard 1.4 freeze](../docs/releases/1.4-SCOPE-AND-ACCEPTANCE.md)
+leaves FLOW as a later investigation with no assigned release.
 FLOW is excluded from the locked 1.3 release. Neither scope nor syntax is
 approved; the candidate version is not a release commitment. This agenda develops the existing proposal below rather than
 introducing a second scripting facility. The module names, language forms,
