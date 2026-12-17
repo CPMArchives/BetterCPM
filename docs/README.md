@@ -19,6 +19,7 @@ The [maintained platforms and qualification matrix](platform/SUPPORT-1.3.md) cov
 
 - Installation: [patched cpmsim](platform/CPMSIM-INSTALLATION.md), [Model 4/trs80gp](platform/MODEL4-INSTALLATION.md), [Model II/trs80gp](platform/MODEL2-INSTALLATION.md), [named System-binding walkthrough](platform/MODEL4-SHIPPED-INSTALLATION.txt).
 - Building: [Source Build and Reconstruction Guide](SOURCE-BUILD.md), [System Disk construction](releases/DISTRIBUTION-BUILD.md), [native build material](programmers/BUILD-DISK.md).
+- [Standard 1.4 release notes](releases/RELEASE-NOTES-1.4.md), [archive verification](releases/1.4-FROZEN-REVIEW.md) and [publication record](releases/evidence/1.4-publication/publication.json).
 - Release: [1.3 release notes](releases/RELEASE-NOTES-1.3.md), [TCAP 2.0 ABI](engineering/TCAP-Direct-ABI.md), [VER disposition](releases/1.1-VER-DISPOSITION.md), [delivered inventory](releases/DISTRIBUTION-MANIFEST.md), and historical [1.0 errata](releases/1.0-ERRATA.md).
 - Rights and attribution: [licensing boundaries](LICENSING.md), [component/package inventory](LICENSING-INVENTORY.md), and supplied notices/source companions.
 - Publication: [formats, documentation selection and separate provenance](releases/DOCUMENTATION-PUBLICATION.md).

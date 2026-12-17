@@ -1,7 +1,12 @@
-# BetterCP/M (Standard) 1.4 candidate
+# BetterCP/M (Standard) 1.4
 
-**17 December 2026 · Under test.** [Version 1.3](RELEASE-NOTES-1.3.md)
-remains the published release. Standard 1.4 runs on a non-banked Z80 and
+**18 December 2026** · [Download v1.4](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4)
+
+Choose matching System and Utilities ZIPs for cpmsim, TRS-80 Model 4 or the 64 KiB TRS-80 Model II. Documentation and Source are separate downloads. The [1.3 platform packages](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) remain available for Altair, IMSAI, Cromemco, RomWBW and Kaypro II and IV.
+
+The eight approved ZIPs retain their original bytes. The startup banner, archive folders and build records still carry candidate labels. The v1.4 release index maps the reviewed names to the public downloads.
+
+Standard 1.4 runs on a non-banked Z80 and
 targets CP/M 2.2 compatibility. BetterCP/M Banked 1.0 is a separate project line.
 
 ## What changes on cpmsim
@@ -56,8 +61,7 @@ this release.
 
 All nine [emulator configurations](1.4-PLATFORM-QUALIFICATION.md) passed
 their platform checks. Model 4 and the 64 KiB Model II passed installation
-and cold boot on a Z80 core and in trs80gp. No physical hardware or final
-software archives are qualified here.
+and cold boot on a Z80 core and in trs80gp. The [archive review](1.4-FROZEN-REVIEW.md) covers the eight ZIPs, including installation and cold boot from the three packaged System disks. Physical hardware remains untested.
 
 The optional protected ROM comparison has a different memory boundary
 and command search policy. Its 430 passing generic requirements apply to
