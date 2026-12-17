@@ -89,9 +89,15 @@ def main():
                         s.paste('A0:DUP /INIT B:\r');screen=s.wait_screen('Initialize B: only from A0:.',120)
                         s.wait_screen('A1>',120);s.paste('USER 0\r');ready(s)
                     elif name=='wrong-current-drive':
-                        command(s,'B:',timeout=120);s.paste('A0:DUP /INIT B:\r')
-                        screen=s.wait_screen('Initialize B: only from A0:.',120)
-                        s.wait_screen('B0>',120);command(s,'A:',timeout=120)
+                        # PATH finds DUP on A0 but an unqualified command runs on B.
+                        # An explicit A0: selects A during execution and restores B on return.
+                        command(s,'B:',timeout=120)
+                        screen=command(s,'DUP /INIT B:','Initialize B: only from A0:.',120)
+                        s.paste('A0:DUP /INIT B:\r')
+                        screen+='\n'+s.wait_screen('Initialize B: directory and disable boot?',180)
+                        s.paste('N')
+                        s.wait_screen('B0>',120)
+                        command(s,'A:',timeout=120)
                     else:
                         s.paste('DUP /INIT B:\r');s.wait_screen('Initialize B: directory and disable boot?',180)
                         s.paste('Y');screen=s.wait_screen('Initialization failed;',180);ready(s)

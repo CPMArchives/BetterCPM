@@ -19,14 +19,14 @@ def check(value, expected, name):
         raise ValueError(f'{name}: expected {expected}, got {value}')
 
 
-def production(folder, runs):
+def production(folder, runs, source_root=ROOT):
     report = read(folder/'report.json')
     cases = read(folder/'acceptance/results.json')
     xsub = read(runs/'standard14-xsub.json')
     check(report['profile'], 'cpmsim-fullram', 'System Disk profile')
     check(report['source']['profile']['symbols']['LY_TPA'], 0xe106, 'default gateway')
     for name, digest in report['source']['inputs'].items():
-        check(sha(ROOT/name), digest, name)
+        check(sha(source_root/name), digest, name)
     disk = sha(folder/report['image'])
     check(report['sha256'], disk, 'System Disk')
     check(report['package_sha256'], sha(folder/'SYSTEM.SYS'), 'install package')
@@ -45,7 +45,7 @@ def production(folder, runs):
         check(cases[key], dict(filesystem_unchanged=True, cold_boot=True, tpa=57344), key)
     check(cases['export']['exact_host_package'], True, 'SYSGEN export')
     check(xsub['suite'], SUITE, 'CP/M suite')
-    check(xsub['runner_sha256'], sha(ROOT/'tools/qualify_standard14_cpmsim.py'), 'XSUB runner')
+    check(xsub['runner_sha256'], sha(source_root/'tools/qualify_standard14_cpmsim.py'), 'XSUB runner')
     check(xsub['image_sha256'], disk, 'XSUB disk')
     check(xsub['simulator_sha256'], report['simulator_sha256'], 'XSUB simulator')
     rows = xsub['profiles']

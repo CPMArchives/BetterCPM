@@ -82,9 +82,15 @@ case "$platform" in
         if [ "$action" = build ]; then
             run_tool kaypro_release --model "$(printf %s "$model" | tr '[:lower:]' '[:upper:]')" --work "$work"
         else
-            for job in startup system admin admin_refusals utilities display; do
+            for job in startup system admin admin_refusals utilities display ansi guards display_guards; do
                 run_tool "test_kaypro_$job" --image-dir "$work/profiles/$platform/kaypro/build/kaypro" \
                     --emulator-home "${KAY:?}" --output "$work/$job"
+            done
+            for phase in init copy check protected-check refusals guards; do
+                set -- --phase "$phase"
+                if [ "$phase" = init ]; then set -- "$@" --phase abort; fi
+                run_tool test_kaypro_disks --image-dir "$work/profiles/$platform/kaypro/build/kaypro" \
+                    --emulator-home "$KAY" --output "$work/disks-$phase" "$@"
             done
         fi ;;
     *) echo "unknown platform $platform" >&2; exit 2 ;;

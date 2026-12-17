@@ -1,0 +1,362 @@
+{
+  "scope": "Standard 1.4 Phase 6, emulator media only",
+  "source": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "suite": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "source_files": 2133,
+  "inputs_sha256": "49ae02b6d0d762461d0c7ad4ce498c549ca9d2f37ae63b501e73e766b19edfaf",
+  "test_updates": {
+    "test_kaypro_admin_refusals.py": "9747fcd63e0a6a9b581a9f61fb7f3e6a9018424c837e1cc51ea35944e1de407d",
+    "test_kaypro_disks.py": "27b0def8a9ab21f45555cf5cb2fe16cb10b73273f00be59053e80dd4e9640522"
+  },
+  "reproducible_systems": 9,
+  "pending": [
+    "trs80gp",
+    "trs80m2"
+  ],
+  "platforms": {
+    "cpmsim": {
+      "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
+      "companions": {
+        "SYSTEM.SYS": "95208e421d9887fd17c6d8efd847b9be05fd258bdf2fbb13026fb48d4034f27d"
+      },
+      "status": "PASS",
+      "acceptance": {
+        "cases": 23,
+        "unloaded_tpa": 57344,
+        "screen_pair_tpa": 53504,
+        "status": "PASS",
+        "shipped_startup_tpa": 57344
+      },
+      "xsub": {
+        "bare": 32,
+        "with_ansiscrn": 32,
+        "default": {
+          "gateway": "E106",
+          "com_bytes": 57344,
+          "active_bytes": 54784,
+          "recovered_bytes": 57344,
+          "transcript_sha256": "1cc12e0dcca5fcb96001070f5cd9dae8b1dbeb51b2958c851c1459891d389a24"
+        },
+        "default_with_ansiscrn": {
+          "gateway": "D606",
+          "com_bytes": 54528,
+          "active_bytes": 51968,
+          "recovered_bytes": 57344,
+          "transcript_sha256": "99a1e71809bfe0a99eac91d60bf02450a843920769537c75d91b37637153c08a"
+        },
+        "receipt_sha256": "320925ff4942b824b0a72cf481388f8902196540c4a9509adb7b72b718ec3896"
+      },
+      "compatibility_id": "36bfd76857b4d79de0472223160f72c0"
+    },
+    "trs80gp": {
+      "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+      "companions": {
+        "SYSTEM.SYS": "49f27cd45e824409eca0130e0543c89bbd20dfd617293fc66cb608e33e5b1921"
+      },
+      "status": "DESKTOP_PENDING",
+      "z80": {
+        "target": "trs80gp",
+        "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+        "scope": "Z80 execution with simulated physical sector transfers and BIOS console",
+        "install": {
+          "read": 3048,
+          "write": 183,
+          "transcript_sha256": "8940847210ae24b590456f129f45be452e40ce00189cb730e69a475990e2766e"
+        },
+        "com_bytes": 54272,
+        "filesystem_unchanged": true,
+        "checks": [
+          "SYSGEN",
+          "installed cold boot",
+          "VER",
+          "STAT MEM",
+          "CONFIG F",
+          "NDR/PATH",
+          "RSX unload",
+          "HELP VAR"
+        ],
+        "installed_protected_sha256": "66d82d912fc2350812e79868892f5a950fcc5591c69c9549684330451ef4d87a",
+        "cold": {
+          "read": 7144,
+          "write": 37,
+          "transcript_sha256": "df12d3a41cd68eed87aad01d7adf3747edcc6f7711a6fcc1898f470fd542c73e"
+        },
+        "status": "PASS"
+      },
+      "trs80gp": {
+        "smoke": "BLOCKED_LAUNCHSERVICES_1100",
+        "install": "NOT_RUN"
+      },
+      "desktop_receipts": {
+        "smoke": "a01a51c9be83c606a8fb0e34733e6bcc8c204bd45c414557fbc8fa38142d952c"
+      }
+    },
+    "trs80m2": {
+      "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
+      "companions": {
+        "SYSTEM.SYS": "c7f78be7279d41504a925595c003d657abefa5f11456a07d5bb2aa78b255c389"
+      },
+      "status": "DESKTOP_PENDING",
+      "z80": {
+        "target": "trs80m2",
+        "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
+        "scope": "Z80 execution with simulated physical sector transfers and BIOS console",
+        "install": {
+          "read": 1421,
+          "write": 160,
+          "transcript_sha256": "a3d904b85d03ab1fefcc3d00c3fa7be4ddcf49ca45f9089fafd0517376ea8419"
+        },
+        "com_bytes": 57344,
+        "filesystem_unchanged": true,
+        "checks": [
+          "SYSGEN",
+          "installed cold boot",
+          "VER",
+          "STAT MEM",
+          "CONFIG F",
+          "NDR/PATH",
+          "RSX unload",
+          "HELP VAR"
+        ],
+        "installed_protected_sha256": "fc5d2c190aa07c3571a313b68c0236a1d93a2bec3b65ef9e795d5d121a463a0c",
+        "cold": {
+          "read": 4799,
+          "write": 14,
+          "transcript_sha256": "31769098f5884bbf0e6c7c863adb52e0b1c77bc8662f2c6b60dc7313c88edd15"
+        },
+        "status": "PASS"
+      },
+      "trs80gp": {
+        "smoke": "BLOCKED_LAUNCHSERVICES_1100",
+        "install": "NOT_RUN"
+      },
+      "desktop_receipts": {
+        "smoke": "1b76abe003ecef87df04102239691b19cf577db2ca8010c211e71e94a9c83b9d"
+      }
+    },
+    "altair": {
+      "system_sha256": "b3a7cac8b12c16fe871d2c6587a790e506fdc6923065f87bec620dda1a166401",
+      "companions": {
+        "BetterCPM-1.4-Altair-Utilities-1.dsk": "0e9c95fe81445c514be1341777d2965ada1a0e4584fa8c4d5104d95ef5076904",
+        "BetterCPM-1.4-Altair-Utilities-2.dsk": "fa713976ffe665b7e2a44b4d11f011bfa432820ab88e41d5e67a2f3d84156c3e",
+        "BetterCPM-1.4-Altair-Utilities-3.dsk": "279f83ab069e578ee028a5f196844104fef1ae05978240e540b488b9cc06c0f7"
+      },
+      "status": "PASS",
+      "gates": [
+        "compatibility",
+        "hardware",
+        "install",
+        "loader",
+        "media",
+        "shared-core",
+        "utilities"
+      ],
+      "automatic_assertions": 269,
+      "com_bytes": 57344,
+      "simulator_sha256": "b96e030f36d1db4136edc5d7266b8060bd5d3ed45b1882d528272a9df22ec9d6",
+      "receipt_sha256": "420dce98a7dab917dbd40d3610c983fadd2615abf67490554d1a0eadcf584238"
+    },
+    "cromemco": {
+      "system_sha256": "27dfd2ed9b288a4baf3084df2d6b8505623e279b5004dd5853d24e73386e51a9",
+      "companions": {
+        "BetterCPM-1.4-Cromemco-Utilities-1.dsk": "34bbb20d208a667cb8680cb440870dd4cb316d887022a41e4ed6f178936f148b",
+        "BetterCPM-1.4-Cromemco-Utilities-2.dsk": "0226b4581dd202d3ec5230676a0199462411f20757c5d9e10cd647ec3ca61148",
+        "BetterCPM-1.4-Cromemco-Utilities-3.dsk": "9fab0fe9636b6584d47b9b953e9f42a5daa1139266284c321c277493379737a8"
+      },
+      "status": "PASS",
+      "gates": [
+        "compatibility",
+        "display-transport",
+        "hardware",
+        "install",
+        "loader",
+        "media",
+        "shared-core",
+        "utilities"
+      ],
+      "automatic_assertions": 269,
+      "com_bytes": 57344,
+      "simulator_sha256": "dff0200108196f0b4fdc500219d6632cec88e94a6e646c2aed24b918bb57cf7f",
+      "receipt_sha256": "dcdd5b0a76002d77882c971f2dd4f6677bef149a06a47aeae1d822fb4779ad74"
+    },
+    "imsai": {
+      "system_sha256": "7eef7c93ebfe17f0eee4f065c157ccd5feb69ae6b1d9de0fcb1e7da36beab35b",
+      "companions": {
+        "BetterCPM-1.4-IMSAI-Utilities-1.dsk": "f8fb6b7518b1d1b564a91274bd866ab960f64711c39f71b1fc6784a222b091e4",
+        "BetterCPM-1.4-IMSAI-Utilities-2.dsk": "2fc6a5cf83f68a4959612a651f052d12d88dbeaa8aa07ab7e95b5301d36a4f94",
+        "BetterCPM-1.4-IMSAI-Utilities-3.dsk": "56eab08f99c0a654a6e22b5f673cbeb03767b01b437e783f8d4122b92a30228a"
+      },
+      "status": "PASS",
+      "gates": [
+        "adapter",
+        "collection-install",
+        "compatibility",
+        "console-boundaries",
+        "display-transport",
+        "format-integrity",
+        "loader",
+        "media-routing",
+        "native-install",
+        "runtime-formats",
+        "shared-core",
+        "stage-unpack",
+        "suite-inventory",
+        "system",
+        "utilities"
+      ],
+      "automatic_assertions": 269,
+      "com_bytes": 57344,
+      "simulator_sha256": "1274cbcb2fac2332e9eeab7d8bfb3db363f0ef3b1aa71b7a7bc577e9d9a4fd71",
+      "receipt_sha256": "e0c5f9d3bb63b99b345b70c579625887ed8699f409e088291712a0d48179403e"
+    },
+    "romwbw": {
+      "system_sha256": "044c27fffd078f54cc31f0ab3ad808fb35c86ad800a849382f407233c40879c5",
+      "companions": {},
+      "status": "PASS",
+      "gates": [
+        "compatibility",
+        "config",
+        "console",
+        "display",
+        "format",
+        "install",
+        "mappings",
+        "package-io",
+        "packages",
+        "portable",
+        "system",
+        "utilities",
+        "utility-bounds"
+      ],
+      "automatic_assertions": 269,
+      "com_bytes": 57344,
+      "rom_sha256": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+      "simulator_sha256": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
+      "receipt_sha256": "66ddba278a9c1e190eb1667af6bb519451efa5e9be0925547ada4e1bbefe0251"
+    },
+    "kaypro-ii": {
+      "system_sha256": "96f4c1000d87d11fa66cfff25c8a8e06466d3d490435fe617c034a6c98d6b1e5",
+      "companions": {
+        "utilities-01.logdisk": "f8132ed444b460fdd08e2c8b08731ead945a625ed91c06dfd914c590179e310d",
+        "utilities-02.logdisk": "3a5e7191a8da47f88c8e350bdfb08f24c10a8abab6e195b638b29b8b6566065f",
+        "utilities-03.logdisk": "0e9669bf33e495196b4a8189b9a13eea8298992f6ad235f9bf1ddf02cb5226f5"
+      },
+      "status": "PASS",
+      "gates": [
+        "startup",
+        "system",
+        "admin",
+        "admin_refusals",
+        "utilities",
+        "display",
+        "ansi",
+        "guards",
+        "display_guards",
+        "disks-init",
+        "disks-copy",
+        "disks-check",
+        "disks-protected-check",
+        "disks-refusals",
+        "disks-guards"
+      ],
+      "compatibility_id": "97bb1c748e2c02851129f079220707fb",
+      "ansi_cases": 22,
+      "dup_cases": 17,
+      "installed_files": 28,
+      "refusal_checks": [
+        "reserved-corruption",
+        "missing-media",
+        "source-target-refusal"
+      ],
+      "com_bytes": 57344,
+      "utility_queries": 30,
+      "emulator": {
+        "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+        "harness_sha256": "f88cfbb268f8714a43dcb4b1abfc4ab8e4546301c1779ae057f9f0bccf9d124f",
+        "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+        "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17"
+      },
+      "clone_sha256": "798a4da745ada70c8416376762e9a4215000e0d4eb1a9cc449a2bc99d89999fa",
+      "installed_image_sha256": "9929f0dae003102b5ac27264cb3acb61c79f7e0aebd116978d84240e45ab49ec",
+      "receipts": {
+        "startup": "d404088f07df8555e52f6823b85f8f27ee063938ff56ae61018fdc64fa087ae5",
+        "system": "08256a2088335dfa50f6f3c9b8d7be7c82f1f35aadcc5da9a544f542d22094ca",
+        "admin": "3d1c69ae6028cff342c3b091744e79490a3073a445ae10a7d247b3fe20ca10b5",
+        "admin_refusals": "0eb1b3a60abe25ff57b271cd60edc1fe5032ac019d0cedd275aff07f23ba9f9e",
+        "utilities": "6057095a5b8d95226fc4b0cf08003394034a8491f3e2958af268c97bf2022d7f",
+        "display": "137e76293e5e5473265464b13f40b77b6a1387dc87d64e96bec185325a16dc3a",
+        "ansi": "deba511531c1647ab36cc28f82c24f7eb21be94868118cf662b07afed8362715",
+        "guards": "8bc13c75bbf166ad3fc413585d1f2f698913d0e82ab708aa407e773487665073",
+        "display_guards": "27509c9ee261c50127078ffbc27d2a1693ef3439e5268bbe8bdb55a33a8bdd71",
+        "disks-init": "c465bfbc53f0ac512cf0803a9516adc5456c25d47a5f7966cd783c8d654041ef",
+        "disks-copy": "58752aeb1accdb7035b2661587ba80eefa556b271b83c93b3aac0b7817995a2e",
+        "disks-check": "638105bf705a69b8c96ee8ca85f92e2fab854fa44fdd6a5c786bf4cc40b73ec1",
+        "disks-protected-check": "49d7a59e6d9fa55d4a1fff09c296ba11849c46a2f2c128e1b97635315ea7ec2d",
+        "disks-refusals": "83247fc32bd90f94643c3b0f8c7faad23e2dca9ddb6a7dea9dceb9de34ecad71",
+        "disks-guards": "d1a189d87f583759686da045c00a1c08506f2abfda7c82e4a0d44298d0814e04"
+      }
+    },
+    "kaypro-iv": {
+      "system_sha256": "e2a02055d3aeebaad9d8ea50e735f55fae23e634bf68e79f65ea98876fa43243",
+      "companions": {
+        "utilities-01.logdisk": "867180b7235fcd718ad1e1826f1136230c4b8219fd9d71a66f7f7493ea36b000",
+        "utilities-02.logdisk": "2a4bc9b48e0d5c82855a640ca56b5b005f398a7eb636ed731ecfbac063282e6e"
+      },
+      "status": "PASS",
+      "gates": [
+        "startup",
+        "system",
+        "admin",
+        "admin_refusals",
+        "utilities",
+        "display",
+        "ansi",
+        "guards",
+        "display_guards",
+        "disks-init",
+        "disks-copy",
+        "disks-check",
+        "disks-protected-check",
+        "disks-refusals",
+        "disks-guards"
+      ],
+      "compatibility_id": "86a360f47ea2a930397158983ac4f147",
+      "ansi_cases": 22,
+      "dup_cases": 17,
+      "installed_files": 28,
+      "refusal_checks": [
+        "reserved-corruption",
+        "missing-media",
+        "source-target-refusal"
+      ],
+      "com_bytes": 57344,
+      "utility_queries": 30,
+      "emulator": {
+        "jar_sha256": "059947b10f8c619a068d57ada51507b14a408dbdf71728dd1341694cab04d4bb",
+        "harness_sha256": "f88cfbb268f8714a43dcb4b1abfc4ab8e4546301c1779ae057f9f0bccf9d124f",
+        "wd1793_original_sha256": "acbf068a77f638c6893348d25240114d4b3d0b74d98aadd95a081ffa0a4958c6",
+        "wd1793_source_sha256": "d3a614f5d4e3e2a971ae4c6523d7d34fe5d2f09d8486194c97f929740d7c0e17"
+      },
+      "clone_sha256": "057f361cb95b2024bf04be924c2b2136a7aa487ca31bdc87e2133e7eca67e538",
+      "installed_image_sha256": "291db1a2f712ce1975b141b987ab3395f34d9f57fae1ac39abf4f8aa33167a50",
+      "receipts": {
+        "startup": "37317eb7f930499174a0deee0da814ab3c5cd9e0926c97f5a6f1b10d775b354e",
+        "system": "8a360800713dab4eb932957bac0fc719da28eed9a1e576c57ca11d2dde9a6e2b",
+        "admin": "387c2afbe2badb4ed104354afdd758158fcb9a51ef0f2d979be4a19b1401f12d",
+        "admin_refusals": "e1d3783b416a4e225768bb657dd83397ccb3f573adde7e6766baf2bc1acda228",
+        "utilities": "fa9588640015004e0b0cde6cc7cacdf77cf8d55bbfce65addf1f888cf86082a7",
+        "display": "26e57e7652db71deaed11ee2051acdfebce12ebec363558331158c9fa43956a7",
+        "ansi": "bef766a4223b28830d698040d529bd3af8c393ddd7c5c4176086db7c01920343",
+        "guards": "57bfde17391e6e717ced6267ec45de7656754c6d4e10bb6e79acddbb17883cb1",
+        "display_guards": "1a02c446a975c3afbc7bd3bd33c19818f5f0d567c81ed5cf9b3f486e1382857a",
+        "disks-init": "92d8928ce8fe94ad314adac466bf54bed5fe91d828eb372722cbffced37f3426",
+        "disks-copy": "6054d450413c112aeeccc862004772742d625efe234019e7b4ea61ad4fdc0f4e",
+        "disks-check": "a44b414a0f3e7ae5b644895d5b2078e375554c8590ba09d7cdc37e61bce720d9",
+        "disks-protected-check": "c98de1787f677265fe5140ad7fe3c222ea82cd69c548c518dce78848b9787686",
+        "disks-refusals": "cb6679a7c5c15cf4835f3cb28cdb52f572933c02cd3a5dec8820214adb160975",
+        "disks-guards": "390aa8bae97ce1a197d7d292857659aee3fe30e0caed47d93dd9483192e4f183"
+      }
+    }
+  }
+}

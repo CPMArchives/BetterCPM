@@ -2,6 +2,7 @@
 """Check reserved-surface and missing-media refusal before installation writes."""
 import argparse,json,time
 from pathlib import Path
+from platform_release import KAYPRO_BANNER
 from kaypro_control import KayproSession,compile_harness
 from test_kaypro_hardware import config
 from test_kaypro_admin import check_copy,ready,send
@@ -24,7 +25,11 @@ def main():
         mounted=media[:1] if name=='missing-media' else media
         started=time.monotonic()
         with KayproSession(jar,out/'classes',config(home,work,model,mounted),work) as s:
-            s.wait_screen('A0>',45)
+            # SUBMIT STARTUP creates and removes $$$.SUB on A: before SYSGEN.
+            # Keep B: pinned to the pristine copy throughout the entire boot.
+            s.wait_screen(KAYPRO_BANNER,120)
+            ready(s)
+            originals[0]=media[0].read_bytes()
             marker='SYSGEN failed;' if name!='source-target-refusal' else 'SYSGEN B: - user zero;'
             send(s,'SYSGEN A:' if name=='source-target-refusal' else 'SYSGEN B:',marker,timeout=90)
             screen=ready(s);(work/'screen.txt').write_text(screen)
