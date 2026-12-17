@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from system_layout import CURRENT_ONLY
 import run_validation_rom_buffered as buffered
 from run_validation_rom_buffered import A_DISK, ccp, character, exits, lookup, retry, returning, sha, submit, tables
 
@@ -58,6 +59,13 @@ expect -exact {A0> _ }
 ''' + ccp.STOP.removeprefix("line A: A\n")
 
 
+if CURRENT_ONLY:
+    CONSOLE = CONSOLE.replace(b"L>G", b"L>\rG").replace(b"OFF>H", b"OFF>\rH")
+    for key in ("G", "H"):
+        SCRIPT = SCRIPT.replace(r'send -- "\x10' + key + '"',
+                                r'send -- "\x10\r"' + '\n' + r'expect -exact "\r"' + '\nsend -- ' + key)
+
+
 def expected_trace():
     events = []
 
@@ -83,13 +91,23 @@ def expected_trace():
     send(9, b" 6>")
     direct(ord("."), 0x13)
     send(9, b" L>")
-    events.extend(["1 in 10", "1 in 47"])
+    if CURRENT_ONLY:
+        events.extend(["10 in 10", "10 in 0D"])
+        send(10, b"\r", echo=True)
+        events.append("1 in 47")
+    else:
+        events.extend(["1 in 10", "1 in 47"])
     send(1, b"G", echo=True)
     send(2, b"2", echo=True)
     send(9, b"PRINT[", echo=True)
     direct(ord("N"), 0x10)
     send(9, b"]OFF>", echo=True)
-    events.extend(["1 in 10", "1 in 48"])
+    if CURRENT_ONLY:
+        events.extend(["10 in 10", "10 in 0D"])
+        send(10, b"\r")
+        events.append("1 in 48")
+    else:
+        events.extend(["1 in 10", "1 in 48"])
     send(1, b"H")
     send(9, b" OK\r\n")
     return ("\n".join(events) + "\n").encode()
@@ -117,11 +135,12 @@ def endpoints(work, observed=False):
 
 
 def run(image, simulator, traced, base, work):
+    source = f"RETAIN EQU {int(CURRENT_ONLY)}\n" + PROBE.read_text()
     reports = {}
     for variant, binary in (("stock", simulator), ("observed", traced)):
         dest = work / variant
         _, _, report = tables.session(image, binary, dest, dict(base, simulator_sha256=sha(binary)),
-                                      "FLOW", lambda g, disks: PROBE.read_text(), set(), SCRIPT, install_drive="b")
+                                      "FLOW", lambda g, disks: source, set(), SCRIPT, install_drive="b")
         check_terminal((dest / "transcript.bin").read_bytes())
         reports[variant] = dict(report, **endpoints(dest, variant == "observed"))
     stock = reports["stock"]

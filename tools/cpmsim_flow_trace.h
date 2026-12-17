@@ -37,7 +37,11 @@ static void observe_flow(void)
     }
     if (PC == WARM_VECTOR + 9) fprintf(log, "%d out %02X\n", fn, C);
     if (PC == WARM_VECTOR + 12) fprintf(log, "%d list %02X\n", fn, C);
-    if (PC == WARM_VECTOR) {
+    if (PC == WARM_VECTOR
+#ifdef CCP_RETURN
+        || PC == CCP_RETURN
+#endif
+    ) {
         if (reading || fclose(log)) exit(87);
         done = 1;
     }

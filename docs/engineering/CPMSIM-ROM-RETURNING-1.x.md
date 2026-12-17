@@ -5,8 +5,9 @@ required cases cumulatively with the opt-in current-only boot setting
 on the paired D506h build. The [Phase 3](#dri-xsub-on-the-paired-compatibility-build)
 build retains A0 fallback and its **428 of 430** default result.
 These results use the default persistent-data configuration.
-The [Standard 1.4 profile comparison](#standard-14-profile-comparison)
-accounts for all 28 separate profile cases, including observed differences.
+The [Standard 1.4 follow-up](#standard-14-xsub-and-console-results)
+extends original DRI XSUB to all 32 owner configurations on both
+paired builds and records six additional console matches.
 
 On 14 December 2026 the [ROM runner](../../tools/run_validation_rom.py)
 completed 11 groups on each of the three development images from
@@ -3916,7 +3917,7 @@ and choose another output directory.
 ## Standard 1.4 profile comparison
 
 On 17 December 2026 the [profile runner](../../tools/run_validation_rom_profiles.py)
-compared the remaining 20 profile-specific propositions on the same three
+initially compared the remaining 20 profile-specific propositions on the same three
 D506h current-only builds. Eight matched the tested behavior and twelve
 differed. Together with the [eight earlier checks](#profile-observations)
 this accounts for all 28 selectable profile cases. The 430 baseline
@@ -3995,12 +3996,93 @@ python3 -B "$OUT/source/tools/run_validation_rom_profiles.py" \
 A successful comparison reproduces the recorded Standard behavior,
 including known differences. The result is `rom-profiles.json`.
 
-## Next evidence
+## Standard 1.4 XSUB and console results
 
-Broader XSUB support needs a placement that preserves the existing
-maximum COM size for the 16 remaining owner configurations. For
-Standard 1.4 the project can now choose which profile differences
-warrant changes. Function 1 Ctrl-P and unavailable-drive handling
-affect what a program receives. Exact DIR and diagnostic formatting
-matter chiefly to programs that parse console output. Banked needs
-its own assessment of resident memory and gateway ownership.
+On 17 December 2026 the D506h builds passed original DRI XSUB in
+**32 of 32** persistent-data configurations. The current-only build
+also matched six more console cases. The generic result remains
+**430 of 430** cumulatively for that build with the default settings.
+
+| Standard cpmsim build | Boot lookup | XSUB settings on 332 KiB | Generic requirements at default settings |
+| --- | --- | ---: | ---: |
+| [D506h with A0 fallback](evidence/2026-12-17-cpmsim-rom/rom-xsub-all.json) | Current DU then A0 | 32 / 32 | 428 / 430 |
+| [D506h current-only](evidence/2026-12-17-cpmsim-rom/rom-current-only-all.json) | Current DU | 32 / 32 | 430 / 430 |
+
+The ordinary D501h build retains its existing behavior. The two D506h
+builds remain opt-in. These results cover the simulator and paired RAM
+images. No other platform inherits the counts.
+
+The protected CCP uses 6,647 of 6,656 bytes and the transient PDS
+worker uses 1,788 of 1,792 bytes on each paired disk set. That leaves
+nine bytes and four bytes respectively. These limits apply to the
+packed modules. The default maximum COM remains 54,272 bytes.
+
+### How XSUB keeps the last record
+
+The installer checks for a public BDOS address ending in 06h. Four
+configurations already supply it. Twelve use an otherwise unusable
+64-byte fragment below the owner boundary. For the other sixteen,
+permanent alignment would take one complete 128-byte record away
+from every transient.
+
+The [CCP](../../src/ccp/ccp.mac) now calls the
+[transient worker](../../src/system/pds-worker.mac) before loading a
+COM. For the 86h and C6h endings the worker copies the native jump
+to xx06h only when the open file is named XSUB.COM, its first extent
+reports six records and the public entry agrees with the native
+ceiling. This is a name and size check. A renamed copy does not
+qualify and another six-record XSUB.COM also sees the temporary entry.
+
+On warm reconstruction the worker checks the public BDOS and WBOOT
+targets, the resident signature and the saved jump. It reconnects the
+resident jump at offset 2Ah to the native gateway by restoring the
+low byte of its operand at 2Bh. The disk file stays intact. For
+example, the all-off configuration goes from D5C6h to D506h for
+installation, then runs through CB06h with a saved target of D5C6h.
+Release restores D5C6h. A subsequent RSX operation can reuse the
+temporary jump's storage.
+
+The [matrix](../../tests/fixtures/conformance/rom-xsub/matrix.py)
+checks the largest fitting COM and the next record with no RSX and
+with TEST loaded in all 32 configurations. The 16 affected settings
+also run a different six-record COM and a seven-record XSUB.COM.
+Both must see the native gateway. The mixed runs check failed loads,
+service calls, submitted BATCH42 input, release, manual input and
+unload. The default configuration also runs on the focused and
+development 692 KiB images.
+
+### Console results and remaining differences
+
+The [current-only comparison](evidence/2026-12-17-cpmsim-rom/rom-profiles-console.json)
+records **14 matches and six differences** among the 20 cases
+compared here. Eight earlier profile observations remain separate.
+No profile case adds to the 430 generic requirements.
+
+| Cases | Current-only behavior |
+| --- | --- |
+| 0069–0071 | LF resets the logical column. CR, BEL and DEL preserve it. The probe checks TAB, backspace at zero and after text, and wrap after 256 characters. |
+| 0103 | Function 1 returns Ctrl-P without echo or a LIST state change. Function 10 can still toggle LIST. |
+| 0104 | Function 11 reads Q once. Function 1 consumes and echoes that saved byte without a second BIOS read. |
+| 0128 | Ctrl-R restores the starting indentation after correction. The buffered tests also check Ctrl-U and Ctrl-X. |
+
+The generic character, buffered-input and flow-control tests run again
+on each image. To queue a key without consuming it the flow fixture
+polls BIOS CONST. The device fixture starts its TAB test with CR/LF
+so both column policies start at zero. The separate fidelity probe
+tests CR and LF independently.
+
+Six optional differences remain observable. Standard returns FFh
+for each absent drive E through P without prompting and preserves
+the current drive and login vector (0154). Write protection returns
+to the command prompt without a second operator response (0385).
+The File R/O, Disk R/O and Bad Sector messages retain their short
+form (0387, 0411). Unknown commands produce a question mark (0490)
+and DIR shows the user number with the drive (0580). Applications
+that parse DRI text or expect an interactive failure should account
+for those differences.
+
+To repeat the checks, follow the [Phase 4 build](#reproduce-phase-4)
+and [profile comparison](#reproduce-the-profile-comparison) above.
+For the A0 build omit `--current-only` and use a fresh directory.
+The stored records have distinct names to preserve the original
+Phase 3, Phase 4 and comparison results.

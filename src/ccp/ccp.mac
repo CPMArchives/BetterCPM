@@ -3188,9 +3188,16 @@ CCP_LEOF:                               ; finish transient filename parse
         LD C,14
         CALL BDOS
 CL_ENTRYDRIVE:
+        IF PL_XSUB EQ 1
+        LD DE,CL_XSUB
+        CALL PW_BASE+34                 ; inspect protected open COM before first read
+        ENDIF
         LD A,(CCP_LUSAV)
         JP      LY_COMSTART
 
+        IF PL_XSUB EQ 1
+CL_XSUB: DB      'XSUB    '
+        ENDIF
 CCP_LFAIL:                              ; report transient load failure
         CALL    CCP_LURST
         SCF

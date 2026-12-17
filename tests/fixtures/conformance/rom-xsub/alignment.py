@@ -15,7 +15,7 @@ GAP = 64
 TEST = 1536
 
 
-def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base, *, restore, direct=False):
+def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base, *, restore, direct=False, gap=GAP, temporary=False):
     configured = work / "configured.dsk"
 
     def install(g, disks):
@@ -47,7 +47,7 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
                 and restored == native):
             raise AssertionError(f"wrong RSX transition for {ids}: {empty!r} {missing!r} {listing!r}")
         for data, installed, size in ((native, False, TEST), (active, True, TEST), (bare, False, 0)):
-            qualify.memory(data, fixed, installed, rsx=size, lengths=lengths, gap=GAP)
+            qualify.memory(data, fixed, installed, rsx=size, lengths=lengths, gap=gap)
 
         # TEST retires a native cache alongside the same five DRI queue records.
         return submit.check_media(g, directory / "configured.dsk", directory / "disks" / A_DISK, "native")
@@ -72,13 +72,17 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
     trace = work / "submit.trace"
     rows = trace.read_text().splitlines()
     loaded = gate - TEST
-    page = loaded - 0xa06
+    installer = (loaded & 0xff00) + 6 if temporary else loaded
+    page = installer - 0xa06
     normal, test = f"owner {gate:04X} 00", f"owner {loaded:04X} 00"
     xsub = f"owner {page:04X} 01 {page+6:04X} {page+47:04X} {loaded:04X}"
     owners = [normal]*4 + [test]*6 + [xsub]*5 + [test]*4 + [normal]*4
     vectors = {normal: f"F1A7 {gate:04X}", test: f"F1A7 {loaded:04X}", xsub: f"{page+47:04X} {page+6:04X}"}
     entries = [vectors[key] for key in owners]
     warms = entries[1:]
+    # The preceding warm return still has the normal public target.
+    owners[9] = f"owner {installer:04X} 00"
+    entries[9] = f"F1A7 {installer:04X}"
     if not restore:
         # Reproduce the original temporary switch to the private tail.
         warms[1] = f"F1A7 {gate+GAP:04X}"
@@ -87,7 +91,7 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
     warms[release] = f"F1A7 {page+6:04X}"
     inputs = [r for r in rows if r.startswith("returned ")]
     if (inputs != ["returned 7 42415443483432", "returned 6 4D414E55414C"]
-            or matrix.owner_rows(rows) != owners or matrix.entry_vectors(rows) != entries
+            or matrix.owner_rows(rows, verify_chain=direct) != owners or matrix.entry_vectors(rows) != entries
             or [r.split(" ", 1)[1] for r in rows if r.startswith(("warm ", "ret "))] != warms):
         raise AssertionError(f"unexpected owner or vector after transition for {ids}")
     return dict(media=media, ram_transcript_sha256=control["transcript_sha256"],

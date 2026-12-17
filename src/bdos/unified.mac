@@ -161,12 +161,26 @@ UB_SETIO:                               ; set I/O byte
 UB_CONST:                               ; return console status
         LD      A,(UB_PENDING)
         OR      A
+        IF PL_LOCAL EQ 1
+  ; DRI status reads ahead once. All input functions share this byte.
+        RET     NZ
+        CALL    BIO_CONST
+        OR      A
+        RET     Z
+        CALL    BIO_CONIN
+        LD      (UB_PENDCH),A
+        LD      A,0FFH
+        LD      (UB_PENDING),A
+        RET
+        ELSE
         JR      NZ,UB_READY
         JP      BIO_CONST
 
 UB_READY:                               ; report ready state
         LD      A,0FFH
         RET
+
+        ENDIF
 
   ; Direct console I/O bypasses cooked echo and control interpretation.
 
@@ -208,18 +222,22 @@ UB_CONIN:                               ; read cooked console character
         CALL    UB_GETIN
         CP      3
         JP      Z,UB_MABORT
+        IF PL_LOCAL EQ 0
         CP      16                      ; ^P toggles printer echo and is consumed
         JR      Z,UB_TOGGLE
+        ENDIF
         CP      19                      ; ^S waits for one key and is consumed
         JR      Z,UB_PAUSE
         JP      UB_ECHO
 
+        IF PL_LOCAL EQ 0
 UB_TOGGLE:                              ; toggle control state
         LD      A,(UB_LISTE)
         CPL
         LD      (UB_LISTE),A
         JR      UB_CONIN
 
+        ENDIF
 UB_PAUSE:                               ; pause output
         CALL    BIO_CONIN
         CP      3
@@ -256,7 +274,11 @@ UB_PRLOOP:                              ; prloop
 UB_COCHAR:                              ; cochar
         CP      9
         JR      Z,UB_TAB
+        IF PL_LOCAL EQ 1
+        CP      10                      ; DRI resets the logical column on LF
+        ELSE
         CP      13
+        ENDIF
         JR      Z,UB_CR
         CP      8
         JR      Z,UB_BS
@@ -264,7 +286,13 @@ UB_COCHAR:                              ; cochar
         PUSH    AF
         CALL    UB_PUT
         POP     AF
+        IF PL_LOCAL EQ 1
+        CP      32
+        RET     C
+        CP      127
+        ELSE
         CP      10
+        ENDIF
         RET     Z
         LD      HL,UB_COLUMN
         INC     (HL)
@@ -383,6 +411,10 @@ UB_ECHOUT:                              ; echout
 ; -------------------------------------------------------------------------------
 
 UB_READLN:                              ; read counted console line
+        IF PL_LOCAL EQ 1
+        LD      A,(UB_COLUMN)
+        PUSH    AF                      ; retain starting column until CR or abort
+        ENDIF
         LD      (IX+1),0
         PUSH    IX
         POP     HL
@@ -446,11 +478,32 @@ UB_RLNEW:                               ; rlnew
         POP     HL
         JR      UB_RLLOOP
 
+        IF PL_LOCAL EQ 1
+UB_RLU:                                 ; discard and redisplay the empty line
+        LD      (IX+1),0
+        PUSH    IX
+        POP     HL
+        INC     HL
+        INC     HL
+        ENDIF
 UB_RLREDIS:                             ; rlredis
+        IF PL_LOCAL EQ 1
+        POP     BC                      ; B = original column
+        PUSH    BC
         PUSH    HL
+        PUSH    BC
+        ELSE
+        PUSH    HL
+        ENDIF
         LD      A,'#'
         CALL    UB_COCHAR
         CALL    UB_NEWLINE
+        IF PL_LOCAL EQ 1
+        POP     BC
+        LD      A,B
+        OR      A
+        CALL    NZ,UB_TABLP             ; emit exactly B formatted spaces
+        ENDIF
         PUSH    IX
         POP     HL
         INC     HL
@@ -495,6 +548,7 @@ UB_RLERASE:                             ; rlerase
         POP     HL
         RET
 
+        IF PL_LOCAL EQ 0
 UB_RLU:                                 ; rlu
         PUSH    HL
         LD      A,'#'
@@ -503,15 +557,21 @@ UB_RLU:                                 ; rlu
         POP     HL
         JR      UB_RLCLEAR
 
+        ENDIF
 UB_RLX:                                 ; rlx
         LD      A,(IX+1)
         OR      A
+        IF PL_LOCAL EQ 1
+        JP      Z,UB_RLLOOP             ; erase loop already rewound HL and count
+        ELSE
         JR      Z,UB_RLCLEAR
+        ENDIF
         DEC     HL
         DEC     (IX+1)
         CALL    UB_RLERASE
         JR      UB_RLX
 
+        IF PL_LOCAL EQ 0
 UB_RLCLEAR:                             ; rlclear
         LD      (IX+1),0
         PUSH    IX
@@ -520,7 +580,11 @@ UB_RLCLEAR:                             ; rlclear
         INC     HL
         JP      UB_RLLOOP
 
+        ENDIF
 UB_RLDONE:                              ; rldone
+        IF PL_LOCAL EQ 1
+        POP     AF
+        ENDIF
         LD      A,13
         CALL    UB_COCHAR
         JP      UB_OUTOK

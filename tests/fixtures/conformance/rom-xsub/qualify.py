@@ -67,7 +67,7 @@ def memory(output, fixed, active, rsx=0, *, lengths=(192, 0, 0), gap=0):
         rows.append((gateway + 3, "Gateway alignment gap"))
     rows.append((gateway, "Dynamic CP/M gateway"))
     if active:
-        rows.append((gateway - 0xa06, "DRI XSUB reservation"))
+        rows.append(((gateway & 0xff00) - 0xa00, "DRI XSUB reservation"))
     ceiling = rows[-1][0]
     rows.extend(((ceiling - 8448, "Loaded CPX allocation"), (ceiling - 8448 - 8704, "CCP image"),
                  (256, "Transient area below CCP"), (0, "CP/M page zero")))

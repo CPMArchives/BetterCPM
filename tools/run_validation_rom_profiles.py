@@ -17,6 +17,8 @@ from run_validation_rom_retry import ccp, lookup, returning, sha, tables, transf
 from system_layout import CURRENT_ONLY, PAIRED_XSUB
 
 retry = ret.retry
+buffered = flow.buffered
+character = buffered.character
 PROBE = tables.FIXTURES / "rom-fidelity.mac"
 MODES = {"R": "seq_read", "W": "seq_write", "F": "completed_write",
          "T": "random_read", "U": "random_write", "D": "delete", "N": "rename"}
@@ -24,9 +26,15 @@ MODES = {"R": "seq_read", "W": "seq_write", "F": "completed_write",
 # A match describes a tested proposition, never adoption of an entire
 # profile. Keep the named-profile results out of the generic ledger.
 MATCH = {
+    "0069": "BEL and DEL retained column three, TAB, BS and wrapping checked",
+    "0070": "LF reset column three to zero",
+    "0071": "CR kept column three",
+    "0103": "Function 1 returned Ctrl-P twice, without echo or LIST changes",
+    "0104": "Function 11 read Q once and Function 1 echoed it without another BIOS read",
     "0125": "Ctrl-P omitted from LX, LIST enabled then disabled",
     "0126": "LIST received L alone during line input",
     "0127": "C1h at the terminal delivered A through the seven-bit BIOS",
+    "0128": "Ctrl-R redisplay retained two columns of indentation after BS-space-BS",
     "0129": "noninitial Ctrl-C stored as 03h and echoed as ^C",
     "0246": "sequential read error, ignore and abort",
     "0283": "sequential write failure before and after transfer, ignore and abort",
@@ -34,13 +42,7 @@ MATCH = {
     "0354": "random read and write failures, ignore and abort",
 }
 DIFFER = {
-    "0069": "BEL and DEL both advanced the column",
-    "0070": "LF kept column three",
-    "0071": "CR reset column three",
-    "0103": "Function 1 consumed Ctrl-P and toggled LIST",
-    "0104": "CONIN ran under Function 1 after Function 11 reported ready",
-    "0128": "Ctrl-R redisplay omitted starting indentation",
-    "0154": "selecting P returned FFh without an operator prompt",
+    "0154": "E through P returned FFh without prompting, preserving D and login vector",
     "0385": "protection restarted without waiting for a response",
     "0387": "File R/O and Disk R/O without the DRI prefix",
     "0411": "Bad Sector without the DRI prefix",
@@ -55,9 +57,9 @@ SCRIPT = ccp.START.replace('WHERE FAIL', 'FIDELITY FAIL') + r'''send -s -- "D:FI
 expect -exact {S>}
 send -- Q
 expect -exact {1>}
-send -- "\x10G"
+send -- "\x10"
 expect -exact {2>}
-send -- "\x10H"
+send -- "\x10"
 expect -exact {P>}
 send -- "\x10L"
 expect -exact L
@@ -79,10 +81,10 @@ line {DIR C:} A
 
 # TAB after ABC and LF, CR, BS, BS at zero, BEL and DEL respectively.
 # Column one plus 256 W's should still need seven spaces to the next tab.
-COLUMNS = (b"\r\nABC\n     L\r\nABC\r        R\r\nABC\x08      B\r\n\x08        Z"
-           b"\r\nABC\x07    G\r\nABC\x7f    D\r\nA" + b"W" * 256 + b"       W")
-CONSOLE = (COLUMNS + b"\r\nS>Q1>G2>H\r\nP>LX\r\r\nM>A\r\r\nC>A^CB\r\r\n"
-           b"E>AB\x08 \x08#\r\nAC\r\r\nSELECT FF D OK\r\n")
+COLUMNS = (b"\r\nABC\n        L\r\nABC\r     R\r\nABC\x08      B\r\n\x08        Z"
+           b"\r\nABC\x07     G\r\nABC\x7f     D\r\nA" + b"W" * 256 + b"       W")
+CONSOLE = (COLUMNS + b"\r\nS>Q1>2>\r\nP>LX\r\r\nM>A\r\r\nC>A^CB\r\r\n"
+           b"E>AB\x08 \x08#\r\n  AC\r\r\nSELECT E-P FF D LOGIN OK\r\n")
 LINES = [("A", cmd) for cmd in (b"D:FIDELITY", b"NOMATCH", b"DIR C:", b"BYE /Y")]
 
 
@@ -94,7 +96,7 @@ def terminal(data):
 
 def endpoints(work, observed):
     printer = (work / "printer.txt").read_bytes()
-    if printer != b"G2>L":
+    if printer != b"L":
         raise AssertionError(f"wrong printer stream {printer!r}")
     if not observed:
         return {}
@@ -104,11 +106,11 @@ def endpoints(work, observed):
     # between typeahead reads and echoes, but never their bytes or owners.
     reads = [(int(fn), int(byte, 16)) for fn, kind, byte in events if kind == "in"]
     keys = b"\x10L\x10X\rA\rA\x03B\rAB\x08\x12C\r"
-    if reads != [(1, b) for b in b"Q\x10G\x10H"] + [(10, b) for b in keys]:
+    if reads != [(11, ord("Q")), (1, 16), (1, 16)] + [(10, b) for b in keys]:
         raise AssertionError(f"unexpected BIOS inputs {reads!r}")
     writes = bytes(int(b, 16) for _, kind, b in events if kind == "out")
     listed = [(int(fn), int(b, 16)) for fn, kind, b in events if kind == "list"]
-    if writes != CONSOLE or listed != [(1, 71), (9, 50), (9, 62), (10, 76)]:
+    if writes != CONSOLE or listed != [(10, 76)]:
         raise AssertionError("incorrect BIOS console or LIST output")
     return dict(trace_sha256=sha(trace), inputs=reads, listed=listed)
 
@@ -159,8 +161,9 @@ def compare(original, suite, baseline, output):
     pending = {card: owner for owner, cards in audit["unassessed"].items() for card in cards}
     if MATCH.keys() & DIFFER.keys() or MATCH.keys() | DIFFER.keys() != pending.keys():
         raise ValueError("unmapped or duplicate profile case")
-    inputs = {path: returning.pinned(suite, path) for path in protection.INPUTS}
-    programs = [(suite / path).read_bytes() for path in inputs]
+    inputs = {path: returning.pinned(suite, path) for path in (*protection.INPUTS, character.PROGRAM)}
+    programs = [(suite / path).read_bytes() for path in protection.INPUTS]
+    constest = (suite / character.PROGRAM).read_bytes()
     bases = {}
     for label, image in images.items():
         base = retry.inputs(image, monitor)
@@ -172,9 +175,11 @@ def compare(original, suite, baseline, output):
             raise ValueError(f"unexpected media or layout for {label}")
         bases[label] = base
     output.mkdir(parents=True)
-    for folder in ("console", "protection"):
+    for folder in ("console", "protection", "buffered"):
         (output / folder).mkdir()
     flow_cpu = lookup.observer(original, output / "console", fields, source=flow.HEADER, callback="observe_flow")
+    buffer_cpu = lookup.observer(original, output / "buffered", fields, source=buffered.HEADER,
+                                 callback="observe_buffer")
     addresses, = {tuple(sorted(protection.addresses(i, fields).items())) for i in images.values()}
     protect_cpu = lookup.observer(original, output / "protection", dict(addresses),
                                   source=protection.HEADER, callback="observe_protection")
@@ -189,7 +194,11 @@ def compare(original, suite, baseline, output):
     def exercise(label):
         image, base, work = images[label], bases[label], output / label
         result = console(image, monitor, flow_cpu, base, work / "console")
-        print(label, "console and CCP passed", flush=True)
+        # Re-exercise the affected generic cases against this actual image.
+        result["flow"] = flow.run(image, monitor, flow_cpu, base, work / "flow")
+        result["buffered"] = buffered.run(image, monitor, buffer_cpu, base, work / "buffered", constest)
+        result["character"] = character.run(image, monitor, base, work / "character", constest)
+        print(label, "console, generic input/output and CCP passed", flush=True)
         protected = protection.run(image, monitor, protect_cpu, base, work / "protection", programs)
         print(label, "protection and writable controls passed", flush=True)
         trials = {}
@@ -207,13 +216,16 @@ def compare(original, suite, baseline, output):
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         runs = dict(pool.map(exercise, images))
-    sources = (PROBE, retry.PROBE, flow.HEADER, protection.HEADER, transfers.HEADER, retry.CONTROLLER, Path(__file__),
+    sources = (PROBE, retry.PROBE, flow.HEADER, flow.PROBE, buffered.HEADER, buffered.WITNESS, character.WITNESS,
+               protection.HEADER, transfers.HEADER, retry.CONTROLLER, Path(__file__),
+               *(Path(m.__file__) for m in (flow, buffered, character, character.keys)),
                *(Path(m.__file__) for m in (current, retry, protection, transfers, tables, lookup, ccp, ret)))
     record = dict(scope="Standard 1.4 cpmsim D506h current-only profile comparisons. No generic ledger changes.",
                   baseline_sha256=sha(baseline), suite_revision=returning.SUITE, inputs=inputs,
                   sources={str(p.relative_to(ROOT)): sha(p) for p in sources}, profiles=pending,
                   matched=MATCH, differences=DIFFER, console_hex=CONSOLE.hex(),
-                  observers=dict(console=sha(flow_cpu), protection=sha(protect_cpu), disk=sha(disk_cpu)), runs=runs)
+                  observers=dict(console=sha(flow_cpu), buffered=sha(buffer_cpu), protection=sha(protect_cpu),
+                                 disk=sha(disk_cpu)), runs=runs)
     (output / "rom-profiles.json").write_text(json.dumps(record, indent=2) + "\n")
     print(len(MATCH), "matched,", len(DIFFER), "differences", flush=True)
 

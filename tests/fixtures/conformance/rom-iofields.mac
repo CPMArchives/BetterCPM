@@ -62,7 +62,10 @@ READ:   PUSH BC
 
 ; LIST and PUNCH must receive TAB and Ctrl-P literally. The next
 ; formatted TAB still starts at column one and Z stays off LIST.
+; CR/LF establishes column zero under both formatted-output policies.
         LD E,13
+        CALL PUT
+        LD E,10
         CALL PUT
         LD E,'A'
         CALL PUT

@@ -9,12 +9,12 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from system_layout import PAIRED_XSUB
+from system_layout import CURRENT_ONLY, PAIRED_XSUB
 
 from build_rom_relocated_image import build
 
 EXPECTED_COMPONENTS = {
-    "bdos": 491,
+    "bdos": 491 + CURRENT_ONLY,
     "bios": 122,
     "disk": 80,
     "extensions": 58,
@@ -22,7 +22,8 @@ EXPECTED_COMPONENTS = {
     "gateway": 23,
 }
 # Z_TRANSFER keeps its command in C, removing two ZP_COMMAND loads.
-EXPECTED_CLASSES = {"immutable-rom": 466, "live-ram": 321}
+# The current-only line editor saves the live starting column for redisplay.
+EXPECTED_CLASSES = {"immutable-rom": 466, "live-ram": 321 + CURRENT_ONLY}
 
 
 def digest(data: bytes) -> str:
@@ -59,12 +60,12 @@ def main() -> None:
     if (manifest["boot_integrated"] is not False or
             manifest["protected_xip_qualified"] is not False):
         raise AssertionError("relocation artifact overclaims later qualification")
-    if (manifest["relocation_words"] != 787 or
-            manifest["changed_words"] != 775 or
+    if (manifest["relocation_words"] != 787 + CURRENT_ONLY or
+            manifest["changed_words"] != 775 + CURRENT_ONLY or
             manifest["unchanged_final_words"] != 12 or
-            manifest["changed_bytes"] != (1550 if PAIRED_XSUB else 1551)):
+            manifest["changed_bytes"] != (1550 + 2 * CURRENT_ONLY if PAIRED_XSUB else 1551)):
         raise AssertionError("accepted relocation totals changed")
-    if (manifest["accounted_layout_words"] != 806 or
+    if (manifest["accounted_layout_words"] != 806 + CURRENT_ONLY or
             manifest["mutable_template_fixups"] != 16 or
             manifest["mutable_already_final_words"] != 3):
         raise AssertionError("mutable layout-word accounting changed")

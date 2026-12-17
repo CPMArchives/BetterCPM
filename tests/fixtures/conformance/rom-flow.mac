@@ -1,5 +1,5 @@
 ; A character is queued *before* the output under test. Function 11
-; observes readiness without removing the key. The host supplies the
+; retains the key on the DRI build, so poll BIOS CONST there. The host supplies the
 ; resume key only after checking for premature output.
         ORG 100H
         LD DE,TWO
@@ -30,6 +30,9 @@
 ; a distinct string. N must appear only on the console.
         LD DE,LISTON
         CALL PRINT
+        IF RETAIN EQ 1
+        CALL TOGGLE
+        ENDIF
         LD C,1
         CALL 5
         CP 'G'
@@ -47,6 +50,9 @@
         LD DE,RIGHT
         CALL PRINT
 ; Ctrl-P and H turn off echo and verify the console still works.
+        IF RETAIN EQ 1
+        CALL TOGGLE
+        ENDIF
         LD C,1
         CALL 5
         CP 'H'
@@ -59,11 +65,26 @@ DIRECT: LD C,6
         LD C,6
         JP 5
 READY:  CALL PRINT
-POLL:   LD C,11
+POLL:   IF RETAIN EQ 1
+        CALL STATUS
+        ELSE
+        LD C,11
         CALL 5
+        ENDIF
         OR A
         JR Z,POLL
         RET
+        IF RETAIN EQ 1
+STATUS: LD HL,(1)
+        LD DE,3
+        ADD HL,DE
+        JP (HL)
+; Only line input should change LIST when Ctrl-P arrives at a read.
+TOGGLE: LD DE,BUFFER
+        LD C,10
+        JP 5
+BUFFER: DB 1,0,0
+        ENDIF
 PRINT:  LD C,9
         JP 5
 TWO:    DB '2>','$'

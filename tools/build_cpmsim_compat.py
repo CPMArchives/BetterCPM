@@ -123,7 +123,7 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--current-only", action="store_true",
-                        help="search only the current drive/user on boot and PATH /DEFAULT")
+                        help="use current drive/user only at boot and PATH /DEFAULT, plus DRI console behavior")
     parser.add_argument("--suite", type=Path, help="also qualify XSUB and rebuild the cumulative ledgers")
     for option in ("output", "simulator"):
         parser.add_argument("--"+option, type=Path, required=True)

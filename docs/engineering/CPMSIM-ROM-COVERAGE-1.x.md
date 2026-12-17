@@ -497,6 +497,14 @@ differed, leaving the generic result unchanged. The
 [record](evidence/2026-12-17-cpmsim-rom/rom-profiles.json) includes
 disk image and transcript hashes for both operator responses.
 
+The [Standard 1.4 follow-up](CPMSIM-ROM-RETURNING-1.x.md#standard-14-xsub-and-console-results)
+extended DRI XSUB to all 32 configurations on both paired builds,
+preserving every tested COM limit. On the current-only build the
+[console comparison](evidence/2026-12-17-cpmsim-rom/rom-profiles-console.json)
+now records 14 matches and six differences for those 20 cases.
+The cumulative generic count remains 430 of 430 with current-only
+lookup and 428 of 430 with A0 fallback at boot.
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the
