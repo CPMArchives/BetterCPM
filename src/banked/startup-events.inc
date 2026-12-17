@@ -22,3 +22,4 @@ EVSHELL EQU 17
 EVRESET EQU 18
 EVSKIP  EQU 19
 EVMAP   EQU 20                      ; separate mapper profile only
+EVFDF   EQU 21                      ; required FDF mapping service

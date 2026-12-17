@@ -242,7 +242,14 @@ BIOS:   JP COLD
         JP V22
         JP V23
         JP V24
+; @native@
+; Only the current allocation vector and Function 31 result are public.
+TABLES  EQU SLOTS
+ALVIEW: DS 128
+DPVIEW: DS 15
+; @reference@
 TABLES: DS 576
+; @end-drives@
 DIRBUF: DS 128
 BV:     DS 73
 BDCF:   DS 40

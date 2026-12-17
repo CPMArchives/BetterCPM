@@ -24,8 +24,12 @@
         JR NZ,INVALID
         LD A,(HL)                  ; physical unit for logical B:
         DEC A
+; @native@
+        JR NZ,INVALID              ; native trial pins the linked units
+; @reference@
         CP 3                       ; reject raw unit 0 and units above 3
         JR NC,INVALID
+; @end-drives@
         INC HL
         LD DE,MAPID
         LD B,16
@@ -39,6 +43,8 @@ ZEROES: OR (HL)
         JR NZ,INVALID
         ; All four slots have identical geometry. Exchange the two unit
         ; bytes so inactive entries remain distinct. Only B: is selectable.
+; @native@
+; @reference@
         LD A,(STAGE+7)
         LD HL,TABLES+16
         LD DE,80
@@ -49,6 +55,7 @@ FIND:   ADD HL,DE
         LD (HL),A
         LD A,(STAGE+7)
         LD (TABLES+96),A
+; @end-drives@
         JP START
 INVALID:
         LD A,'I'
@@ -61,5 +68,5 @@ MATCH:  LD A,(DE)
         DJNZ MATCH
         RET
 EXPECTED:
-        DB 'BCBI',1,1,ABI          ; version, built-in CCS mapper, required NDR ABI
+        INCLUDE mapper-profile.inc
         END

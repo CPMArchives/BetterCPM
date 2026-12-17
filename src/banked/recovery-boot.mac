@@ -7,8 +7,8 @@
 ; A rejected boot or warm return enters here with NZ and interrupts disabled.
 ; The raw reader and CRC leave the alternate AF untouched.
 RELOAD: EX AF,AF'
-        LD HL,RECBASE-64
-        LD B,64
+        LD HL,RECBASE-RECSTACK
+        LD B,RECSTACK
 PAINT:  LD (HL),05AH
         INC HL
         DJNZ PAINT

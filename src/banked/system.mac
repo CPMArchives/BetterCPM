@@ -271,7 +271,11 @@ DISPATCH:
         CP 11
         JP Z,UB_ENTRY
         CP 14
+; @native@
+        JP Z,UB_ENTRY
+; @reference@
         JP Z,SELECTB
+; @end-drives@
 ; Private polling trial. A cooperating transient signals a failed command
 ; before returning normally. Use the existing cancellation latch, never
 ; touch disk state from the caller's BDOS context.
@@ -302,7 +306,11 @@ NOTFAIL:
         CP 29
         JP Z,UB_ENTRY
         CP 31
+; @native@
+        JP Z,SHOWDPB
+; @reference@
         JP Z,UB_ENTRY
+; @end-drives@
         CP 25
         JP Z,UB_ENTRY
         CP 32
@@ -317,6 +325,21 @@ NOTFAIL:
         JP Z,WARM
         INCLUDE final-dispatch.inc
 CONSOLE: JP UB_ENTRY
+; @native@
+; Return one caller-visible copy. Never expose the private binding.
+SHOWDPB:
+        CALL UB_ENTRY
+        LD A,H
+        OR L
+        RET Z
+        LD DE,DPVIEW
+        LD BC,15
+        LDIR
+        LD HL,DPVIEW
+        LD B,H
+        LD A,L
+        RET
+; @reference@
 SELECTB:
         LD A,E
         CP 1
@@ -325,6 +348,7 @@ SELECTB:
         LD A,L
         LD B,H
         RET
+; @end-drives@
 ; A damaged candidate or failed read must leave the original directory,
 ; service and existing grant usable. Never publish a valid fresh image
 ; over stateful RAM in this experiment.

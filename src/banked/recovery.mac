@@ -163,6 +163,12 @@ AGAIN:  LD D,(IX+1)
         LD HL,MAPERR
         JP NZ,ERROR
         ENDIF
+        IF HASFDF EQ 1
+        CALL FDFCHECK
+        LD B,EVFDF
+        LD HL,FDFERR
+        JP NZ,ERROR
+        ENDIF
         LD A,EVPASS
         CALL LGADD
         LD HL,OK
@@ -249,15 +255,15 @@ SAY:    LD A,(HL)
         JR SAY
 
 ; Count touched stack bytes in hex. Guard the lowest eight bytes.
-STACK:  LD HL,RECBASE-64
-        LD B,64
+STACK:  LD HL,RECBASE-RECSTACK
+        LD B,RECSTACK
 SCAN:   LD A,(HL)
         CP 05AH
         JR NZ,USED
         INC HL
         DJNZ SCAN
 USED:   LD A,B
-        CP 57
+        CP RECSTACK-7
         JP NC,FAIL
         LD A,(ACTION)
         OR A
@@ -355,5 +361,8 @@ MAPCHECK:
 MAPDESC: DB 'BDCF',5,4,4,64
         DW MAPPHYS,MAPTABLE,0,0
 MAPERR: DB 'Mapper',0
+        ENDIF
+        IF HASFDF EQ 1
+FDFERR: DB 'Required FDF',0
         ENDIF
         END

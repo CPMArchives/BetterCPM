@@ -34,7 +34,7 @@ LGEMPTY: LD HL,LGNONE
 LGBAD:  LD HL,LGUNKNOWN
         JR LGSTR
 LGLINE: DEC A
-        CP EVSKIP+SEPMAP
+        CP EVSKIP+SEPMAP+HASFDF
         JR NC,LGBAD
         ADD A,A
         LD E,A
@@ -68,6 +68,9 @@ LGTABLE:
         IF SEPMAP EQ 1
         DW LG20
         ENDIF
+        IF HASFDF EQ 1
+        DW LG21
+        ENDIF
 LG01:   DB 'Normal boot',0
 LG02:   DB 'Minimal boot',0
 LG03:   DB 'Verify',0
@@ -89,4 +92,7 @@ LG18:   DB 'Restart',0
 LG19:   DB 'ANSI skipped, using basic console',0
         IF SEPMAP EQ 1
 LG20:   DB 'Mapper failed',0
+        ENDIF
+        IF HASFDF EQ 1
+LG21:   DB 'Required FDF failed',0
         ENDIF

@@ -18,15 +18,22 @@ FORMAT = 'California Computer Systems (40T, DS, DD, 332K)'
 MAPPER_RECORD = 336
 MAPPER_BASE = 0x800
 MAPPER_LENGTH = 8 * 128
+FDF_FORMAT = 'MMF055'
+FDF_RECORD = MAPPER_RECORD + MAPPER_LENGTH // 128
+FDF_BASE = 0xc00
+FDF_LENGTH = 4 * 128
+PROFILES = {FORMAT: 1, FDF_FORMAT: 2}
 
 
-def record(tag, abi, unit):
-    """BCBI v1 for the fixed CCS mapper and installed NDR ABI."""
+def record(tag, abi, unit, fmt=FORMAT):
+    """BCBI v1 pins the mapper profile and installed NDR ABI."""
     if len(tag) != 16 or type(abi) is not int or abi not in (1, 2):
         raise ValueError('invalid reference profile')
     if type(unit) is not int or unit not in UNITS:
         raise ValueError('logical B: requires physical unit 1, 2 or 3')
-    body = (b'BCBI' + bytes((1, 1, abi, unit)) + tag).ljust(126, b'\0')
+    if fmt not in PROFILES:
+        raise ValueError('unsupported mapper profile')
+    body = (b'BCBI' + bytes((1, PROFILES[fmt], abi, unit)) + tag).ljust(126, b'\0')
     return body + struct.pack('<H', crc_hqx(body, 0xffff))
 
 
@@ -34,11 +41,25 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def check_slot(boot, parts, name, record_number, base, length):
+    """Both the raw component and its vacant destination belong to the profile."""
+    for key, start in [(name, record_number*128), (name+'-space', base-128)]:
+        if key not in parts:
+            raise ValueError('missing installation dependency: ' + key)
+        part = parts[key]
+        if (part['offset'], part['size'], part['address']) != (start, length, base):
+            raise ValueError('invalid slot: ' + key)
+    if any(boot[base-128:base-128+length]):
+        raise ValueError('occupied destination: ' + name)
+
+
 def select(boot, report, unit=None, startup=None):
     """Validate the source before replacing either of its two settings."""
     if len(boot) != SIZE or digest(boot) != report['boot_sha256']:
         raise ValueError('boot disk differs from installation map')
     parts = report['components']
+    if 'native' in parts:
+        raise ValueError('fixed native drive trial requires its full matched disk set')
     required = ('boot', 'system', 'bios', 'reader', 'mapper', 'ndr', 'ccp',
                 'install', 'installation', 'startup', 'map-id')
     if 'recovery' in report or 'recovery' in parts:
@@ -49,18 +70,24 @@ def select(boot, report, unit=None, startup=None):
         if variant == 'ansi':
             required += ('ansi', 'monitor-init', 'skip-monitor')
     separate = report.get('recovery', {}).get('separate_mapper', False)
+    storage = report['storage']
+    route = storage['drives']['B']
+    fmt = route['format']
+    fdf_parts = ('fdf', 'fdf-space', 'fdf-check')
+    if fmt == FDF_FORMAT:
+        if not separate:
+            raise ValueError('incomplete FDF profile')
+        required += fdf_parts
+        check_slot(boot, parts, 'fdf', FDF_RECORD, FDF_BASE, FDF_LENGTH)
+    elif fmt != FORMAT or any(name in parts for name in fdf_parts):
+        raise ValueError('inconsistent mapper profile')
     if 'mapper' not in parts:
         raise ValueError('missing installation dependency: mapper')
     if separate or 'mapper-space' in parts or parts['mapper']['offset'] != MAPPER_BASE-128:
-        if separate is not True or 'mapper-space' not in parts:
+        if separate is not True:
             raise ValueError('incomplete separate mapper profile')
         required += ('mapper-space',)
-        for name, start in [('mapper', MAPPER_RECORD*128), ('mapper-space', MAPPER_BASE-128)]:
-            part = parts[name]
-            if (part['offset'], part['size'], part['address']) != (start, MAPPER_LENGTH, MAPPER_BASE):
-                raise ValueError('invalid mapper slot')
-        if any(boot[MAPPER_BASE-128:MAPPER_BASE-128+MAPPER_LENGTH]):
-            raise ValueError('occupied mapper destination')
+        check_slot(boot, parts, 'mapper', MAPPER_RECORD, MAPPER_BASE, MAPPER_LENGTH)
     for name in required:
         if name not in parts:
             raise ValueError('missing installation dependency: ' + name)
@@ -74,18 +101,16 @@ def select(boot, report, unit=None, startup=None):
     pos = parts['map-id']['offset']
     if boot[pos:pos+16] != tag:
         raise ValueError('installed map identifier mismatch')
-    storage = report['storage']
-    route = storage['drives']['B']
     if (storage['raw_boot'] != dict(driver='reader', unit=0) or set(storage['drives']) != {'B'} or
-            route['driver'] != 'mapper' or route['format'] != FORMAT or
-            boot[OFFSET:OFFSET+128] != record(tag, report['abi'], route['unit'])):
+            route['driver'] != 'mapper' or
+            boot[OFFSET:OFFSET+128] != record(tag, report['abi'], route['unit'], fmt)):
         raise ValueError('invalid installation record or dependency')
     old = boot[OFFSET+128:]
     history, mcl, variables = startup_record.choices(old, system_base=BASE)
     new = old if startup is None else startup_record.build(
         startup, system_base=BASE, history=history, mcl=mcl, variables=variables, version=old[4])
     selected = route['unit'] if unit is None else unit
-    return boot[:OFFSET] + record(tag, report['abi'], selected) + new
+    return boot[:OFFSET] + record(tag, report['abi'], selected, fmt) + new
 
 
 def install(source, output, unit=None, startup=None):

@@ -8,6 +8,31 @@ import build_banked as build
 
 
 class DriveBindings(unittest.TestCase):
+    def test_native_options(self):
+        for opts in (dict(native='b-only'), dict(native='unknown', separate_mapper=True),
+                     dict(native='MMI008', separate_mapper=True, data_format='MMF055')):
+            with self.subTest(opts=opts), self.assertRaisesRegex(ValueError, 'native trial'):
+                build.Builder(None, None, None, recovery=True, **opts)
+
+    def test_drive_source(self):
+        block = '; @native@\nnew\n; @reference@\nold\n; @end-drives@\n'
+        self.assertEqual(build.drive_source(block*2, True), 'new\nnew\n')
+        self.assertEqual(build.drive_source(block*2, False), 'old\nold\n')
+        with self.assertRaisesRegex(ValueError, 'incomplete drive'):
+            build.drive_source(block.split('old')[0], True)
+
+    def test_fdf_profile(self):
+        installer = build.install_banked
+        tag = bytes(16)
+        self.assertEqual(installer.record(tag, 2, 1)[5], 1)
+        self.assertEqual(installer.record(tag, 2, 1, installer.FDF_FORMAT)[5], 2)
+        with self.assertRaisesRegex(ValueError, 'unsupported mapper'):
+            installer.record(tag, 2, 1, 'unknown')
+        with self.assertRaisesRegex(ValueError, 'requires a separate mapper'):
+            build.Builder(None, None, None, recovery=True, data_format=installer.FDF_FORMAT)
+        with self.assertRaisesRegex(ValueError, 'unsupported data format'):
+            build.Builder(None, None, None, data_format='unknown')
+
     def test_orders_and_units(self):
         for order in (build.DRIVERS, build.DRIVERS[::-1]):
             for unit in (1, 2, 3):
@@ -53,6 +78,22 @@ class DriveBindings(unittest.TestCase):
 
 
 class Placement(unittest.TestCase):
+    def test_recovery_boundaries(self):
+        dialogue = b'D' * (build.LOG_BASE - build.RECOVERY_BASE)
+        log = b'L' * (build.MON_BASE - build.LOG_BASE)
+        self.assertGreaterEqual(build.RECOVERY_BASE - build.RECOVERY_STACK, build.CORE_END)
+        self.assertEqual(build.recovery_payload(dialogue, log), dialogue + log)
+        self.assertEqual(build.recovery_payload(dialogue[:-1], log[:-1]),
+                         dialogue[:-1] + b'\0' + log[:-1] + b'\0')
+        self.assertEqual(build.RECOVERY_RECORD + (len(dialogue) + len(log)) // 128,
+                         build.MON_RECORD)
+        self.assertLessEqual(build.MON_RECORD + (build.LOG_DATA - build.MON_BASE) // 128,
+                             build.install_banked.MAPPER_RECORD)
+        with self.assertRaisesRegex(ValueError, 'dialogue overlaps'):
+            build.recovery_payload(dialogue + b'!', log)
+        with self.assertRaisesRegex(ValueError, 'log overlaps'):
+            build.recovery_payload(dialogue, log + b'!')
+
     def setUp(self):
         # Test the placement rules without requiring the checked carrier workspace.
         self.builder = build.Builder.__new__(build.Builder)
