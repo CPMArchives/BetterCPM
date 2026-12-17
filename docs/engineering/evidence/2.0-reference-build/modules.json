@@ -1,17 +1,17 @@
 {
   "ansi/abi1/8000": {
-    "cold": "c66fa84df7075e973450ee22de16f2d79efab584a7e3e5a5e1765661d58bb93b",
+    "cold": "5f1dbe68338c7c61ec9f0ae44d0e26133c315faa7513ff0180b8a108f88d9d88",
     "files": {
-      "ADDCOUI.RSX": "db79c8e54a60893097dde6046713ef4c35900fb1dd3be66ae661eb2dafddf13c",
-      "BAD.RSX": "e9624ef838e9f9ac8b62a051c747192d1299558959bcd538b49adcde5f54eaa4",
-      "COLD.RSX": "c66fa84df7075e973450ee22de16f2d79efab584a7e3e5a5e1765661d58bb93b",
-      "COUNT.COM": "0a3355f24f5b80e5ff70e99623a067c0321a789a2b89338ba25d36eba2fc71df",
-      "RETIRE.COM": "cddaee5c5ca8f50bc49588999009abae99edd8539d0426e38458750e649d079c",
-      "WRONG.RSX": "e2d0dda1fb9a472abd1f11a53ae13d5b3d2ecf1b1f4034a1d7bc06d71947d41a"
+      "ADDOZOP.RSX": "5437dad55f67140ec0c968e1092cb25e877c8cfd7500aa40d78e3faa2f6f9a14",
+      "BAD.RSX": "7438264448c8df8eef8a601f772283fc559b1081d008ec4add372ec0be236fa2",
+      "COLD.RSX": "5f1dbe68338c7c61ec9f0ae44d0e26133c315faa7513ff0180b8a108f88d9d88",
+      "COUNT.COM": "31d57bf973219d796e15df87a54fdd73a9daedc4674bd82f6b3b6caab76be9c7",
+      "RETIRE.COM": "14fb418419d4e5e4cd8483cea86f596ce0bb8b44c4171d7a2abca2d0b0114d25",
+      "WRONG.RSX": "9f549740b856e2a7b91ae60dfc0bf11130bb436b53b9d5612da2f9cafffc0190"
     },
-    "name": "ADDCOUI",
-    "original": "b87662f2dc83556ce174691dbfd6c51427d688edb983297aaf92c4c778dba086",
-    "os": "5450b43c5ee6a7d2c16dd07b62d8d24bc92b0e04a3027fde89363fc6d2a527f8",
+    "name": "ADDOZOP",
+    "original": "0e810e43789b77a15e2b2d09e9cde982e4aeca2653349bc095ded2596a19d22a",
+    "os": "1cd679b756670306f388c647fc32feef2ae37f37d63f849ad42111f051aec665",
     "runs": {
       "badcold": {
         "commands": [
@@ -36,15 +36,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "87b3b2623ee9a8da60f299a6e80c3cdded52e46a441666fdae9e457f213fe42a",
-        "os_after": "5450b43c5ee6a7d2c16dd07b62d8d24bc92b0e04a3027fde89363fc6d2a527f8",
+        "disk": "f626142b9509d79554f4ff6787967378f66d63f25a4c92ed73dd3a2fc9618be2",
+        "os_after": "1cd679b756670306f388c647fc32feef2ae37f37d63f849ad42111f051aec665",
         "transcript": "a4544c22548b11e45d3517af6ab3c2aa6c3d6f4c377806551d39c3c014e1a989"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "COUI 1.0"
+            "OZOP 1.0"
           ],
           [
             "COUNT",
@@ -59,7 +59,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDCOUI.RSX R",
+            "RSX ADDOZOP.RSX R",
             "RSX rejected"
           ],
           [
@@ -83,9 +83,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "f0d3c606401726931c632c8327d4255e12058c79f9000f1a20b9216c55b13518",
-        "os_after": "5450b43c5ee6a7d2c16dd07b62d8d24bc92b0e04a3027fde89363fc6d2a527f8",
-        "transcript": "2f38bd9c6c6b4f42f6c72f60ff27cb703a84edd8608998cc7c95e580a56bc0b8"
+        "disk": "a1b01eff6c5bbff6c43c07732452b9d8ad0b7628cdf4acee3762a3803df631bf",
+        "os_after": "1cd679b756670306f388c647fc32feef2ae37f37d63f849ad42111f051aec665",
+        "transcript": "b54492249bf44080c638844df4826b1283cbde035bc5d72cde44ca415e301ed7"
       },
       "hot": {
         "commands": [
@@ -106,12 +106,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDCOUI.RSX",
+            "RSX ADDOZOP.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "COUI 1.0"
+            "OZOP 1.0"
           ],
           [
             "COUNT",
@@ -126,7 +126,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDCOUI.RSX R",
+            "RSX ADDOZOP.RSX R",
             "RSX updated"
           ],
           [
@@ -162,26 +162,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "b87662f2dc83556ce174691dbfd6c51427d688edb983297aaf92c4c778dba086",
-        "os_after": "5450b43c5ee6a7d2c16dd07b62d8d24bc92b0e04a3027fde89363fc6d2a527f8",
-        "transcript": "75b8a2dfaa3eb77bd8ee510f3f46b9cf34d03e84a1530f9b52ac820680e82078"
+        "disk": "0e810e43789b77a15e2b2d09e9cde982e4aeca2653349bc095ded2596a19d22a",
+        "os_after": "1cd679b756670306f388c647fc32feef2ae37f37d63f849ad42111f051aec665",
+        "transcript": "4b879280f1cd13f40448fa75a3e00227f0c8fba76c5b471e67ccc0e54a82711e"
       }
     },
-    "service": "COUI"
+    "service": "OZOP"
   },
   "ansi/abi1/C000": {
-    "cold": "d4bb09670df0dfcb3548c658c72b262b2846a617dd7abfa6d4d205f23df59e83",
+    "cold": "38e570a7216f8e162e52da366c365acf7ece98f3da892a1452c20241fa1540d9",
     "files": {
-      "ADDEWMQ.RSX": "dbce3f8c285a8f1f0a4c475a6e3e14256121ef146f7d48c133fcfa62fb73d6d8",
-      "BAD.RSX": "8a5846c4b90b2c1095ccbaa1a72cfd4fabbf601863f3211563455b12a242f001",
-      "COLD.RSX": "d4bb09670df0dfcb3548c658c72b262b2846a617dd7abfa6d4d205f23df59e83",
-      "COUNT.COM": "b7399d429d298ce3d0fdaa5ed515b49f6cf9b38d22e0a646921c98dae0b1a273",
-      "RETIRE.COM": "27e70e304988804b7428f2615f03524d104ecc20b3bcd4bad132b38fdceba5b0",
-      "WRONG.RSX": "2e5eff8317b4b2ab398eaec8ec3e93c4266527e7c96f232d2d9fad20d5a6f287"
+      "ADDEYGB.RSX": "c9935d130bd6ee3be4bd8c6ed08de16cde74d60e12d7c6ba078d7331c8b8a3ff",
+      "BAD.RSX": "6ffbd2d47b84caa5f54977f096ce65855ddbe2aa3df8cfe901192122d40e33ab",
+      "COLD.RSX": "38e570a7216f8e162e52da366c365acf7ece98f3da892a1452c20241fa1540d9",
+      "COUNT.COM": "7c56f90c4dc47d9c6216406482c64b57149ad2ea62b7d0e55e3bb1b9cbd88e49",
+      "RETIRE.COM": "7647f23585e33bcd2b782551ec9a5f98ad2157081523c6d958dc580345418c5b",
+      "WRONG.RSX": "7a906d0ba3b73ac201b2bf0504ffe2a0ba58e6c9dacbfb3108259deeb1b0fea6"
     },
-    "name": "ADDEWMQ",
-    "original": "6c645a2a771420987e1dade45f3fd2c56898c539608146a9d87e2b0a6e725e67",
-    "os": "94139b0b069c9fe1e1eab0a27f61407cffe7ad133a3a96207ecb84e5d1eb9900",
+    "name": "ADDEYGB",
+    "original": "0466d6ebbba9e687812dd7183ee8f6d510eeafca9899baec63fea37b45dc5167",
+    "os": "7c092f6b323218a2d6b22542252a187084371aef8b089fd31a28be724f43fe47",
     "runs": {
       "badcold": {
         "commands": [
@@ -206,15 +206,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "18b0ffd53bbeb9e04c13e6efd80e8a19c4098f8b530870b6b656dc8df2dd117c",
-        "os_after": "94139b0b069c9fe1e1eab0a27f61407cffe7ad133a3a96207ecb84e5d1eb9900",
+        "disk": "9900f5143a38084806a3ded5042429f321bd8bdeafd4d3dfe561ccea8e8c6781",
+        "os_after": "7c092f6b323218a2d6b22542252a187084371aef8b089fd31a28be724f43fe47",
         "transcript": "a4544c22548b11e45d3517af6ab3c2aa6c3d6f4c377806551d39c3c014e1a989"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "EWMQ 1.0"
+            "EYGB 1.0"
           ],
           [
             "COUNT",
@@ -229,7 +229,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDEWMQ.RSX R",
+            "RSX ADDEYGB.RSX R",
             "RSX rejected"
           ],
           [
@@ -253,9 +253,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "cd0e0793b77f8d704bf5f83d172535949d2a2b6812bc7f23069a39a53f84d942",
-        "os_after": "94139b0b069c9fe1e1eab0a27f61407cffe7ad133a3a96207ecb84e5d1eb9900",
-        "transcript": "9b9aaed36fcea722f9d12617660a9b7de058e0e9cc3c0cb9253adf25f1d21141"
+        "disk": "2a12d21c53026819874d09765ec70a728b2bb4a2ff6ba106f1f25d252a13183b",
+        "os_after": "7c092f6b323218a2d6b22542252a187084371aef8b089fd31a28be724f43fe47",
+        "transcript": "0bec666da6c3219980e94384459af47f4f1c62682f5e0daea9738bd1fcd03e17"
       },
       "hot": {
         "commands": [
@@ -276,12 +276,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDEWMQ.RSX",
+            "RSX ADDEYGB.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "EWMQ 1.0"
+            "EYGB 1.0"
           ],
           [
             "COUNT",
@@ -296,7 +296,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDEWMQ.RSX R",
+            "RSX ADDEYGB.RSX R",
             "RSX updated"
           ],
           [
@@ -332,26 +332,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "6c645a2a771420987e1dade45f3fd2c56898c539608146a9d87e2b0a6e725e67",
-        "os_after": "94139b0b069c9fe1e1eab0a27f61407cffe7ad133a3a96207ecb84e5d1eb9900",
-        "transcript": "fab9483680e1412a4d9e68408cb5e4c9a47dd8829a49cd11b480cf1c7db7d382"
+        "disk": "0466d6ebbba9e687812dd7183ee8f6d510eeafca9899baec63fea37b45dc5167",
+        "os_after": "7c092f6b323218a2d6b22542252a187084371aef8b089fd31a28be724f43fe47",
+        "transcript": "025c01db34a8ec54714118c282a33b8d5593483f934fa0cb530e4436e7064a6f"
       }
     },
-    "service": "EWMQ"
+    "service": "EYGB"
   },
   "ansi/abi2/8000": {
-    "cold": "871e935f63db4f9856f7f9910d00c73b6087d6fea44e71d2bb2410c7aae8c6c3",
+    "cold": "3c482fe29cdd2fd76dfc0d3629daf849242b74d2f613830698ba5a4fedb33491",
     "files": {
-      "ADDZGKW.RSX": "bbd4a99ac30e96be65b964b1bf8a12309f06fb5cea0af47a61039ee9d1472868",
-      "BAD.RSX": "d7ef1c7059acf315c8af34e9179e289517d9efe805b08a884ba9b60f0d4e0b5d",
-      "COLD.RSX": "871e935f63db4f9856f7f9910d00c73b6087d6fea44e71d2bb2410c7aae8c6c3",
-      "COUNT.COM": "30a384206dbc3e1f963cac5ff4cc41b5b92d5ad3cec2adc8682d42ec49bbeb05",
-      "RETIRE.COM": "7a6ea72ef633e0212996c37e055b3b01e336f58a3a991ab762497d48396d685a",
-      "WRONG.RSX": "49310540005766f7f7c1fcbe8841461cbf78e24f6086489f133a8200461350dc"
+      "ADDPDMY.RSX": "ebabc365ed3aeab58fe4b7a065033467ac4afb6e83976dcf321e108b1801e7b4",
+      "BAD.RSX": "74bd966d71fa366e95111be7b101e54e2b5f77d272b12f4a4abd5464b4444d38",
+      "COLD.RSX": "3c482fe29cdd2fd76dfc0d3629daf849242b74d2f613830698ba5a4fedb33491",
+      "COUNT.COM": "039654a2b295b6b1e5372cc09f1b56902d13aea89a14e0307c09e5dd3dacfbb6",
+      "RETIRE.COM": "c109e43e3f12ee22f36bb67c8b312517728944f18d07165741ac37409789a7a4",
+      "WRONG.RSX": "949ee7daec26dff8b926f5fa6cbabe2dfbfb9941eb0694d832c9c649ead5a1c2"
     },
-    "name": "ADDZGKW",
-    "original": "9b880a641bc2aae1f06be230f0e0bf1ac19d69ea8caf009feda29521ef39c9a6",
-    "os": "20378bfa643e5d5e8bdfc4b1aa63eb79f2574c992b438147e1e0ab75a02efdd9",
+    "name": "ADDPDMY",
+    "original": "abb926b43591510f30fab9649aa381b90073775c5054bda1a014d2bb16f045b7",
+    "os": "db1844488a6b74481cf1745211f14a99a9e34108f2391d1c92409e6cb6403de3",
     "runs": {
       "badcold": {
         "commands": [
@@ -376,15 +376,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "11695dc96892417ccb78fba9bda443b10971b4448e1a7aa895043d4bdef29258",
-        "os_after": "20378bfa643e5d5e8bdfc4b1aa63eb79f2574c992b438147e1e0ab75a02efdd9",
+        "disk": "53b84c600da855af8a15f186a49ffdc3696f808d5338d61f51b6704e75364e09",
+        "os_after": "db1844488a6b74481cf1745211f14a99a9e34108f2391d1c92409e6cb6403de3",
         "transcript": "a4544c22548b11e45d3517af6ab3c2aa6c3d6f4c377806551d39c3c014e1a989"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "ZGKW 1.0"
+            "PDMY 1.0"
           ],
           [
             "COUNT",
@@ -399,7 +399,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDZGKW.RSX R",
+            "RSX ADDPDMY.RSX R",
             "RSX rejected"
           ],
           [
@@ -423,9 +423,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "ef25adbf428b9de6f64376ec7ccb5e8e8c337d0b40fdfad602e4dba406b17d07",
-        "os_after": "20378bfa643e5d5e8bdfc4b1aa63eb79f2574c992b438147e1e0ab75a02efdd9",
-        "transcript": "d2516512de60c03d09b18d9816bd577f9421e362f2a0c2d45475e2f75047da06"
+        "disk": "72b5ab4c62c6f3457f4c4d7ba113eef8a43780151ed136bfd0201b2fa089a767",
+        "os_after": "db1844488a6b74481cf1745211f14a99a9e34108f2391d1c92409e6cb6403de3",
+        "transcript": "276e2865275f3e5841c2839e4c01c9b099f228fac9b73b1985a6207939b73cbe"
       },
       "hot": {
         "commands": [
@@ -446,12 +446,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDZGKW.RSX",
+            "RSX ADDPDMY.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "ZGKW 1.0"
+            "PDMY 1.0"
           ],
           [
             "COUNT",
@@ -466,7 +466,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDZGKW.RSX R",
+            "RSX ADDPDMY.RSX R",
             "RSX updated"
           ],
           [
@@ -502,26 +502,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "9b880a641bc2aae1f06be230f0e0bf1ac19d69ea8caf009feda29521ef39c9a6",
-        "os_after": "20378bfa643e5d5e8bdfc4b1aa63eb79f2574c992b438147e1e0ab75a02efdd9",
-        "transcript": "cb63a0c03c5a8c90e13496dfd232905b1e9b5dad0016ee54cdfd53870fa9f058"
+        "disk": "abb926b43591510f30fab9649aa381b90073775c5054bda1a014d2bb16f045b7",
+        "os_after": "db1844488a6b74481cf1745211f14a99a9e34108f2391d1c92409e6cb6403de3",
+        "transcript": "45ee37058033f6d3926fd21f1766045932fad7d56d46dc4d0983f6b495deb0e9"
       }
     },
-    "service": "ZGKW"
+    "service": "PDMY"
   },
   "ansi/abi2/C000": {
-    "cold": "4ee77f5526a9710084fa7d7efbedea849ac1d306f21ce98407aa61269a136f1f",
+    "cold": "933b83aa53b75395ce09a33ac9f6c1541582b2a5cc9fcb96d7110d0212384648",
     "files": {
-      "ADDNASU.RSX": "f4f48c1d063e0deb6c42e3134769586703b0ea5508a375598ff42ee660761677",
-      "BAD.RSX": "732351ae1de806693d7c61c4c309c057332fdf2eca45c67dc27d5b8ed065d0b3",
-      "COLD.RSX": "4ee77f5526a9710084fa7d7efbedea849ac1d306f21ce98407aa61269a136f1f",
-      "COUNT.COM": "1897b67e22268d710f8e33de42f35709f402934abe6c28908d5730d0f6bea84e",
-      "RETIRE.COM": "3768058b153e95bec59da0194018f053a8a28f03b7b3dbf671e41e541a1149dd",
-      "WRONG.RSX": "5db148540023d3de819f77617909c714bc997a8b7b637f6510a630379e4ae815"
+      "ADDLSCG.RSX": "8909c5f8c24a1ee48c7692a11e55cc7e23e4616e8bc945b69ffa77709ee05302",
+      "BAD.RSX": "e20696e5f9af936cc294a6d7c29a9ed804ed0b4d0c75db8852a95f42d572d40a",
+      "COLD.RSX": "933b83aa53b75395ce09a33ac9f6c1541582b2a5cc9fcb96d7110d0212384648",
+      "COUNT.COM": "bf8bd111bad5580c892afa86bc61fc7b66b52e3ca2dc7114c69e378c5bc2b3ee",
+      "RETIRE.COM": "ee271c8f0519edb6a350a7b89a6cd3817c0144f7801ed1c473fc092659631eb1",
+      "WRONG.RSX": "a911cdb2e0efbb8dac647aa93406e6a674dd447776f86d201a35eecf9a74d929"
     },
-    "name": "ADDNASU",
-    "original": "75b6e27c21d82175d4d7383c901f1dc132fc19ef143b6fbb55353dccf3bb9097",
-    "os": "3077929e4d3a1b861f81e2f94af1fa854a14acc857e41038d892a823c3b30a6f",
+    "name": "ADDLSCG",
+    "original": "c1ae6aa2805be9e73e4edaea2bb510c7a3c8708a637f8e035c1e08457b1c0e70",
+    "os": "995559963cb46664bd803b159e4ecc1ce48af97455add5c9c37be5af4f579394",
     "runs": {
       "badcold": {
         "commands": [
@@ -546,15 +546,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "dd42bc3f3481379ce3daf7b4f3084d60642f86673f8b35519ec6f7553a43d255",
-        "os_after": "3077929e4d3a1b861f81e2f94af1fa854a14acc857e41038d892a823c3b30a6f",
+        "disk": "af488befc85bfb9de8636c77af763b085cfb81c84c84a090fa5ace7b0a204705",
+        "os_after": "995559963cb46664bd803b159e4ecc1ce48af97455add5c9c37be5af4f579394",
         "transcript": "a4544c22548b11e45d3517af6ab3c2aa6c3d6f4c377806551d39c3c014e1a989"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "NASU 1.0"
+            "LSCG 1.0"
           ],
           [
             "COUNT",
@@ -569,7 +569,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDNASU.RSX R",
+            "RSX ADDLSCG.RSX R",
             "RSX rejected"
           ],
           [
@@ -593,9 +593,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "a984fceab351252f42920c217860a66a6e79631bbfd8f28156a1a7a1bc553dc0",
-        "os_after": "3077929e4d3a1b861f81e2f94af1fa854a14acc857e41038d892a823c3b30a6f",
-        "transcript": "c0a3acc427142635ee4881b5db00722ab97896b0720abd413747a2c62ca0df37"
+        "disk": "f7e2faadcc536f7a20288bc5a88a172168552fdad5d34565bec62b9ace80cad5",
+        "os_after": "995559963cb46664bd803b159e4ecc1ce48af97455add5c9c37be5af4f579394",
+        "transcript": "ebdf66ea330a7d7c5e08ad35729091257f9d43bfc3790109b05f324c7d223aae"
       },
       "hot": {
         "commands": [
@@ -616,12 +616,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDNASU.RSX",
+            "RSX ADDLSCG.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "NASU 1.0"
+            "LSCG 1.0"
           ],
           [
             "COUNT",
@@ -636,7 +636,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDNASU.RSX R",
+            "RSX ADDLSCG.RSX R",
             "RSX updated"
           ],
           [
@@ -672,26 +672,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "75b6e27c21d82175d4d7383c901f1dc132fc19ef143b6fbb55353dccf3bb9097",
-        "os_after": "3077929e4d3a1b861f81e2f94af1fa854a14acc857e41038d892a823c3b30a6f",
-        "transcript": "89e29a99dea9c1d2ba1844f64f1c3e0e327fdd4873fc6495a98b741c1fde3bc8"
+        "disk": "c1ae6aa2805be9e73e4edaea2bb510c7a3c8708a637f8e035c1e08457b1c0e70",
+        "os_after": "995559963cb46664bd803b159e4ecc1ce48af97455add5c9c37be5af4f579394",
+        "transcript": "3eafd2818cf5a40736d559a7b72508aba3dd80f919765e8ee03694825242171a"
       }
     },
-    "service": "NASU"
+    "service": "LSCG"
   },
   "basic/abi1/8000": {
-    "cold": "647c311826cdbfdaa8df8e1f5ada5d5a7f13daad3d440b783dde193f6248fbec",
+    "cold": "8b586358e248dd6eae28d7143b6d8f8c255c067fc13e55293479bc98498af204",
     "files": {
-      "ADDIPAB.RSX": "906bc0883bf8338ea27df80f217576a1e7941df616a282640f9dd63fcb64d115",
-      "BAD.RSX": "f18afbfe9931fa26f7cf73f20dea38fa77a55fad84d10612681190d3ad34dfec",
-      "COLD.RSX": "647c311826cdbfdaa8df8e1f5ada5d5a7f13daad3d440b783dde193f6248fbec",
-      "COUNT.COM": "133ce33cb70bd5527ce608a19af62e341f4afca5450eba1250324dbd5bd65943",
-      "RETIRE.COM": "42049b8858c0054dd404ff11153c548a74e2917eda0f71300e6f09d89a1d8f2d",
-      "WRONG.RSX": "608e305fc9434f1a9c623416d46ddf1b68cd6b6df48c1128a1d48d06de60022f"
+      "ADDLPCA.RSX": "0be306cb888f3808e7edebd40796f21987950d4a2602d25384995e4a73264ed0",
+      "BAD.RSX": "eab9ce540f87e251c600d92e6af559dff6acffc8f0abc9bb3dad22a2b8536e97",
+      "COLD.RSX": "8b586358e248dd6eae28d7143b6d8f8c255c067fc13e55293479bc98498af204",
+      "COUNT.COM": "50bd56983f02336b3b5fbef8bebd2b389d6f03c7b43fa2a329e0ae95da0b7a2d",
+      "RETIRE.COM": "71b676d356106caedd14c21a0fb10e8f7d49a306bbd337b27f5d0c5adf1f6630",
+      "WRONG.RSX": "53ca56a2ba810c7cce21d008a3f9111bed03b5d3fe1ffd26d1a0452c0eacb2dc"
     },
-    "name": "ADDIPAB",
-    "original": "f2abd09d318ebbd57d05db9fe91849ce920e4c2b72d81e00608ae7d7b6ec639c",
-    "os": "43f32d33b0a6ec4e9cfba73a810a813a648e475628d74f34cb4affb0409f5dc2",
+    "name": "ADDLPCA",
+    "original": "3f916a1a5b606ce656ee7aa1070786b2c218aca67355c0136b4b67dbcc67b887",
+    "os": "ac11047ed862df9a15b8bd22517be385a0ffa9b7551eafd33f72e1d766a81cc9",
     "runs": {
       "badcold": {
         "commands": [
@@ -716,15 +716,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "990ea39cb04c5f06cc94c8a0cd3aad3d99b15dfe1f982c2d3713379d6fcd7fa0",
-        "os_after": "43f32d33b0a6ec4e9cfba73a810a813a648e475628d74f34cb4affb0409f5dc2",
+        "disk": "b4160bf1e240c729d0c1aff8264b6203e30c8cf489133a99bb598e41facb878b",
+        "os_after": "ac11047ed862df9a15b8bd22517be385a0ffa9b7551eafd33f72e1d766a81cc9",
         "transcript": "830b520651f3f89ca1d90fb8547bb694fe96077e4a8977eb2663d1efca7244eb"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "IPAB 1.0"
+            "LPCA 1.0"
           ],
           [
             "COUNT",
@@ -739,7 +739,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDIPAB.RSX R",
+            "RSX ADDLPCA.RSX R",
             "RSX rejected"
           ],
           [
@@ -763,9 +763,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "a7d1afe04752bf0e27bf56b60cdab05dfc0f94d494a8e061d2e876b7d228ace6",
-        "os_after": "43f32d33b0a6ec4e9cfba73a810a813a648e475628d74f34cb4affb0409f5dc2",
-        "transcript": "3dc67808128e570ecbf467aa58cbb01ff511dd0468149942a951d45b21acbe1b"
+        "disk": "1330a28d9bea425bd44d32de6977676ce0c1bb8e3c7fc65835f345796b800238",
+        "os_after": "ac11047ed862df9a15b8bd22517be385a0ffa9b7551eafd33f72e1d766a81cc9",
+        "transcript": "89f579dbfd914f5cab19e39cdae62dae8e8b98d5391fd684e93d8fb11047efa8"
       },
       "hot": {
         "commands": [
@@ -786,12 +786,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDIPAB.RSX",
+            "RSX ADDLPCA.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "IPAB 1.0"
+            "LPCA 1.0"
           ],
           [
             "COUNT",
@@ -806,7 +806,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDIPAB.RSX R",
+            "RSX ADDLPCA.RSX R",
             "RSX updated"
           ],
           [
@@ -842,26 +842,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "f2abd09d318ebbd57d05db9fe91849ce920e4c2b72d81e00608ae7d7b6ec639c",
-        "os_after": "43f32d33b0a6ec4e9cfba73a810a813a648e475628d74f34cb4affb0409f5dc2",
-        "transcript": "a4ac29c77207903815a3e6145ea5b6d386a8a258089ebe498831452907c73212"
+        "disk": "3f916a1a5b606ce656ee7aa1070786b2c218aca67355c0136b4b67dbcc67b887",
+        "os_after": "ac11047ed862df9a15b8bd22517be385a0ffa9b7551eafd33f72e1d766a81cc9",
+        "transcript": "4f3a0ca869487c9538fd3695f608ccd771c553672e3594d5cddb5c8395a9ee7a"
       }
     },
-    "service": "IPAB"
+    "service": "LPCA"
   },
   "basic/abi1/C000": {
-    "cold": "c9b6cadb788ffcd2e24b9813ff989ffdef32372528964f7bbd61c3cc4f65c021",
+    "cold": "42108eb2da66bcda3641e0516db1e7cdf2f5b253e9be6a3b9bedd597034b291e",
     "files": {
-      "ADDXNFA.RSX": "2f115e264a5cc0c280ad91f5d1e3b4a64c801b7112a76a3468be9ef55e50fdee",
-      "BAD.RSX": "acffd6fb8d3a899ee3c4484799aba539c39c175a341a4a3e66611ca2c6dc7761",
-      "COLD.RSX": "c9b6cadb788ffcd2e24b9813ff989ffdef32372528964f7bbd61c3cc4f65c021",
-      "COUNT.COM": "2300a562f226f3841c53f706e01621f224e1da9f4f63214a330d688fc97bd510",
-      "RETIRE.COM": "0f37b455e90e03e0a314a4ede7f4e0ee487704656b4994b852d74e233bfb3de4",
-      "WRONG.RSX": "8a017dab02f422c0de757ea76b0adbfaaff385fb88f5a9cc7d4289056e686550"
+      "ADDTDXW.RSX": "ce45e2fcdf86ae464fd87ed683b669f3bbcdaea55ea55f06e25b0f821ab98f66",
+      "BAD.RSX": "8b5b74ebc5b454d3eaa5a5d7c7c31bdb4981f6409436f3c3a1dbc9d2f901dbe6",
+      "COLD.RSX": "42108eb2da66bcda3641e0516db1e7cdf2f5b253e9be6a3b9bedd597034b291e",
+      "COUNT.COM": "0950b7b7b516eaf57408a20ed94512fa5f01657293e8bf71a1b0e6bbac196239",
+      "RETIRE.COM": "87bffd171bcd8d31d18193f925990938cc9efbff3783547597338bd8bda8faa4",
+      "WRONG.RSX": "7e0b44b8c24d02d64cce7fc1afad8cb6c8bab54bbddec76f56d3e0cdbe2029b9"
     },
-    "name": "ADDXNFA",
-    "original": "7f41d5b682815793e070f0113d333814e8bb4a8be019ff30ac4cc1981de69fe3",
-    "os": "3a1e371771f5230df07e170fe0c0ed01799561a27c96055b62b02e2d50c9a75b",
+    "name": "ADDTDXW",
+    "original": "61511730be9dd910e870a799efec2c69012258150986e3468f9d19d6ce854ea5",
+    "os": "5db31e9cbfa1ef6ec039b47b61eab8669c916f3b0f0f8560f22458b7b6c867f6",
     "runs": {
       "badcold": {
         "commands": [
@@ -886,15 +886,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "d235b7b0216d20604595b47b63c5295b2153bdd7312f4732156fa1427a00d5ae",
-        "os_after": "3a1e371771f5230df07e170fe0c0ed01799561a27c96055b62b02e2d50c9a75b",
+        "disk": "d7ca34c684c4c4c4e8b70e475a41e2b4797aa610cd636d3dcce8e64662e6a17b",
+        "os_after": "5db31e9cbfa1ef6ec039b47b61eab8669c916f3b0f0f8560f22458b7b6c867f6",
         "transcript": "830b520651f3f89ca1d90fb8547bb694fe96077e4a8977eb2663d1efca7244eb"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "XNFA 1.0"
+            "TDXW 1.0"
           ],
           [
             "COUNT",
@@ -909,7 +909,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDXNFA.RSX R",
+            "RSX ADDTDXW.RSX R",
             "RSX rejected"
           ],
           [
@@ -933,9 +933,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "0f86a458f18a92a1ef0df227d7108fb3506abb8a462be101ebffdf4ff188cbe1",
-        "os_after": "3a1e371771f5230df07e170fe0c0ed01799561a27c96055b62b02e2d50c9a75b",
-        "transcript": "9391ea7eea4a2fdb966b36b8af136f88cf1e943ec5a52988aab3d826b48ce27d"
+        "disk": "c17275291ac4e774f924f93a8b56fa3c57b97b4e4d7a328bc87e6b2d0cb72d40",
+        "os_after": "5db31e9cbfa1ef6ec039b47b61eab8669c916f3b0f0f8560f22458b7b6c867f6",
+        "transcript": "87582afc5512815efcf88e09a46d66a31a5d37e8c8699963673c72a2235af361"
       },
       "hot": {
         "commands": [
@@ -956,12 +956,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDXNFA.RSX",
+            "RSX ADDTDXW.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "XNFA 1.0"
+            "TDXW 1.0"
           ],
           [
             "COUNT",
@@ -976,7 +976,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDXNFA.RSX R",
+            "RSX ADDTDXW.RSX R",
             "RSX updated"
           ],
           [
@@ -1012,26 +1012,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "7f41d5b682815793e070f0113d333814e8bb4a8be019ff30ac4cc1981de69fe3",
-        "os_after": "3a1e371771f5230df07e170fe0c0ed01799561a27c96055b62b02e2d50c9a75b",
-        "transcript": "9be05f39f4cc5db0243012a5db6cc540f4a8227f1a63a44c682a21b9099ca479"
+        "disk": "61511730be9dd910e870a799efec2c69012258150986e3468f9d19d6ce854ea5",
+        "os_after": "5db31e9cbfa1ef6ec039b47b61eab8669c916f3b0f0f8560f22458b7b6c867f6",
+        "transcript": "2e794d4ac8d06b0aeb98158500a22aa4b785a1e1469985936fcd428a1fa4ee82"
       }
     },
-    "service": "XNFA"
+    "service": "TDXW"
   },
   "basic/abi2/8000": {
-    "cold": "e25d263cb929cd447adfc9f1a6adc44533d7aa0fb576d92191d3570c6827ab89",
+    "cold": "5bb94ce29c91c534fa9f7ed42108eca99b5ed6534d4778f5197e569926c1e618",
     "files": {
-      "ADDMVRU.RSX": "cb97a3bb8cf6c01d89b5c33bab7fa264f269a3403d470563977d11f6098b9acc",
-      "BAD.RSX": "ca2ab7d66289aafcf8f374ba7667555963a61278502aa2bdfa25fae4d36170c8",
-      "COLD.RSX": "e25d263cb929cd447adfc9f1a6adc44533d7aa0fb576d92191d3570c6827ab89",
-      "COUNT.COM": "883c0a97a560e86781acf3763d0f0c78912bf3b106513da9910068873a8a6e9e",
-      "RETIRE.COM": "94d0a78d6940c6f69324d42648a6dbd1748854439d9657aad98e16ce50ac0ff8",
-      "WRONG.RSX": "3c52369cef5b62e3790dcf3070781eafcc623ca1e65c7fce425df463db70573d"
+      "ADDVAQU.RSX": "864c9a05d0a3e5364931a6b460b393e24dd019fbe48d12f428479a613d993b25",
+      "BAD.RSX": "3e2fadde03153818f9c087b1a60abcd973fdf15c88437d7a8a258ed177b36623",
+      "COLD.RSX": "5bb94ce29c91c534fa9f7ed42108eca99b5ed6534d4778f5197e569926c1e618",
+      "COUNT.COM": "48be47876923a25a6b6ce363779787c6dfdab6496870dbb7c1dda8725eefa99f",
+      "RETIRE.COM": "418e3f298635d72fd12989ed945968bea827b7871daed3559d86285aff8ca4de",
+      "WRONG.RSX": "2aaef7b8c36a579c29f7c1bfd602bceea0c53fd54ad0b2ac249d9044e1eb6589"
     },
-    "name": "ADDMVRU",
-    "original": "0c2f1196f38e110063aff061b4e26934267a491f0a22adcaffacfd6eca99253b",
-    "os": "4eca43af8f9dec2bff0fcdc46a2452cccbd30183fdfa1629b3f30145943e845f",
+    "name": "ADDVAQU",
+    "original": "ffb6e06287f7d77629107c3516718463b24c36daed05ee02736af5849db02e94",
+    "os": "e93474164067095d774992249017b5907be4e3673d7c318494a707cedcaee59e",
     "runs": {
       "badcold": {
         "commands": [
@@ -1056,15 +1056,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "5729493e0d48af1ca532f0fd970913020e3f5a3cd5510eb8ddd8cec144386439",
-        "os_after": "4eca43af8f9dec2bff0fcdc46a2452cccbd30183fdfa1629b3f30145943e845f",
+        "disk": "3d2bfead0528b7edd40310753bcc9bfc8fb1756c2cb14dade1ae681bd363865b",
+        "os_after": "e93474164067095d774992249017b5907be4e3673d7c318494a707cedcaee59e",
         "transcript": "830b520651f3f89ca1d90fb8547bb694fe96077e4a8977eb2663d1efca7244eb"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "MVRU 1.0"
+            "VAQU 1.0"
           ],
           [
             "COUNT",
@@ -1079,7 +1079,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDMVRU.RSX R",
+            "RSX ADDVAQU.RSX R",
             "RSX rejected"
           ],
           [
@@ -1103,9 +1103,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "b9506aca28c070e29243bea3dbf8141e2289010987cd734ffcdeed3ec33dfb81",
-        "os_after": "4eca43af8f9dec2bff0fcdc46a2452cccbd30183fdfa1629b3f30145943e845f",
-        "transcript": "f2e26c6eed7f7e3b380e72de134ca3eda253b67bb5c0e351aae8d5c769a62ab8"
+        "disk": "939f51f3261a9509c3f516a19a32560dff5f9a6ae4b6544645cb338e84c43825",
+        "os_after": "e93474164067095d774992249017b5907be4e3673d7c318494a707cedcaee59e",
+        "transcript": "4fd8c035f909b66897727c9fd970a0cb05ce8e24330c13191979c5828c9ce981"
       },
       "hot": {
         "commands": [
@@ -1126,12 +1126,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDMVRU.RSX",
+            "RSX ADDVAQU.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "MVRU 1.0"
+            "VAQU 1.0"
           ],
           [
             "COUNT",
@@ -1146,7 +1146,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDMVRU.RSX R",
+            "RSX ADDVAQU.RSX R",
             "RSX updated"
           ],
           [
@@ -1182,26 +1182,26 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "0c2f1196f38e110063aff061b4e26934267a491f0a22adcaffacfd6eca99253b",
-        "os_after": "4eca43af8f9dec2bff0fcdc46a2452cccbd30183fdfa1629b3f30145943e845f",
-        "transcript": "2ff5013775e36c66fc8ce8b0b0f216c24663110c0d2540e1a70f9e76dca20d89"
+        "disk": "ffb6e06287f7d77629107c3516718463b24c36daed05ee02736af5849db02e94",
+        "os_after": "e93474164067095d774992249017b5907be4e3673d7c318494a707cedcaee59e",
+        "transcript": "ac07076ddc833c92eb54c87c0c7ac8f6d8b97bf3beebacf8fdee8af2abbfcec7"
       }
     },
-    "service": "MVRU"
+    "service": "VAQU"
   },
   "basic/abi2/C000": {
-    "cold": "f1be615d9e28404ad09707a9f60924da304b9911d6c153cca2830aed64d2f47d",
+    "cold": "74229b63e7553c4a6736814ab94e2334ea3b8cd3778dc53e433ae488499a4ab8",
     "files": {
-      "ADDPKJG.RSX": "e758480e409cddac37d48477847e6241041e9dff9ce20ce857d1e06165d353d6",
-      "BAD.RSX": "c24d5188d95c7716b782c3a54155f95809ad96e8e2c4cfbaf1aadee4cb15b7f9",
-      "COLD.RSX": "f1be615d9e28404ad09707a9f60924da304b9911d6c153cca2830aed64d2f47d",
-      "COUNT.COM": "fc0a8ceff115962148691e567db7ec090b49391e5b68abe80d23e3ab6caf2452",
-      "RETIRE.COM": "266dbfa381423dc3e1c91491258833f01d32e6974c330d6aac6468888e3802b9",
-      "WRONG.RSX": "5ce2f245fc5987b70b57e10a68494caf287d01cb0f2c9adbaf708f06b664f43b"
+      "ADDVVDN.RSX": "ec9dd374b790cef3c11028190312fa8cb797ec8736c4962ac1b2f4ade5291cf5",
+      "BAD.RSX": "923cec8e7b48bf10cc5dd127370e7b5f4fdfba478f4206794c0331f6a2e67ad2",
+      "COLD.RSX": "74229b63e7553c4a6736814ab94e2334ea3b8cd3778dc53e433ae488499a4ab8",
+      "COUNT.COM": "8586e85ec1f32a1772ec3c2e4458d253fcba2aafdee8e74aeb6ea2e76c8e8138",
+      "RETIRE.COM": "209e512554e0124fd5badd5e1521dc3bcf2481ff27b6f7290833c45425a9bc10",
+      "WRONG.RSX": "fdb19c7cc776c5f6e4287af3f00cb3e141ef0ac6565e2f8249a77de8b2a9d2e9"
     },
-    "name": "ADDPKJG",
-    "original": "dfc0d9a25b7265cb5cbbdae15094e2aede95ff80045c74e0edfa4b29637fd67a",
-    "os": "3632cf36048eb2cd0ed238d36490d4bb936e652b94131337471641228b226de7",
+    "name": "ADDVVDN",
+    "original": "49cb9fa9d7b810b8b268db4cd13020f5fa31815127f6cc1babdfdbf7a69dd6ce",
+    "os": "b135cbbaf05691601fa09afd2ca11adb7f11eda5f3a8b0fede3f2026e74035fe",
     "runs": {
       "badcold": {
         "commands": [
@@ -1226,15 +1226,15 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "57fb1da561792e06d80d7633a648231bfbff2c37458dcf3cfb7f1fb6a898b673",
-        "os_after": "3632cf36048eb2cd0ed238d36490d4bb936e652b94131337471641228b226de7",
+        "disk": "9147a077c9458ad004f9431347555770cbc36412509e1991edb12167a9f277f6",
+        "os_after": "b135cbbaf05691601fa09afd2ca11adb7f11eda5f3a8b0fede3f2026e74035fe",
         "transcript": "830b520651f3f89ca1d90fb8547bb694fe96077e4a8977eb2663d1efca7244eb"
       },
       "cold": {
         "commands": [
           [
             "RSX /L",
-            "PKJG 1.0"
+            "VVDN 1.0"
           ],
           [
             "COUNT",
@@ -1249,7 +1249,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDPKJG.RSX R",
+            "RSX ADDVVDN.RSX R",
             "RSX rejected"
           ],
           [
@@ -1273,9 +1273,9 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "ac0ea4e7c84efddea49f5e9c7349a4f5f75fe298f611bf6580ca160966f1a1d2",
-        "os_after": "3632cf36048eb2cd0ed238d36490d4bb936e652b94131337471641228b226de7",
-        "transcript": "b4c1eb6944973cf82997449b01bd24b6d6930b21c78f2141817fee2a2bda56ac"
+        "disk": "f2ebc8f6705ddbe04c47a4ab26cccf3ba5000b8d4d6d4951db3933258c4f0c8e",
+        "os_after": "b135cbbaf05691601fa09afd2ca11adb7f11eda5f3a8b0fede3f2026e74035fe",
+        "transcript": "24ec139cfbccf21a1f9dfb9240b1989070feca63b2143b12c7efdceb120ac3cd"
       },
       "hot": {
         "commands": [
@@ -1296,12 +1296,12 @@
             "RSX rejected"
           ],
           [
-            "RSX ADDPKJG.RSX",
+            "RSX ADDVVDN.RSX",
             "RSX updated"
           ],
           [
             "RSX /L",
-            "PKJG 1.0"
+            "VVDN 1.0"
           ],
           [
             "COUNT",
@@ -1316,7 +1316,7 @@
             "02 counter"
           ],
           [
-            "RSX ADDPKJG.RSX R",
+            "RSX ADDVVDN.RSX R",
             "RSX updated"
           ],
           [
@@ -1352,11 +1352,11 @@
             "62 KiB COM passed"
           ]
         ],
-        "disk": "dfc0d9a25b7265cb5cbbdae15094e2aede95ff80045c74e0edfa4b29637fd67a",
-        "os_after": "3632cf36048eb2cd0ed238d36490d4bb936e652b94131337471641228b226de7",
-        "transcript": "789fa21f5d817fee5c3c25e074bb606e77dd58e958ccba315173bf4a4ccf672e"
+        "disk": "49cb9fa9d7b810b8b268db4cd13020f5fa31815127f6cc1babdfdbf7a69dd6ce",
+        "os_after": "b135cbbaf05691601fa09afd2ca11adb7f11eda5f3a8b0fede3f2026e74035fe",
+        "transcript": "01982fa0c3dcb43ce1b6875fdd08018133aeb7c29c228548ef83d56ce0dc3d8f"
       }
     },
-    "service": "PKJG"
+    "service": "VVDN"
   }
 }

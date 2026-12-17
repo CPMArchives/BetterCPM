@@ -98,18 +98,47 @@ COUNT works immediately. Removal and replacement are refused. Recovery
 M skips it for one boot. A cold restart resets the counter. An invalid
 optional carrier prints `RSX rejected` and leaves NDR available.
 
+## Declare a dependency
+
+This variation gives STEP a requirement for TICK 1.2 or later within
+major version 1. It requires bits 0 and 15. TICK 1.3 provides those bits
+and bit 1. Use a fresh disk copy and the COUNT and DOUBLE clients above.
+Build the carriers in an empty output directory with a copy of the SDK.
+
+```sh
+z80asm -fb -ocounter.bin counter.mac
+z80asm -fb -ostep.bin dependent.mac
+python3 -B leaf.py pack COUNTER TICK counter.bin COUNTER.RSX --fixup 1 --minor 3 --caps 0x8003
+python3 -B leaf.py pack DOUBLE STEP step.bin DOUBLE.RSX --fixup 1 --require TICK=1.2/0x8001
+```
+
+Copy both carriers and clients to user 31 on B as above. At B31, try
+`RSX DOUBLE.RSX` first. It should fail. Load `RSX COUNTER.RSX` and repeat
+`RSX DOUBLE.RSX`. Both now succeed. Try `RSX /U TICK`. The manager refuses
+because STEP still needs TICK. Reloading the same TICK with
+`RSX COUNTER.RSX R` is safe. To remove both, use `RSX /U STEP` first
+and then `RSX /U TICK`.
+
+Each `--require ID=major.minor[/mask]` declares a condition for loading and
+keeping the provider. The mask defaults to zero. Imports give the loader
+no permission to auto-load a file or to allow a nested service call.
+[dependent.mac](dependent.mac) still computes its own result. Its one
+import leaves 44 bytes of payload, so it uses `LD HL,44` for its private
+byte. A cold-only carrier can require the fixed NDR service with the
+image's matching major ABI, minor zero and no capability bits.
+
 ## Provisional interface
 
 [client.mac](client.mac) uses Function 182 with DE pointing to a 20-byte
 request. Bytes 0–3 are 1,20,0,0. Supply the four-byte uppercase service
-ID at 4, required major at 8 and minimum minor at 9. Zero the remaining
-bytes. A zero status in A grants the entry in HL for this transient.
+ID at 4, required major at 8, minimum minor at 9 and a little-endian
+capability mask at 10–11. Zero the remaining bytes. A zero status in A grants the entry in HL for this transient.
 Resolve again after a change or a program return. Pass one byte in E.
 The call returns A=0 and the provider's HL result. FFh means refused.
 
 [counter.mac](counter.mac) begins at relative offset zero. The one
 16-bit self-reference starts at byte 1 of `LD HL,52`. [leaf.py](leaf.py)
-pads the code to 52 bytes, so offset 52 identifies the first byte of
+pads this example to 52 bytes, so offset 52 identifies the first byte of
 128 bytes of zero-initialized mutable state. Use relative branches.
 Keep stack use within 64 bytes. Return with RET. Do not call BDOS, BIOS
 or another provider, change interrupt state or mapping, or retain pointers
@@ -117,9 +146,14 @@ into a caller's memory. This is trusted native Z80 code. The loader checks
 format and integrity and cannot enforce arbitrary instruction behaviour.
 
 The 128-byte carrier uses the BRSX 4 header with binding
-`BCPM-CPMSIM-LF01`, one static relocation, one export and no imports,
-hooks or live pointers. Its 76-byte recipe includes the original
-little-endian fixup offset and descriptor. The entry starts at byte 76.
+`BCPM-CPMSIM-LF01`, one static relocation, one export, up to five
+distinct imports, no hooks and no live pointers. The 76-byte prefix
+contains the fixup offset and export descriptor. Each eight-byte import
+adds a four-byte padded ID, major, minimum minor and 16-bit required
+mask. For N imports, code begins at byte 76 + 8N and the payload budget
+is 52 − 8N bytes. Workspace always starts at page offset 128. The fixup
+word and its target use offsets relative to the start of the payload.
+Existing zero-import carriers retain their encoding.
 Policy 1 allows an identical-image preserving reload. Policy 3 pins a
 cold installation. Use uppercase A–Z names of 1–8 letters and service IDs
 of 1–4 letters. NDR is reserved. Version defaults to 1.0. Use

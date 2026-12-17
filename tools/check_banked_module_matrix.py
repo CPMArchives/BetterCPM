@@ -53,6 +53,22 @@ class Fault:
         x(b'exit\r', b'System halted', b'System halted')
 
 
+class Rollback:
+    def __init__(self, ansi, name):
+        self.ansi, self.name = ansi, name.encode()
+
+    def exercise(self, x):
+        row = test.commands.ROW if self.ansi else bytes
+        prompt = row(b'B31> _ ')+row(b'B31> ') if self.ansi else test.commands.prompt()
+        x(b'', test.recovery.HINT)
+        x(b'\r', prompt)
+        load = b'RSX '+self.name+b'.RSX'
+        for cmd, message in [(load, b'RSX updated'), (b'ROLLBACK', b'Old grant and state intact'),
+                             (load+b' R', b'RSX updated'), (b'COUNT', b'03 counter')]:
+            check(row(message) in x(cmd+b'\r', prompt), f'rollback: {cmd!r}')
+        x(b'exit\r', b'System halted', b'System halted')
+
+
 def audit(work, args, image, simulator, fault, name, service, files):
     root = work/('watch'+str(fault))
     shutil.copytree(image, root/'disks')
@@ -61,17 +77,28 @@ def audit(work, args, image, simulator, fault, name, service, files):
     check((root/'diskdefs').read_bytes() == (guest.SDK/'diskdefs').read_bytes(), 'SDK disk format drift')
     info = report['rsx']
     watch = [info[n] for n in ('directory', 'OPENED', 'GRANT', 'XGRANT')]
-    if fault > 2:
+    if fault >= 5:
+        watch[0] = info['precommit']
+    elif fault > 2:
         # Damage the idle neighbour while the first provider has just run.
         watch[0] += info['stride']
     watch.append(info['kind'])
     (root/'rsx-watch.cfg').write_text(str(fault)+' '+' '.join(f'{n:x}' for n in watch))
     ansi = report['recovery']['variant'] == 'ansi'
-    session = Fault(ansi, fault > 2) if fault else guest.Scenario('hot', ansi, name, service)
+    if fault >= 5:
+        session = Rollback(ansi, name)
+    elif fault:
+        session = Fault(ansi, fault > 2)
+    else:
+        session = guest.Scenario('hot', ansi, name, service)
     _, trace, _, _ = test.console.run_console(root, SimpleNamespace(simulator=simulator),
                                           report['split'], 'watch', scenario=session)
     events = (root/'rsx-watch.log').read_text().splitlines()
-    if fault:
+    if fault >= 5:
+        address = '334c' if fault == 5 else '3380'
+        check(events == ['call 324c', 'candidate '+address, 'call 324c', 'call 334c'],
+              f'candidate consumed a slot or lost the previous binding: {events}')
+    elif fault:
         target = watch[0] if fault & 1 else (0x324c if fault == 2 else 0x334c)
         check(events == ['call 324c', f'fault {target:04x}', 'dispatch closed'], f'fault trace {events}')
     else:
@@ -105,6 +132,12 @@ def run(work, args, image, plain, observer, diagnostic):
     files['OTHER.RSX'] = (sdk/'other.rsx').read_bytes()
     for mode in (1, 2, 3, 4):
         result['fault'+str(mode)] = audit(work, args, installed, diagnostic, mode, name, service, files)
+    fixture = (test.FIXTURES/'banked-rollback.mac').read_text().replace('TICK', service)
+    code, labels = guest.assemble(work, args.assembler, 'rollback', fixture, 256)
+    check(labels['IMAGE'] == len(code)+256, 'rollback carrier placement')
+    files['ROLLBACK.COM'] = code + (sdk/'hot.rsx').read_bytes()
+    for mode in (5, 6):
+        result['rollback'+str(mode)] = audit(work, args, image, diagnostic, mode, name, service, files)
     result['placement'] = audit(work, args, image, diagnostic, 0, name, service, files)
     return result
 
@@ -130,6 +163,7 @@ if __name__ == '__main__':
     check(set(results) == guest.expected_profiles(), 'missing profiles')
     inputs = [Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
               test.FIXTURES/'banked-rsx-observer.h', test.FIXTURES/'banked-retire.mac',
+              test.FIXTURES/'banked-rollback.mac',
               guest.SDK/'diskdefs', guest.SDK/'leaf.py', guest.SDK/'counter.mac', guest.SDK/'client.mac']
     sources = {str(file.resolve().relative_to(guest.ROOT)): digest(file.read_bytes()) for file in inputs}
     print(json.dumps(dict(profiles=results, simulators=meta, sources=sources), indent=2, sort_keys=True))
