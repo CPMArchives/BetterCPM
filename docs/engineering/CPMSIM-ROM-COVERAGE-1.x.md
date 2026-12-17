@@ -454,6 +454,10 @@ survived rejection, repair and cleanup in all 96 sessions.
 The [nonconsecutive slot checks](CPMSIM-ROM-RETURNING-1.x.md#recovery-across-nonconsecutive-cache-slots)
 covered all six separated TEST and HELLO pairs and repeated 01/03
 with one spare name. All 672 sessions preserved the user files.
+The [slot reuse checks](CPMSIM-ROM-RETURNING-1.x.md#reusing-a-retired-test-slot)
+covered all ten provider pairs and two layouts with spare names.
+In 768 native sessions TEST reclaimed its lower slot twice, and
+the surviving service worked after either provider was removed.
 
 ## Reproduction
 

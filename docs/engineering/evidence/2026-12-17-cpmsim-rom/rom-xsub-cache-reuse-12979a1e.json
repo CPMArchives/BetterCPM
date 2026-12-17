@@ -1,0 +1,156 @@
+{
+  "inputs": {
+    "cache_reuse.py": "e32d1f458805531de64fb686480b554d2360e6db027a92adf5b4250de0575675",
+    "cache_gaps.py": "8a6c17686be8464026b1a5662e93e640a2bb47e85ff221daca2e995eb4031691",
+    "cache_occupied.py": "c3caf1dfe3318087d3a0d3c7e08ce37b7ceeac4aa2c6dfa086918e9da1b23425",
+    "cache_payload.py": "880bab34f05c41d38328463043c5090bdfe8e513aa7c3235ab83b7d6159c07ac",
+    "rom-xsub-payload-12979a1e.json": "655cb048377ac0168c13e5ab87fd1e8f8a979a7fe556c1ad392853cc9ebd1cbf",
+    "cache_return.mac": "0db1d86b520f14fbe33d276df5897dac6cd3ca433dbc179b03dfb8ec50d181dd",
+    "rom-xsub-restore-lifecycle.json": "b37805df5247ebf9088400d87504b8b66f69769da74b21d76fa1821d40371457",
+    "rom-xsub-cache-return.json": "b9f243869af45f975911850770898d0c277686754bb5b16ae8559ae4890efaa0",
+    "cache_return.py": "c6c11ab9dc79bb385cf919c39c6ed7f911fb5562ae7a769f0f5c8bafbba63cb1",
+    "cache_xsub.py": "80a96dd4a9b4c50f52074eb5df146357cc0de916153342123dca790dfd65ffd8",
+    "chain.py": "3de3a615329b954bd2652df58b50be458a7a24b44dec992252c0348bb706ba75",
+    "chain_control.py": "96aaf00d75781ccdc0836884690daeada2b72347f7691d6631c053097335843e",
+    "chain_remove.py": "f8a8778726650213dc953b302bb635fa81fe9c821abefce7871b6aa65fd1bdb2",
+    "matrix.py": "f142dcfa1fea725b0be27670f69a19aa23664439bc16b1c80b87400066898392",
+    "ownership.py": "beba25e7e4a1a8280ef4d8294527dbf63e595d98f368be0de7f41057b59427e0",
+    "qualify.py": "28f5716d0e3733d7ec4e6a5deaa6c98c1d7ce5090120fa1e63850de5e801bada"
+  },
+  "system_disk_sha256": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+  "observer_sha256": "99b120ea042534f7d928110bb1b91a0d2a6d1946288b9d5f0ce19366654228a9",
+  "layouts": {
+    "02": {
+      "test_slot": 1,
+      "hello_slot": 3,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "d8ee4c139ac899bda72de25d72b5dd45879b9f3a347ea6e2622daef4fc281bd8"
+    },
+    "134": {
+      "test_slot": 0,
+      "hello_slot": 2,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "dbf5736c8d43c50cb83d82e2cbde5e9079a109c393f2517f6ca9934d5d753b53"
+    },
+    "124": {
+      "test_slot": 0,
+      "hello_slot": 3,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "8b20ce3b088518123229e05105501438ffa33cdf0372a5e8027d4876ca635898"
+    },
+    "123": {
+      "test_slot": 0,
+      "hello_slot": 4,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "18871df400e5eb86c7f90d2f483014b3db72b851416cbf36ed4de656f0803d81"
+    },
+    "024": {
+      "test_slot": 1,
+      "hello_slot": 3,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "97620807a5fa87de98b812192801727d05bcee820671095c512d54b84c475dad"
+    },
+    "023": {
+      "test_slot": 1,
+      "hello_slot": 4,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "8b0cd3b4f4d9db8cffdc051961403e39da954309ba7e44e48cc163a460313e7c"
+    },
+    "013": {
+      "test_slot": 2,
+      "hello_slot": 4,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "f56338c1bf2dd0add194d1ff63541398a054b37ae6bdaba2cf2a244dca4ca4c3"
+    },
+    "234": {
+      "test_slot": 0,
+      "hello_slot": 1,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "4ec6b4f27d62c0bc5e9eba663d97151615598c687544a3c64f300ae376139f4e"
+    },
+    "034": {
+      "test_slot": 1,
+      "hello_slot": 2,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "5fb5fbd063a5d5c6a0a7a347bcc54b5349ee925c63269f1c92dfa84f3375878b"
+    },
+    "014": {
+      "test_slot": 2,
+      "hello_slot": 3,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "ee837c2b79425aa70564af29b81474fee070c3124a14bf8361f0d57dffeb64d7"
+    },
+    "012": {
+      "test_slot": 3,
+      "hello_slot": 4,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "3b1501fe7b4520a6cfbd17383548a2fa65bd7b84b36dc8f5acd43857143588f3"
+    },
+    "0": {
+      "test_slot": 1,
+      "hello_slot": 2,
+      "passed": 32,
+      "stack_free": {
+        "loader": 44,
+        "system": 12,
+        "bdos": 12
+      },
+      "stable_sha256": "71ac2efe04078cb116549c4d337f82fa34441044b9b066d3a9c1543e92e09294"
+    }
+  }
+}

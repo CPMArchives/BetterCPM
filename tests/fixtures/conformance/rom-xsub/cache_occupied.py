@@ -38,7 +38,7 @@ def prepare(g, disks, ids, files, baseline, occupied):
     return program
 
 
-def check_allocation(g, work, slots=(1, 2)):
+def allocation_positions(g, work, slots):
     """Derive both descriptors, all cache records and each retirement independently."""
     if g.dsm >= 256 or g.block_bytes < 768:
         raise ValueError("expected focused 332 KiB disk")
@@ -83,6 +83,11 @@ def check_allocation(g, work, slots=(1, 2)):
         expected[pos] = 0xe5
         if disk.read_bytes() != expected:
             raise AssertionError(f"wrong cache retirement in {disk}")
+    return positions
+
+
+def check_allocation(g, work, slots=(1, 2)):
+    allocation_positions(g, work, slots)
     return {key: sha(work / path) for key, path in (
         ("initial", "configured.dsk"), ("test", "test.dsk"), ("both", "both.dsk"),
         ("hello", "hello.dsk"), ("bare", "disks/" + A_DISK), ("damaged", "damaged.dsk"))}
