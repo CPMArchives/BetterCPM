@@ -444,6 +444,11 @@ the manager used slots 01 and 02 and preserved the existing file
 through both loads and both removals in all 288 runs. The D501h
 totals remain unchanged.
 
+A separate [single-byte payload check](CPMSIM-ROM-RETURNING-1.x.md#one-changed-byte-in-the-hello-cache)
+verified refusal, continued service and recovery after restoring
+one record. It passed on 32 native settings and 16 XSUB settings
+with each of two test helper revisions on the private 332 KiB build.
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the
