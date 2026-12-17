@@ -164,7 +164,10 @@ def kaypro_checks(folder, target, disk):
                 receipts={name:sha(folder/name/'result.json') for name in jobs})
 
 
-def trs_checks(folder, target, disk):
+def trs_checks(folder, target, disk, desktop_folder=None):
+    from platform_release import VERSION
+    from run_model2_qualification import EMU_SHA
+    desktop_folder = desktop_folder or folder
     result = read_pass(folder/'z80/result.json', disk)
     check(result['com_bytes'], 54272 if target=='trs80gp' else 57344, target+' COM')
     check(result['target'], target, 'Z80 target')
@@ -175,7 +178,7 @@ def trs_checks(folder, target, disk):
         check(sha(folder/'z80'/(job+'.bin')),result[job]['transcript_sha256'],target+' '+job)
     desktop = {}
     for job in ('smoke','install'):
-        path = folder/('desktop-'+job)/'result.json'
+        path = desktop_folder/('desktop-'+job)/'result.json'
         if not path.exists():
             desktop[job] = 'NOT_RUN'
             continue
@@ -186,7 +189,9 @@ def trs_checks(folder, target, disk):
             desktop[job] = 'BLOCKED_LAUNCHSERVICES_1100'
             continue
         check(record['status'], 'PASS_FOCUSED_SYSTEM_SMOKE' if job=='smoke' else 'PASS_FOCUSED_INSTALL', str(path))
+        check(record.get('emulator_sha256'), EMU_SHA, target+' '+job+' trs80gp')
         if job == 'install':
+            check(record.get('cold_boot_identity_and_ordinary_com'), 'PASS', target+' native cold boot')
             check(record['filesystem_unchanged'], True, target+' native install')
             check(record['source_master_unchanged'], True, target+' native source')
             check(record['maximum_com'], result['com_bytes'], target+' native COM')
@@ -194,15 +199,17 @@ def trs_checks(folder, target, disk):
                   target+' installed system match')
         else:
             check(record['source_image_unchanged'], True, target+' native smoke')
-            check('Active H/M/V bytes: 192 0 0' in record['observed'], True, target+' full smoke')
+            required = {VERSION, 'candidate', 'Active H/M/V bytes: 192 0 0', 'WORK',
+                        'Enable variables', 'STAT 1.0', str(result['com_bytes'])+' bytes'}
+            check(required.issubset(record['observed']), True, target+' full smoke')
         desktop[job] = 'PASS'
     return dict(status='PASS' if set(desktop.values())=={'PASS'} else 'DESKTOP_PENDING',
                 z80=result, trs80gp=desktop,
-                desktop_receipts={job:sha(folder/('desktop-'+job)/'result.json')
+                desktop_receipts={job:sha(desktop_folder/('desktop-'+job)/'result.json')
                                   for job in desktop if desktop[job]!='NOT_RUN'})
 
 
-def verify(work, rebuild, source_root):
+def verify(work, rebuild, source_root, desktop_work=None):
     if work.resolve() == rebuild.resolve():
         raise ValueError('provide a second build directory')
     platforms = {}
@@ -231,7 +238,7 @@ def verify(work, rebuild, source_root):
             result = dict(status='PASS', acceptance=summary['validation']['acceptance'],
                           xsub=summary['xsub'], compatibility_id=summary['compatibility_id'])
         elif target in TRS:
-            result = trs_checks(folder, target, disk)
+            result = trs_checks(folder, target, disk, (desktop_work or work)/target)
         elif target in KAYPRO:
             result = kaypro_checks(folder, target, disk)
         else:
@@ -275,10 +282,13 @@ if __name__ == '__main__':
         parser.add_argument('--'+key,type=Path,required=True)
     parser.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[1],
                         help='unmodified checkout used to build the media')
-    parser.add_argument('--resume-desktop', action='store_true',
+    desktop = parser.add_mutually_exclusive_group()
+    desktop.add_argument('--desktop-work', type=Path,
+                         help='read fresh desktop receipts from the standalone TRS-80 run')
+    desktop.add_argument('--resume-desktop', action='store_true',
                         help='run missing or host-blocked trs80gp tests on the verified media')
     args = parser.parse_args()
-    evidence = verify(args.work, args.rebuild, args.source_root)
+    evidence = verify(args.work, args.rebuild, args.source_root, args.desktop_work)
     if args.resume_desktop and evidence['pending']:
         resume_desktop(args.work, evidence)
         evidence = verify(args.work, args.rebuild, args.source_root)

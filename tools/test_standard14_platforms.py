@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from run_model2_qualification import EMU_SHA
+from platform_release import VERSION
 from verify_standard14_platforms import sha, trs_checks, verify, resume_desktop
 
 
@@ -27,9 +29,12 @@ class DesktopEvidence(unittest.TestCase):
             record[job] = dict(transcript_sha256=sha(log))
         (z80/'result.json').write_text(json.dumps(record))
         self.smoke = dict(status='PASS_FOCUSED_SYSTEM_SMOKE', source_image_unchanged=True,
-                          observed=['Active H/M/V bytes: 192 0 0'])
+                          emulator_sha256=EMU_SHA,
+                          observed=[VERSION,'candidate','Active H/M/V bytes: 192 0 0','WORK',
+                                    'Enable variables','STAT 1.0','54272 bytes'])
         self.install = dict(status='PASS_FOCUSED_INSTALL', filesystem_unchanged=True,
                             source_master_unchanged=True, maximum_com=54272,
+                            emulator_sha256=EMU_SHA, cold_boot_identity_and_ordinary_com='PASS',
                             installed_protected_sha256=record['installed_protected_sha256'])
 
     def receipt(self, job, values):
@@ -59,6 +64,36 @@ class DesktopEvidence(unittest.TestCase):
             with self.subTest(fault=fault), self.assertRaises(ValueError):
                 self.receipt('smoke', {**self.smoke, **fault})
                 self.check_status()
+
+    def test_standalone_receipts_must_both_match_the_original_disk(self):
+        separate = self.root/'independent'
+        separate.mkdir()
+        self.receipt('smoke', self.smoke)
+        self.receipt('install', self.install)
+        def verify_separate():
+            return trs_checks(self.root, 'trs80gp', self.disk, separate)['status']
+        (self.root/'desktop-install').rename(separate/'desktop-install')
+        self.assertEqual(verify_separate(), 'DESKTOP_PENDING')
+        (self.root/'desktop-smoke').rename(separate/'desktop-smoke')
+        self.assertEqual(verify_separate(), 'PASS')
+        path = separate/'desktop-install/result.json'
+        path.write_text(json.dumps({**self.common, **self.install, 'system_sha256': '0'*64}))
+        with self.assertRaisesRegex(ValueError, 'desktop-install'):
+            verify_separate()
+
+    def test_reject_partial_results_and_unpinned_emulators(self):
+        for job, fields, change in (
+            ('smoke', self.smoke, dict(observed=['Active H/M/V bytes: 192 0 0'])),
+            ('smoke', self.smoke, dict(emulator_sha256='0'*64)),
+            ('install', self.install, dict(emulator_sha256='0'*64)),
+            ('install', self.install, dict(cold_boot_identity_and_ordinary_com='FAIL')),
+        ):
+            with self.subTest(job=job, change=change):
+                self.receipt('smoke', self.smoke)
+                self.receipt('install', self.install)
+                self.receipt(job, {**fields, **change})
+                with self.assertRaises(ValueError):
+                    self.check_status()
 
     def test_reject_different_install(self):
         self.receipt('install', {**self.install, 'installed_protected_sha256':'c'*64})
