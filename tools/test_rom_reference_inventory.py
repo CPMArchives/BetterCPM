@@ -8,11 +8,11 @@ from collections import Counter
 from pathlib import Path
 
 from build_rom_pack import component_inputs
-from system_layout import LAYOUT, PAIRED_XSUB
+from system_layout import CURRENT_ONLY, LAYOUT, PAIRED_XSUB
 
 EXPECTED_REFERENCES = {
     "gateway": 23,
-    "bdos": 491,
+    "bdos": 491 + CURRENT_ONLY,
     "extensions": 58,
     "disk": 80,
     "bios": 122,
@@ -21,7 +21,7 @@ EXPECTED_REFERENCES = {
 }
 EXPECTED_DISCOVERED = {
     "gateway": 26,
-    "bdos": 491,
+    "bdos": 491 + CURRENT_ONLY,
     "extensions": 58,
     "disk": 80,
     "bios": 122,
@@ -30,7 +30,8 @@ EXPECTED_DISCOVERED = {
 }
 # UB_POSITION reads the selected DPH to supply SECTRAN with its XLT.
 # Z_TRANSFER keeps its command in C, removing two ZP_COMMAND loads.
-EXPECTED_CLASSES = {"immutable-rom": 466, "live-ram": 321}
+# The current-only line editor saves the live starting column for redisplay.
+EXPECTED_CLASSES = {"immutable-rom": 466, "live-ram": 321 + CURRENT_ONLY}
 EXPECTED_OVERLAY_CLASSES = {"immutable-rom": 3, "live-ram": 107}
 # CKS bound, boot-marker and reserved-tail rejection, formatter refusal,
 # and the unsupported capability stub add five overlay references.
@@ -64,7 +65,7 @@ def main() -> None:
         raise AssertionError("packed-code reference counts changed")
     if inventory["target_class_counts"] != EXPECTED_CLASSES:
         raise AssertionError("ROM/RAM reference classification changed")
-    if inventory["reference_count"] != 787:
+    if inventory["reference_count"] != 787 + CURRENT_ONLY:
         raise AssertionError("packed-code reference total changed")
     if (inventory["overlay_discovered_word_count"] !=
             EXPECTED_OVERLAY_REFERENCES or
@@ -153,7 +154,7 @@ def main() -> None:
             any(row["target_class"] != "immutable-rom"
                 for row in extension_entries)):
         raise AssertionError("Extension entry references lost ROM semantics")
-    print("ROM address inventory verified: 787 packed-code words and 110 CONFIG "
+    print(f"ROM address inventory verified: {787 + CURRENT_ONLY} packed-code words and 110 CONFIG "
           "overlay words; no unresolved references")
 
 

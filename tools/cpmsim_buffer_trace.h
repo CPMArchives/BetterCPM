@@ -49,6 +49,14 @@ static void observe_buffer(void)
         reading = 0;
     }
     if (reading && PC == 0) fputs("restart\n", log);
+#ifdef CCP_RETURN
+    if (PC == CCP_RETURN) {
+        if (reading) exit(87);
+        fputs("ret\n", log);
+        fflush(log);
+        running = 0;
+    }
+#endif
     if (PC == WARM_VECTOR) {
         if (reading) fprintf(log, "abandon %u\n", reads);
         fputs("warm\n", log);

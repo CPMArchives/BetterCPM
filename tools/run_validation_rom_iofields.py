@@ -31,7 +31,7 @@ def streams():
     ptr.extend(b"\x03\x10\x13\tR")
     punch.extend(b"P\t\x10")
     printer.extend(b"L\t\x10")
-    console.extend(b"<QUEUE>!\rA       Z<ROUTES>")
+    console.extend(b"<QUEUE>!\r\nA       Z<ROUTES>")
     for io in range(256):
         con, rdr, pun, lst = [(io >> shift) & 3 for shift in (0, 2, 4, 6)]
         if rdr == 0:

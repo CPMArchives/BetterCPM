@@ -55,16 +55,37 @@ def boundary(image, simulator, work, ids, lengths, gateway, maximum, rsx, *, gap
               + (capacity.FIXTURES / "rom-com-limit.mac").read_text())
     source = source.replace("@HEADER@", ",".join(map(str, directory))).replace("@SIGN@", ",".join(map(str, sign)))
     disk = disks / "driveb.dsk"
+    # In the affected layouts neither the filename nor the size alone
+    # can request a temporary jump. SNAP has six records. XSUB has seven.
+    controls = bool(gate & 0x80)
+    if controls:
+        probe = capacity.assemble_probe(work, "XSUB", f"""        ORG 100H
+        LD HL,(6)
+        LD DE,{gate}
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD DE,OK
+        LD C,9
+        JP 5
+OK:     DB 'NATIVE GATE$'
+        END
+""")
+        tables.put(disk, "XSUB.COM", probe.ljust(7 * 128, b"\0"))
     for name, flag in (("SNAP", "0"), ("FIT", "1")):
         code = capacity.assemble_probe(work, name, source.replace("@FULL@", flag))
         if len(code) > 256:
             raise ValueError("probe exceeds first page")
         if name == "FIT":
             code = code.ljust(256, b"\0") + bytes((i >> 8) ^ (i & 255) for i in range(512, limit))
+        elif controls:
+            code = code.ljust(6 * 128, b"\0")
         tables.put(disk, name + ".COM", code)
     trap = bytes.fromhex("110b010e09cd0500c30000") + b"ROM LIMIT FAIL$"
     tables.put(disk, "OVER.COM", trap.ljust(maximum - rsx + 128, b"\xa5"))
     steps = [("RSX LOAD TEST", "")] if rsx else []
+    if controls:
+        steps.append(("B:XSUB", "NATIVE GATE"))
     steps += [("STAT MEM", None), ("B:SNAP", ""), ("B:FIT", "ROM FIT PASS"),
               ("B:SNAP", ""), ("B:OVER", "FILE WILL NOT FIT"), ("B:SNAP", ""), ("STAT MEM", None)]
     if rsx:
@@ -106,7 +127,7 @@ def check_positive(outputs, *, direct=False):
         raise AssertionError("unexpected XSUB lifecycle")
 
 
-def installation(image, observed, work, ids, gateway, files, base, *, direct=False):
+def installation(image, observed, work, ids, gateway, files, base, *, direct=False, temporary=False):
     configured = work / "configured.dsk"
 
     def install(g, disks):
@@ -114,8 +135,8 @@ def installation(image, observed, work, ids, gateway, files, base, *, direct=Fal
         shutil.copyfile(disks / A_DISK, configured)
         return submit.prepare(disks, "dri", files)
 
-    low = gateway & 255
-    accepted = low == 6
+    installer = (gateway & 0xff00) + 6 if temporary else gateway
+    accepted = installer & 255 == 6
     script = POSITIVE if accepted else submit.script("dri")
     g, _, report = tables.session(image, observed, work, base, "LAST42", install, {A_DISK},
                                   script, install_drive="b")
@@ -129,12 +150,12 @@ def installation(image, observed, work, ids, gateway, files, base, *, direct=Fal
         submit.check_terminal(data, "dri")
     submit.check_media(g, configured, work / "disks" / A_DISK, "dri")
     trace = work / "submit.trace"
-    check_trace(trace.read_text().splitlines(), gateway, direct=direct)
-    return dict(outcome="BATCH42 and release" if accepted else "already present at 0179h",
+    check_trace(trace.read_text().splitlines(), installer, direct=direct, native_gate=gateway)
+    return dict(installer_gateway=f"{installer:04X}", outcome="BATCH42 and release" if accepted else "already present at 0179h",
                 trace_sha256=sha(trace), transcript_sha256=report["transcript_sha256"])
 
 
-def check_trace(rows, gateway, *, extra_active=0, direct=False):
+def check_trace(rows, gateway, *, extra_active=0, direct=False, native_gate=None):
     low = gateway & 255
     accepted = low == 6
     tests = [f"test {pc} {low:02X} {gateway:04X}" for pc in ("015B", "015D")]
@@ -149,15 +170,16 @@ def check_trace(rows, gateway, *, extra_active=0, direct=False):
         returns.insert(0, "returned 7 42415443483432")
     if [r for r in rows if r.startswith("returned ")] != returns:
         raise AssertionError("wrong buffered input")
-    normal = f"owner {gateway:04X} 00"
-    native = f"F1A7 {gateway:04X}"
-    owners = [normal] * 3
-    entries = [native] * 3
+    native_gate = native_gate if native_gate is not None else gateway
+    normal = f"owner {native_gate:04X} 00"
+    native = f"F1A7 {native_gate:04X}"
+    owners = [normal] * 2 + [f"owner {gateway:04X} 00"]
+    entries = [native] * 2 + [f"F1A7 {gateway:04X}"]
     warms = [native] * 2
     if accepted:
         page = gateway - 0xa06
         hooked = f"{page+47:04X} {page+6:04X}"
-        owners += [f"owner {page:04X} 01 {page+6:04X} {page+47:04X} {gateway:04X}"] * (3 + extra_active)
+        owners += [f"owner {page:04X} 01 {page+6:04X} {page+47:04X} {native_gate:04X}"] * (3 + extra_active)
         entries += [hooked] * (3 + extra_active)
         warms += [hooked] * (3 + extra_active) + [f"F1A7 {page+6:04X}"]
     else:
@@ -168,13 +190,19 @@ def check_trace(rows, gateway, *, extra_active=0, direct=False):
     entries += [native] * 2
     warms.append(native)
     exits = [r.split(" ", 1) for r in rows if r.startswith(("warm ", "ret "))]
-    if (owner_rows(rows) != owners or entry_vectors(rows) != entries
+    if (owner_rows(rows, verify_chain=direct) != owners or entry_vectors(rows) != entries
             or [pair for _, pair in exits] != warms
             or (direct and [kind for kind, _ in exits] != ["warm"] + ["ret"] * (len(warms) - 1))):
         raise AssertionError("unexpected ownership or failed warm recovery")
 
 
-def owner_rows(rows):
+def owner_rows(rows, *, verify_chain=False):
+    if verify_chain:
+        for row in rows:
+            if row.startswith("owner ") and row.split()[2] == "01":
+                fields = row.split()
+                if fields[6:] != [fields[5], "F1A7"]:
+                    raise AssertionError(f"resident chain differs from the native gateway: {row}")
     # The historical observer sampled CB2Bh and CB2Dh regardless of the page.
     # Compare the worker fields shared by both observer versions.
     return [" ".join(row.split()[:6]) for row in rows if row.startswith("owner ")]

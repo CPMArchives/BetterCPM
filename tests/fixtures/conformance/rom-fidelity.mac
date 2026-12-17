@@ -26,12 +26,12 @@ WAIT:   LD C,11
         LD DE,ONMSG
         CALL PRINT
         CALL GET
-        CP 'G'
+        CP 16
         JP NZ,FAIL
         LD DE,OFFMSG
         CALL PRINT
         CALL GET
-        CP 'H'
+        CP 16
         JP NZ,FAIL
         LD HL,LINES
 NEXT:   LD E,(HL)
@@ -57,9 +57,17 @@ CHECK:  LD A,(DE)
         INC HL
         OR A
         JR NZ,NEXT
-; P is absent on the four-drive build. The original D drive must survive.
+; All absent E..P selections must leave the caller on D with the
+; same login vector. Check each failure before trying the next drive.
+        LD C,24
+        CALL 5
+        LD (LOGIN),HL
+        LD B,12
+ABSENT: PUSH BC
+        LD A,B
+        ADD A,3
+        LD E,A
         LD C,14
-        LD E,15
         CALL 5
         CP 0FFH
         JR NZ,FAIL
@@ -67,6 +75,14 @@ CHECK:  LD A,(DE)
         CALL 5
         CP 3
         JR NZ,FAIL
+        LD C,24
+        CALL 5
+        LD DE,(LOGIN)
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        POP BC
+        DJNZ ABSENT
         LD DE,OK
         JR DONE
 FAIL:   LD DE,BAD
@@ -94,8 +110,9 @@ LINES:  DW TOGGLE
         DB 3,'A',3,'B',1
         DW FIX
         DB 2,'AC',0
-OK:     DB 13,10,'SELECT FF D OK',13,10,'$'
+OK:     DB 13,10,'SELECT E-P FF D LOGIN OK',13,10,'$'
 BAD:    DB 13,10,'FIDELITY FAIL',13,10,'$'
+LOGIN:  DW 0
 BUFFER: DB 12
         DS 13
         END

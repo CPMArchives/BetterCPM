@@ -36,20 +36,23 @@ def configurations(image, monitor, traced, files, output):
         work = output / label
         gap = 64 if old & 255 == 0x46 else 0
         gate = old - gap
-        row = dict(lengths=lengths, gap=gap)
+        temporary = bool(old & 0x80)
+        row = dict(lengths=lengths, gap=gap, temporary=temporary)
         for name, size in (("bare", 0), ("test_rsx", alignment.TEST)):
             row[name] = matrix.boundary(image, monitor, work / name, ids, lengths, old, maximum, size, gap=gap)
-        row.update(matrix.installation(image, traced, work / "dri", ids, gate, files, base, direct=True))
-        if gap:
-            row["transitions"] = alignment.transitions(image, monitor, traced, work / "mixed", ids, lengths,
-                                                       gate, maximum, files, base, restore=True, direct=True)
+        row.update(matrix.installation(image, traced, work / "dri", ids, gate, files, base,
+                                       direct=True, temporary=temporary))
+        row["transitions"] = alignment.transitions(image, monitor, traced, work / "mixed", ids, lengths,
+                                                   gate, maximum, files, base, restore=True, direct=True,
+                                                   gap=gap, temporary=temporary)
         print(label, f"{gate:04X}", row["outcome"], flush=True)
         return label, row
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         rows = dict(pool.map(check, matrix.profiles()))
     if (len(rows) != 32 or sum(bool(row["gap"]) for row in rows.values()) != 12
-            or sum(row["outcome"] == "BATCH42 and release" for row in rows.values()) != 16):
+            or sum(row["temporary"] for row in rows.values()) != 16
+            or sum(row["outcome"] == "BATCH42 and release" for row in rows.values()) != 32):
         raise AssertionError("unexpected XSUB configuration coverage")
     return rows
 

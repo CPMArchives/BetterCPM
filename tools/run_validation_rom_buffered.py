@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 
+from system_layout import CURRENT_ONLY
 import constest_input_cases as keys
 import run_validation_rom_character as character
 from run_validation_rom_character import CONFIRM, PROGRAM, SUMMARY, submit
@@ -38,6 +39,8 @@ def cases():
         (b"Expect count 01 and data [Q]: ", b"Q\r", 255, b"Q", b"Q")]
     for n, prompt, sent, data, visible in keys.CONTROLS:
         echo = b"AB" + ERASE * 2 + b"CD" if n == 121 else visible
+        if CURRENT_ONLY and n in (119, 120):
+            echo = echo.replace(b"#\r\n", b"#\r\n" + b" " * len(prompt))
         cases[n] = [(prompt, sent, 8, data, echo)]
     cases[123] = [(b"Type AB then Enter. Expect count 02/data [AB]: ", b"AB\r", 8, b"AB", b"AB")]
     # Exercise abandonment last, then run the independent COM at the new prompt.
@@ -144,7 +147,7 @@ def check_terminal(data):
 def check_trace(path):
     # Addresses belong to the pinned CONSTEST and the assembled companion.
     # One extra transient entry at the end is BYE /Y.
-    entry = "entry F1AC D501"
+    entry = "entry F1A7 D506" if CURRENT_ONLY else "entry F1AC D501"
     expected = []
     for steps in CASES.values():
         expected.append(entry)
@@ -156,7 +159,8 @@ def check_trace(path):
                 expected.append(f"return {len(sent)} {len(data)} {data.hex().upper()}")
         expected.append("warm")
     expected.extend([entry, "read 0176 8", f"return {len(MARGIN)} 1 58",
-                     "read 0180 255", "return 255 255 " + FILL.hex().upper(), "warm", entry])
+                     "read 0180 255", "return 255 255 " + FILL.hex().upper(),
+                     "ret" if CURRENT_ONLY else "warm", entry])
     actual = path.read_text().splitlines()
     if actual != expected:
         line = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b),

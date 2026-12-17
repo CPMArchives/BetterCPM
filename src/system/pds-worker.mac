@@ -13,6 +13,42 @@
 PW_CSECTS:
 ; @command-sector-table@
 
+        IF PL_XSUB EQ 1
+        IF $-PW_BASE NE 34
+        .ERROR XSUB worker entry moved
+        ENDIF
+; DRI XSUB expects xx06. Lend it a jump in its own forthcoming reservation
+; only for the six-record installer, with no intervening public hook.
+PG_INSTALL:
+        LD A,(LY_FCB+15)
+        CP 6
+        RET NZ
+        LD HL,LY_FCB+1
+        LD B,8
+PG_TEST:
+        LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ PG_TEST
+        LD HL,(0006H)
+        BIT 7,L
+        RET Z
+        LD DE,(LY_SYS+090H)
+        OR A
+        SBC HL,DE
+        RET NZ
+        EX DE,HL
+        LD D,H
+        LD E,6
+        LD (0006H),DE
+        LD (LY_SYS+090H),DE
+        LD BC,3
+        LDIR
+        RET
+        ENDIF
+
         INCLUDE command-record.inc
 
 PW_ENTER:
@@ -496,10 +532,17 @@ AL_WARM:
         LD A,(HL)
         CP 'b'
         RET NZ
-        LD L,02BH
+        LD L,02AH
+        LD A,(HL)
+        CP 0C3H
+        RET NZ
+        INC HL
         LD A,(HL)
         CP E
+        JR Z,PG_SAVED
+        CP 6
         RET NZ
+PG_SAVED:
         INC HL
         LD A,(HL)
         CP D
@@ -514,6 +557,10 @@ AL_WARM:
         RET NZ
         LD (0056H),DE
         LD (0052H),HL
+; Both vectors, signature and saved JP agree. Reconnect the resident
+; chain to the native jump before the worker/RSX loader reuses the gap.
+        LD L,02BH
+        LD (HL),E
         LD L,6
         LD (0050H),HL
         LD A,1
