@@ -1,0 +1,118 @@
+; Stage 6, cpmsim polling profile. MCON and TCAP share a single owner.
+; The ordinary F0h path cannot run on the stack of either routine.
+; B=11 report, 12 select basic, 13 reinstall the fixed ANSI personality.
+; Only B=13 uses caller-provided scratch, exactly C000h..C5FFh.
+        ASEG
+        ORG SWITCHBASE
+        JP REQUEST
+        JP WARMTEST
+REQUEST:
+        LD A,(STATE)
+        DEC A
+        JR NZ,DENY
+        PUSH DE
+        PUSH BC
+        LD HL,3
+        LD C,1
+        CALL GET
+        POP BC
+        POP DE
+        OR A
+        JR NZ,DENY
+        LD A,(WINDOW)
+        AND 3
+        DEC A
+        JR NZ,DENY
+        LD A,B
+        CP 11
+        JR Z,STATUS
+        CP 12
+        JR NZ,INSTALL
+        CALL MC_BASE
+        XOR A
+        RET
+DENY:   LD A,255
+        RET
+; Recognize only known entry addresses. No foreign address is called.
+STATUS: LD HL,(MP_MON)
+        LD DE,MC_RAW
+        OR A
+        SBC HL,DE
+        LD A,0
+        RET Z
+        IF HASANSI EQ 1
+        LD DE,D_ENTRY-MC_RAW
+        OR A
+        SBC HL,DE
+        JR NZ,DENY
+        LD A,1
+        RET
+; A valid basic binding has no TCAP. Check all immutable ANSI bytes
+; including the descriptor before resetting its transient parser.
+WARMTEST:
+        CALL STATUS
+        OR A
+        RET Z
+        DEC A
+        RET NZ
+        LD HL,0FFFFH
+        LD DE,MONIMAGE
+        LD BC,H_RC-MONIMAGE
+        CALL CRC16
+        LD DE,H_RC+2
+        LD BC,D_REV-H_RC-2
+        CALL CRC16
+        LD DE,D_ACTIVATE
+        LD BC,MONIMAGE+MONRECS*128-D_ACTIVATE
+        CALL CRC16
+        LD DE,LIVECRC
+        OR A
+        SBC HL,DE
+        RET NZ
+        JP D_RESET
+INSTALL:
+        ; CHANGE already bounded the request to 11..13.
+        LD HL,0C000H
+        OR A
+        SBC HL,DE
+        JR NZ,DENY
+        ; Read the candidate into space reserved by MONITOR.COM.
+        ; Never put a failed read or an unchecked byte in the live slot.
+        XOR A
+        OUT (10),A
+        OUT (17),A
+        LD HL,0C000H
+        LD DE,MONDISK
+        LD B,MONRECS
+        CALL READ
+        JP NZ,DENY
+        LD HL,0FFFFH
+        LD DE,0C000H
+        LD BC,MONRECS*128
+        CALL CRC16
+        LD DE,MONCRC
+        OR A
+        SBC HL,DE
+        JP NZ,DENY
+        ; No calls, disk operations or device initialization during commit.
+        ; Prime the cursor in the new copy without emitting terminal output.
+        LD HL,23
+        LD (0C000H+H_RC-MONIMAGE),HL
+        LD HL,MC_RAW
+        LD (MP_MON),HL
+        LD HL,0C000H
+        LD DE,MONIMAGE
+        LD BC,MONRECS*128
+        LDIR
+        LD HL,D_ENTRY
+        LD (MP_MON),HL
+        LD A,1
+        RET
+        ELSE
+INSTALL: JR DENY
+WARMTEST:
+        CALL STATUS
+        OR A
+        RET
+        ENDIF
+        END

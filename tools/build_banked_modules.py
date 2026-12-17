@@ -12,6 +12,9 @@ import build_banked_integration as integration
 COLD_RECORD = base.SAVED_RECORD + 1
 PROJECTION = 0x7400  # After the private boot stack, before the log service.
 VAR_RECORD = COLD_RECORD + 1
+# The command worker still writes its two-byte RX_BASE at 6E32h.
+SWITCH_BASE = base.LAYOUT['LY_EXT'] + 0xa3 + 2
+SWITCH_SIZE = 0x6f00 - SWITCH_BASE
 VAR_ORIGIN = 0xc000
 VAR_SECTORS = 18
 
@@ -28,6 +31,8 @@ def kernel():
         LD (STATE),A
         LD A,16
         CALL ROUTEX
+        CALL MONSWITCH+3
+        JP NZ,RECOVER
 ''')
     code = code.replace(base.section(code, '        LD A,(PROFILE)', 'PROVIDER:'), '')
     code = code.replace("        LD A,'C'\nREADY:", '        CALL XCOLD')
@@ -85,16 +90,18 @@ class Builder(integration.Builder):
             source = (base.BANK/'info-variables.mac').read_text()
         if name == 'bridge':
             # Cold-only scratch is already covered by the core checksum.
+            links.update(SWITCHBASE=SWITCH_BASE, SWITCHSIZE=SWITCH_SIZE)
             source = (base.BANK/'bridge.mac').read_text().replace('        LD A,2', '''        LD HL,02D00H
-        LD DE,0CE00H
-        LD BC,0300H
+        LD DE,SWITCHBASE
+        LD BC,SWITCHSIZE
         LDIR
-        LD A,2''').replace('        LD HL,07300H', '''        LD HL,0C600H
+        LD HL,02000H
+        LD DE,0D100H
+        LD BC,0800H
+        LDIR
+        LD A,2''').replace('        LD HL,07300H', '''        LD HL,0D100H
         LD DE,01000H
-        LD BC,0300H
-        LDIR
-        LD HL,0CE00H
-        LD BC,0300H
+        LD BC,0800H
         LDIR
         LD HL,07300H''')
         if name == 'ndr-leaf':
@@ -102,13 +109,40 @@ class Builder(integration.Builder):
                 '        LD A,(KIND)\n        JP 01000H\nMANAGER:')
         if name == 'system':
             source = kernel()
-            links.update(RSXPOS=base.position(COLD_RECORD), PROJ=PROJECTION)
+            links.update(RSXPOS=base.position(COLD_RECORD), PROJ=PROJECTION, MONSWITCH=SWITCH_BASE)
+            self.switch_links = base.select(links, 'STATE GET WINDOW')
+        if name == 'monitor-init':
+            self.switch_links.update(base.select(links, 'MONIMAGE MONDISK MONRECS MONCRC READ CRC16'))
+        if name == 'console':
+            self.monitor_switch()
         data, labels = super().assemble(name, origin, source, includes, **links)
+        if name == 'bios':
+            self.monitor_bios = base.select(labels, 'MC_RAW MC_BASE MP_MON')
+        if name == 'ansi':
+            self.monitor_ansi = base.select(labels, 'H_RC D_REV D_ACTIVATE D_RESET D_ENTRY D_DESC')
         if name == 'reader':
             self.reader_crc = labels['CRC16']
         if name == 'system':
             self.leaf.update(base.select(labels, 'OPENED GRANT XGRANT RESTART'))
+            self.component('rsx-stream', 0x6d98, 0x6df4, **base.select(labels, 'ROUTEX RELINK REFUSE'),
+                           **base.select(links, 'GET WINDOW'))
         return data, labels
+
+    def monitor_switch(self):
+        if self.monitor:
+            a = self.monitor_ansi
+            slot = self.map['ansi']
+            data = self.disk[slot['offset']:slot['offset']+slot['size']]
+            cursor, desc, rev, init = (a[k]-base.MON_BASE for k in ('H_RC', 'D_DESC', 'D_REV', 'D_ACTIVATE'))
+            if (len(data) != 1536 or not 0 < cursor < desc < rev < init < len(data)
+                    or data[desc:rev] != b'TC\x02\x08\x18\x50\x0f\x02'):
+                raise ValueError('review ANSI/TCAP binding and mutable spans')
+            self.switch_links.update(a, LIVECRC=base.crc(data[:cursor]+data[cursor+2:rev]+data[init:]))
+        code, _ = self.assemble('monitor-switch', SWITCH_BASE, SWITCHBASE=SWITCH_BASE,
+                                HASANSI=int(self.monitor),
+                                **self.monitor_bios, **self.switch_links)
+        self.place('monitor-switch', 0x2d00, 0x2d00+SWITCH_SIZE, code)
+        self.map['monitor-switch']['resident'] = SWITCH_BASE
 
     def shell(self, name, includes, links):
         if name == 'ccp':
@@ -149,10 +183,9 @@ class Builder(integration.Builder):
                                       INITIAL=base.crc(bytes(1)), PROJ=PROJECTION, GATE0=g['S0'],
                                       NDRABI=abi)
         if (labels['SLOTS'] != 0x1000+len(image) or labels['LIMIT'] > 0x2000 or
-                len(image) > 1536 or PROJECTION+152 > base.LOG_BASE):
+                len(image) > 2048 or PROJECTION+152 > base.LOG_BASE):
             raise ValueError('resident leaf layout')
-        self.place('leaf-engine', 0x3600, 0x3900, image[:768])
-        self.place('leaf-tail', 0x2d00, 0x3000, image[768:])
+        self.place('leaf-engine', 0x2000, 0x2800, image)
         self.leaf = dict(directory=labels['SLOTS'], resident=len(image),
                          limit=labels['LIMIT'], stride=labels['STRIDE'], slots=7,
                          projection=PROJECTION, precommit=labels['PRECOMMIT'], cold_record=COLD_RECORD,
@@ -161,6 +194,9 @@ class Builder(integration.Builder):
     def data_disk(self, *, stat=None):
         super().data_disk(stat=stat)
         self.assemble('rsx-cli', 0x100)
+        self.assemble('monitor-cli', 0x100)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', 'driveb.dsk',
+                        'monitor-cli.bin', '0:MONITOR.COM'], cwd=self.work, check=True)
         subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', 'driveb.dsk', 'rsx-cli.bin', '0:RSX.COM'],
                        cwd=self.work, check=True)
         return (self.work / 'driveb.dsk').read_bytes()

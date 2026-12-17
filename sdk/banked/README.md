@@ -127,6 +127,49 @@ import leaves 44 bytes of payload, so it uses `LD HL,44` for its private
 byte. A cold-only carrier can require the fixed NDR service with the
 image's matching major ABI, minor zero and no capability bits.
 
+## Build a four-record service and install a group
+
+The [CRC example](crc.mac) contains a 256-byte lookup table. Its
+[client](crc-client.mac) passes one byte per call and keeps the running
+CRC-8/SMBUS value in the transient. The service returns a table lookup.
+This demonstrates a provider that would never fit the original record.
+
+In a fresh copy of this directory, with a clean disk set as above, run
+
+```sh
+z80asm -fb -otick.bin counter.mac
+z80asm -fb -ocheck.bin crc.mac
+z80asm -fb -oCOUNT.COM client.mac
+z80asm -fb -oCRC.COM crc-client.mac
+python3 -B leaf.py pack COUNTER TICK tick.bin COUNTER.RSX --fixup 1
+python3 -B leaf.py pack LINKED HASH check.bin LINKED.RSX --fixup 1 --large --require TICK=1.0
+python3 -B leaf.py group PAIR.RSG COUNTER.RSX LINKED.RSX
+for file in PAIR.RSG COUNT.COM CRC.COM; do
+    cpmcp -T raw -f banked disks/driveb.dsk "$file" "31:$file"
+done
+```
+
+TICK is a demonstration dependency. HASH uses no nested calls. To
+install HASH alone, omit `--require TICK=1.0` and copy the resulting
+RSX file to the disk. For the grouped example, boot and try these steps.
+
+| Command | Expected result |
+| --- | --- |
+| `RSX PAIR.RSG` | TICK and HASH appear together |
+| `CRC 123456789` | F4 CRC-8 |
+| `COUNT` | 01 counter |
+| `RSX PAIR.RSG R` | Relocate both services |
+| `COUNT` | 02 counter |
+| `RSX /U TICK` | Refused while HASH is present |
+| `RSX /U HASH` followed by `RSX /U TICK` | Both removals succeed |
+
+Supply two to seven distinct on-demand modules in dependency order.
+Every member must fit the remaining admission budget. A single request
+either installs all new members or reloads all identical members with
+their state. An error leaves the preceding set and slot budget intact.
+Remove consumers individually before their providers. The loader never
+chooses an installation order or loads additional files for you.
+
 ## Provisional interface
 
 [client.mac](client.mac) uses Function 182 with DE pointing to a 20-byte
@@ -145,13 +188,20 @@ or another provider, change interrupt state or mapping, or retain pointers
 into a caller's memory. This is trusted native Z80 code. The loader checks
 format and integrity and cannot enforce arbitrary instruction behaviour.
 
-The 128-byte carrier uses the BRSX 4 header with binding
-`BCPM-CPMSIM-LF01`, one static relocation, one export, up to five
+Both formats use the BRSX 4 header with one static relocation, one
+export, up to five
 distinct imports, no hooks and no live pointers. The 76-byte prefix
 contains the fixup offset and export descriptor. Each eight-byte import
 adds a four-byte padded ID, major, minimum minor and 16-bit required
-mask. For N imports, code begins at byte 76 + 8N and the payload budget
-is 52 − 8N bytes. Workspace always starts at page offset 128. The fixup
+mask. For N imports, code begins at byte 76 + 8N. Each import
+costs eight bytes of the payload budget. The workspace has 128 bytes.
+
+| Binding | Records | Payload before imports | Workspace offset | Allocation |
+| --- | ---: | ---: | ---: | ---: |
+| `BCPM-CPMSIM-LF01` | 1 | 52 | 128 | 256 |
+| `BCPM-CPMSIM-LF02` (`--large`, on demand only) | 4 | 436 | 512 | 768 |
+
+The fixup
 word and its target use offsets relative to the start of the payload.
 Existing zero-import carriers retain their encoding.
 Policy 1 allows an identical-image preserving reload. Policy 3 pins a

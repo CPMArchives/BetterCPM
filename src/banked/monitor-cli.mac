@@ -1,0 +1,47 @@
+; MONITOR [BASIC|ANSI]. The approved ANSI image is read into C000h
+; in this transient's own unused TPA. The program returns through WBOOT.
+        ASEG
+        ORG 0100H
+        LD B,11
+        LD A,(080H)
+        OR A
+        JR Z,GO
+        LD DE,BASIC
+        LD B,12
+        CP 6
+        JR Z,CHECK
+        CP 5
+        JR NZ,HELP
+        INC B
+        LD DE,ANSI
+CHECK:  LD HL,081H
+        LD C,A
+NEXT:   LD A,(DE)
+        CP (HL)
+        JR NZ,HELP
+        INC HL
+        INC DE
+        DEC C
+        JR NZ,NEXT
+GO:     LD DE,0C000H
+        LD C,0F0H
+        CALL 5
+        LD DE,PLAIN
+        OR A
+        JR Z,SHOW
+        LD DE,FULL
+        DEC A
+        JR Z,SHOW
+        LD DE,FAIL
+        JR SHOW
+HELP:   LD DE,USAGE
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+BASIC:  DB ' BASIC'
+ANSI:   DB ' ANSI'
+PLAIN:  DB 'Basic console',13,10,'$'
+FULL:   DB 13,'ANSI console, TCAP 2.0',13,10,'$'
+FAIL:   DB 'Monitor request rejected',13,10,'$'
+USAGE:  DB 'MONITOR [BASIC|ANSI]',13,10,'$'
+        END

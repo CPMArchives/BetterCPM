@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build one-record cpmsim BRSX 4 leaves or provision a new cold disk copy."""
+"""Build cpmsim BRSX 4 leaves, group on-demand services or provision a cold disk copy."""
 import argparse
 from binascii import crc_hqx
 from hashlib import sha256
@@ -23,8 +23,12 @@ def requirement(spec):
     return key, int(major), int(minor), int(mask or '0', 16 if mask and mask.lower().startswith('0x') else 10)
 
 
-def package(name, service, code, fixup, cold=False, major=1, minor=0, caps=0, imports=()):
-    size = 52 - 8*len(imports)
+def package(name, service, code, fixup, cold=False, major=1, minor=0, caps=0, imports=(), large=False):
+    if large and cold:
+        raise ValueError('cold slot holds one record')
+    length, allocation, binding = ((512, 768, b'BCPM-CPMSIM-LF02') if large else
+                                   (128, 256, b'BCPM-CPMSIM-LF01'))
+    size = length - 76 - 8*len(imports)
     if len(imports) > 5 or not 0 < len(code) <= size or not 0 <= fixup <= len(code)-2:
         raise ValueError('payload size or static fixup outside code')
     if int.from_bytes(code[fixup:fixup+2], 'little') >= size + 128:
@@ -44,24 +48,44 @@ def package(name, service, code, fixup, cold=False, major=1, minor=0, caps=0, im
     if not 1 <= major <= 255 or not 0 <= minor <= 255 or not 0 <= caps <= 65535:
         raise ValueError('export version or mask out of range')
     head = struct.pack('<4s4B8s16s16H', b'BRSX', 4, 64, 3 if cold else 1, 0,
-                       field(name, 8), b'BCPM-CPMSIM-LF01', size, 256, 0, 65535, 65535,
-                       1, 0, 0, 1, len(imports), 64, 0, 0, 0, 128, 0)
+                       field(name, 8), binding, size, allocation, 0, 65535, 65535,
+                       1, 0, 0, 1, len(imports), 64, 0, 0, 0, length, 0)
     body = struct.pack('<H4sBBHH', fixup, field(service, 4), major, minor, 0, caps)
     data = bytearray(head + body + requirements + code.ljust(size, b'\0'))
     struct.pack_into('<H', data, 62, crc_hqx(data, 65535))
     return data
 
 
-def install(image, manifest, module):
-    if len(module) != 128 or module[50] > 5:
-        raise ValueError('invalid cold-only module')
+def validate(module, cold):
+    if len(module) not in (128, 512) or module[50] > 5:
+        raise ValueError('invalid carrier length or import count')
     start = 76 + module[50]*8
     imports = [(key.decode().rstrip(), level, minimum, mask)
                for key, level, minimum, mask in struct.iter_unpack('<4sBBH', module[76:start])]
     if module != package(module[8:16].decode().rstrip(), module[66:70].decode().rstrip(),
-                         module[start:], int.from_bytes(module[64:66], 'little'), True,
-                         module[70], module[71], int.from_bytes(module[74:76], 'little'), imports):
-        raise ValueError('invalid cold-only module')
+                         module[start:], int.from_bytes(module[64:66], 'little'), cold,
+                         module[70], module[71], int.from_bytes(module[74:76], 'little'), imports, len(module) == 512):
+        raise ValueError('invalid carrier')
+    return imports
+
+
+def group(modules):
+    if not 2 <= len(modules) <= 7:
+        raise ValueError('expected two to seven on-demand carriers')
+    names, services = set(), set()
+    for module in modules:
+        validate(module, False)
+        name, service = module[8:16], module[66:70]
+        if name in names or service in services:
+            raise ValueError('duplicate module or service in group')
+        names.add(name)
+        services.add(service)
+    data = b''.join(modules)
+    return struct.pack('<4sBBH120x', b'BRSG', 1, 1+len(data)//128, crc_hqx(data, 65535)) + data
+
+
+def install(image, manifest, module):
+    imports = validate(module, True)
     if imports and imports[0][1:] != (manifest['abi'], 0, 0):
         raise ValueError('cold import incompatible with NDR')
     if (len(image) != 256256 or sha256(image).hexdigest() != manifest['boot_sha256']
@@ -84,6 +108,10 @@ if __name__ == '__main__':
     build.add_argument('--minor', type=int, default=0)
     build.add_argument('--caps', type=lambda value: int(value, 0), default=0)
     build.add_argument('--require', type=requirement, action='append', default=[], metavar='ID=M.m[/mask]')
+    build.add_argument('--large', action='store_true', help='four-record on-demand carrier')
+    batch = command.add_parser('group', help='order providers before consumers')
+    batch.add_argument('output', type=Path)
+    batch.add_argument('modules', type=Path, nargs='+')
     cold = command.add_parser('install')
     cold.add_argument('image', type=Path)
     cold.add_argument('manifest', type=Path)
@@ -92,7 +120,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.action == 'pack':
         data = package(args.name, args.service, args.binary.read_bytes(), args.fixup,
-                       args.cold, args.major, args.minor, args.caps, args.require)
+                       args.cold, args.major, args.minor, args.caps, args.require, args.large)
+    elif args.action == 'group':
+        data = group([path.read_bytes() for path in args.modules])
     else:
         data = install(args.image.read_bytes(), json.loads(args.manifest.read_text()), args.module.read_bytes())
     with args.output.open('xb') as out:

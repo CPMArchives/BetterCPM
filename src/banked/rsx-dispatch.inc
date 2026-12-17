@@ -45,11 +45,15 @@ XPRINT: LD A,(HL)
         JR XPRINT
 XWARN:  DB 'RSX rejected',13,10,0
 
-; Function F0h. Only the two file operations and the deferred copy
-; may fetch a buffer. Never accept an arbitrary bank address.
+; Function F0h. B=9/10 stream a complete package in one request.
+; Older single-record calls retain their original length and subcodes.
 CHANGE: LD A,B
-        CP 9
+        CP 14
         JP NC,REFUSE
+        CP 11
+        JP NC,MONSWITCH
+        CP 9
+        JP NC,06D98H
         ADD A,7
         CP 7
         JR Z,XCOPY
