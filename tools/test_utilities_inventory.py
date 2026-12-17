@@ -50,16 +50,26 @@ def inspect(raw,fmt,files):
     return {'files':len(entries),'user':0,'allocated_blocks':len(used),'free_blocks':fmt.dsm+1-len(used),'exact_membership':'PASS','independent_record_readback':'PASS','allocation':'PASS'}
 
 
+def primary_files(artifacts, target):
+    """Read the target's actual private BATCHIO carrier before checking disk bytes."""
+    paths = dict(COMPONENTS)
+    profile = {'z80pack': 'cpmsim-fullram', 'trs80gp': None,
+               'trs80m2': 'model2-fullram'}[target]
+    if profile:
+        paths['BATCHIO.RSX'] = f'build/{profile}/rsx/BATCHIO.RSX'
+    if target == 'trs80m2':
+        paths['SUBMIT.COM'] = 'build/utilities/SUBMIT.COM'
+    return {name: (artifacts/path).read_bytes() for name, path in paths.items()}
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--model2-artifacts',type=Path);p.add_argument('--model2-images',type=Path);p.add_argument('--artifacts',type=Path,required=True);p.add_argument('--images',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    files={n:(a.artifacts/path).read_bytes() for n,path in COMPONENTS.items()};result={'status':'PASS','platforms':{}}
+    result={'status':'PASS','platforms':{}}
     for native,target in ((False,'z80pack'),(True,'trs80gp')):
         fmt=select_fdf(ROOT/'metadata/DISK.FDF','Montezuma Micro 80T DS DATA (80T, DS, DD, 800K)' if native else DEFAULT_FORMAT)
         path=a.images/('BetterCPM-Utilities-'+target+('-80T-DS-800K.dmk' if native else '-332K.dsk'));image=path.read_bytes();raw=dmk_to_raw(image,fmt) if native else image
         if native:assert raw_to_dmk(raw,fmt)==image
-        expected_primary=dict(files)
-        if target=='z80pack':
-            expected_primary['BATCHIO.RSX']=(a.artifacts/'build/cpmsim-fullram/rsx/BATCHIO.RSX').read_bytes()
+        expected_primary=primary_files(a.artifacts,target)
         r=inspect(raw,fmt,expected_primary);r.update(image=path.name,image_sha256=sha(image),raw_bytes=len(raw),files_sha256={n:sha(b) for n,b in expected_primary.items()});result['platforms'][target]=r
         from noah_distribution import companion_components, image_name
         path=a.images/image_name(target);image=path.read_bytes()
@@ -81,10 +91,8 @@ def main():
             image=(a.model2_images/name).read_bytes();raw=decoded(image)[2]
             boot=fmt.boot_psectors*fmt.boot_secsize
             raw=raw[:boot]+bytes(fmt.raw_track_bytes-boot)+raw[boot:]
-            expected={n:(a.model2_artifacts/path).read_bytes() for n,path in components.items()}
-            if label=='Utilities':
-                expected['BATCHIO.RSX']=(a.model2_artifacts/'build/model2-fullram/rsx/BATCHIO.RSX').read_bytes()
-                expected['SUBMIT.COM']=(a.model2_artifacts/'build/utilities/SUBMIT.COM').read_bytes()
+            expected = (primary_files(a.model2_artifacts, 'trs80m2') if label == 'Utilities'
+                        else {n:(a.model2_artifacts/path).read_bytes() for n,path in components.items()})
             row=inspect(raw,fmt,expected)
             row.update(image=name,image_sha256=sha(image),files_sha256={n:sha(b) for n,b in expected.items()})
             rows.append(row)
