@@ -32,6 +32,7 @@ done
 python3 -B tools/build_utilities_disk.py --build --output "$OUT/common" >"$work/common.log" 2>&1
 python3 -B tools/build_utilities_disk.py --model2-system "$OUT/trs80m2/systems/trs80m2" \
     --output "$OUT/model2" >"$work/model2.log" 2>&1
+(cd "$OUT/trs80gp/work/trs80gp" && python3 -B tools/test_native_build_disk.py) >"$work/native.log" 2>&1
 export OUT="$work/ports"
 for model in altair cromemco imsai romwbw kaypro-ii kaypro-iv; do
     echo "Building $model from the Source ZIP"

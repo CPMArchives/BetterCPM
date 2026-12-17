@@ -150,6 +150,13 @@ def build(phase6, utilities, upstream, runtime, output):
     assets = [{k:doc[k] for k in ('filename','sha256','size_bytes')}]
     images, native = read_utilities(utilities, results)
     tracked, manifest = frozen_source(native, phase['source'])
+    # Retain the original native companions. Record the host-only correction
+    # in the editable Source kit and keep its checksum inventory exact.
+    tool = 'tools/build_source_disk.py'
+    original = manifest[tool]
+    tracked[tool] = git('show', revision+':'+tool)
+    manifest[tool] = sha(tracked[tool])
+    host_update = {tool:dict(original=original, delivered=manifest[tool], commit=revision)}
     tracked['packaging/1.4/third-party-notices.json'] = (TEMPLATES/'third-party-notices.json').read_bytes()
     identity = encoded(dict(source_commit=phase['source'], published_media_commit=PUBLISHED, status=STATUS))
     host, dependencies = host_kit(tracked, upstream, runtime, identity)
@@ -181,10 +188,11 @@ def build(phase6, utilities, upstream, runtime, output):
     source = {'source/BetterCPM/'+n:tracked[n] for n in manifest}
     source.update(dependencies)
     source.update({'source/native-companions/'+n:data for n,data in native.items()})
-    source['source/BetterCPM/SOURCE-IDENTITY.json'] = identity
+    source['source/BetterCPM/SOURCE-IDENTITY.json'] = encoded(
+        dict(json.loads(identity), host_updates=host_update))
     source['source/BetterCPM/SOURCE-FILES.json'] = encoded(manifest)
     offer = write('source', SOURCE, source, (TEMPLATES/'README-Source.txt').read_text(),
-                  dict(source_files=len(manifest), native_companions=len(native)), list(LABELS.values()))
+                  dict(source_files=len(manifest), native_companions=len(native), host_updates=host_update), list(LABELS.values()))
     offer = dict(offer, source_commit=phase['source'])
     for target, label in LABELS.items():
         name, system = system_files(phase6/target, target, phase)

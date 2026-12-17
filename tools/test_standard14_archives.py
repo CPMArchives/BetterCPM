@@ -5,6 +5,7 @@ import unittest
 from zipfile import ZipFile
 
 from build_z80pack_image import DEFAULT_FORMAT
+from build_source_disk import archive_text
 from fdf_format import select_fdf
 from package_release_candidates import encoded, sha, write_package
 from test_release_13_install import check_cpmsim_binding
@@ -16,6 +17,16 @@ class CandidateChecks(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
+
+    def test_document_punctuation_survives_but_assembly_stays_ascii(self):
+        for suffix in ('.md', '.txt', '.mac'):
+            file = self.folder/('README'+suffix)
+            file.write_bytes('80 × 2 — Model 4\n0–9\r\n'.encode())
+            if suffix == '.mac':
+                with self.assertRaises(UnicodeDecodeError):
+                    archive_text(file)
+            else:
+                self.assertEqual(archive_text(file), '80 × 2 — Model 4\r\n0–9\r\n\x1a'.encode())
 
     def make_index(self):
         assets = []
