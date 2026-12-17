@@ -1,5 +1,6 @@
 {
   "schema": 3,
+  "reference_commit": "c2eefbeb1b884e0940b812ecd999988bc26fb937",
   "manuals": [
     "docs/manuals/Users-Guide.md",
     "docs/manuals/Command-and-Utilities-Reference.md",

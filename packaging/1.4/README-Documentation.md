@@ -16,8 +16,9 @@ before using an earlier installation guide. Historical guides describe
 their own releases and download names.
 
 The ZIP contains the four Markdown manuals at the top level. Supporting-Reference
-holds selected guides and evidence. Links to omitted source files use GitHub
-and require the referenced revision to be available there. Licenses retains
-the notices and permission records. Provenance identifies the selected files
+holds selected guides and evidence. Links to omitted files use the GitHub revision
+from [PR #783](https://github.com/CPMArchives/BetterCPM/pull/783) or a
+specific historical revision. The Licenses directory contains the notices
+and permission records. Provenance identifies the selected files
 and the documentation revision. The source used to build test media is
 recorded separately in the qualification results.
