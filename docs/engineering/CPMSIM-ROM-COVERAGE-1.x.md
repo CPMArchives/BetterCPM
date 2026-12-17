@@ -459,6 +459,13 @@ covered all ten provider pairs and two layouts with spare names.
 In 768 native sessions TEST reclaimed its lower slot twice, and
 the surviving service worked after either provider was removed.
 
+The [Phase 1 regression baseline](CPMSIM-ROM-RETURNING-1.x.md#rsx-cache-regression-baseline)
+closes the private cache investigation with six repeatable sessions.
+All six passed with each helper revision. The maintained build remains
+at 424 of 430 required cases per disk set, or 426 with current-only
+lookup for 0493 and 0494. The next work concerns the
+[three RET requirements](CPMSIM-ROM-RETURNING-1.x.md#why-three-ret-cases-remain-open).
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the

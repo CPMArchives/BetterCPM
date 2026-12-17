@@ -3575,14 +3575,57 @@ layout and profile. Each layout key lists the slots occupied by
 unrelated user files. Its digest covers the sorted JSON results
 keyed by profile, excluding the transcript hashes.
 
+## RSX cache regression baseline
+
+**Phase 1 closed on 17 December 2026.** The private cpmsim investigation
+ends with the [slot reuse results](#reusing-a-retired-test-slot).
+The existing matrices and their evidence remain available for diagnosis.
+There is no scheduled expansion to more slot permutations or to repeated
+reloads after XSUB release.
+
+The [regression runner](../../tests/fixtures/conformance/rom-xsub/cache_regression.py)
+replays six existing sessions using the [332 KiB restoration export](#repeat-the-restoration-experiment).
+It selects the control records for the installed probe revision.
+Both the earlier local helpers (`c68a078b`) and the merged helpers
+(`12979a1e`) passed all six sessions at closure.
+
+| Sessions | PDS profile | What must survive |
+| --- | --- | --- |
+| [full](#cache-exhaustion-inside-a-dri-xsub-job) | 200 | Refuse an append when all names are taken, finish the job, release the console and retry after freeing one name. Preserve all four user files. |
+| [missing, missing-job](#retrying-an-unload-with-a-missing-cache) | 200 | Keep both services callable when HELLO's cache is hidden. Restore the file and complete removal, including after a submitted job. |
+| [damaged, damaged-job](#hello-recovery-with-slot-00-occupied) | 001 | Reject the damaged payload, retain the user file in slot 00 and recover after repair, including with the 64-byte alignment gap and XSUB. |
+| [reuse](#reusing-a-retired-test-slot) | 200 | Reclaim slot 00 twice while HELLO uses 04. Preserve all three intervening files, provider order and the surviving service in either removal order. |
+
+Run the following from the repository root with the completed private
+export in `OUT` and a fresh output directory.
+
+```sh
+PYTHONPATH="$OUT/source/tools" python3 -B tests/fixtures/conformance/rom-xsub/cache_regression.py \
+  --prototype "$OUT" --output "$OUT/cache_regression"
+```
+
+Expect six PASS lines and a zero exit status. The runner checks the
+guest responses, gateway traces and media using the original fixtures.
+For the first five sessions it also compares the saved per-profile
+results, excluding transcript hashes because the simulator prints elapsed
+time. The reuse fixture checks the disk and service sequence directly.
+
+Reopen this investigation for a reproducible failure or a concrete
+change to cache allocation, validation, removal or gateway recovery.
+Use the affected full checks above when needed. The private export
+is pinned to its original image. A changed system needs evidence
+from its own build before it can claim the same results.
+
 ## Next evidence
 
-Repeat the two reloads after DRI XSUB releases the gateway on the
-16 supported restoration profiles. Compare the native gateway,
-provider order and final A disk against the matching controls above.
+Phase 2 addresses [RET requirements 0027, 0503 and 0509](#why-three-ret-cases-remain-open)
+together on the maintained build. The prompt already returns. The
+remaining question is whether a transient can return to the CCP
+without BIOS WBOOT while retaining full-TPA loading. Check the actual
+return route and restored command environment before updating the ledger.
 
-Keep 0621 open on the maintained D501h build. The 86h and C6h
-settings still reject DRI XSUB. Moving those gateways down to 06h
-would cost one complete COM record and has no approval. Keep 0027,
-0503 and 0509 separate. Banked needs its own review of the transaction
-stack, scratch lifetime and native gateway ownership.
+Keep 0621 separate. Original DRI XSUB still rejects the maintained
+D501h gateway. The private export accepts 16 of 32 PDS settings. Moving
+the remaining 86h and C6h gateways down to 06h would cost one complete
+COM record and has no approval. Banked needs its own review of the
+transaction stack, scratch lifetime and native gateway ownership.
