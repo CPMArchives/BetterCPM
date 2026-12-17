@@ -94,18 +94,19 @@ line {B:LAST42 CONSOLE} A
 ''' + ccp.STOP.removeprefix("line A: A\n")
 
 
-def check_positive(outputs):
+def check_positive(outputs, *, direct=False):
+    notice = b"" if direct else b"\r\n(xsub active)"
     if outputs != [
         b"\r\nA0> B:LAST42 FIRST\r\nMARK LAST42 DU B/00 TAIL[ FIRST]\r\n"
         b"\r\nA0> B:XSUB\r\n\r\nA0> B:IN42\r\nBATCH42\r\nIN42 count=07 data=BATCH42\r\n"
-        b"\r\n(xsub active)\r\nA0> B:LAST42 FINAL\r\nMARK LAST42 DU B/00 TAIL[ FINAL]\r\n"
-        b"\r\n(xsub active)\r", b"\r\nNO FILE\r\n\r",
-        b"MANUAL\rIN42 count=06 data=MANUAL\r\n\r\n(xsub active)\r",
+        + notice + b"\r\nA0> B:LAST42 FINAL\r\nMARK LAST42 DU B/00 TAIL[ FINAL]\r\n"
+        + notice + b"\r", b"\r\nNO FILE\r\n\r",
+        b"MANUAL\rIN42 count=06 data=MANUAL\r\n" + notice + b"\r",
         b"MARK LAST42 DU B/00 TAIL[ CONSOLE]\r\n\r"]:
         raise AssertionError("unexpected XSUB lifecycle")
 
 
-def installation(image, observed, work, ids, gateway, files, base):
+def installation(image, observed, work, ids, gateway, files, base, *, direct=False):
     configured = work / "configured.dsk"
 
     def install(g, disks):
@@ -123,17 +124,17 @@ def installation(image, observed, work, ids, gateway, files, base):
         commands = ("B:SUBMIT B:RUN42", "DIR $$$.SUB", "B:IN42", "B:LAST42 CONSOLE", "BYE /Y")
         lines = [("A", name.encode()) for name in commands]
         outputs = [out for _, _, _, out in ccp.terminal_frames(data, lines)]
-        check_positive(outputs)
+        check_positive(outputs, direct=direct)
     else:
         submit.check_terminal(data, "dri")
     submit.check_media(g, configured, work / "disks" / A_DISK, "dri")
     trace = work / "submit.trace"
-    check_trace(trace.read_text().splitlines(), gateway)
+    check_trace(trace.read_text().splitlines(), gateway, direct=direct)
     return dict(outcome="BATCH42 and release" if accepted else "already present at 0179h",
                 trace_sha256=sha(trace), transcript_sha256=report["transcript_sha256"])
 
 
-def check_trace(rows, gateway, *, extra_active=0):
+def check_trace(rows, gateway, *, extra_active=0, direct=False):
     low = gateway & 255
     accepted = low == 6
     tests = [f"test {pc} {low:02X} {gateway:04X}" for pc in ("015B", "015D")]
@@ -166,14 +167,16 @@ def check_trace(rows, gateway, *, extra_active=0):
     owners += [normal] * 2
     entries += [native] * 2
     warms.append(native)
+    exits = [r.split(" ", 1) for r in rows if r.startswith(("warm ", "ret "))]
     if (owner_rows(rows) != owners or entry_vectors(rows) != entries
-            or [r[5:] for r in rows if r.startswith("warm ")] != warms):
+            or [pair for _, pair in exits] != warms
+            or (direct and [kind for kind, _ in exits] != ["warm"] + ["ret"] * (len(warms) - 1))):
         raise AssertionError("unexpected ownership or failed warm recovery")
 
 
 def owner_rows(rows):
-    # The observer's last two fields sample CB2Bh and CB2Dh. They are
-    # only saved vectors on the default page, so compare the worker fields.
+    # The historical observer sampled CB2Bh and CB2Dh regardless of the page.
+    # Compare the worker fields shared by both observer versions.
     return [" ".join(row.split()[:6]) for row in rows if row.startswith("owner ")]
 
 

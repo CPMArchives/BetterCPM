@@ -111,7 +111,12 @@ RV_QUERY:                               ; query one persistent profile member
         JP      RV_RESTORE
 
 RV_LOAD:                                ; select append transaction
+        IF PL_XSUB EQ 1
+        EX DE,HL                        ; selector left DE at request+1
+        DEC HL
+        ELSE
         LD HL,(RV_REQ)
+        ENDIF
         LD A,(HL)
         CP 3
         JR NZ,RV_LFLAGS
@@ -206,7 +211,11 @@ RV_HIGHOK:                              ; use the effective workspace ceiling
         LD      BC,6
         LDIR
         EX      DE,HL                    ; HL = private manager-stack top
+        IF PL_XSUB EQ 1
+        LD      C,6                     ; LDIR exhausted BC
+        ELSE
         LD      BC,6
+        ENDIF
         OR      A
         SBC     HL,BC
         LD      SP,HL
@@ -231,6 +240,17 @@ RV_HIGHOK:                              ; use the effective workspace ceiling
         JP      NC,RV_BAD
         CALL PX_STAGE
         JP NZ,RV_BAD
+        IF PL_XSUB EQ 1
+; Only a first load can overwrite the empty gateway. The staged worker
+; survives every replacement. Return through it above the saved frame.
+        LD      A,(RSTCOUNT)
+        OR      A
+        JR      NZ,RV_HAVECHAIN
+        LD      HL,(PX_BASE)            ; page-aligned, validated by PX_STAGE
+        LD      L,04DH                  ; GATE_RETURN in r3cache.mac
+        PUSH    HL
+RV_HAVECHAIN:
+        ENDIF
         IF BP_CHECKED EQ 1
         LD      A,(RSTCOUNT)
         OR      A

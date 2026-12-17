@@ -48,6 +48,29 @@ DISPATCH:
         POP BC
         POP AF
 DP_JUMP: JP 0
+        IF PL_XSUB EQ 1
+; First-load return from transaction scratch. Success has published
+; the new chain. Only an aligned native gateway needs repair. Derive
+; both addresses from the manager, even when XSUB owns CALL 5.
+GATE_RETURN:
+        IF GATE_RETURN-CBBASE NE 04DH
+        .ERROR  first-load continuation moved
+        ENDIF
+        OR A
+        RET Z
+        PUSH AF
+        LD HL,(RX_STACK)
+        LD A,L
+        CP 046H
+        JR NZ,GATE_DONE
+        LD D,H
+        LD E,6
+        LD BC,3
+        LDIR
+GATE_DONE:
+        POP AF
+        RET
+        ENDIF
 OPEN:   LD (NAME),HL
         LD (DU),BC
         CP 2

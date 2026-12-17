@@ -7,6 +7,8 @@ import json
 import shutil
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 import run_validation_rom as returning
 import run_validation_rom_ccp as ccp
 import run_validation_rom_lookup as lookup
@@ -127,13 +129,14 @@ def check_terminal(data):
 def check_trace(work, image, fields, block):
     warm = f"{fields['WARM_VECTOR']:04X}"
     bdos = f"{fields['BDOS']:04X}"
+    gate = "D506" if PAIRED_XSUB else "D501"
     policy = 0
     direct = "CCP_RETURN" in fields
     target = f"{fields.get('CCP_RETURN', fields['WARM_VECTOR']):04X}"
 
     def state(phase, drive, user=0):
         return (f"{phase} {drive} {user} 0080 C3 {warm} 95 {ord(drive)-65:02X} "
-                f"C3 D501 C3 {bdos} {policy:02X}")
+                f"C3 {gate} C3 {bdos} {policy:02X}")
 
     def identity(data):
         return "image " + data[:64].hex().upper()
@@ -174,7 +177,7 @@ def check_trace(work, image, fields, block):
         # WBOOT reconstructs the CCP on the transient's live DU. CCP_RESTART
         # then recovers the original command DU before the next prompt.
         live, user = ("C", 7) if cmd in EXITS else (selected, 0)
-        operands = "0140 014B 0200" if cmd in EXITS else f"{warm} D501 0080"
+        operands = "0140 014B 0200" if cmd in EXITS else f"{warm} {gate} 0080"
         if cmd == b"PATH $$":
             policy = 1
         if cmd == b"PATH /DEFAULT":

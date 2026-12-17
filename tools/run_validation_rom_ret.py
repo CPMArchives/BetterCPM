@@ -55,7 +55,7 @@ def extend(output, prior, key):
     return character.extend(middle / "cards.tsv", first, output / sub, CCP, owner="CCPTEST.COM", previous="-")
 
 
-def qualify(images, simulator, suite, listing, output):
+def qualify(images, simulator, suite, listing, output, *, monitor=None):
     prior = json.loads(RECORD.read_text())
     programs = {path: returning.pinned(suite, path) for path in (lookup.TEST, exits.ENTRY)}
     if (prior["suite_revision"] != returning.SUITE or sha(simulator) != prior["simulator_sha256"]
@@ -69,6 +69,9 @@ def qualify(images, simulator, suite, listing, output):
         raise ValueError("inconsistent CCP layout")
     traced = lookup.observer(simulator, output, fields, source=exits.HEADER, callback="observe_exit")
 
+    if monitor is not None:
+        # A D506h paired build moves both private stack watches by five bytes.
+        simulator = monitor
     history = json.loads((tables.BASE / "rom-returning.json").read_text())["runs"]
 
     def exercise(label):

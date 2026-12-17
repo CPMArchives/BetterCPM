@@ -10,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 from test_cpmsim_stat_maps import qualify as qualify_stat_maps
 from test_z80pack_rom_boot import qualify as qualify_boot, verified_boot
 from test_z80pack_rom_capacity import qualify as qualify_capacity
@@ -38,7 +40,7 @@ def main() -> None:
     manifest, boot_hex = verified_boot(image)
     overlays_path = image / "rom/rsx-overlays/rom-rsx-overlays.json"
     overlays = json.loads(overlays_path.read_text(encoding="ascii"))
-    if (overlays["file_count"] != 19 or overlays["reference_count"] != 863 or
+    if (overlays["file_count"] != 19 or overlays["reference_count"] != (866 if PAIRED_XSUB else 863) or
             overlays["unresolved_targets"] != 0):
         raise AssertionError("ROM RSX-overlay relocation inventory changed")
     for name, entry in overlays["files"].items():
@@ -50,7 +52,7 @@ def main() -> None:
         if row["old_target"] == 0xF07D
     ]
     if (len(selector_gateway) != 1 or
-            selector_gateway[0]["new_target"] != 0xDAFA or
+            selector_gateway[0]["new_target"] != (0xDAFF if PAIRED_XSUB else 0xDAFA) or
             selector_gateway[0]["target_class"] != "live-ram"):
         raise AssertionError("ROM RSX selector retained its conventional gateway")
 

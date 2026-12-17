@@ -1,5 +1,9 @@
 # cpmsim protected ROM coverage on 1.x
 
+The [D506h compatibility build](CPMSIM-ROM-RETURNING-1.x.md#dri-xsub-on-the-paired-compatibility-build)
+covers **428 of 430** required cases by default and **430 of 430**
+across two PATH settings with default persistent-data sizes.
+
 **Audit of `c9431da8` on 14 December 2026.** The integrated execute-in-place
 (XIP) tests passed. The audit found that a different HEX file could receive
 the same success report. The [identity correction](#identity-correction)
@@ -470,7 +474,15 @@ including from the last byte of a full-size COM. The 11 returning
 groups matched their original results on all three disk sets.
 Cumulative coverage is **427 of 430** per set by default and
 **429 of 430** with current-only `PATH $$` for 0493 and 0494.
-Original DRI XSUB (0621) remains open in both ledgers.
+Original DRI XSUB (0621) remains open on D501h.
+
+[Phase 3](CPMSIM-ROM-RETURNING-1.x.md#dri-xsub-on-the-paired-compatibility-build)
+closed 0621 on the paired D506h compatibility build. Original DRI XSUB
+passed with the default settings on all three disk sets and in 16 of the
+32 owner configurations on the 332 KiB set. All 64 tested COM boundaries
+retained capacity. The default lookup policy leaves 0493 and 0494 open.
+The combined ledger uses their repeated `PATH $$` results. Earlier
+controlled evidence remains cumulative.
 
 ## Reproduction
 

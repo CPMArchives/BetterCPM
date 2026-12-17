@@ -9,6 +9,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 from build_rom_relocated_image import build
 
 EXPECTED_COMPONENTS = {
@@ -60,7 +62,7 @@ def main() -> None:
     if (manifest["relocation_words"] != 787 or
             manifest["changed_words"] != 775 or
             manifest["unchanged_final_words"] != 12 or
-            manifest["changed_bytes"] != 1551):
+            manifest["changed_bytes"] != (1550 if PAIRED_XSUB else 1551)):
         raise AssertionError("accepted relocation totals changed")
     if (manifest["accounted_layout_words"] != 806 or
             manifest["mutable_template_fixups"] != 16 or
@@ -70,22 +72,28 @@ def main() -> None:
         raise AssertionError("component relocation totals changed")
     if manifest["target_class_counts"] != EXPECTED_CLASSES:
         raise AssertionError("target-class relocation totals changed")
+    bias = 5 if PAIRED_XSUB else 0
     if manifest["entries"] != {
             "system_init": 0xDF00,
             "system_boot": 0xDF20,
-            "bios_boot": 0xf1a9,
+            "bios_boot": 0xf1a9 - bias,
             "bdos": 0xDF9E,
-            "ram_template": 0xF476,
-            "cold_initializer": 0xFDF2}:
+            "ram_template": 0xF476 - bias,
+            "cold_initializer": 0xFDF2 - bias}:
         raise AssertionError("accepted executable entry inputs changed")
 
     base = manifest["base"]
     # Verify the instruction streams independently of the generated pack map.
-    for address, expected in (
+    trampolines = (
+        (0xECFB, "C3 06 FE"), (0xED01, "CD 0D FE"), (0xED39, "CD 13 FE"),
+        (0xFE06, "ED 7B 41 D7 C3 FE EC"),
+        (0xFE0D, "E5 2A 3D D7 E3 C9"), (0xFE13, "E5 2A 3F D7 E3 C9"),
+    ) if PAIRED_XSUB else (
         (0xED00, "C3 0B FE"), (0xED06, "CD 12 FE"), (0xED3E, "CD 18 FE"),
         (0xFE0B, "ED 7B 3C D7 C3 03 ED"),
         (0xFE12, "E5 2A 38 D7 E3 C9"), (0xFE18, "E5 2A 3A D7 E3 C9"),
-    ):
+    )
+    for address, expected in trampolines:
         code = bytes.fromhex(expected)
         if image[address-base:address-base+len(code)] != code:
             raise AssertionError(f"incorrect RSX trampoline or caller at {address:04X}h")

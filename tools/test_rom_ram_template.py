@@ -7,6 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 from build_rom_ram_template import RAM_BASE, build, read_map
 
 
@@ -29,11 +31,12 @@ def main() -> None:
         raise AssertionError("RAM initialization manifest differs from regenerated facts")
     if hashlib.sha256(actual).hexdigest() != manifest["sha256"]:
         raise AssertionError("RAM initialization hash does not describe the template")
-    if manifest["immutable_source_bytes"] != 5488:
+    bias = 5 if PAIRED_XSUB else 0
+    if manifest["immutable_source_bytes"] != 5488 - bias:
         raise AssertionError("current immutable-source measurement changed")
-    if manifest["rom_used_before_initializer"] != 7916:
+    if manifest["rom_used_before_initializer"] != 7916 - bias:
         raise AssertionError("current pre-initializer ROM budget changed")
-    if manifest["rom_spare_before_initializer"] != 532:
+    if manifest["rom_spare_before_initializer"] != 532 + bias:
         raise AssertionError("current pre-initializer ROM headroom changed")
 
     for row in read_map():
@@ -44,21 +47,21 @@ def main() -> None:
         if any(actual[start:start + size]):
             raise AssertionError(f"{row['entry']} is not zero before cold initialization")
 
-    table = 0xD794 - RAM_BASE
+    table = 0xD794 + bias - RAM_BASE
     for drive in range(4):
         record = table + drive * 80
         expected_words = (
-            0xD9FD,
-            0xD794 + drive * 80 + 17,
-            0xD794 + 448 + drive * 32,
-            0xD794 + 320,
+            0xD9FD + bias,
+            0xD794 + bias + drive * 80 + 17,
+            0xD794 + bias + 448 + drive * 32,
+            0xD794 + bias + 320,
         )
         actual_words = tuple(
             get_word(actual, record + offset) for offset in (8, 10, 12, 14))
         if actual_words != expected_words:
             raise AssertionError(
                 f"drive {drive} DPH pointers {actual_words!r}, expected {expected_words!r}")
-    header = actual[0xD650 - RAM_BASE:0xD653 - RAM_BASE]
+    header = actual[0xD650 + bias - RAM_BASE:0xD653 + bias - RAM_BASE]
     if header != b"BM\x01":
         raise AssertionError(f"live descriptor header is {header!r}, expected b'BM\\x01'")
     print(f"ROM RAM template verified: {len(actual)} bytes, 16 relocated DPH pointers, "

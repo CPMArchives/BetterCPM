@@ -15,7 +15,7 @@ GAP = 64
 TEST = 1536
 
 
-def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base, *, restore):
+def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, files, base, *, restore, direct=False):
     configured = work / "configured.dsk"
 
     def install(g, disks):
@@ -39,7 +39,7 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
     def check(directory, fixed):
         (empty, missing, again, load, listing, service, native, stream, search, active, hooked, manual,
          restored, listed, released, unload, final, bare, console) = ownership.frames(directory, commands)
-        matrix.check_positive([stream, search, manual, console])
+        matrix.check_positive([stream, search, manual, console], direct=direct)
         if not (empty == again == final == f"\r\nNo RSXs loaded\r\n\r\nTPA available: {maximum//1024}K\r\n\r".encode()
                 and missing == b"\r\nRSX module or profile error\r\n\r" and load == unload == b"\r"
                 and listing == listed == f"\r\nTEST : BDOS 255\r\nTPA available: {(maximum-TEST)//1024}K\r\n\r".encode()
@@ -88,7 +88,7 @@ def transitions(image, simulator, observed, work, ids, lengths, gate, maximum, f
     inputs = [r for r in rows if r.startswith("returned ")]
     if (inputs != ["returned 7 42415443483432", "returned 6 4D414E55414C"]
             or matrix.owner_rows(rows) != owners or matrix.entry_vectors(rows) != entries
-            or [r[5:] for r in rows if r.startswith("warm ")] != warms):
+            or [r.split(" ", 1)[1] for r in rows if r.startswith(("warm ", "ret "))] != warms):
         raise AssertionError(f"unexpected owner or vector after transition for {ids}")
     return dict(media=media, ram_transcript_sha256=control["transcript_sha256"],
                 failed_load_warm=warms[1], next_entry=entries[2], trace_sha256=sha(trace),

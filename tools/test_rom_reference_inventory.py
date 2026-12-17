@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from build_rom_pack import component_inputs
-from system_layout import LAYOUT
+from system_layout import LAYOUT, PAIRED_XSUB
 
 EXPECTED_REFERENCES = {
     "gateway": 23,
@@ -145,7 +145,8 @@ def main() -> None:
                          if row["component"] == "bdos" and
                          row["old_target"] == LAYOUT["EXTENSIONS"] and
                          "LY_EXT" in row["source"]]
-    if (sorted(row["new_target"] for row in stack_tops) != [0xD644, 0xD644, 0xD733] or
+    tops = [0xD649, 0xD649, 0xD738] if PAIRED_XSUB else [0xD644, 0xD644, 0xD733]
+    if (sorted(row["new_target"] for row in stack_tops) != tops or
             any(row["target_class"] != "live-ram" for row in stack_tops)):
         raise AssertionError("exclusive stack-top references lost RAM semantics")
     if (len(extension_entries) != 2 or

@@ -11,6 +11,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 import rom_bios_setup as bios
 import run_validation_rom as returning
 import run_validation_rom_tables as tables
@@ -74,6 +76,15 @@ def observer(simulator, work, header, callback, *, private_reader=False, private
         target = work / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
+    if PAIRED_XSUB:
+        memory = work / "cpmsim/srcsim/simmem.c"
+        source = memory.read_text()
+        for old, new in (("0xd624, 0xd644, 0xd644", "0xd629, 0xd649, 0xd649"),
+                         ("0xd70b, 0xd733, 0xd733", "0xd710, 0xd738, 0xd738")):
+            if source.count(old) != 1:
+                raise ValueError("unexpected simulator stack table")
+            source = source.replace(old, new)
+        memory.write_text(source)
     if memory_observer:
         # Monitor only the private build's emulated CPU and DMA accesses.
         # Leave getmem() inspection by the instruction observer independent.

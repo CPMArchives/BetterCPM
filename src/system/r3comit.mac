@@ -1,3 +1,4 @@
+        INCLUDE layout.inc
 ; Phase-3 in-memory RSX transaction commit engine.
 ;
 ; DE -> request:
@@ -436,7 +437,15 @@ RC_HAVELOW:
         DEC     HL
         DEC     HL
         DEC     HL
+        IF PL_XSUB EQ 1
+        LD      A,L
+        CP      046H
+        JR      NZ,RC_GATE
+        LD      L,6
+RC_GATE:
+        ELSE
         LD      (RC_TPA),HL
+        ENDIF
         EX      DE,HL
         LD      HL,(RC_TPAP)
         LD      (HL),E

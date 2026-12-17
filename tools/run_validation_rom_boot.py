@@ -7,6 +7,8 @@ import json
 import re
 from pathlib import Path
 
+from system_layout import LAYOUT
+
 import run_validation_rom as returning
 import run_validation_rom_tables as tables
 import run_validation_rom_transfers as transfers
@@ -110,7 +112,7 @@ def check_trace(path, fields):
             continue
         op = 0 if programmed.get(index) == "0466" else 0xC3
         if ((op0, warm, io, op5, gate, opcode, dest) !=
-                (op, bios + 3, 0x95, op, top, 0xC3, fields["BDOS"]) or top != 0xD501):
+                (op, bios + 3, 0x95, op, top, 0xC3, fields["BDOS"]) or top != LAYOUT["TPA"]):
             raise AssertionError(f"unexpected public state at {index}: {row}")
         if phase == "ccp":
             want = 0 if phases[index-1] == "cold" else 1
@@ -123,7 +125,7 @@ def check_trace(path, fields):
             if c != int(phase == "warm"):
                 raise AssertionError(f"incorrect programmed drive at {index}: {row}")
     return dict(trace_sha256=sha(path), ccp_handoffs=handoffs, iobyte="95", dma="0080",
-                wboot=f"{bios+3:04X}", bdos_gateway="D501", bdos=f"{fields['BDOS']:04X}")
+                wboot=f"{bios+3:04X}", bdos_gateway=f"{LAYOUT['TPA']:04X}", bdos=f"{fields['BDOS']:04X}")
 
 
 def check_media(work, g, program, bios):
@@ -152,7 +154,7 @@ def check_media(work, g, program, bios):
                 bits |= 1 << (selector - 1)
                 pending = 0
             record = (b"BTB8" + bytes([bits, pending, 1]) +
-                      (bios + 3).to_bytes(2, "little") + b"\x01\xd5").ljust(128, b"\0")
+                      (bios + 3).to_bytes(2, "little") + LAYOUT["TPA"].to_bytes(2, "little")).ljust(128, b"\0")
             expected[data:data+128] = record
             disk = disks / f"{card}-{step}.dsk"
             if disk.read_bytes() != expected or tables.readback(disk, "BTBOOT.DAT") != record:

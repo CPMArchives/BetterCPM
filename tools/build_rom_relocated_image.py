@@ -53,7 +53,8 @@ def build(pack: Path, inventory_path: Path, output: Path) -> dict[str, object]:
     ram_template = (pack / "ram-init.bin").read_bytes()
     if len(ram_manifest["fixups"]) != 16:
         raise ValueError("RAM template no longer records sixteen DPH fixups")
-    stable_words = {0xD658: 0xD504, 0xD65A: 0xD501, 0xD660: 0xD501}
+    ecb = LAYOUT["PDS_DESCRIPTOR"]
+    stable_words = {ecb + 8: LAYOUT["HISTORY"], ecb + 10: LAYOUT["TPA"], ecb + 16: LAYOUT["TPA"]}
     for address, value in stable_words.items():
         offset = address - int(ram_manifest["base"])
         actual = int.from_bytes(ram_template[offset:offset + 2], "little")

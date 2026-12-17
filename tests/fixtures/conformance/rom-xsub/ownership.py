@@ -53,7 +53,7 @@ def stale(image, binary, work, base, flag):
     return report, [NORMAL] + (["owner D486 00"] if flag else [NORMAL]) * 3
 
 
-def mixed(image, binary, work, base, files, *, probes=None):
+def mixed(image, binary, work, base, files, *, probes=None, direct=False):
     commands = ("RSX LOAD TEST", "SVCTEST", "B:SUBMIT B:RUN42", "DIR $$$.SUB", "STAT MEM",
                 "SVCTEST", "B:IN42", "STAT MEM", "SVCTEST", "RSX UNLOAD TEST", "STAT MEM",
                 "B:LAST42 CONSOLE")
@@ -78,7 +78,7 @@ def mixed(image, binary, work, base, files, *, probes=None):
             raise AssertionError(f"unexpected mixed COM boundary: {replies[4:6]!r}")
         del replies[4:6]
     load, before, stream, search, active, during, manual, restored, after, unload, final, console = replies
-    matrix.check_positive([stream, search, manual, console])
+    matrix.check_positive([stream, search, manual, console], direct=direct)
     service = b"Function 182 found TEST\r\nTEST service returned 5253h\r\n\r"
     if load != b"\r" or unload != b"\r" or before != service or during != service or after != service:
         raise AssertionError("unexpected TEST service")

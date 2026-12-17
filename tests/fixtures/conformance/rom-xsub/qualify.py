@@ -83,17 +83,18 @@ def memory(output, fixed, active, rsx=0, *, lengths=(192, 0, 0), gap=0):
         raise AssertionError(f"incorrect STAT MEM with active={active}: {output!r}")
 
 
-def terminal(data, ram=False):
+def terminal(data, ram=False, *, direct=False):
+    notice = b"" if direct else b"\r\n(xsub active)"
     outputs = [out for _, _, _, out in ccp.terminal_frames(data, LINES)]
     stream, search, charged, active, too_big, manual, fit, over, restored, console = outputs
     if stream != (b"\r\nA0> B:LAST42 FIRST\r\nMARK LAST42 DU B/00 TAIL[ FIRST]\r\n"
                   b"\r\nA0> B:XSUB\r\n\r\nA0> B:IN42\r\nBATCH42\r\nIN42 count=07 data=BATCH42\r\n"
-                  b"\r\n(xsub active)\r\nA0> B:LAST42 FINAL\r\nMARK LAST42 DU B/00 TAIL[ FINAL]\r\n"
-                  b"\r\n(xsub active)\r"):
+                  + notice + b"\r\nA0> B:LAST42 FINAL\r\nMARK LAST42 DU B/00 TAIL[ FINAL]\r\n"
+                  + notice + b"\r"):
         raise AssertionError(f"incorrect submission sequence {stream!r}")
-    if (search != b"\r\nNO FILE\r\n\r" or active != b"ACTIVE FIT PASS\r\n\r\n(xsub active)\r"
+    if (search != b"\r\nNO FILE\r\n\r" or active != b"ACTIVE FIT PASS\r\n" + notice + b"\r"
             or too_big != b"\r\n(xsub active)\r\nFILE WILL NOT FIT\r\n\r"
-            or manual != b"MANUAL\rIN42 count=06 data=MANUAL\r\n\r\n(xsub active)\r"
+            or manual != b"MANUAL\rIN42 count=06 data=MANUAL\r\n" + notice + b"\r"
             or over != b"\r\nFILE WILL NOT FIT\r\n\r"
             or console != b"MARK LAST42 DU B/00 TAIL[ CONSOLE]\r\n\r"):
         raise AssertionError(f"incorrect lifecycle {search, active, too_big, manual, over, console!r}")
@@ -105,7 +106,8 @@ def terminal(data, ram=False):
         memory(text, maps.RAM if ram else maps.ROM, flag)
 
 
-def trace(work, files):
+def trace(work, files, *, direct=False):
+    tail = "ret " if direct else "warm "
     path = work / "submit.trace"
     rows = []
     normal = "F1A7 D506"
@@ -118,20 +120,20 @@ def trace(work, files):
 
     for name in ("SUBMIT.COM", "LAST42.COM"):
         entry(name)
-        rows.append("warm " + normal)
+        rows.append((tail if name == "LAST42.COM" else "warm ") + normal)
     entry("XSUB.COM")
     rows.extend(["test 015B 06 D506", "test 015D 06 D506", "test 0160 06 D506", "test 0183 78 D506",
-                 "warm " + hooked])
+                 tail + hooked])
     entry("IN42.COM", hooked)
-    rows.extend(["input CB2F CB06 20", "returned 7 42415443483432", "warm " + hooked])
+    rows.extend(["input CB2F CB06 20", "returned 7 42415443483432", tail + hooked])
     for name in ("LAST42.COM", "STAT.COM", "ACTIVE.COM"):
         entry(name, hooked)
-        rows.append("warm " + hooked)
+        rows.append(("warm " if name == "STAT.COM" else tail) + hooked)
     entry("IN42.COM", hooked)
-    rows.extend(["input CB2F CB06 20", "returned 6 4D414E55414C", "warm F1A7 CB06"])
+    rows.extend(["input CB2F CB06 20", "returned 6 4D414E55414C", tail + "F1A7 CB06"])
     for name in ("FIT.COM", "STAT.COM", "LAST42.COM"):
         entry(name)
-        rows.append("warm " + normal)
+        rows.append((tail if name == "LAST42.COM" else "warm ") + normal)
     entry("BYE.COM")
     actual = path.read_text().splitlines()
     if actual != rows:
@@ -139,7 +141,7 @@ def trace(work, files):
     return dict(trace_sha256=sha(path), events=actual)
 
 
-def check(image, simulator, observed, files, dest):
+def check(image, simulator, observed, files, dest, *, direct=False):
     base = retry.inputs(image, simulator)
     controls = {}
     for case in ("submit", "native"):
@@ -156,7 +158,7 @@ def check(image, simulator, observed, files, dest):
         work = dest / label
         g, _, report = tables.session(image, binary, work, dict(base, simulator_sha256=sha(binary)),
                                       "LAST42", lambda g, d: prepare(d, files), {A_DISK}, SCRIPT, install_drive="b")
-        terminal((work / "transcript.bin").read_bytes())
+        terminal((work / "transcript.bin").read_bytes(), direct=direct)
         report["media"] = submit.check_media(g, image / "rom-disks" / A_DISK, work / "disks" / A_DISK, "dri")
         reports.append(report)
     stock, watched = reports
@@ -165,7 +167,7 @@ def check(image, simulator, observed, files, dest):
             raise AssertionError(f"observer changed {key}")
     observed_dir = dest / "observed"
     system = {n: tables.readback(observed_dir / "disks" / A_DISK, n) for n in ("STAT.COM", "BYE.COM")}
-    evidence = trace(observed_dir, {**files, **system})
+    evidence = trace(observed_dir, {**files, **system}, direct=direct)
 
     ram = dest / "ram"
     disks = ram / "disks"
@@ -178,7 +180,7 @@ def check(image, simulator, observed, files, dest):
     writes = {}
 
     def validate(data):
-        terminal(data, ram=True)
+        terminal(data, ram=True, direct=direct)
         submit.check_media(g, original, disks / A_DISK, "dri")
         writes[A_DISK] = sha(disks / A_DISK)
 

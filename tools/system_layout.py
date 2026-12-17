@@ -8,6 +8,7 @@ SOURCE = ROOT / "src/system/layout.inc"
 CONTEXT = selected_context(SOURCE)
 LAYOUT_TEXT = CONTEXT[1] if CONTEXT else SOURCE.read_text(encoding='ascii')
 SYMBOLS = symbols(LAYOUT_TEXT)
+PAIRED_XSUB = bool(re.search(r"^PL_XSUB\s+EQU\s+1\b", LAYOUT_TEXT, re.M))
 ALIASES = dict(SYSTEM="LY_SYS", BDOS="LY_BDOS", FILE="LY_FILE",
     RSX="LY_RSX", EXTENSIONS="LY_EXT", TABLES="LY_TAB", RELOADER="LY_LOAD",
     RSX_STATE="LY_RSTA", STACK_LOW="LY_STKL", STACK_TOP="LY_STKT",

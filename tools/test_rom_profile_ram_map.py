@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from system_layout import LAYOUT
+from system_layout import LAYOUT, PAIRED_XSUB
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNERSHIP = ROOT / "metadata/rom-ram-ownership.tsv"
@@ -43,7 +43,7 @@ def main() -> None:
     # The reserved descriptor header has no ownership row to check its source.
     header = next(row for row in placement if row["entry"] == "descriptor-header")
     if (header["init_policy"], header["template_start"], header["ram_start"],
-            header["bytes"]) != ("copy", f"{LAYOUT['PDS_DESCRIPTOR']:04X}", "D650", "3"):
+            header["bytes"]) != ("copy", f"{LAYOUT['PDS_DESCRIPTOR']:04X}", ("D655" if PAIRED_XSUB else "D650"), "3"):
         raise AssertionError("descriptor header must copy the BM1 signature and version")
 
     ranges = []
