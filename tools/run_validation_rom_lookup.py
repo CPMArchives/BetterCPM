@@ -109,11 +109,18 @@ def layout(image, listing):
     done, = [r["new_target"] for r in refs if r["source"].strip() == "JP LY_COMDONE"]
     base = json.loads((rom / "rom-image.json").read_text())["base"]
     gateway = (rom / "rom-boot.bin").read_bytes()[done-base:done-base+32]
-    # Distinguish the successful JP 0100h from WBOOT reusing 0100h.
-    handoff = bytes.fromhex("c2 00 00 2a 01 00 e5 c3 00 01")
-    if gateway.count(handoff) != 1:
+    # Historical images push WBOOT. The paired cpmsim gateway now calls
+    # 0100h and resumes at OR A / JP SYS_RETLINK inside the protected page.
+    legacy = bytes.fromhex("c2 00 00 2a 01 00 e5 c3 00 01")
+    direct = bytes.fromhex("c2 00 00 cd 00 01 b7 c3")
+    if gateway.count(legacy) == 1:
+        jump = gateway.index(legacy) + 7
+    elif gateway.count(direct) == 1:
+        jump = gateway.index(direct) + 3
+        fields["CCP_RETURN"] = done + jump + 3
+    else:
         raise ValueError("unexpected protected COM gateway")
-    fields.update(COMDONE=done, COM_JUMP=done + gateway.index(handoff) + len(handoff) - 3)
+    fields.update(COMDONE=done, COM_JUMP=done + jump)
     return fields
 
 

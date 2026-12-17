@@ -32,6 +32,9 @@ def digest(data: bytes) -> str:
 
 def z80pack_reloader_source(text: str, *, rom_profile=False) -> str:
     if rom_profile:
+        if text.count("CR_DIRECT EQU 0") != 1:
+            raise ValueError("missing or ambiguous cpmsim reloader switch")
+        text = text.replace("CR_DIRECT EQU 0", "CR_DIRECT EQU 1")
         # Raw cpmsim records 84..99 replace the two retired overlay slots.
         first = text.index("        LD DE,CR_PDSECT")
         last = text.index("        CALL Z,PW_BASE", first)

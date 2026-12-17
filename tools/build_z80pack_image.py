@@ -173,7 +173,12 @@ def main():
      '        LD HL,IO_LS\n        JP IO_JUMP\n\n',bios_source,count=1)
  a=bios_source.index('BIOREAD:');b=bios_source.index('; LISTST',a)
  bios_source=bios_source[:a]+read('src/platform/z80pack/recordio.inc')+bios_source[b:]
- bios=asm('bios',bios_source.replace('        INCLUDE biosplat.inc',read('src/platform/z80pack/biosplat.inc')),L['BIOS'],
+ # Bind the call, fetch and resume paths as a unit. Standalone RAM tracks
+ # use a different reloader and checked profiles supply their own carriers.
+ platform_source=read('src/platform/z80pack/biosplat.inc')
+ if not args.ram_only:
+  platform_source=platform_source.replace('ZP_DIRECT EQU 0','ZP_DIRECT EQU 1')
+ bios=asm('bios',bios_source.replace('        INCLUDE biosplat.inc',platform_source),L['BIOS'],
           (csv_extra_base if expanded_csv else L['FILE'])-L['BIOS'])
  bs=symbols(out/'bios.lst');bc=symbols(ROOT/'build/bdos/bdos.lst')
  equ=lambda mapping,names:''.join(f'{k} EQU 0{mapping[k]:04X}H\n' for k in names)
@@ -231,7 +236,15 @@ def main():
   csv_addresses=csv_addresses, extra_mutable_region=([csv_extra_base,L['FILE']] if expanded_csv else None),
   bios_code_end=L['BIOS']+len(bios), tpa=L['TPA'], history=L['HISTORY'],
   boot_surface_capability=bool(expanded_csv)),indent=2)+'\n')
- gateway=asm('gateway',read('src/system/gateway.mac').replace('        INCLUDE core.inc',core),L['SYSTEM'],L['BDOS']-L['SYSTEM'])
+ gateway_source=read('src/system/gateway.mac').replace('        INCLUDE core.inc',core)
+ if not args.ram_only:
+  gateway_source=gateway_source.replace('SYS_RETLINK EQU 0',f"SYS_RETLINK EQU 0{bs['PL_CCPRET']:04X}H")
+ gateway=asm('gateway',gateway_source,L['SYSTEM'],L['BDOS']-L['SYSTEM'])
+ if not args.ram_only:
+  if (symbols(out/'gateway.lst')['SYS_PUBLISH'] != L['SYSTEM']+0x43 or
+      bs['PL_CCPRET'] != bs['PL_RELOAD']+1 or
+      gateway[0x19:0x20] != bytes.fromhex('cd 00 01 b7 c3')+struct.pack('<H',bs['PL_CCPRET'])):
+   raise ValueError("cpmsim CCP return link moved")
  if args.resident_only:
   return
  if not args.ram_only:

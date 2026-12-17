@@ -73,14 +73,26 @@ Z_CLS:  DB 27,'[2J',27,'[H',0           ; ANSI clear-screen string
         IF BP_CHECKED EQ 1
         INCLUDE checked-load.inc
         ELSE
+ZP_DIRECT EQU 0                         ; paired cpmsim ROM/RAM images only
 PL_RELOAD:                              ; load command-environment reloader
+        IF ZP_DIRECT EQ 1
+        SCF                             ; cold/warm boot resets the disk system
+PL_CCPRET:                              ; direct CCP return arrives with carry clear
         LD SP,0100H
+        PUSH AF
+        ELSE
+        LD SP,0100H
+        ENDIF
         LD HL,LY_LOAD
         LD DE,60
         LD B,8
         CALL LY_DISK+15
         JR NZ,Z_HALT
+        IF ZP_DIRECT EQ 1
+        POP AF                          ; CRSTART sets SP before any calls
+        ELSE
         LD SP,LY_STKT
+        ENDIF
         JP LY_LOAD
 
 PL_OVLOAD:                              ; load control overlay
