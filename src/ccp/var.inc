@@ -643,41 +643,26 @@ VL_NEXT:
 VL_DONE:
         SCF
         RET
+; Use the same counted output as the editor and ECHO. A dollar sign
+; in a value is ordinary data. BDOS can destroy both BC and HL.
 V_PRINT:
         LD B,(HL)
         INC HL
-        LD A,(HL)
-        LD (V_PRINTLEN),A
+        LD C,(HL)
         INC HL
-        CALL V_CHARS
-        LD A,'='
-        CALL V_CHAR
-        LD A,(V_PRINTLEN)
-        LD B,A
-        CALL V_CHARS
-        LD A,13
-        CALL V_CHAR
-        LD A,10
-        JP V_CHAR
-V_CHARS:
-        LD A,B
-        OR A
-        RET Z
-VP_CHAR:
-        LD A,(HL)
-        INC HL
-        CALL V_CHAR
-        DJNZ VP_CHAR
-        RET
-V_CHAR:
-        PUSH HL
         PUSH BC
-        LD E,A
+        CALL CCP_EDTEXT
+        PUSH HL
+        LD E,'='
         LD C,2
         CALL BDOS
-        POP BC
         POP HL
-        RET
+        POP BC
+        LD B,C
+        CALL CCP_EDTEXT
+        LD DE,CCP_NEWLINE
+        LD C,9
+        JP BDOS
 VA_INVALID:
         LD DE,V_MINVALID
 VA_ERROR:
