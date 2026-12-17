@@ -1,0 +1,14 @@
+{
+  "host": "Standard, emu_avw",
+  "probe": "28bf28d226a7af723c56e76b36531ca8a5dafddb24bc9c62e152e9029eabe03f",
+  "result": [
+    "HBIOS 80/8E apps 89+3 split 8000 DMA OK IFF=1",
+    "HBIOS 80/8E apps 89+3 split 8000 DMA OK IFF=1"
+  ],
+  "inputs": {
+    "emu_avw.rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+    "system.img": "c1e77892ae51d61a50c733ca04d46f42c572c4b9f3f9b63f6d21986342f155f1",
+    "romwbw_emu": "27ae94f295c2d6d0ef3b0ab56aaba0dbb5fa882100943e75eb3f83d2a061fc2e",
+    "banked-hbios.mac": "f95d7ad0e519c414d1d1d0261b8974bee8d5b5e1645d94321e4534eb436854d2"
+  }
+}

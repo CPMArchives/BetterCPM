@@ -1,0 +1,50 @@
+; Loaded from the named C7 location. Operate only on the caller's DU.
+        ASEG
+        ORG 0100H
+        LD C,25
+        CALL 5
+        CP 1
+        JR NZ,BAD
+        LD E,255
+        LD C,32
+        CALL 5
+        CP 31
+        JR NZ,BAD
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,BAD
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD HL,0080H
+        LD B,128
+NEXT:   LD A,(HL)
+        CP 'B'
+        JR NZ,BAD
+        LD (HL),'Z'
+        INC HL
+        DJNZ NEXT
+        LD DE,FCB
+        LD C,21
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD DE,FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JR NC,BAD
+        LD DE,GOOD
+        JR REPORT
+BAD:    LD DE,ERROR
+REPORT: LD C,9
+        JP 5
+FCB:    DB 0,'LOCAL   DAT'
+        DS 24,0
+GOOD:   DB 'C7 program saved B31 data',13,10,'$'
+ERROR:  DB 'Wrong caller or file',13,10,'$'
+        END

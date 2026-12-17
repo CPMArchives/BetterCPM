@@ -1,0 +1,156 @@
+; Run under the Standard RomWBW port on disposable media. Code and
+; stack stay in common RAM while HBIOS owns the lower bank mapping.
+        ASEG
+        ORG 0100H
+        JP START
+        ORG 08400H
+START:  LD (OLDSP),SP
+        LD SP,09000H
+        LD A,I
+        JP PO,DISABLED
+        LD A,1
+        LD (WASEI),A
+DISABLED:
+        DI
+        LD BC,0F8F2H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD HL,0808EH                   ; pinned emu_avw configuration
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD B,0F3H
+        CALL 0FFF0H
+        LD A,C
+        CP 08EH
+        JP NZ,BAD
+        LD BC,0F8F5H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD DE,08903H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,05AH
+        LD (07FFFH),A
+        LD (08000H),A
+        LD BC,0F289H
+        CALL 0FFF0H
+        LD A,C
+        CP 08EH
+        JR NZ,RESTORE
+        LD A,(07FFFH)
+        LD (ORIGINAL),A
+        LD A,0A5H
+        LD (07FFFH),A
+        LD A,(08000H)
+        CP 05AH
+        JR NZ,RESTBYTE
+        LD A,0C3H
+        LD (08000H),A
+        LD B,0F3H
+        CALL 0FFF0H
+        LD A,C
+        CP 089H
+        JR NZ,RESTBYTE
+        LD A,(07FFFH)
+        CP 0A5H
+        JR NZ,RESTBYTE
+        LD A,1
+        LD (SWITCHED),A
+RESTBYTE:
+        LD A,(ORIGINAL)
+        LD (07FFFH),A
+RESTORE:
+        LD BC,0F28EH
+        CALL 0FFF0H
+        LD A,C
+        CP 089H
+        JP NZ,BAD
+        LD A,(SWITCHED)
+        OR A
+        JP Z,BAD
+        LD A,(07FFFH)
+        CP 05AH
+        JP NZ,BAD
+        LD A,(08000H)
+        CP 0C3H
+        JP NZ,BAD
+        LD A,I
+        JP PE,BAD
+        CALL RESTIFF
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JP NC,BAD
+        LD HL,07E00H
+        CALL READ
+        LD HL,07FC0H
+        CALL READ
+        LD HL,08100H
+        CALL READ
+        LD B,0F3H
+        CALL 0FFF0H
+        LD A,C
+        CP 08EH
+        JR NZ,BAD
+        LD A,(WASEI)
+        ADD A,'0'
+        LD (FLAG),A
+        LD DE,MSG
+        JR DONE
+READ:   LD (PTR),HL
+        DEC HL
+        LD (HL),05AH
+        LD DE,129
+        ADD HL,DE
+        LD (HL),0A5H
+        LD DE,(PTR)
+        LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD HL,(PTR)
+        DEC HL
+        LD A,(HL)
+        CP 05AH
+        JR NZ,BAD
+        INC HL
+        LD B,128
+LOOP:   LD A,(PATTERN)
+        CP (HL)
+        JR NZ,BAD
+        INC HL
+        INC A
+        LD (PATTERN),A
+        DJNZ LOOP
+        LD A,(HL)
+        CP 0A5H
+        RET Z
+BAD:    LD DE,FAIL
+DONE:   CALL RESTIFF
+        LD SP,(OLDSP)
+        LD C,9
+        JP 5
+RESTIFF:
+        LD A,(WASEI)
+        OR A
+        RET Z
+        EI
+        RET
+FCB:    DB 2,'BOUND   DAT'
+        DS 24,0
+OLDSP:  DW 0
+PTR:    DW 0
+WASEI:  DB 0
+SWITCHED: DB 0
+PATTERN: DB 0
+ORIGINAL: DB 0
+MSG:    DB 'HBIOS 80/8E apps 89+3 split 8000 DMA OK IFF='
+FLAG:   DB '0',13,10,'$'
+FAIL:   DB 'HBIOS boundary failed',13,10,'$'
+        END
