@@ -2,7 +2,7 @@
   "sources": {
     "src/banked/startup-log.mac": "58dd21a103b7c6cc577592fd56cd1018089dea6cd2a5025f05aa83151ab775d3",
     "src/banked/startup-events.inc": "2020bceb27a9936522ffaf13b56eb5eb853c07b1531d5a88107bfc4634bf74f2",
-    "src/banked/startup-report.inc": "c7e86d372f0876532424c3ff679a3b358c08e1a1232fc0dc6072837c580e3d01",
+    "src/banked/startup-report.inc": "542e0a1a5a0b805f0c221fefa3e690b50f4bf7ad9e90c13b3f5ca1b6310ce4a0",
     "src/banked/info.mac": "e904f8da5d0ff028aaa80319a4fc272d585faa08af00e6d292822645b2127732",
     "src/banked/stat-log.inc": "89e7592084d8c92ddedb2cacaf4a776d2bf8e6b9c695d974ac4f3773706094a6",
     "src/banked/logtest.mac": "48dd902b730a8b1581e91ddf89a61205031b318149c4eb58abbb7c855b0c3b4a",
@@ -18,7 +18,7 @@
     "src/banked/ccp.mac": "b7a5c1dea58aa46c5c21b0ffe3af3700fc06e3fbb21a77519bd363caf58d21b8",
     "src/banked/recovery-key.inc": "464b80de435f18c082d1f862a40334a200cacab190aa1b37d64c0ff07dc1a298",
     "src/banked/recovery-boot.mac": "46890e74b4ae4a1364ad6d71165554b79a2e12349339485fe893ba0f3364c825",
-    "src/banked/recovery.mac": "ab129e6a38c4c65e49dd48559d19cc63931e765e92b82810a5e53e4ce8cee8c0",
+    "src/banked/recovery.mac": "a351836891d345c2624e17ab8a17fd7d2826ecc89abb11145aae5f7b50d2838f",
     "src/banked/install.mac": "cfb4b2d8c0f961106c571f64fad1de3e5099efaf8f61865519fac418454bb2e6",
     "src/banked/recovery-return.mac": "ed234d849f547614621582944799c9232e6fec99b44db12745fb625fe62e9c9f",
     "src/banked/launch.mac": "e65f452363334bf89de9e40e104d505aa80fe3268eab39cbb9ce9bcc01ba5142",
@@ -35,7 +35,7 @@
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "fc6611aca87308526885df9804f7207c9c9adf06cacc42cb2d673e12a81dfb2f",
+    "tools/build_banked.py": "3a743e08f894eff98fba688046f660cebbf9ff38a9032883dbf52241ee34eede",
     "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3"
   },
   "profiles": {

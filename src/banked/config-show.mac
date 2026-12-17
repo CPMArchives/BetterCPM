@@ -1,7 +1,10 @@
-; Stage 5C read-only CONFIG front end. Discover the installed system,
+; Stage 5C CONFIG front end. Discover the installed system,
 ; then identify the current format from the binding, never from a letter.
         ASEG
         ORG 0100H
+; @saved@
+        INCLUDE config-save.inc
+; @fixed@
         LD HL,0081H
         LD A,(0080H)
         LD B,A
@@ -22,6 +25,7 @@ PARSE:  LD A,(DE)
         JR SHOW
 TAIL:   CALL SPACES
         JR Z,SHOW
+; @end-saved@
 USAGE:  LD DE,HELP
         JP DONE
 SPACES: LD A,B
@@ -34,6 +38,9 @@ SPACES: LD A,B
         DJNZ SPACES
         XOR A
         RET
+; @saved@
+SHOW:   CALL IDENTIFY
+; @fixed@
 SHOW:   LD BC,181
         CALL 5
         LD A,H
@@ -43,6 +50,7 @@ SHOW:   LD BC,181
         LD B,8
         CALL SAME
         JP NZ,UNSUPPORTED
+; @end-saved@
         LD DE,TITLE
         CALL PRINT
 NEXT:   LD A,(REQ)
@@ -50,17 +58,24 @@ NEXT:   LD A,(REQ)
         CALL CHAR
         LD DE,PREFIX
         CALL PRINT
+; @saved@
+        CALL FETCH
+; @fixed@
         LD DE,REQ
         LD B,3
         LD C,181
         CALL 5
         OR A
         JR NZ,FAILED
+; @end-saved@
         LD A,(REQ+1)
         CP 255
         JR Z,UNBOUND
         CP 16
         JR NC,FAILED
+; @saved@
+        CALL DETECT
+; @fixed@
         LD HL,REQ+2
         LD DE,BINDING
         LD B,63
@@ -68,6 +83,7 @@ NEXT:   LD A,(REQ)
         LD DE,FORMAT
         JR Z,IDENTIFIED
         LD DE,UNKNOWN
+; @end-saved@
 IDENTIFIED:
         CALL PRINT
         LD DE,UNIT
@@ -127,16 +143,32 @@ CHAR:   LD E,A
 PRINT:  LD C,9
         JP 5
 OPTION: DB '/SHOW',0
+; @saved@
+TITLE:  DB 'BetterCP/M Banked  Active drives',13,10,'$'
+NAMEI:  DB 'MMI008$'
+NAMEF:  DB 'MMF055$'
+MMI:
+        INCLUDE mmi-binding.inc
+MMF:
+        INCLUDE mmf-binding.inc
+; @fixed@
 TITLE:  DB 'BetterCP/M Banked  Active drives (read only)',13,10
         DB 'MMF017  '
         INCLUDE profile-name.inc
+; @end-saved@
 PREFIX: DB ':  $'
 UNIT:   DB '  unit $'
 TRACK:  DB '  first track $'
 UNASSIGNED: DB 'unassigned$'
 UNKNOWN: DB 'unknown$'
 NL:     DB 13,10,'$'
+; @saved@
+HELP:   DB 'CONFIG /SHOW or CONFIG /MEDIA',13,10
+        DB 'CONFIG /SAVE C=3 D=2 P=-  or  C=MMI008@3 D=MMF055@2',13,10
+        DB 'Volumes 1..15, 15+80 or - (off). B=1 required.',13,10,'$'
+; @fixed@
 HELP:   DB 'Use CONFIG /SHOW. This build is read only.',13,10,'$'
+; @end-saved@
 ERROR:  DB 'Drive query failed.',13,10,'$'
 BADABI: DB 'Banked drive queries unavailable.',13,10,'$'
 EXPECTED:

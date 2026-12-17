@@ -1,0 +1,140 @@
+; Bank 0. One sealed raw record, outside the boot components and startup.
+; The recovery dialogue and the running system use this same validator.
+; STAGE is idle before cold admission and during this synchronous request.
+        ASEG
+        ORG MAPBASE
+LOADMAP:
+        XOR A
+        OUT (10),A
+        LD DE,MAPPOS
+        LD HL,STAGE
+        LD B,1
+        CALL READ
+        RET NZ
+        CALL SUM
+        LD DE,(STAGE+126)
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD HL,STAGE
+        LD DE,MAPID
+        LD B,16
+TAG:    LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ TAG
+        PUSH HL                    ; first selector follows the 16-byte tag
+        CALL VALID
+        POP HL
+        RET NZ
+        LD DE,SELECTORS
+        LD BC,16
+        LDIR
+        XOR A
+        RET
+SUM:    LD DE,STAGE
+        LD BC,126
+        LD HL,0FFFFH
+        JP CRC16
+; Unit zero is never a mapped volume. Slot 0 denotes unit 15 track 80.
+; Repeated slots would give two independent allocation maps for one disk.
+VALID:  LD A,(STAGE+17)
+        DEC A
+        RET NZ
+        LD B,94
+        LD HL,STAGE+32
+ZERO:   OR (HL)
+        INC HL
+        DJNZ ZERO
+        OR A
+        RET NZ
+        LD HL,STAGE+16
+        LD B,16
+SLOT:   LD A,(HL)
+        INC HL
+        CP 255
+        JR Z,NEXT
+        CP 16
+        JR NC,BAD
+        LD C,B
+        DEC C
+        JR Z,NEXT
+        PUSH HL
+SCAN:   CP (HL)
+        JR Z,DUP
+        INC HL
+        DEC C
+        JR NZ,SCAN
+        POP HL
+NEXT:   DJNZ SLOT
+        XOR A
+        RET
+DUP:    POP HL
+BAD:    OR 1
+        RET
+
+; Function 181, B=53h. Input is a complete 16-byte logical-to-slot map.
+; This entry never publishes changes to the active selectors.
+DEGRADED: DB 0
+SAVEMAP:
+        LD A,(DEGRADED)
+        OR A
+        JR NZ,RESULT              ; never persist holes from provider failure
+        LD A,D
+        OR A
+        JR Z,INVALID
+        EX DE,HL
+        LD C,16
+        CALL GET
+        OR A
+        JR NZ,INVALID
+        LD HL,MAPID
+        LD DE,STAGE
+        LD BC,16
+        LDIR
+        LD HL,WINDOW
+        LD C,16
+        LDIR
+        XOR A
+        LD B,94
+FILL:   LD (DE),A
+        INC DE
+        DJNZ FILL
+        CALL VALID
+        JR NZ,INVALID
+        CALL SUM
+        LD (STAGE+126),HL
+        LD DE,MAPPOS
+        LD HL,STAGE
+        LD A,1
+        LD C,0                     ; raw system unit
+        CALL BOOTIO
+        JR NZ,IOERR
+        LD DE,MAPPOS
+        LD HL,STAGE+128
+        XOR A
+        LD C,0                     ; raw system unit
+        CALL BOOTIO
+        JR NZ,IOERR
+        LD HL,STAGE
+        LD DE,STAGE+128
+        LD B,128
+CHECK:  LD A,(DE)
+        CP (HL)
+        JR NZ,IOERR
+        INC DE
+        INC HL
+        DJNZ CHECK
+        XOR A
+        JR RESULT
+IOERR:  LD A,3
+        JR RESULT
+INVALID: LD A,1
+RESULT: LD L,A
+        LD H,0
+        LD B,H
+        OR A
+        RET
+        END
