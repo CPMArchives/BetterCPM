@@ -90,12 +90,13 @@ def prepare(g, disks, ids, files=None):
     return ccp.MARKER.read_text().replace("@ID@", "LAST42") if files else control.APPEND
 
 
-def check_damage(g, work):
+def check_damage(g, work, *, slot=1):
     both = (work / "both.dsk").read_bytes()
     entries = []
-    for slot in range(g.drm + 1):
-        p = submit.resident.offset(g, slot // 4) + 32 * (slot % 4)
-        if both[p:p+12] == b"\0$$RSX01 RSC":
+    name = f"\0$$RSX{slot:02d} RSC".encode()
+    for i in range(g.drm + 1):
+        p = submit.resident.offset(g, i // 4) + 32 * (i % 4)
+        if both[p:p+12] == name:
             entries.append(both[p:p+32])
     if len(entries) != 1 or g.dsm >= 256 or entries[0][15] != 6:
         raise AssertionError("expected one six-record HELLO cache")
@@ -125,15 +126,7 @@ def check_damage(g, work):
                 stored_crc=stored, damaged_crc=damaged_crc)
 
 
-def native(image, observer, base, work, profile, previous):
-    ids, _, old, _ = profile
-    bare = old - (64 if old & 255 == 0x46 else 0)
-
-    def install(g, disks):
-        return prepare(g, disks, ids)
-
-    g, _, report = tables.session(image, observer, work, base, "APPEND", install,
-                                  {A_DISK, remove.B_DISK}, NATIVE, install_drive="b")
+def check_native(work, bare):
     commands = [step[0] for step in BEFORE + REJECT + RETRY]
     if ownership.frames(work, commands) != [
             b"\r", b"\r", b"B0 SOURCE REMOVED\r\n\r", direct.DIRECT + b"\r", direct.PROOF,
@@ -148,13 +141,26 @@ def native(image, observer, base, work, profile, previous):
             or [r[5:] for r in rows if r.startswith("warm ")] != vectors[1:]
             or [r for r in rows if r.startswith("entry ")][3] != f"entry {vectors[3]} {probe}"):
         raise AssertionError(f"wrong direct caller, gateway or warm boot in {work}")
+    return sha(trace)
+
+
+def native(image, observer, base, work, profile, previous):
+    ids, _, old, _ = profile
+    bare = old - (64 if old & 255 == 0x46 else 0)
+
+    def install(g, disks):
+        return prepare(g, disks, ids)
+
+    g, _, report = tables.session(image, observer, work, base, "APPEND", install,
+                                  {A_DISK, remove.B_DISK}, NATIVE, install_drive="b")
+    trace_sha256 = check_native(work, bare)
     disks = remove.check_cache(g, work, "source")
     if any(value != previous[key] for key, value in disks.items()):
         raise AssertionError("undamaged checkpoints differ from native control")
     disks.update(remove.check_deletion(g, work, report["initial"][remove.B_DISK]))
     damage = check_damage(g, work)
     disks["damaged"] = sha(work / "damaged.dsk")
-    return dict(damage=damage, disks=disks, trace_sha256=sha(trace),
+    return dict(damage=damage, disks=disks, trace_sha256=trace_sha256,
                 transcript_sha256=report["transcript_sha256"], stack_free=report["stack_free"])
 
 

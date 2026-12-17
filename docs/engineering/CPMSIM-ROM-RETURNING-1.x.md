@@ -3384,11 +3384,74 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_payload.py" \
 
 The runner writes `cache_payload/cache-payload.json` under `$OUT`.
 
+## HELLO recovery with slot 00 occupied
+
+An unrelated A0 file named `$$RSX00.RSC` survived loading, a
+rejected unload, repair and both successful unloads. Its 256 bytes
+include a zero in the slot field and the near-match signature
+`BCPMRSC0`. The [runner](../../tests/fixtures/conformance/rom-xsub/cache_occupied.py)
+checks that the manager skips this name while keeping the source
+drive distinct from the cache slot.
+
+| Checkpoint | Slot 00 | Slot 01 | Slot 02 |
+| --- | --- | --- | --- |
+| Before load | User file | Free | Free |
+| TEST loaded | User file | TEST from A0 | Free |
+| HELLO appended and B0 source deleted | User file | TEST from A0 | HELLO from B0 |
+| TEST unload rejected | User file | TEST from A0 | Damaged HELLO cache |
+| After repair and retry | User file | Free | HELLO from B0 |
+| HELLO unloaded | User file | Free | Free |
+
+The [same one-bit edit](#one-changed-byte-in-the-hello-cache)
+now lands at raw offset 194,995. The carrier offset stays at 563.
+The stored CRC remains 6C27h and the changed carrier gives FD28h.
+Function 177 returned FFh. Both services returned 5253h before warm
+boot. Restoring the original record allowed removal of TEST and
+then HELLO. Under DRI XSUB the job finished and the console returned
+before the host restored the record.
+
+The native checks reconstruct the complete cache descriptors,
+allocations and data records. Each successful unload may change
+only its own directory user byte. The job checks compare against
+the native disk checkpoints after accounting for the submission
+entry and its six records. Each run independently extracts the
+user file with cpmtools before boot and after shutdown.
+
+| Helper revision | Native | DRI XSUB |
+| --- | ---: | ---: |
+| [c68a078b](evidence/2026-12-17-cpmsim-rom/rom-xsub-occupied-payload-c68a078b.json) | 32/32 | 16/16 |
+| [12979a1e](evidence/2026-12-17-cpmsim-rom/rom-xsub-occupied-payload-12979a1e.json) | 32/32 | 16/16 |
+
+An independent comparison of 992 A snapshots found no changes to
+the user file or its directory entry. The 96 free-slot controls
+also passed again. Within each helper revision, the gateway traces,
+B disks and stack margins matched those controls. Free stack space
+was 44 loader and 12 BDOS bytes, with 20 system bytes for native
+runs and 12 for XSUB. These checks use the private 332 KiB build.
+
+### Repeat the occupied-slot recovery checks
+
+Use the [restoration export](#repeat-the-restoration-experiment)
+and the control that matches the test helpers. The merged 1.x
+helpers use `12979a1e`. For the earlier local helpers, set
+`REV=c68a078b`. The runner checks helper hashes before booting.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+EVIDENCE=docs/engineering/evidence/2026-12-17-cpmsim-rom
+REV=12979a1e
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_occupied.py" \
+  --prototype "$OUT" --baseline "$EVIDENCE/rom-xsub-payload-$REV.json" \
+  --output "$OUT/cache_occupied"
+```
+
+The runner writes `cache_occupied/cache-occupied.json` under `$OUT`.
+
 ## Next evidence
 
-Combine a damaged HELLO payload with an unrelated user file in
-cache slot 00. Check that the loader chooses the correct remaining
-slot and that rejection, repair and removal preserve the user file.
+Separate TEST and HELLO with an occupied slot between them.
+Verify that retry follows the HELLO descriptor across the gap
+and leaves both intervening and earlier user files intact.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
