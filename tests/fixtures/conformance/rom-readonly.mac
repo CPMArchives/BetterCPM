@@ -1,0 +1,42 @@
+; Take the explicit C: or D: drive from the default FCB. Use ordinary names
+; in both FCBs. Only the directory entries carry the read-only attribute.
+        ORG 100H
+        LD A,(005CH)
+        CP 3
+        JR Z,READY
+        CP 4
+        RET NZ
+READY:  LD (REMOVE),A
+        LD (MOVE),A
+        LD (MOVE+16),A
+        LD DE,REMOVE
+        LD C,19
+        CALL 5
+        CALL RESULT
+        LD DE,MOVE
+        LD C,23
+        CALL 5
+        CALL RESULT
+        LD DE,CRLF
+        LD C,9
+        JP 5
+RESULT: LD DE,OK
+        OR A
+        JR Z,SHOW
+        LD DE,FAILED
+        CP 0FFH
+        JR Z,SHOW
+        LD DE,OTHER
+SHOW:   LD C,9
+        JP 5
+OK:     DB '00','$'
+FAILED: DB 'FF','$'
+OTHER:  DB '??','$'
+CRLF:   DB 13,10,'$'
+REMOVE: DB 0,'REMOVE  DAT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+MOVE:   DB 0,'SOURCE  DAT'
+        DB 0,0,0,0
+        DB 0,'TARGET  DAT'
+        DB 0,0,0,0,0,0,0,0
+        END
