@@ -4,6 +4,10 @@ Start with the installation guide for your platform, then use the four maintaine
 
 The [maintained platforms and qualification matrix](platform/SUPPORT-1.3.md) covers patched cpmsim and emulated Model 4/64 KiB Model II. Historical 1.0 and 1.0.1 packages retain their own immutable identities and qualification boundaries.
 
+## Standard 1.5 development
+
+[Core ECHO command](engineering/CCP-ECHO.md) covers variable expansion, scripts and console output.
+
 ## Four manuals
 
 | Need | Manual |
