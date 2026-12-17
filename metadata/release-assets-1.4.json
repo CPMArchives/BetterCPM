@@ -1,5 +1,7 @@
 {
-  "accepted_commit": null,
+  "accepted_commit": "0508e9afdc2a5489f89f2e0e8988329582908c83",
+  "approval_timezone": "Asia/Taipei",
+  "approved_on": "2026-12-18",
   "assets": [
     {
       "filename": "BetterCPM-1.4-Documentation.zip",
@@ -54,7 +56,7 @@
   "release_title": "BetterCP/M (Standard) 1.4",
   "schema": 1,
   "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
-  "status": "candidate",
-  "tag": null,
+  "status": "accepted",
+  "tag": "v1.4",
   "version": "1.4"
 }

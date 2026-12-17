@@ -18,7 +18,8 @@ def build(output, revision='HEAD'):
     commit = git('rev-parse', '--verify', '--end-of-options', revision+'^{commit}').decode().strip()
     tracked = documentation_sources(commit, '1.4')
     package = json.loads(tracked['metadata/release-package.json'])
-    if package['version'] != '1.4' or package['status'] != 'Standard 1.4 release candidate':
+    if package['version'] != '1.4' or package['status'] not in (
+            'Standard 1.4 release candidate', 'qualified 1.4 release'):
         raise ValueError('expected Standard 1.4 candidate metadata')
     files, evidence = documentation_members(tracked, commit, '1.4')
     for name in MANUALS:

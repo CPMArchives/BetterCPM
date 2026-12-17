@@ -1,0 +1,90 @@
+{
+  "status": "PUBLISHED AND VERIFIED",
+  "tag": "v1.4",
+  "tag_commit": "0508e9afdc2a5489f89f2e0e8988329582908c83",
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "packaging_commit": "c713f67272f1bdc639053e0d52da4aef776fe80f",
+  "release_url": "https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4",
+  "verified_on": "2026-12-18",
+  "timezone": "Asia/Taipei",
+  "verification": "GitHub release asset names and SHA-256 digests matched the 15 staged files. The eight ZIPs matched the frozen review. Counts exclude the two GitHub-generated repository snapshots.",
+  "package_count": 8,
+  "asset_count": 15,
+  "published_assets": {
+    "BetterCPM-1.4-Documentation.zip": {
+      "bytes": 785462,
+      "sha256": "4d2c0c2571698d29703f7f8711c61458723db9978e2c42175dcf8aab10c7d4a3",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-Documentation.zip"
+    },
+    "BetterCPM-1.4-READINESS.json": {
+      "bytes": 11984,
+      "sha256": "2c93e00249dfc84d129ab818910c84b9005b40500608a48e5276228dea5d7055",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-READINESS.json"
+    },
+    "BetterCPM-1.4-RELEASE-NOTES.md": {
+      "bytes": 3900,
+      "sha256": "b396f9c0f76c51f26620392127e590fb3ed23c257c277e6f9939ee177dc43894",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-RELEASE-NOTES.md"
+    },
+    "BetterCPM-1.4-RELEASE.json": {
+      "bytes": 2408,
+      "sha256": "d4befdb54941cc9c23140f26e121ca973bded3f36c13a8e6cf3125465364fec8",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-RELEASE.json"
+    },
+    "BetterCPM-1.4-REVIEWED-INDEX.json": {
+      "bytes": 1768,
+      "sha256": "eb5b403c92d493c786894ce6b81f5bd24c7d25fd1cd7d3e7533bccc83ccbc677",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-REVIEWED-INDEX.json"
+    },
+    "BetterCPM-1.4-REVIEWED-SHA256SUMS.txt": {
+      "bytes": 961,
+      "sha256": "32cd81b59faef827e811b5d2ef7eb22e39783145b78e262244eae518eb4a03e0",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-REVIEWED-SHA256SUMS.txt"
+    },
+    "BetterCPM-1.4-SHA256SUMS.txt": {
+      "bytes": 1374,
+      "sha256": "cd5f06b3239fdcb5697443c7fc553509c90195223ef6fda72f1efd85c46cd32d",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-SHA256SUMS.txt"
+    },
+    "BetterCPM-1.4-SOURCE-FREEZE.json": {
+      "bytes": 730,
+      "sha256": "c11dea2c0af87aff5d768e2f59a7a19ccfde64dd0356b44cf1b7f0031b63aef0",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-SOURCE-FREEZE.json"
+    },
+    "BetterCPM-1.4-Source.zip": {
+      "bytes": 416667469,
+      "sha256": "e151e6eaf0f3c6776c89dd943cf1001b788eb6faf0bfd88e4459bc884f4043d3",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-Source.zip"
+    },
+    "BetterCPM-1.4-System-Model2.zip": {
+      "bytes": 247976,
+      "sha256": "54d3b40504701154dc45dae71a2c44c1ded1443dbd431da5a66a8f55d370305e",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-Model2.zip"
+    },
+    "BetterCPM-1.4-System-Model4.zip": {
+      "bytes": 288034,
+      "sha256": "d6764ee0a06221c6e881cb00a90164819e62e96611a5c077f27ef4e50b2885b5",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-Model4.zip"
+    },
+    "BetterCPM-1.4-System-cpmsim.zip": {
+      "bytes": 1558226,
+      "sha256": "0a164736d33f542fdeb1593c8c12dd04c55a49120b4fe7de3283801f70b57eb6",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-cpmsim.zip"
+    },
+    "BetterCPM-Utilities-1.4-Model2.zip": {
+      "bytes": 230067,
+      "sha256": "cb57ff8e0bba14f319d73492a5a5824e4f4535baecf571811d1a84a57f8f32b9",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-Model2.zip"
+    },
+    "BetterCPM-Utilities-1.4-Model4.zip": {
+      "bytes": 265631,
+      "sha256": "461f549a735c8cd3e86820e7255341ae2a7affb3d6b4f35df36ccde74c3a3071",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-Model4.zip"
+    },
+    "BetterCPM-Utilities-1.4-cpmsim.zip": {
+      "bytes": 249134,
+      "sha256": "6b45334648696f510b79dca9d764b717e52cda60ec1e7ca9b58119cf730d9a10",
+      "url": "https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-cpmsim.zip"
+    }
+  }
+}
