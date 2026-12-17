@@ -54,10 +54,10 @@ this release.
 
 ## Qualification limits
 
-Seven emulator targets passed their platform checks. The Model 4 and
-64 KiB Model II images passed installation and cold boot on a Z80 core.
-Both still need desktop smoke, installation and installed-disk boot in
-trs80gp. No physical hardware or final software archives are qualified here.
+All nine [emulator configurations](1.4-PLATFORM-QUALIFICATION.md) passed
+their platform checks. Model 4 and the 64 KiB Model II passed installation
+and cold boot on a Z80 core and in trs80gp. No physical hardware or final
+software archives are qualified here.
 
 The optional protected ROM comparison has a different memory boundary
 and command search policy. Its 430 passing generic requirements apply to

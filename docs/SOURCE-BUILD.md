@@ -6,8 +6,9 @@ This is the build entry point supporting all four manuals. It covers the Standar
 
 Use the [platform instructions](releases/1.4-PLATFORM-QUALIFICATION.md#reproduction)
 for two matching System builds, then [build and verify the Utilities sets](releases/1.4-UTILITIES-QUALIFICATION.md#reproduce).
-Keep each platform's BATCHIO.RSX with its own System. The desktop checks
-are still pending on Model 4 and Model II.
+Keep each platform's BATCHIO.RSX with its own System. To repeat the
+[TRS-80 desktop checks](releases/1.4-PLATFORM-QUALIFICATION.md#reproduce-the-two-trs-80-runs-on-macos),
+run the launcher from a macOS session with LaunchServices access.
 
 To build the four-manual candidate from the current commit, run
 `python3 -B tools/build_standard14_documentation.py --output build/docs-14`

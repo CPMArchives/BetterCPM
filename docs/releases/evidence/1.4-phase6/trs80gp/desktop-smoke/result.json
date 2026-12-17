@@ -1,0 +1,19 @@
+{
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "target": "trs80gp",
+  "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+  "status": "PASS_FOCUSED_SYSTEM_SMOKE",
+  "scope": "boot/identity, default memory, CONFIG F, NDR/PATH, HELP VAR and ordinary COM; no broad qualification",
+  "emulator_sha256": "8f967e640927af1fb9de3a178bbf0bc4d687124780405885a6daa33a3fee1d9f",
+  "observed": [
+    "1.4",
+    "candidate",
+    "Active H/M/V bytes: 192 0 0",
+    "WORK",
+    "Enable variables",
+    "STAT 1.0",
+    "54272 bytes"
+  ],
+  "source_image_unchanged": true,
+  "final_release_acceptance": "PENDING"
+}
