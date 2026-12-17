@@ -10,6 +10,7 @@ import build_banked as base
 import build_banked_integration as integration
 
 COLD_RECORD = base.SAVED_RECORD + 1
+PROJECTION = 0x7400  # After the private boot stack, before the log service.
 VAR_RECORD = COLD_RECORD + 1
 VAR_ORIGIN = 0xc000
 VAR_SECTORS = 18
@@ -22,7 +23,7 @@ def kernel():
     code = code.replace(base.section(code, 'DONE:', 'FINISH:'), '')
     code = code.replace(base.section(code, 'DEPTH:', 'ACTIVE:'), '        INCLUDE rsx-dispatch.inc\n')
     code = code.replace(base.section(code, '; A damaged candidate', 'RESOLVE:'), '')
-    code = code.replace('        LD B,18\nCLEAR:', '        LD B,30\nCLEAR:')
+    code = code.replace('        LD B,18\nCLEAR:', '        LD B,152\nCLEAR:')
     code = code.replace(base.section(code, '        ; Test trap', 'RECHECK:'), '''        LD A,1
         LD (STATE),A
         LD A,16
@@ -31,6 +32,7 @@ def kernel():
     code = code.replace(base.section(code, '        LD A,(PROFILE)', 'PROVIDER:'), '')
     code = code.replace("        LD A,'C'\nREADY:", '        CALL XCOLD')
     code = code.replace('WARMCOM: JP RESUMECCP', '        CALL RELINK\n        JP RESUMECCP')
+    code = code.replace('RECOVER:\n        XOR A', 'RECOVER:\n        CALL REVOKE\n        XOR A')
     code = code.replace('        JR Z,REPLACE', '        JP Z,CHANGE')
     code = code.replace('        JP Z,DIRECT', '''        JP Z,DIRECT
         CP 129
@@ -38,20 +40,31 @@ def kernel():
         CP 136
         JP C,EXTCALL
 OTHER:''')
-    code = code.replace('        POP HL\n        JP NZ,FAIL\n        LD A,(OPENED)', '''        POP HL
-        JR Z,NDRGRANT
-        LD A,(XVECTOR)
+    code = code.replace('        POP HL\n        JP NZ,FAIL\n        LD A,(OPENED)', '''        JR Z,NDRGRANT
+        ; Map an exact S1..S7 entry back to its one-based ordinal.
+        LD BC,7
+        XOR A
+XSLOT:  INC A
+        CP 8
+        JR NC,XDENY
         OR A
-        JP Z,REFUSE
-        LD (XGRANT),A
+        SBC HL,BC
+        JR C,XDENY
+        JR NZ,XSLOT
+        LD (XSELECT),A
+        CALL XADDR
+        LD (HL),A
+        POP HL
         XOR A
         RET
+XDENY:  POP HL
+        JP REFUSE
 NDRGRANT:
+        POP HL
         LD A,(OPENED)''')
-    return code.replace('PROJECTION: DS 18,0', '''PROJECTION: DS 18,0
-XDESC:  DS 10,0
-XVECTOR: DB 0
-XGRANT: DB 0''').replace('Only the NDR provider is bound in this profile.', 'NDR and an optional leaf.')
+    return code.replace('PROJECTION: DS 18,0', '''PROJECTION EQU PROJ
+XSELECT EQU PROJ+144
+XGRANT EQU PROJ+145''').replace('Only the NDR provider is bound in this profile.', 'NDR and optional leaves.')
 
 
 class Builder(integration.Builder):
@@ -60,6 +73,14 @@ class Builder(integration.Builder):
             includes = dict(includes or {})
             includes['startup-report.inc'] = (base.BANK/'startup-report.inc').read_text().replace(
                 'NDR binding lost', 'RSX binding lost')
+        if name == 'resolver':
+            # One provider per gate, one export per provider in this profile.
+            for old, new in (('LD      (HL),4', 'LD      (HL),8'),
+                             ('LD      (HL),2', 'LD      (HL),1'),
+                             ('CP      5', 'CP      8'), ('CP      3', 'CP      2')):
+                if source.count(old) != 1:
+                    raise ValueError('review resolver bounds: '+old)
+                source = source.replace(old, new)
         if name == 'info' and not self.alternate:
             source = (base.BANK/'info-variables.mac').read_text()
         if name == 'bridge':
@@ -81,7 +102,7 @@ class Builder(integration.Builder):
                 '        LD A,(KIND)\n        JP 01000H\nMANAGER:')
         if name == 'system':
             source = kernel()
-            links['RSXPOS'] = base.position(COLD_RECORD)
+            links.update(RSXPOS=base.position(COLD_RECORD), PROJ=PROJECTION)
         data, labels = super().assemble(name, origin, source, includes, **links)
         if name == 'reader':
             self.reader_crc = labels['CRC16']
@@ -124,12 +145,16 @@ class Builder(integration.Builder):
         super().catalogue(g, abi)
         if any(g['S'+str(i)] != g['S0'] + 7*i for i in range(8)):
             raise ValueError('public slot spacing changed')
-        image, labels = self.assemble('rsx-leaf', 0x1000, WINDOW=g['WINDOW'], INITIAL=base.crc(bytes(264)))
-        if labels['LIMIT']-labels['PAGE'] != 264 or len(image)>1536:
+        image, labels = self.assemble('rsx-leaf', 0x1000, WINDOW=g['WINDOW'],
+                                      INITIAL=base.crc(bytes(1)), PROJ=PROJECTION, GATE0=g['S0'])
+        if (labels['SLOTS'] != 0x1000+len(image) or labels['LIMIT'] > 0x2000 or
+                len(image) > 1536 or PROJECTION+152 > base.LOG_BASE):
             raise ValueError('resident leaf layout')
         self.place('leaf-engine', 0x3600, 0x3900, image[:768])
         self.place('leaf-tail', 0x2d00, 0x3000, image[768:])
-        self.leaf = dict(directory=labels['PAGE'], resident=len(image), cold_record=COLD_RECORD,
+        self.leaf = dict(directory=labels['SLOTS'], resident=len(image),
+                         limit=labels['LIMIT'], stride=labels['STRIDE'], slots=7,
+                         projection=PROJECTION, cold_record=COLD_RECORD,
                          kind=g['KIND'], catalogue=['NDR'], exports=['NDR '])
 
     def data_disk(self, *, stat=None):

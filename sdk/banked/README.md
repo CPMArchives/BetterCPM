@@ -3,7 +3,7 @@
 Stage 6 developer preview for the cpmsim leaf profile. A leaf is a
 routine called by a client through a common entry point. It runs in
 private bank 2 and returns directly to the OS. This preview supports
-one optional leaf alongside NDR. The format and limits can still change.
+up to seven optional leaves alongside NDR. The format and limits can still change.
 
 ## Build outside the OS tree
 
@@ -45,6 +45,37 @@ prints two hexadecimal digits. Change the four-letter ID in client.mac
 and the pack command together to try your own service. Each installation
 or preserving reload consumes one of seven public slots until a cold
 restart. Removal leaves the old slot retired.
+
+## Run two services together
+
+Starting with a fresh disk set containing COUNT.COM and COUNTER.RSX,
+build [double.mac](double.mac) and a second client in the copied SDK.
+Stop the simulator before copying files.
+
+```sh
+z80asm -fb -odouble.bin double.mac
+sed 's/TICK/STEP/g' client.mac > step.mac
+z80asm -fb -oDOUBLE.COM step.mac
+python3 -B leaf.py pack DOUBLE STEP double.bin DOUBLE.RSX --fixup 1
+cpmcp -T raw -f banked disks/driveb.dsk DOUBLE.COM 31:DOUBLE.COM
+cpmcp -T raw -f banked disks/driveb.dsk DOUBLE.RSX 31:DOUBLE.RSX
+"$sim" -z -m 00 -d disks
+```
+
+| Command | Expected result |
+| --- | --- |
+| `RSX COUNTER.RSX` then `RSX DOUBLE.RSX` | Both installations succeed |
+| `RSX /L` | NDR, TICK and STEP |
+| `COUNT` then `DOUBLE` | 01 then 02 |
+| `RSX /U` | RSX rejected. Choose a service ID when several are loaded. |
+| `RSX DOUBLE.RSX R` then `DOUBLE` | STEP relocates and returns 04 |
+| `RSX /U TICK` | Only TICK retires |
+| `COUNT` then `DOUBLE` | Service unavailable, then 06 |
+
+Use the ID displayed by `RSX /L` for removal. Both the module name and
+service ID must be unique among active providers. The seven slots count
+successful admissions, including preserving reloads. Only cold boot
+reclaims retired slots. The limit also includes any pinned cold provider.
 
 ## Install at cold boot
 

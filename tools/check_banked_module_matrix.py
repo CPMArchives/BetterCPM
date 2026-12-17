@@ -34,8 +34,8 @@ def instrument(work, source):
 
 
 class Fault:
-    def __init__(self, ansi):
-        self.ansi = ansi
+    def __init__(self, ansi, second):
+        self.ansi, self.second = ansi, second
 
     def exercise(self, x):
         menu = test.recovery.ANSI_MENU if self.ansi else test.recovery.MENU
@@ -43,6 +43,8 @@ class Fault:
         prompt = row(b'B31> _ ')+row(b'B31> ') if self.ansi else test.commands.prompt()
         x(b'', test.recovery.HINT)
         x(b'\r', prompt)
+        if self.second:
+            check(row(b'RSX updated') in x(b'RSX OTHER.RSX\r', prompt), 'missing second leaf')
         reply = x(b'count\r', menu)
         check(row(b'01 counter') in reply and b'RSX binding lost' in reply, 'missing warm diagnostic')
         check(b'RSX binding lost' in x(b'L', menu), 'lost recovery event')
@@ -59,15 +61,18 @@ def audit(work, args, image, simulator, fault, name, service, files):
     check((root/'diskdefs').read_bytes() == (guest.SDK/'diskdefs').read_bytes(), 'SDK disk format drift')
     info = report['rsx']
     watch = [info[n] for n in ('directory', 'OPENED', 'GRANT', 'XGRANT')]
+    if fault > 2:
+        # Damage the idle neighbour while the first provider has just run.
+        watch[0] += info['stride']
     watch.append(info['kind'])
     (root/'rsx-watch.cfg').write_text(str(fault)+' '+' '.join(f'{n:x}' for n in watch))
     ansi = report['recovery']['variant'] == 'ansi'
-    session = Fault(ansi) if fault else guest.Scenario('hot', ansi, name, service)
+    session = Fault(ansi, fault > 2) if fault else guest.Scenario('hot', ansi, name, service)
     _, trace, _, _ = test.console.run_console(root, SimpleNamespace(simulator=simulator),
                                           report['split'], 'watch', scenario=session)
     events = (root/'rsx-watch.log').read_text().splitlines()
     if fault:
-        target = info['directory'] if fault == 1 else 0x324c
+        target = watch[0] if fault & 1 else (0x324c if fault == 2 else 0x334c)
         check(events == ['call 324c', f'fault {target:04x}', 'dispatch closed'], f'fault trace {events}')
     else:
         check('call 324c' in events and 'call 334c' in events, 'replacement did not move')
@@ -94,7 +99,11 @@ def run(work, args, image, plain, observer, diagnostic):
 
     result = test.qualify(work/'sessions', args, installed, plain, observer, Control)
     files = guest.test_files(work, args, sdk, name, service)
-    for mode in (1, 2):
+    other = 'IDLE' if service != 'IDLE' else 'REST'
+    subprocess.run([sys.executable, '-B', 'leaf.py', 'pack', 'SECOND', other,
+                    'leaf.bin', 'other.rsx', '--fixup', '1'], cwd=sdk, check=True)
+    files['OTHER.RSX'] = (sdk/'other.rsx').read_bytes()
+    for mode in (1, 2, 3, 4):
         result['fault'+str(mode)] = audit(work, args, installed, diagnostic, mode, name, service, files)
     result['placement'] = audit(work, args, image, diagnostic, 0, name, service, files)
     return result

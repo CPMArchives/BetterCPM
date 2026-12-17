@@ -1,33 +1,68 @@
-; Stage 6 cpmsim, bank 2. One optional BRSX 4 leaf plus a disjoint
-; candidate page. Requests and replies use the existing 128-byte window.
+; Bank 2. Each successful admission consumes one fresh ordinal, page and
+; public gate until cold boot. Retiring a page never retargets a stale gate.
+; IX addresses a private record: page, references, pending callback, DMA,
+; argument, reserved, code CRC, original carrier and deferred 128-byte copy.
         ASEG
         ORG 01000H
+STRIDE  EQU 264
+FIRST   EQU 032H
         LD (OP),A
+        PUSH BC
         PUSH DE
         CALL VERIFY
         POP DE
+        POP BC
         JP NZ,BROKEN
         LD A,(OP)
         CP 16
         JR NZ,NORMAL
         XOR A
         RET
-NORMAL: CP 4
-        JP Z,INVOKE
-        CP 5
+NORMAL: CP 5
         JP Z,PROJECT
         CP 6
         JP Z,LOAD
         CP 7
         JP Z,LOAD
-        CP 8
-        JP Z,REMOVE
         CP 9
-        JP Z,REPLACE
-        LD A,(PAGE)
+        JP Z,LOAD
+; B is the ordinal selected by the public gate or the last lookup.
+; An unqualified management request requires exactly one active leaf.
+        LD A,B
+        OR A
+        JR NZ,SELECTED
+        CALL SCAN
+        JP Z,ERROR
+        LD C,0
+ONLY:   LD A,(IX+0)
+        OR A
+        JR Z,SKIP
+        LD A,C
+        OR A
+        JP NZ,ERROR
+        LD A,(IX+0)
+        SUB FIRST-1
+        LD C,A
+SKIP:   CALL ADVANCE
+        DJNZ ONLY
+        LD A,C
+SELECTED:
+        OR A
+        JP Z,ERROR
+        LD C,A
+        LD A,(SERIAL)
+        CP C
+        JP C,ERROR
+        LD A,C
+        CALL LOCATE
+        LD A,(IX+0)
         OR A
         JP Z,ERROR
         LD A,(OP)
+        CP 4
+        JP Z,INVOKE
+        CP 8
+        JP Z,REMOVE
         CP 10
         JR Z,HOLD
         CP 11
@@ -40,63 +75,51 @@ NORMAL: CP 4
         JR Z,SUBMIT
         CP 15
         JP NZ,ERROR
-; Complete the deferred 128-byte transfer into private state.
-        LD A,(DMA)
+        LD A,(IX+3)
         OR A
         JP Z,ERROR
-        LD A,(PAGE)
-        LD D,A
+        CALL BUFFER
+        LD D,(IX+0)
         LD E,128
-        LD HL,BUFFER
         LD BC,128
         LDIR
-        XOR A
-        LD (DMA),A
+        LD (IX+3),0
         JR COMMIT
-SUBMIT: LD A,(DMA)
+SUBMIT: LD A,(IX+3)
         OR A
         JP NZ,ERROR
+        CALL BUFFER
+        EX DE,HL
         LD HL,WINDOW
-        LD DE,BUFFER
         LD BC,128
         LDIR
-        LD A,1
-        LD (DMA),A
+        LD (IX+3),1
         JR COMMIT
-HOLD:   LD HL,REFS
-        LD A,(HL)
+HOLD:   LD A,(IX+1)
         CP 255
         JP Z,ERROR
-        INC (HL)
+        INC (IX+1)
         JR COMMIT
 RELEASE:
-        LD HL,REFS
-        LD A,(HL)
+        LD A,(IX+1)
         OR A
         JP Z,ERROR
-        DEC (HL)
+        DEC (IX+1)
         JR COMMIT
-QUEUE:  LD A,(PENDING)
+QUEUE:  LD A,(IX+2)
         OR A
         JP NZ,ERROR
-        LD A,E
-        LD (ARG),A
-        LD A,1
-        LD (PENDING),A
+        LD (IX+4),E
+        LD (IX+2),1
         JR COMMIT
 DELIVER:
-        LD A,(PENDING)
+        LD A,(IX+2)
         OR A
         JP Z,ERROR
-        XOR A
-        LD (PENDING),A
+        LD (IX+2),0
         CALL SEAL
-        LD A,(ARG)
-        LD E,A
-INVOKE: LD A,(PAGE)
-        OR A
-        JP Z,ERROR
-        LD H,A
+        LD E,(IX+4)
+INVOKE: LD H,(IX+0)
         LD L,76
         LD D,0
         CALL ENTER
@@ -111,83 +134,189 @@ COMMIT: CALL SEAL
         XOR A
         RET
 
-; Return the published ordinal and six bytes of ID and version.
-PROJECT:
-        LD A,(PAGE)
+BUFFER: PUSH IX
+        POP HL
+        LD DE,136
+        ADD HL,DE
+        RET
+SCAN:   LD IX,SLOTS
+        LD A,(SERIAL)
+        LD B,A
         OR A
-        JR Z,EMPTY
-        LD H,A
+        RET
+ADVANCE:
+        PUSH DE
+        LD DE,STRIDE
+        ADD IX,DE
+        POP DE
+        RET
+LOCATE: LD IX,SLOTS
+        LD C,A
+FIND:   DEC C
+        RET Z
+        CALL ADVANCE
+        JR FIND
+
+; The 128-byte window fits seven 18-byte provider records and a head
+; link. Each active entry links back to the preceding active entry.
+; Publish in installation order by walking the slots in reverse.
+PROJECT:
+        LD HL,WINDOW
+        LD DE,WINDOW+1
+        LD BC,127
+        LD (HL),0
+        LDIR
+        LD HL,5
+        LD (WINDOW+126),HL
+        LD A,(SERIAL)
+        OR A
+        RET Z
+        LD B,A
+        LD IY,WINDOW
+        LD HL,PROJ+18
+        LD (BASE),HL
+PLOOP:  PUSH BC
+        LD A,B
+        CALL LOCATE
+        LD A,(IX+0)
+        OR A
+        JR Z,PNEXT
+        LD HL,(WINDOW+126)
+        LD (IY+0),L
+        LD (IY+1),H
+        LD HL,(BASE)
+        LD DE,8
+        ADD HL,DE
+        LD (IY+2),L
+        LD (IY+3),H
+        LD (WINDOW+126),HL
+        LD (IY+4),1
+        LD (IY+6),8
+        LD H,(IX+0)
         LD L,66
-        LD DE,WINDOW
+        PUSH IY
+        POP DE
+        EX DE,HL
+        LD BC,8
+        ADD HL,BC
+        EX DE,HL
         LD BC,6
         LDIR
-        LD A,(SERIAL)
-EMPTY:  LD (WINDOW+6),A
+        LD A,(IX+0)
+        SUB FIRST-1
+        LD B,A
+        LD HL,GATE0
+        LD DE,7
+PGATE:  ADD HL,DE
+        DJNZ PGATE
+        LD DE,(BASE)
+        OR A
+        SBC HL,DE
+        LD (IY+14),L
+        LD (IY+15),H
+        LD HL,18
+        ADD HL,DE
+        LD (BASE),HL
+        LD DE,18
+        ADD IY,DE
+PNEXT:  POP BC
+        DJNZ PLOOP
         XOR A
         RET
 
-IDLE:   LD A,(REFS)
-        LD HL,PENDING
-        OR (HL)
-        INC HL
-        OR (HL)
+IDLE:   LD A,(IX+1)
+        OR (IX+2)
+        OR (IX+3)
         RET NZ
-        LD A,(PAGE)
-        OR A
-        JR Z,LOCKED
-        LD H,A
+        LD H,(IX+0)
         LD L,6
         LD A,(HL)
-        CP 3
-        JR Z,LOCKED
-        XOR A
+        XOR 1
         RET
-LOCKED: LD A,1
-        OR A
-        RET
-
 REMOVE: CALL IDLE
         JP NZ,ERROR
-        XOR A
-        LD (PAGE),A
-        JR COMMIT
-REPLACE:
-        CALL IDLE
-        JP NZ,ERROR
-        JR CANDIDATE
-LOAD:   LD A,(PAGE)
-        OR A
-        JP NZ,ERROR
-CANDIDATE:
-        LD A,(SERIAL)
+        LD (IX+0),0
+        JP COMMIT
+
+; Name and service ID must each be unique across all live carriers.
+; A replacement must match both and preserve the original recipe.
+LOAD:   LD A,(SERIAL)
         CP 7
         JP NC,ERROR
         CALL CHECKFILE
         JP NZ,ERROR
-        LD A,(PAGE)
+        LD HL,0
+        LD (OLD),HL
+        CALL SCAN
+        JR Z,ADMIT
+COLLIDE:
+        LD A,(IX+0)
         OR A
-        JR Z,FRESH
-; Preserve mutable state only for the identical original carrier.
-        LD HL,WINDOW
-        LD DE,IDENTITY
+        JR Z,CONTINUE
+        PUSH BC
+        LD H,A
+        LD L,8
+        LD DE,WINDOW+8
+        LD B,8
+        CALL MATCH
+        JR Z,SAMENAME
+        LD H,(IX+0)
+        LD L,66
+        LD DE,WINDOW+66
+        LD B,4
+        CALL MATCH
+        POP BC
+        JP Z,ERROR
+        JR CONTINUE
+SAMENAME:
+        POP BC
+        LD A,(OP)
+        CP 9
+        JP NZ,ERROR
+        CALL IDLE
+        JP NZ,ERROR
+        PUSH IX
+        POP HL
+        LD (OLD),HL
+        LD DE,8
+        ADD HL,DE
+        LD DE,WINDOW
+        PUSH BC
         LD B,128
         CALL MATCH
+        POP BC
         JP NZ,ERROR
-FRESH:  LD A,(PAGE)
-        CP 032H
-        LD A,032H
-        JR NZ,ALLOC
-        INC A
-ALLOC:  LD (NEXT),A
+CONTINUE:
+        CALL ADVANCE
+        DJNZ COLLIDE
+ADMIT:  LD HL,(OLD)
+        LD A,H
+        OR L
+        JR NZ,STAGE
+        LD A,(OP)
+        CP 9
+        JP Z,ERROR
+STAGE:  PUSH IX
+        POP HL
+        LD D,H
+        LD E,L
+        INC DE
+        LD (HL),0
+        LD BC,STRIDE-1
+        LDIR
+        LD A,(SERIAL)
+        ADD A,FIRST
+        LD (IX+0),A
         LD D,A
         LD E,0
         LD HL,WINDOW
         LD BC,128
         LDIR
-        LD A,(PAGE)
-        OR A
+        LD HL,(OLD)
+        LD A,H
+        OR L
         JR Z,ZERO
-        LD H,A
+        LD H,(HL)
         LD L,128
         LD BC,128
         LDIR
@@ -200,8 +329,7 @@ FILL:   LD (DE),A
 FIXUP:  LD A,(WINDOW+64)
         ADD A,76
         LD L,A
-        LD A,(NEXT)
-        LD H,A
+        LD H,(IX+0)
         LD A,(HL)
         ADD A,76
         LD (HL),A
@@ -209,13 +337,22 @@ FIXUP:  LD A,(WINDOW+64)
         LD (HL),H
         LD A,H
         CALL PAGECRC
-        LD (CODECRC),HL
+        LD (IX+6),L
+        LD (IX+7),H
+        PUSH IX
+        POP HL
+        LD DE,8
+        ADD HL,DE
+        EX DE,HL
         LD HL,WINDOW
-        LD DE,IDENTITY
         LD BC,128
         LDIR
-        LD A,(NEXT)
-        LD (PAGE),A
+        LD HL,(OLD)
+        LD A,H
+        OR L
+        JR Z,ACTIVATE
+        LD (HL),0
+ACTIVATE:
         LD HL,SERIAL
         INC (HL)
         JP COMMIT
@@ -333,25 +470,35 @@ FIXED:  DB 'BCPM-CPMSIM-LF01'
         DW 52,256,0,0FFFFH,0FFFFH,1,0,0,1,0,64,0,0,0,128
 NDRID:  DB 'NDR     '
 
-; Check fixed metadata before following a retained address. Hash the
-; relocated code and recipe separately from mutable workspace.
-VERIFY: CALL SUM
+; Bound the checksum span before following any private routing fields.
+VERIFY: LD A,(SERIAL)
+        CP 8
+        JP NC,ERROR
+        CALL SUM
         LD DE,(CHECKSUM)
         OR A
         SBC HL,DE
         RET NZ
-        LD A,(PAGE)
-        OR A
+        CALL SCAN
         RET Z
-        CP 032H
-        JR Z,RANGEOK
-        CP 033H
+        LD C,FIRST
+VLOOP:  LD A,(IX+0)
+        OR A
+        JR Z,VNEXT
+        CP C
         RET NZ
-RANGEOK:
+        PUSH BC
         CALL PAGECRC
-        LD DE,(CODECRC)
+        LD E,(IX+6)
+        LD D,(IX+7)
         OR A
         SBC HL,DE
+        POP BC
+        RET NZ
+VNEXT:  CALL ADVANCE
+        INC C
+        DJNZ VLOOP
+        XOR A
         RET
 PAGECRC:
         LD D,A
@@ -362,9 +509,17 @@ PAGECRC:
 SEAL:   CALL SUM
         LD (CHECKSUM),HL
         RET
-SUM:    LD HL,0FFFFH
-        LD DE,PAGE
-        LD BC,LIMIT-PAGE
+; Cover the high-water mark and each initialized 264-byte record.
+; With at most seven generations BC = SERIAL*256 + SERIAL*8 + 1.
+SUM:    LD A,(SERIAL)
+        LD B,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        INC A
+        LD C,A
+        LD HL,0FFFFH
+        LD DE,SERIAL
         JP CRC16
 BROKEN: LD A,254
         OR A
@@ -374,16 +529,11 @@ ERROR:  LD A,255
         RET
         INCLUDE crc.inc
 OP:     DB 0
-NEXT:   DB 0
+BASE:   DW 0
+OLD:    DW 0
 CHECKSUM: DW INITIAL
-PAGE:   DB 0
 SERIAL: DB 0
-CODECRC: DW 0
-REFS:   DB 0
-PENDING: DB 0
-DMA:    DB 0
-ARG:    DB 0
-IDENTITY: DS 128,0
-BUFFER: DS 128,0
-LIMIT:
+; Records are initialized immediately before first use.
+SLOTS   EQU SERIAL+1
+LIMIT   EQU SLOTS+7*STRIDE
         END

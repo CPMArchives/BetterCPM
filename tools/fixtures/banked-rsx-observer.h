@@ -15,13 +15,13 @@
         }
     }
     if (audit && bc_bank == 2) {
-        if (bc_pc == 0x324c || bc_pc == 0x334c) {
+        if (bc_pc >= 0x324c && bc_pc <= 0x384c && (bc_pc & 255) == 0x4c) {
             if (injected) exit(93);
             fprintf(audit, "call %04x\n", bc_pc);
             invoked = 1;
         }
         if (mode && invoked && !injected && bc_pc == 0x1000 && getmem(kind) == 16) {
-            unsigned address = mode == 1 ? directory : 0x324c;
+            unsigned address = (mode & 1) ? directory : (mode == 2 ? 0x324c : 0x334c);
             putmem(address, getmem(address) ^ 1);
             fprintf(audit, "fault %04x\n", address);
             injected = 1;
@@ -29,8 +29,10 @@
         if (injected && !closed && bc_pc >= 0x3000 && bc_pc < 0x6000) exit(94);
     }
     if (injected && !closed && bc_bank == 0) {
-        if (getmem(opened) || getmem(grant) || getmem(xgrant) ||
+        if (getmem(opened) || getmem(grant) || getmem(xgrant-1) ||
             getmem(0x1884) || getmem(0x1885)) exit(95);
+        for (unsigned slot = 0; slot < 7; slot++)
+            if (getmem(xgrant+slot)) exit(95);
         fprintf(audit, "dispatch closed\n");
         closed = 1;
     }

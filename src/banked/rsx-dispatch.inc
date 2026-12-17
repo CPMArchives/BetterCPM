@@ -1,15 +1,22 @@
 ; Bank 0. S0 remains NDR. Each new binding consumes one of S1..S7
 ; until cold boot. Old entry addresses never acquire another meaning.
 EXTCALL:
-        LD HL,XGRANT
+        SUB 128
+        CALL XADDR
         CP (HL)
         JP NZ,REFUSE
+        LD B,A
         LD A,4
-        CALL ROUTEX
+        JP ROUTEX
+XADDR:  LD HL,XGRANT-1
+        LD C,A
+        LD B,0
+        ADD HL,BC
         RET
 
 ; Raw boot configuration contains either zeros or a cold-only carrier.
-XCOLD:  LD A,(0117FH)
+XCOLD:  CALL REVOKE
+        LD A,(0117FH)
         OR A
         RET NZ
         XOR A
@@ -60,7 +67,9 @@ XCOPY:  PUSH AF
         OR A
         JR NZ,XINVALID
         POP AF
-XDO:    PUSH AF
+XDO:    LD HL,XSELECT
+        LD B,(HL)
+        PUSH AF
         CALL ROUTEX
         OR A
         JR NZ,XINVALID
@@ -73,34 +82,24 @@ XINVALID:
         POP BC
         JP REFUSE
 
-RELINK: XOR A
-        LD (XGRANT),A
-        LD (XVECTOR),A
-        INC A
-        LD (PROJECTION+4),A
+REVOKE: LD HL,XSELECT
+        LD B,8
+XZERO:  LD (HL),0
+        INC HL
+        DJNZ XZERO
+        RET
+
+; Bank 2 has already checked each page and produced the resolver chain.
+; Publish the new head only after copying the complete directory.
+RELINK: CALL REVOKE
         LD A,5
         CALL ROUTEX
-        LD A,(WINDOW+6)
-        OR A
-        RET Z
-        ADD A,128
-        LD (XVECTOR),A
         LD HL,WINDOW
-        LD DE,XDESC
-        LD BC,6
+        LD DE,PROJECTION+18
+        LD BC,126
         LDIR
-        LD A,(WINDOW+6)
-        LD B,A
-        LD HL,S0
-        LD DE,7
-XADD:   ADD HL,DE
-        DJNZ XADD
-        LD DE,PROJECTION
-        OR A
-        SBC HL,DE
-        LD (XDESC+6),HL
-        LD A,2
-        LD (PROJECTION+4),A
+        LD HL,(WINDOW+126)
+        LD (PROJECTION),HL
         XOR A
         RET
 

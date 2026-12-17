@@ -1,4 +1,4 @@
-; RSX /L, RSX NAME.RSX [R] or RSX /U. Use the first standard FCB, current
+; RSX /L, RSX NAME.RSX [R] or RSX /U [ID]. Use the first standard FCB, current
 ; user and optional explicit drive. Close the file before admission.
         ASEG
         ORG 0100H
@@ -10,16 +10,48 @@ FCB     EQU 05CH
         LD A,(HL)
         CP '/'
         JR NZ,OPEN
-        LD A,(080H)
-        CP 3
-        JP NZ,HELP
         INC HL
         LD A,(HL)
-        CP 'L'
-        JP Z,LIST
         CP 'U'
+        JR Z,UNLOAD
+        CP 'L'
         JP NZ,HELP
-        LD B,1
+        LD A,(080H)
+        CP 3
+        JP Z,LIST
+        JP HELP
+UNLOAD: LD A,(080H)
+        CP 3
+        JR Z,REMOVE
+        SUB 4
+        JP C,HELP
+        JP Z,HELP
+        CP 5
+        JP NC,HELP
+        LD C,A
+        LD B,0
+        LD HL,084H
+        LD A,(HL)
+        CP ' '
+        JP NZ,HELP
+        INC HL
+        LD DE,WANTED
+        LDIR
+        ; Select by exact ID, regardless of major version. Skip NDR.
+SEARCH: LD HL,ORDINAL
+        INC (HL)
+        CALL FETCH
+        JP NZ,FAIL
+        LD DE,WANTED
+        LD HL,REQUEST+4
+        LD B,4
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,SEARCH
+        INC DE
+        INC HL
+        DJNZ MATCH
+REMOVE: LD B,1
         JR APPLY
 OPEN:   LD B,0
         LD A,(080H)
@@ -80,11 +112,14 @@ FILE:   LD DE,FCB
         JP 5
 ; Enumerate through the public resolver. Report interface versions in
 ; decimal so the result is directly comparable with the SDK arguments.
-LIST:   LD A,(ORDINAL)
+FETCH:  LD A,(ORDINAL)
         LD (REQUEST+18),A
         LD DE,REQUEST
         LD C,182
         CALL 5
+        OR A
+        RET
+LIST:   CALL FETCH
         CP 10
         RET Z
         OR A
@@ -132,10 +167,11 @@ EMIT:   LD C,2
 ORDINAL: DB 0
 REQUEST: DB 1,20,1,0
         DS 16,0
+WANTED: DB '    '
 ACTION: DB 0
 GOOD:   DB 'RSX updated',13,10,'$'
 BAD:    DB 'RSX rejected',13,10,'$'
-USAGE:  DB 'RSX /L, RSX NAME.RSX [R] or RSX /U',13,10,'$'
+USAGE:  DB 'RSX /L, RSX NAME.RSX [R] or RSX /U [ID]',13,10,'$'
 IMAGE:  DS 128,0
 TAIL:   DS 128,0
         END
