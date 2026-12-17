@@ -18,7 +18,7 @@
   },
   "profiles": {
     "8000": {
-      "boot": "6866518ae7f8896972d8f433d27b11e9a662c221cddcf08004872df179a69089",
+      "boot": "f427dee3d0325d5f9ab0ea22369a025c149d1071da09be89c7f1cdcc9d1c39d2",
       "count": 239,
       "programs": {
         "BDOSTEST": {
@@ -84,7 +84,7 @@
       }
     },
     "C000": {
-      "boot": "41c34404c582dd28d5a7b59f006f1ec4b27df5a621f11c258b665a5493f94880",
+      "boot": "70dd310e6066b33114c952c26c88faa9ac2cbe3e444cb4d206d0c2c3422ea5ee",
       "count": 239,
       "programs": {
         "BDOSTEST": {

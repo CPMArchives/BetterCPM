@@ -10,6 +10,9 @@ import build_banked as base
 import build_banked_integration as integration
 
 COLD_RECORD = base.SAVED_RECORD + 1
+VAR_RECORD = COLD_RECORD + 1
+VAR_ORIGIN = 0xc000
+VAR_SECTORS = 18
 
 
 def kernel():
@@ -57,6 +60,8 @@ class Builder(integration.Builder):
             includes = dict(includes or {})
             includes['startup-report.inc'] = (base.BANK/'startup-report.inc').read_text().replace(
                 'NDR binding lost', 'RSX binding lost')
+        if name == 'info' and not self.alternate:
+            source = (base.BANK/'info-variables.mac').read_text()
         if name == 'bridge':
             # Cold-only scratch is already covered by the core checksum.
             source = (base.BANK/'bridge.mac').read_text().replace('        LD A,2', '''        LD HL,02D00H
@@ -78,11 +83,44 @@ class Builder(integration.Builder):
             source = kernel()
             links['RSXPOS'] = base.position(COLD_RECORD)
         data, labels = super().assemble(name, origin, source, includes, **links)
+        if name == 'reader':
+            self.reader_crc = labels['CRC16']
         if name == 'system':
             self.leaf.update(base.select(labels, 'OPENED GRANT XGRANT RESTART'))
         return data, labels
 
+    def shell(self, name, includes, links):
+        if name == 'ccp':
+            links.update(VHELPER=VAR_ORIGIN, VPOS=base.position(VAR_RECORD),
+                         VSECT=VAR_SECTORS, VCHECK=self.var_crc, VCRC=self.reader_crc)
+            includes['entry.inc'] = includes['entry.inc'].replace(
+                '        CALL P_COLD', '        CALL P_COLD\n        CALL V_BOOT')
+            dispatch = "        CP 'D'\n        JP NZ,VA_INVALID"
+            if self.variables.count(dispatch) != 1:
+                raise ValueError('VAR option dispatch changed')
+            variables = self.variables.replace(dispatch, dispatch.replace('VA_INVALID', 'V_SPECIAL'))
+            includes['workspace.inc'] = includes['workspace.inc'].replace(
+                '; @var-ccp@', variables + (base.BANK/'var-loader.inc').read_text())
+        return super().shell(name, includes, links)
+
+    def variable_helper(self):
+        # Keep the helper identical across shell installations. Reuse the CCP's
+        # record validator and lookup, with a non-destructive error return.
+        self.variables = v = (base.SRC/'ccp/var.inc').read_text()
+        validation = base.section(v, '        LD HL,(V_CAP)', 'V_CORRUPT:')
+        lookup = base.section(v, 'V_IDENT:', '; Expand selected raw text')
+        data, labels = self.assemble('var-file', VAR_ORIGIN, includes={
+            'var-check.inc': validation, 'var-lookup.inc': lookup,
+        }, VBASE=VAR_ORIGIN, LIVE=self.pd2-256)
+        size = VAR_SECTORS * 128
+        if VAR_ORIGIN + size > labels['FCB'] or labels['LIMIT'] > base.COMMON:
+            raise ValueError('VAR helper exceeds idle application space')
+        image = data.ljust(size, b'\0')
+        self.store('var-file', VAR_RECORD*128, image, size)
+        self.var_crc = base.crc(image)
+
     def catalogue(self, g, abi):
+        self.variable_helper()
         super().catalogue(g, abi)
         if any(g['S'+str(i)] != g['S0'] + 7*i for i in range(8)):
             raise ValueError('public slot spacing changed')
