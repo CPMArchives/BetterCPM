@@ -14,7 +14,7 @@ in session/disks. The NOAH companion on C contains HELP.LBR.
     cp images/BetterCPM-Distribution-z80pack-332K.dsk session/disks/drivea.dsk
     cp images/BetterCPM-Work-332K.dsk session/disks/drived.dsk
     Z80="$PWD/host/BetterCPM/build/runtime/z80pack"
-    PATH="$Z80/srctools:$PATH" "$Z80/cpmsim/cpmsim" -z -d "$PWD/session/disks"
+    PATH="$Z80/cpmsim/srctools:$PATH" "$Z80/cpmsim/cpmsim" -z -d "$PWD/session/disks"
 
 Use VER and STAT MEM at the prompt. The default unloaded COM limit is
 57,344 bytes. BYE /Y exits. Keep the original images for recovery.

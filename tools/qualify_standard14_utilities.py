@@ -47,9 +47,9 @@ def build_sets(root, phase, rebuild):
                                stderr=subprocess.STDOUT, check=True)
 
 
-def commands(target):
+def commands(target, extended=False):
     capacity = 54272 if target == 'trs80gp' else 57344
-    return [
+    steps = [
         (b'B0:XSUB /VER\r', b'XSUB 1.0'),
         (b'SUBMIT PAIR\r', b'No RSXs loaded'),
         (b'STAT MEM\r', f'Maximum loadable COM: {capacity} bytes'.encode()),
@@ -57,15 +57,38 @@ def commands(target):
         (b'C0:NOAH /ADD A:PAIR.ARK A:INPUT.COM\r', b'NOAH: ARC update verified and published.'),
         (b'C0:NOAH /TEST A:PAIR.ARK\r', b'INPUT.COM: CRC OK'),
     ]
+    if extended:
+        steps.extend([
+            (b'B0:TED /VER\r', b'TED 1.0'),
+            (b'B0:DASM /VER\r', b'DASM 1.0'),
+            (b'B0:SEARCH "BATCHFULL" A0:PAIR.SUB /NOHEX\r', b'Total matches: 1'),
+            (b'B0:MD5SUM A0:INPUT.COM /LOCAL=TEST.MD5\r', b'1 list written.'),
+            (b'B0:MD5SUM /CHECK=TEST.MD5 A0:INPUT.COM\r', b'1 verified.'),
+            (b'B0:CRCKSUM A0:INPUT.COM /LOCAL=TEST.CRC\r', b'1 list written.'),
+            (b'B0:CRCKSUM /CHECK=TEST.CRC A0:INPUT.COM\r', b'MATCH (all 8 checksums)'),
+            (b'C0:PATCH A0:FIX.PAT\r', b'full verification passed.'),
+            (b'C:COMPARE A:INPUT.COM A:CHECK.DAT /SUMMARY\r', b'BYTE MISMATCHES: 1'),
+        ])
+    return steps
 
 
-def insert_probes(work, raw, model2=False):
+def probes(work, extended):
+    program = input_probe(work)
+    files = [('INPUT.COM', program), ('PAIR.SUB', BATCH)]
+    if extended:
+        patch = (f'INPUT A0:INPUT.COM\r\nOUTPUT A0:CHECK.DAT\r\n'
+                 f'00: {program[0]:02X} -> {program[0]^255:02X}\r\n\x1a')
+        files.append(('FIX.PAT', patch.encode()))
+    return files
+
+
+def insert_probes(work, raw, model2=False, extended=False):
     # The flat cpmtools view of BCM2SS needs the short FM track padded.
     (work/'diskdefs').write_text(DISKDEFS if model2 else
                                  disk_definition(select_fdf(ROOT/'metadata/DISK.FDF', DEFAULT_FORMAT)))
     disk = work/'a.raw'
     disk.write_bytes(raw[:3328]+bytes(4864)+raw[3328:] if model2 else raw)
-    for name, data in [('INPUT.COM', input_probe(work)), ('PAIR.SUB', BATCH)]:
+    for name, data in probes(work, extended):
         (work/name).write_bytes(data)
         subprocess.run(['cpmcp', '-T', 'raw', '-f', 'bcm2ss' if model2 else 'bettercpm-default',
                         disk, work/name, '0:'+name], cwd=work, check=True)
@@ -73,15 +96,15 @@ def insert_probes(work, raw, model2=False):
     return result[:3328]+result[8192:] if model2 else result
 
 
-def cpmsim(work, images, simulator):
+def cpmsim(work, images, simulator, extended=False):
     disks = work/'disks'
     disks.mkdir()
-    (disks/'drivea.dsk').write_bytes(insert_probes(work, images[0]))
+    (disks/'drivea.dsk').write_bytes(insert_probes(work, images[0], extended=extended))
     for drive, data in zip('bc', images[1:]):
         (disks/f'drive{drive}.dsk').write_bytes(data)
     (disks/'drived.dsk').write_bytes(b'\xe5'*len(images[0]))
     steps = []
-    for cmd, marker in commands('cpmsim'):
+    for cmd, marker in commands('cpmsim', extended):
         steps.extend([(cmd, marker, 45), (b'', b'A0> _ ', 30)])
     steps += [(b'HELP VAR\r', b'Enable variables', 45), (b'Q', b'A0> _ ', 30)]
     log = session(simulator, disks, steps, work/'session.bin')
@@ -101,15 +124,15 @@ def model4_data(image):
                     for i in LOGICAL_SECTOR_ORDER)
 
 
-def trs80(work, images, target, system, z80pack):
+def trs80(work, images, target, system, z80pack, extended=False):
     model2 = target == 'trs80m2'
     if model2:
         raw = [decoded(blob)[2] for blob in images]
-        raw[0] = insert_probes(work, raw[0], model2=True)
+        raw[0] = insert_probes(work, raw[0], model2=True, extended=extended)
     else:
         raw = [extract_raw(images[0]), *map(model4_data, images[1:])]
-        add_file(raw[0], 'INPUT.COM', input_probe(work))
-        add_file(raw[0], 'PAIR.SUB', BATCH)
+        for name, data in probes(work, extended):
+            add_file(raw[0], name, data)
     staged = system/'work'/('profiles/model2-fullram/trs80m2' if model2 else 'trs80gp')
     disks = [bytearray(d) for d in raw]
     with tempfile.TemporaryDirectory() as temp:
@@ -117,18 +140,18 @@ def trs80(work, images, target, system, z80pack):
         guest.command(b'', b'A0>')
         if not model2:
             guest.command(b'RSX UNLOAD ADM3A\r', b'A0>')
-        for cmd, marker in commands(target):
+        for cmd, marker in commands(target, extended):
             guest.command(cmd, marker)
     check(disks[1:] == raw[1:], True, target+' Utilities unchanged')
     return bytes(guest.output)
 
 
-def run_guest(work, target, images, system, simulator, z80pack):
+def run_guest(work, target, images, system, simulator, z80pack, extended=False):
     work.mkdir()
     if target == 'cpmsim':
-        log = cpmsim(work, images, simulator)
+        log = cpmsim(work, images, simulator, extended)
     else:
-        log = trs80(work, images, target, system, z80pack)
+        log = trs80(work, images, target, system, z80pack, extended)
     check(log.count(b'INPUT OK'), 1, target+' submitted line')
     for error in (b'INPUT FAILED', b'Xsub Load Error'):
         check(error in log, False, target+' '+error.decode())
