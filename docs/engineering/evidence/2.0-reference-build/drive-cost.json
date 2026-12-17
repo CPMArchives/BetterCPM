@@ -5,7 +5,7 @@
     "tools/fixtures/banked-switch.mac": "c2389475639f9d67be690279673fcd5856c1bf79af046f05f6222e9fa93b8098",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
     "docs/engineering/evidence/2.0-reference-build/native.json": "c4abc73fe867fee1e2cde8c47de765fd261426db51eeed11c9af7a30049e0c17",
-    "tools/build_banked.py": "3a743e08f894eff98fba688046f660cebbf9ff38a9032883dbf52241ee34eede",
+    "tools/build_banked.py": "d95bc3087af830a1e8847635a5aaa727420999705c7b98fbe68c907ced3f9eb8",
     "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269"
   },

@@ -1,0 +1,9 @@
+        JP CCP_ENTRY
+        JP SHELLWARM
+        JP CS_CANCEL
+        DB 'BCP1'
+        DB 13,10,'FILE WILL NOT FIT',13,10,'$'
+        DB 13,10,'READ ERROR',13,10,'$'
+SHELLWARM:
+        LD SP,CCP_STKTOP
+        JP CCP_BOOTCMD

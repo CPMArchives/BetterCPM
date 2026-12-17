@@ -35,7 +35,7 @@
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "3a743e08f894eff98fba688046f660cebbf9ff38a9032883dbf52241ee34eede",
+    "tools/build_banked.py": "d95bc3087af830a1e8847635a5aaa727420999705c7b98fbe68c907ced3f9eb8",
     "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3"
   },
   "profiles": {

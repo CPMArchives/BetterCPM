@@ -738,7 +738,7 @@
     "src/banked/route-retry.inc": "548eb88b86eaa0d60805a9dffefa688f24415c61247d21fd674ccbc96832e5e8",
     "src/banked/recovery.mac": "a351836891d345c2624e17ab8a17fd7d2826ecc89abb11145aae5f7b50d2838f",
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
-    "tools/build_banked.py": "3a743e08f894eff98fba688046f660cebbf9ff38a9032883dbf52241ee34eede",
+    "tools/build_banked.py": "d95bc3087af830a1e8847635a5aaa727420999705c7b98fbe68c907ced3f9eb8",
     "tools/check_banked_routes.py": "90b3aed60ca83b86b33dd6b7f71121dfb3b8b8f5a6af7091b6e1e92b6444ff33",
     "tools/model_banked_rsx.py": "69f0b999a0040bf937b9f8f8d5cc2984874f43bf90764c8f33645379d7611c2e",
     "tools/check_banked_calls.py": "033a20d7f1856d4acab355dfdf979e96442883056b740a1d25b645a115ba3414",

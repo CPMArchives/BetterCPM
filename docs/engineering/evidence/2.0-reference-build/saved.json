@@ -1,6 +1,6 @@
 {
   "sources": {
-    "tools/build_banked.py": "3a743e08f894eff98fba688046f660cebbf9ff38a9032883dbf52241ee34eede",
+    "tools/build_banked.py": "d95bc3087af830a1e8847635a5aaa727420999705c7b98fbe68c907ced3f9eb8",
     "tools/check_banked_saved.py": "90bc5447780e3d005b65ff82bf991c93f946d72817c0772483beea187ac202ca",
     "tools/fixtures/banked-letters.mac": "2b754cb291ebf3d1536582f2cc23e9ad01456b03b9376f5f829ec95314f5e577",
     "src/banked/saved-map.mac": "41ad866b508e788f7c803f12b6c06917fe62e8cfadddac31c5e485ef84655345",
