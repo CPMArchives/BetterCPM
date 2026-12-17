@@ -247,27 +247,17 @@ def extend(output, prior, key):
     return character.extend(middle / "cards.tsv", check, dest, BIOS, owner="BIOSTEST.COM", previous="-")
 
 
-def qualify(images, simulator, suite, output):
-    prior = json.loads(RECORD.read_text())
-    if (set(images) != set(prior["runs"]) or prior["suite_revision"] != returning.SUITE
-            or sha(simulator) != prior["simulator_sha256"]
-            or returning.pinned(suite, exits.LEDGER) != prior["suite_ledger_sha256"]):
-        raise ValueError("unexpected directory campaign inputs")
-    output.mkdir(parents=True)
-    reproduce(suite, prior, output)
+def measure(images, simulator, monitor, output):
+    """Run the device matrix independently of the campaign's predecessor ledger."""
     fields = None
     bases = {}
     for label, image in images.items():
-        base = retry.inputs(image, simulator)
-        ref = prior["runs"][label]
         layout = layers.addresses(image)
         bios, layout["DISK_STATE"] = transfers.addresses(image)
-        if (any(ref[k] != base[k] for k in ("image_sha256", "hex_sha256", "source_disks"))
-                or base["ram"]["disks"] != ref["ram"]["disks"] or layout["BIOS_ENTRY"] != bios
-                or layout["DMA_ADDR"] != prior["layout"]["DMA"] or (fields and fields != layout)):
-            raise ValueError(f"unexpected {label} media or addresses")
+        if layout["BIOS_ENTRY"] != bios or (fields and fields != layout):
+            raise ValueError(f"unexpected {label} device layout")
         fields = layout
-        bases[label] = base
+        bases[label] = retry.inputs(image, monitor)
     private = build(simulator, output, fields, False)
     traced = build(simulator, output, fields, True)
     for name, binary in (("private", private), ("observed", traced)):
@@ -277,29 +267,49 @@ def qualify(images, simulator, suite, output):
 
     def exercise(label):
         result = run(images[label], bases[label], private, traced, output / label)
+        if retry.inputs(images[label], monitor) != bases[label]:
+            raise AssertionError(f"device tests changed {label}")
         print(label, "private ROM, observed ROM and paired RAM PASS", flush=True)
         return label, dict(bases[label], fields=result)
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         runs = dict(pool.map(exercise, images))
-    for field in ("program_sha256", "fields_sha256"):
+    for field in ("program_sha256", "fields_sha256", "devices_sha256"):
         if len({run["fields"]["observed"][field] for run in runs.values()}) != 1:
             raise AssertionError(f"inconsistent {field}")
     guards = prove_watch(traced, output / "332-focused/observed", output)
+    return dict(observer_layout=fields, private_sha256=sha(private),
+                  observer_sha256=sha(traced), runner_sha256=sha(Path(__file__)), script_sha256=tables.digest(SCRIPT.encode()),
+                  sources={p.name: sha(p) for p in (HEADER, devices.HEADER, transfers.HEADER, PROBE)},
+                  helpers={m.__name__: sha(Path(m.__file__)) for m in
+                           (ccp, devices, layers, lookup, retry, returning, tables, transfers, character, directory)},
+                  listst_by_selector=[255, 255, 255, 0], dma_guards=guards, dma_addresses=[0x80, 0x4000], iobytes_per_dma=256,
+                  streams_per_dma={key: data.hex() for key, data in
+                                   (("tty_input", TTY), ("reader_input", PTR), ("console", OUTPUT),
+                                    ("punch", PUNCH), ("printer", PRINTER))}, runs=runs)
+
+
+def qualify(images, simulator, suite, output):
+    prior = json.loads(RECORD.read_text())
+    if (set(images) != set(prior["runs"]) or prior["suite_revision"] != returning.SUITE
+            or sha(simulator) != prior["simulator_sha256"]
+            or returning.pinned(suite, exits.LEDGER) != prior["suite_ledger_sha256"]):
+        raise ValueError("unexpected directory campaign inputs")
+    output.mkdir(parents=True)
+    reproduce(suite, prior, output)
+    measurements = measure(images, simulator, simulator, output)
+    for label, base in measurements["runs"].items():
+        ref = prior["runs"][label]
+        if (any(ref[k] != base[k] for k in ("image_sha256", "hex_sha256", "source_disks"))
+                or base["ram"]["disks"] != ref["ram"]["disks"]
+                or measurements["observer_layout"]["DMA_ADDR"] != prior["layout"]["DMA"]):
+            raise ValueError(f"unexpected {label} media or addresses")
     default = extend(output, prior["default"], "default")
     combined = extend(output, prior, "combined")
     record = dict(scope=prior["scope"], default=default, **combined, controlled={**CONSOLE, **BIOS},
                   withheld=prior["withheld"], baseline_sha256=sha(RECORD), suite_revision=returning.SUITE,
                   suite_ledger_sha256=prior["suite_ledger_sha256"], simulator_sha256=sha(simulator),
-                  layout=prior["layout"], observer_layout=fields, private_sha256=sha(private),
-                  observer_sha256=sha(traced), runner_sha256=sha(Path(__file__)), script_sha256=tables.digest(SCRIPT.encode()),
-                  sources={p.name: sha(p) for p in (HEADER, devices.HEADER, transfers.HEADER, PROBE)},
-                  helpers={m.__name__: sha(Path(m.__file__)) for m in
-                           (ccp, devices, layers, lookup, retry, returning, tables, transfers, character, directory)},
-                  dma_guards=guards, dma_addresses=[0x80, 0x4000], iobytes_per_dma=256,
-                  streams_per_dma={key: data.hex() for key, data in
-                                   (("tty_input", TTY), ("reader_input", PTR), ("console", OUTPUT),
-                                    ("punch", PUNCH), ("printer", PRINTER))}, runs=runs)
+                  layout=prior["layout"], **measurements)
     (output / "rom-iofields.json").write_text(json.dumps(record, indent=2) + "\n")
     print(default["required"], combined["required"])
 

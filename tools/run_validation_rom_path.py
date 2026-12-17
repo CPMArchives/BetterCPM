@@ -14,11 +14,13 @@ import run_validation_rom_ccp as ccp
 import run_validation_rom_lookup as lookup
 import run_validation_rom_tables as tables
 from run_validation_returning import sha
+from system_layout import CURRENT_ONLY
 
 RECORD = lookup.RECORD.with_name("rom-ccp-lookup.json")
 CARDS = {"0493": "current_drive", "0494": "current_user", "0495": "explicit_drive"}
-DEFAULT = b"PATH: $$: | A0:\r\n\r"
+FALLBACK = b"PATH: $$: | A0:\r\n\r"
 CURRENT = b"PATH: $$:\r\n\r"
+DEFAULT = CURRENT if CURRENT_ONLY else FALLBACK
 WRONG = b"PATH requires a matching BetterCP/M numeric PATH system.\r\n\r"
 MISS = b"\n?\r"
 
@@ -28,6 +30,7 @@ class Case(NamedTuple):
     command: bytes
     opens: tuple[str, ...] = ()
     response: bytes = b"\r"
+    rejected: bytes = b""
 
 
 def marker(prompt, command=b"NAME", fallback=False):
@@ -74,22 +77,45 @@ def drive_cases(current):
     yield Case("C0", b"A:")
 
 
+def operands(token, tail):
+    case = marker("A0", token)
+    return case._replace(command=token + tail, response=case.response.replace(b"[]", b"[" + tail + b"]"))
+
+
+# A full line with a one-character verb can deliver 126 tail bytes.
+# Type one more character on the second attempt. The command, editor
+# transcript and entry bytes must be identical to the accepted line.
+LIMIT = b" " + b"X" * 125
+SWITCH = (
+    operands(b"NAME", b" B:ALPHA.TXT C:BETA.COM"),
+    operands(b"Z", LIMIT),
+    operands(b"Z", LIMIT)._replace(rejected=b"Y"),
+    operands(b"C:NAME", LIMIT[:121]),
+    Case("A0", b"PATH /A A0", ("A0",), FALLBACK),
+    Case("A0", b"PATH /D A0", ("A0",), CURRENT),
+    Case("A0", b"PATH $$ A0", ("A0",), FALLBACK),
+) if CURRENT_ONLY else (
+    Case("A0", b"PATH $$", ("A0",), CURRENT),
+    Case("A0", b"PATH", ("A0",), CURRENT),
+)
+
 CASES = (
     Case("A0", b"PATH", ("A0",), DEFAULT),
     Case("A0", b"D:PATH $$", ("D0",), WRONG),
     Case("A0", b"PATH", ("A0",), DEFAULT),
-    *drive_cases(False),
-    Case("A0", b"PATH $$", ("A0",), CURRENT),
-    Case("A0", b"PATH", ("A0",), CURRENT),
-    *drive_cases(True),
+    *drive_cases(CURRENT_ONLY),
+    *SWITCH,
+    *drive_cases(not CURRENT_ONLY),
     Case("A0", b"PATH /DEFAULT", ("A0",), DEFAULT),
-    Case("A0", b"B:"), marker("B0", b"ONLYA", fallback=True),
+    Case("A0", b"B:"),
+    Case("B0", b"ONLYA", ("B0",), MISS) if CURRENT_ONLY else marker("B0", b"ONLYA", fallback=True),
     Case("B0", b"A:"), Case("A0", b"BYE /Y", ("A0",)),
 )
 LINES = [(case.prompt, case.command) for case in CASES]
+KEYS = [case.command + case.rejected for case in CASES]
 SCRIPT = ccp.START + "".join(
     f"line [binary format H* {cmd.hex()}] {du[0]} {du[1:]}\n"
-    for (_, cmd), (du, _) in zip(LINES[:-2], LINES[1:])) + ccp.STOP
+    for cmd, (du, _) in zip(KEYS[:-2], LINES[1:])) + ccp.STOP
 
 
 def check_terminal(data):
@@ -125,11 +151,21 @@ def check_trace(path, images):
         entry = target.decode() if prefix else drive
         tail = space + arg
         counted = (bytes([len(tail)]) + tail + b"\0").hex().upper()
-        first = lookup.fcb(0, arg)
+        first, second = lookup.fcb(), lookup.fcb()
+        if arg == b"B:ALPHA.TXT C:BETA.COM":
+            first, second = lookup.fcb(2, b"ALPHA", b"TXT"), lookup.fcb(3, b"BETA", b"COM")
+        elif arg:
+            one, _, two = arg.partition(b" ")
+            first, second = lookup.fcb(0, one[:8]), lookup.fcb(0, two)
+        if CURRENT_ONLY:
+            first += "00000000"
+            second += "00000000"
         expected.extend(["prepare", "result 00", "jump", "image " + images[case.opens[-1], name],
-                         f"entry {entry} {user} 0080 {first} {lookup.fcb()} {counted}"])
-        if case.command == b"PATH $$":
+                         f"entry {entry} {user} 0080 {first} {second} {counted}"])
+        if case.command in (b"PATH $$", b"PATH /D A0"):
             policy = "0100FF"
+        elif case.command in (b"PATH /A A0", b"PATH $$ A0"):
+            policy = "0200FF0100"
         elif case.command == b"PATH /DEFAULT":
             policy = "00"
     actual = path.read_text().splitlines()
@@ -146,7 +182,10 @@ def install_markers(disks, images):
     for drive, users in (("A", (0,)), ("B", (0, 1, 15)), ("C", (0, 1, 15))):
         disk = disks / f"drive{drive.lower()}.dsk"
         for user in users:
-            for name in (("NAME", "ONLY" + drive) if user == 0 else ("NAME",)):
+            names = ["NAME", "ONLY" + drive] if user == 0 else ["NAME"]
+            if CURRENT_ONLY and drive == "A":
+                names.append("Z")
+            for name in names:
                 du = f"{drive}{user}"
                 stem = du + name
                 source = ccp.MARKER.read_text().replace("@ID@", stem)
@@ -228,6 +267,8 @@ def run(image, simulator, traced, work, base, test, module, conventional, protec
 
 
 def qualify(images, simulator, suite, listing, rcp, path_com, output):
+    if CURRENT_ONLY:
+        raise ValueError("use run_validation_rom_xsub.py for current-only ledger accounting")
     prior = json.loads(RECORD.read_text())
     reader = json.loads(ccp.RECORD.read_text())
     history = json.loads((tables.BASE / "rom-returning.json").read_text())

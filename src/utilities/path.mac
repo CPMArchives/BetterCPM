@@ -88,7 +88,7 @@ OPARG:  CALL    SPACES
         OR      A
         JR      NZ,STLIVE
         LD      HL,DEFAULT
-        LD      A,2
+        LD      A,PATHDEF
 STLIVE: CP      PATHMAX+1
         JP      NC,BADLIVE
         LD      DE,CNT
@@ -199,7 +199,7 @@ SHSTART:
         OR      A
         JR      NZ,SHOW
         LD      HL,DEFAULT+1
-        LD      B,2
+        LD      B,PATHDEF
         JR      SHNEXT
 SHOW:   CP      PATHMAX+1
         JP      NC,BADLIVE
@@ -458,7 +458,7 @@ FINISH2:JP      FINISH
 DEFKEY: DB '/DEFAULT',0
 ADDKEY: DB 'DD',0
 DELKEY: DB 'EL',0
-DEFAULT:DB 2,0,0FFH,1,0
+DEFAULT:DB PATHDEF,0,0FFH,1,0
         DS 8
 MOPT:   DB 'Use PATH /A /ADD location or /D /DEL location.',13,10,'$'
 MMISSING:DB 'PATH entry not found.',13,10,'$'

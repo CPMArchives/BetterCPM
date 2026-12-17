@@ -58,7 +58,11 @@ if {[string match "DISKTEST *" $cmd]} {
 expect -exact {Summary:}
 expect -exact $prompt
 expect_before
-send -s -- "BYE /Y\r"
+if {[lindex $argv 2]} {
+ send -s -- "A:BYE /Y\r"
+} else {
+ send -s -- "BYE /Y\r"
+}
 expect {
  eof {}
  timeout {exit 1}

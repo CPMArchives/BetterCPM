@@ -104,6 +104,16 @@ NEXT:   LD A,(ROUTE)
         LD HL,ROUTE
         CP (HL)
         JP NZ,FAIL
+; LISTST via the public jump table. TTY, CRT and the cpmsim printer
+; are always ready (FFh). The unassigned logical route returns zero.
+        LD A,45
+        CALL VECTOR
+        LD B,A
+        LD A,(ROUTE)
+        CP 0C0H
+        SBC A,A
+        CP B
+        JP NZ,FAIL
         LD C,3
         CALL 5
         LD B,A
