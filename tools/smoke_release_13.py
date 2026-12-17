@@ -59,6 +59,7 @@ def main():
                 from run_model2_qualification import EMU,EMU_SHA
                 assert sha(EMU)==EMU_SHA,'Model II emulator differs from qualified baseline'
                 command[0]=str(EMU);command+=['-mem','64','-itime','45000']
+            result['emulator_sha256']=sha(Path(command[0]))
             command+=['-batch','-turbo','-d0',str(disk),'-iw','A0>' if target=='trs80m2' else 'Type TYPE README.TXT','-id','3000','-it']
             steps=['VER\r']
             if target=='trs80gp':steps+=['RSX UNLOAD ADM3A\r']
