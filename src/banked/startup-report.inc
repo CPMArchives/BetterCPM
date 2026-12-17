@@ -34,7 +34,7 @@ LGEMPTY: LD HL,LGNONE
 LGBAD:  LD HL,LGUNKNOWN
         JR LGSTR
 LGLINE: DEC A
-        CP EVLAST
+        CP EVSKIP+SEPMAP
         JR NC,LGBAD
         ADD A,A
         LD E,A
@@ -65,6 +65,9 @@ LGTABLE:
         DW LG01,LG02,LG03,LG04,LG05,LG06,LG07,LG08,LG09
         DW LG10,LG11,LG12,LG13,LG14,LG15,LG16,LG17,LG18
         DW LG19
+        IF SEPMAP EQ 1
+        DW LG20
+        ENDIF
 LG01:   DB 'Normal boot',0
 LG02:   DB 'Minimal boot',0
 LG03:   DB 'Verify',0
@@ -84,3 +87,6 @@ LG16:   DB 'ANSI init failed, using basic console',0
 LG17:   DB 'Starting CCP',0
 LG18:   DB 'Restart',0
 LG19:   DB 'ANSI skipped, using basic console',0
+        IF SEPMAP EQ 1
+LG20:   DB 'Mapper failed',0
+        ENDIF

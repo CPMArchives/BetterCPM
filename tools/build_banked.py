@@ -172,7 +172,10 @@ def memory_text(report):
 
 
 class Builder:
-    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False):
+    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False):
+        if separate_mapper and not recovery:
+            raise ValueError('separate mapper requires recovery')
+        self.separate_mapper = separate_mapper
         if monitor and not recovery:
             raise ValueError('monitor trial requires recovery')
         self.monitor = monitor
@@ -392,8 +395,18 @@ class Builder:
         mapper = mapper.replace('        DB ZB_MAP_BYTES', directives(slots))
         mapper = mapper.replace('        DB 8,80,2,0,0,0',
                                 f'        DB 5,{self.format.cylinders},{self.format.sides},0,0,0')
-        return self.component('mapper', 0x800, 0xc00, mapper, BP_CHECKED=0, ZB_SLOTS=len(slots),
-                              **links, **select(bs, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART'))
+        code, labels = self.assemble('mapper', 0x800, mapper, BP_CHECKED=0, ZB_SLOTS=len(slots),
+                                     **links, **select(bs, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART'))
+        if self.separate_mapper:
+            base, length = install_banked.MAPPER_BASE, install_banked.MAPPER_LENGTH
+            if (base, base + length) != (links['LY_DISK'], links['LY_BUF']):
+                raise ValueError('mapper destination drift')
+            self.place('mapper-space', base, base + length, bytes(length))
+            self.store('mapper', install_banked.MAPPER_RECORD*128, code.ljust(length, b'\0'), length)
+            self.map['mapper'].update(address=base, code_bytes=len(code))
+        else:
+            self.place('mapper', 0x800, 0xc00, code)
+        return labels
 
     def ccp(self):
         source = (SRC / 'ccp/ccp.mac').read_text()
@@ -503,6 +516,7 @@ class Builder:
             validate = '        CALL WARMKIT+3'
             lost = '        JP NDRFAIL+3'
             self.log_code, self.log = self.assemble('startup-log', LOG_BASE, LOGBASE=LOG_BASE,
+                                                   SEPMAP=int(self.separate_mapper),
                                                    LGDATA=LOG_DATA, **select(links, 'PUT WINDOW'))
             if g['BOOTSP'] > LOG_BASE or LOG_DATA + self.log['LGMAX'] + 4 > split:
                 raise ValueError('startup log outside private workspace')
@@ -579,7 +593,7 @@ class Builder:
         self.place('command', 0x1874, 0x1877, jump(0x1909))
         return guard, select(ccp, 'CCP_ENTRY CCP_STACK CCP_STKTOP')
 
-    def recovery_loader(self, abi, tag):
+    def recovery_loader(self, abi, tag, mapper, tables):
         """Seal the dialogue after the core, providers and installation ID are final."""
         base = RECOVERY_BASE
         first = dict(RECBASE=base, RECPOS=position(RECOVERY_RECORD))
@@ -607,7 +621,14 @@ class Builder:
                 raise ValueError('recovery staging overflow: ' + name)
             spans[name.upper() + 'COUNT'] = count
             spans[name.upper() + 'CRC'] = crc(self.disk[record*128:(record+count)*128])
+        if self.separate_mapper:
+            part = self.map['mapper']
+            start, size = part['offset'], part['size']
+            spans.update(MAPPOS=position(start//128), MAPBASE=part['address'], MAPLEN=size,
+                         MAPCRC=crc(self.disk[start:start+size]), MAPINFO=mapper['Z_INFO'],
+                         MAPPHYS=mapper['Z_PHYSICAL'], MAPTABLE=tables)
         code, _ = self.assemble('recovery', base, includes=shared, RECBASE=base, STAGE=0x100,
+                                SEPMAP=int(self.separate_mapper),
                                 RECORDPOS=position(install_banked.OFFSET // 128),
                                 BCSTPOS=position(STARTUP), LY_SYS=install_banked.BASE,
                                 ABI=abi, SKIPCMD=SKIP_CMD, PAUSE=0, HASANSI=int(self.monitor),
@@ -658,6 +679,7 @@ LGOTHER: CALL    ISMEM
         source = source.replace('        CSEG\n', '        ASEG\n').replace(
             '        .PHASE  0103H', '        ORG 0103H').replace('        .DEPHASE', '')
         code, labels = self.assemble('stat', 0x103, source,
+            SEPMAP=int(self.separate_mapper),
             includes={'common/duselect.inc': (SRC / 'utilities/common/duselect.inc').read_text()},
             BMGATE=gates['GATE'], BMWARM=gates['BIOS']+3, SPLIT=report['split'])
         if labels['START'] != 0x103 or 'LGOTHER' not in labels or 'LGREAD' not in labels:
@@ -724,13 +746,14 @@ LGOTHER: CALL    ISMEM
             self.store('installation', end, install_banked.record(tag, abi, routes['B']), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
         if self.recovery:
-            first = self.recovery_loader(abi, tag)
+            first = self.recovery_loader(abi, tag, linked['mapper'], g['TABLES'])
         else:
             core = self.disk[128:CORE_END-128]
             first, _ = self.assemble('first', 0, CORELEN=len(core), CORECRC=crc(core))
         self.store('boot', 0, first, 128)
         # The published table must be the one used by the live DPH lookup.
-        dph = linked['mapper']['Z_DPH'] - 128
+        part = self.map['mapper']
+        dph = part['offset'] + linked['mapper']['Z_DPH'] - part['address']
         if self.disk[dph:dph+3] != struct.pack('<BH', 0x21, g['TABLES']):
             raise ValueError('mapper drive table reference changed')
         actual = decode_data_unit(self.disk, self.map, self.format, g['TABLES'])
@@ -745,6 +768,8 @@ LGOTHER: CALL    ISMEM
                        ccp=ccp, bdos=select(ub, 'UB_STACK UB_STKTOP UB_TABLE UB_USERNO '
                                                             'UB_BAD UB_CLOSE UB_RENAME FCB'))
         profile = {'recovery': dict(variant='ansi' if self.monitor else 'basic')} if self.recovery else {}
+        if self.separate_mapper:
+            profile['recovery']['separate_mapper'] = True
         return dict(**profile, storage=dict(raw_boot=dict(driver='reader', unit=0),
                                  drives={'B': dict(driver='mapper', unit=actual, format=FORMAT)}),
                     symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
@@ -754,7 +779,7 @@ LGOTHER: CALL    ISMEM
 
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
-              installable=False, recovery=None):
+              installable=False, recovery=None, separate_mapper=False):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if recovery is not None and recovery not in RECOVERY_VARIANTS:
         raise ValueError('unknown recovery profile')
@@ -769,7 +794,7 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 dest.mkdir(parents=True)
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
-                                      monitor=recovery == 'ansi')
+                                      monitor=recovery == 'ansi', separate_mapper=separate_mapper)
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
                                            bindings=bindings, drivers=drivers,
                                            installable=installable or recovery is not None)
@@ -796,11 +821,16 @@ def main():
                         help='read a separate drive selection record on cold boot')
     parser.add_argument('--recovery', choices=RECOVERY_VARIANTS,
                         help='include the raw recovery console and matching STAT (implies --installable)')
+    parser.add_argument('--separate-mapper', action='store_true',
+                        help='load the fixed CCS mapper from its own raw records (requires --recovery)')
     args = parser.parse_args()
+    if args.separate_mapper and not args.recovery:
+        parser.error('--separate-mapper requires --recovery')
     if not args.assembler:
         parser.error('z80asm required')
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output,
-              bindings=(('B', 'mapper', args.data_unit),), installable=args.installable, recovery=args.recovery)
+              bindings=(('B', 'mapper', args.data_unit),), installable=args.installable, recovery=args.recovery,
+              separate_mapper=args.separate_mapper)
 
 
 if __name__ == '__main__':

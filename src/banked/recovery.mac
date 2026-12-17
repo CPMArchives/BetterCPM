@@ -154,6 +154,15 @@ AGAIN:  LD D,(IX+1)
         LD A,(IX+2)
         OR A
         JR NZ,AGAIN
+        IF SEPMAP EQ 1
+; The checked core contains a vacant mapper slot. Fill it last, before
+; committing any boot choice. Every verify, boot and minimal attempt
+; must use the bytes just read, even after an earlier successful verify.
+        CALL MAPCHECK
+        LD B,EVMAP
+        LD HL,MAPERR
+        JP NZ,ERROR
+        ENDIF
         LD A,EVPASS
         CALL LGADD
         LD HL,OK
@@ -316,4 +325,35 @@ COREERR: DB 'Core',0
 FAILMSG: DB ' failed',13,10,0
 SKIPPED: DB 'Startup skipped',13,10,0
 STACKMSG: DB 'Stack (hex) ',0
+        IF SEPMAP EQ 1
+MAPCHECK:
+        LD DE,MAPPOS
+        LD HL,MAPBASE
+        LD B,MAPLEN/128
+        CALL READ
+        RET NZ
+        LD DE,MAPBASE
+        LD BC,MAPLEN
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,MAPCRC
+        OR A
+        SBC HL,DE
+        RET NZ
+; Only the matched CCS binary is supported. Query its public descriptor
+; and validate the pointer before comparing the linked table addresses.
+        LD B,0
+        CALL MAPBASE
+        LD DE,MAPINFO
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD HL,MAPINFO
+        LD DE,MAPDESC
+        LD B,16
+        JP MATCH
+MAPDESC: DB 'BDCF',5,4,4,64
+        DW MAPPHYS,MAPTABLE,0,0
+MAPERR: DB 'Mapper',0
+        ENDIF
         END

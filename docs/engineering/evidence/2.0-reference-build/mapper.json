@@ -1,0 +1,134 @@
+{
+  "sources": {
+    "tools/build_banked.py": "c2962dd76e2d623df09d542c26c38c6d9e3c3581fd90dbf4a59c5a87462b0081",
+    "tools/install_banked.py": "4502fcc94b5b481a9f0702bf23598685d8df225ba9de3026a4fa81e1c65c036a",
+    "tools/check_banked_mapper.py": "08910047eb5ad9da2ad1e6ef573d99144a711db15cbde39d0f54291e87fc0509",
+    "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
+    "src/banked/recovery.mac": "3995479ef08b1ec7ee12658b126e005accd0a1e61656e1adbefa5846ed57b5ad",
+    "src/banked/startup-events.inc": "13d5bb1f45d1ef370cfd086696228875428da78ff1954f3f71808a4dcc1122a1",
+    "src/banked/startup-report.inc": "4e0a4a8fdfe0a388838cc46617ec0ba00eba154f4968a902b65c1fc4bdeb5d12",
+    "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59"
+  },
+  "profiles": {
+    "basic/abi1/8000": {
+      "boot": "3f1100e6bd8b3e6bdb3f951dcba769e87251b6337c1cf14ef19f525946bfa5c6",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "c2eeace3dd51b07561893b83766360da192be207299eb149f7de002eb37a1fc7",
+      "dialogue": 1183,
+      "log": 685,
+      "traces": {
+        "installed-basic": "0c80ed78d5db2abe92b8ba56fc3c1f70019817643e2251cd34efaa3881977c2a",
+        "repair": "08cb458c4ce9c84e338dce4a006e43b2bad58810c528146d06d007520c4c617b",
+        "limits": "76cae3c0a76fec1915971ed39fb7ca731162c21bd547595c9ee5745dc5b2a6e1",
+        "read": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPINFO": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPTABLE": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5"
+      }
+    },
+    "basic/abi1/C000": {
+      "boot": "1ae9631d788b1c2f9a2d58a9a01985f8fc59a32f34c65165b1ffc0dcf450b4cb",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "ccd9e03d574e3fc7bf9907aa095cd19cecd4f5d350f58de333ae7202a408220b",
+      "dialogue": 1183,
+      "log": 685,
+      "traces": {
+        "installed-basic": "ad0b1a985fa071b0920e5785407ba6e1da18478205d53ead0754b64c18d7b8c0",
+        "repair": "08cb458c4ce9c84e338dce4a006e43b2bad58810c528146d06d007520c4c617b",
+        "limits": "76cae3c0a76fec1915971ed39fb7ca731162c21bd547595c9ee5745dc5b2a6e1",
+        "read": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPINFO": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPTABLE": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5"
+      }
+    },
+    "basic/abi2/8000": {
+      "boot": "ec95725078ea3d924420d6172b5c0238d8d50eed84369931ae614db87968db27",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "c3413b9b4855d5e9089871bd9f9c28d37812a9eaf74767c62ba865cf5a155572",
+      "dialogue": 1183,
+      "log": 685,
+      "traces": {
+        "installed-basic": "2cd9a6fb3be4660901a92464b8009c652e6f3511fa3014afce8f834193307d57",
+        "repair": "08cb458c4ce9c84e338dce4a006e43b2bad58810c528146d06d007520c4c617b",
+        "limits": "76cae3c0a76fec1915971ed39fb7ca731162c21bd547595c9ee5745dc5b2a6e1",
+        "read": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPINFO": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPTABLE": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5"
+      }
+    },
+    "basic/abi2/C000": {
+      "boot": "5566b3fcaccd5912ae7a042769ea3262c2eb0fc424e3a95bd90629b89601607b",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "6c7824c12641c81a9c105fe29786424b4edca4ecf6dc0ab63bc2c84f6e538544",
+      "dialogue": 1183,
+      "log": 685,
+      "traces": {
+        "installed-basic": "0e48d91f09a108d919bdda9125a82b388654db7e8fc4d5316050eea9f240ef87",
+        "repair": "08cb458c4ce9c84e338dce4a006e43b2bad58810c528146d06d007520c4c617b",
+        "limits": "76cae3c0a76fec1915971ed39fb7ca731162c21bd547595c9ee5745dc5b2a6e1",
+        "read": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPINFO": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5",
+        "MAPTABLE": "e6222cae4f52f9c043931af7d322b861ee51a3a706c94e77c7efbdeb6d7b31e5"
+      }
+    },
+    "ansi/abi1/8000": {
+      "boot": "0a4bd528771f551b58caf3b31c2c5903f58b4628a82bcceed790e91dca56e079",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "2cfc02233442645f261bd84dfd03eab5947a5c8a98e370264de82a0b2d9ca709",
+      "dialogue": 1242,
+      "log": 685,
+      "traces": {
+        "installed-ansi": "5c8170f85dc46dd2baa2aef434651f87317896fa7ea4f1f378ee5c6a18d38012",
+        "repair": "18446fdf3658cbf95003b8c868729a51fc0fd8c7d158272add6874bd6b347774",
+        "limits": "1f0c3aa6e627eb747901a1fe8055e188a921817f7f2784fb147e4803985366dd",
+        "read": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPINFO": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPTABLE": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365"
+      }
+    },
+    "ansi/abi1/C000": {
+      "boot": "f9a8f48c441075096762a35d2b9f93735987753b0ab792be8916d84280ec4dce",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "ed9602bf74551db3bf8ab8913c388094922008f4d8c8fecc81aecc3175074dc0",
+      "dialogue": 1242,
+      "log": 685,
+      "traces": {
+        "installed-ansi": "9fb64c6b6fe0a0d6f4b791367706b5fc7129d7900dce832e45cedc5368bcdae1",
+        "repair": "18446fdf3658cbf95003b8c868729a51fc0fd8c7d158272add6874bd6b347774",
+        "limits": "1f0c3aa6e627eb747901a1fe8055e188a921817f7f2784fb147e4803985366dd",
+        "read": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPINFO": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPTABLE": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365"
+      }
+    },
+    "ansi/abi2/8000": {
+      "boot": "012890e6b2ab2315c92e5c773dabef3b548c9a24361ea7c2081f2e6ed90cc3c5",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "946c7a85752757c1109a5b176e5572e7f4fd1cff94440b3b3e9b7a1e9fbca8e3",
+      "dialogue": 1242,
+      "log": 685,
+      "traces": {
+        "installed-ansi": "6e7b2366206d08c6325eadb06226a9937e6f0d2290a618c1eecd237b00358d23",
+        "repair": "18446fdf3658cbf95003b8c868729a51fc0fd8c7d158272add6874bd6b347774",
+        "limits": "1f0c3aa6e627eb747901a1fe8055e188a921817f7f2784fb147e4803985366dd",
+        "read": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPINFO": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPTABLE": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365"
+      }
+    },
+    "ansi/abi2/C000": {
+      "boot": "295b90a1fe425c62490e3692528cb7ad42e9947776e1afa592ed66ace67156db",
+      "mapper": "7378c0ae4dec6e0fb0c9695d02d2878c0a2bcc39383ee2c353b49eba0c808c87",
+      "data": "ef1a6c7b8c5773741633299f71037fd66b30a0ec07322a98e17b568af440cc3e",
+      "dialogue": 1242,
+      "log": 685,
+      "traces": {
+        "installed-ansi": "945211b022918a0236d4a7ea03a1a22b4cbf5eb6d53662136190bbb7dbf4e3c3",
+        "repair": "18446fdf3658cbf95003b8c868729a51fc0fd8c7d158272add6874bd6b347774",
+        "limits": "1f0c3aa6e627eb747901a1fe8055e188a921817f7f2784fb147e4803985366dd",
+        "read": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPINFO": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365",
+        "MAPTABLE": "7a5bd47f8609e89717d3174bb513dc06d00152cd9bbd870f9e4e531bdd93e365"
+      }
+    }
+  }
+}
