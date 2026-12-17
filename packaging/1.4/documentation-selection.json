@@ -140,7 +140,10 @@
     "docs/platform/KAYPRO-INSTALLATION.md",
     "docs/platform/ROMWBW-INSTALLATION.md",
     "docs/engineering/CPMSIM-ROM-RETURNING-1.x.md",
-    "docs/platform/SUPPORT-1.3.md"
+    "docs/platform/SUPPORT-1.3.md",
+    "docs/releases/1.4-UTILITIES-QUALIFICATION.md",
+    "docs/releases/evidence/1.4-utilities/inventory.json",
+    "docs/releases/evidence/1.4-utilities/result.json"
   ],
   "license_records": [
     "third_party/cpm-tools/LICENSE",
