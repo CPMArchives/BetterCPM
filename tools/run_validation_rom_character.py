@@ -155,8 +155,10 @@ def run(image, simulator, base, work, program):
 
 
 
-def extend(source, prior, output, cards, *, owner="CONSTEST.COM"):
+def extend(source, prior, output, cards, *, owner="CONSTEST.COM", previous="NOT_CAPTURED"):
     """Add externally verified rows without reclassifying untouched or skipped cards."""
+    if previous not in ("NOT_CAPTURED", "-"):
+        raise ValueError("expected an open card status")
     if sha(source) != prior["cards_sha256"] or cards.keys() & prior["controlled_phases"].keys():
         raise ValueError("wrong predecessor or duplicate card")
     with source.open() as stream:
@@ -168,15 +170,18 @@ def extend(source, prior, output, cards, *, owner="CONSTEST.COM"):
         if card not in cards:
             continue
         if (card in updated or row["executable"] != owner or row["classification"] != "REQUIRED"
-                or row["returning"] != "NOT_CAPTURED" or row["combined"] != "NOT_CAPTURED" or row["controlled_phases"]):
+                or row["returning"] != previous or row["combined"] != previous or row["controlled_phases"]):
             raise ValueError(f"unexpected {owner} card {card}")
         row.update(combined="PASS_CONTROLLED", controlled_phases=cards[card])
         updated.add(card)
     counts = Counter(r["combined"] for r in rows if r["classification"] == "REQUIRED")
     expected = prior["required"].copy()
-    expected["NOT_CAPTURED"] -= len(cards)
+    expected[previous] -= len(cards)
     expected["PASS_CONTROLLED"] += len(cards)
-    if len(rows) != 627 or updated != cards.keys() or counts != expected:
+    # Keep exhausted categories explicit when the final open card moves.
+    for status in expected:
+        counts.setdefault(status, 0)
+    if len(rows) != 627 or updated != cards.keys() or dict(counts) != expected:
         raise ValueError("incomplete controlled accounting")
     output.mkdir(exist_ok=True)
     with (output / "cards.tsv").open("w", newline="") as stream:

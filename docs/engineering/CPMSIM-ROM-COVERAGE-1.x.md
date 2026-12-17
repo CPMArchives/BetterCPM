@@ -377,9 +377,11 @@ added 0106–0109 and 0111–0123. The
 [scrolling and printer checks](CPMSIM-ROM-RETURNING-1.x.md#console-scrolling-and-printer-echo)
 added 0063–0066, 0078–0079 and 0101–0102. The
 [manual directory checks](CPMSIM-ROM-RETURNING-1.x.md#read-only-files-and-ccp-user-selection)
-added 0370, 0371 and 0567. Cumulative coverage
-per disk set is **407 of 430** with the default A0 fallback and
-**409 of 430** when 0493 and 0494 use current-only `PATH $$`.
+added 0370, 0371 and 0567. The
+[character device checks](CPMSIM-ROM-RETURNING-1.x.md#reader-punch-list-and-iobyte)
+added 0436, 0438–0440, 0442, 0444, 0445 and 0448. Cumulative coverage
+per disk set is **415 of 430** with the default A0 fallback and
+**417 of 430** when 0493 and 0494 use current-only `PATH $$`.
 The observed RET path through BIOS WBOOT leaves
 0027, 0503 and 0509 open under the pinned ledger.
 Profile requirements remain open.
