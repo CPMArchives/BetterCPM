@@ -1,0 +1,105 @@
+; Stage 5C. Only the CALL 5 at TICK is timed, including its return.
+; Each four-record file has a different byte for every drive and record.
+        ASEG
+        ORG 0100H
+        JP MAIN
+TICK:   CALL 5
+        RET
+
+SELECT MACRO UNIT
+        LD E,UNIT
+        LD D,0
+        LD C,14
+        CALL TICK
+        OR A
+        JP NZ,BAD
+        ENDM
+
+MAIN:   LD SP,04000H
+        LD DE,2
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,BAD
+        SELECT 1                 ; first after reset, then already current
+        SELECT 1
+        IF DUAL EQ 1
+        SELECT 2                 ; first C, current C, then logged drives
+        SELECT 2
+        SELECT 1
+        SELECT 2
+        SELECT 1
+        ENDIF
+        LD DE,02000H
+        LD C,26
+        CALL 5
+        IF DUAL EQ 1
+        LD DE,RIGHT
+        CALL OPEN
+        ENDIF
+        LD DE,LEFT
+        CALL OPEN                ; both schedules start with B active
+        REPT 4
+        CALL READB
+        ENDM
+        IF DUAL EQ 1
+        REPT 4
+        CALL READC
+        ENDM
+        XOR A
+        LD (LEFT+32),A
+        LD (RIGHT+32),A
+        LD E,1
+        LD C,14
+        CALL 5                   ; restore the same starting state
+        OR A
+        JP NZ,BAD
+        REPT 4
+        CALL READB
+        CALL READC
+        ENDM
+        ENDIF
+        LD C,25
+        CALL 5
+        CP 1
+        JR NZ,BAD
+        LD DE,PASS
+        LD C,9
+        CALL 5
+        JP 0
+OPEN:   LD C,15
+        CALL 5
+        CP 4
+        RET C
+        JR BAD
+READB:  LD DE,LEFT
+        LD A,(LEFT+32)
+        ADD A,010H
+        JR READ
+READC:  LD DE,RIGHT
+        LD A,(RIGHT+32)
+        ADD A,020H
+READ:   PUSH AF
+        LD C,20
+        CALL TICK
+        OR A
+        JR NZ,BAD
+        POP AF
+        LD HL,02000H
+        LD B,128
+VERIFY: CP (HL)
+        JR NZ,BAD
+        INC HL
+        DJNZ VERIFY
+        RET
+BAD:    LD DE,FAIL
+        LD C,9
+        CALL 5
+        JP 0
+PASS:   DB 'Drive timings passed',13,10,'$'
+FAIL:   DB 'Drive timings failed',13,10,'$'
+LEFT:   DB 2,'SAMPLE  DAT'
+        DS 24,0
+RIGHT:  DB 3,'SAMPLE  DAT'
+        DS 24,0
+        END

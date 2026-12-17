@@ -1,0 +1,274 @@
+{
+  "sources": {
+    "tools/check_banked_switch.py": "5da333c02ea04ad7b3be61f2b50de7b79fbc80687859a86571661df379ab7d4b",
+    "tools/cpmsim_banked_switch.h": "62e9ab3ff66b3c1e021099287822c8463364b6564a956ed3da86623752363ad7",
+    "tools/fixtures/banked-switch.mac": "c2389475639f9d67be690279673fcd5856c1bf79af046f05f6222e9fa93b8098",
+    "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
+    "docs/engineering/evidence/2.0-reference-build/native.json": "1413752cdfa5d4f684bbf9cab810aa7a32cab40d05f56ca37b38b5a37ee64065",
+    "tools/build_banked.py": "d89f56f5eee69cfcce89152fff33a801583b27f06180661e4918251772e8a0aa",
+    "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
+    "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269"
+  },
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "observer": {
+    "addresses": {
+      "TICK": 259,
+      "SELECT": 1563,
+      "LOGIN": 27313
+    },
+    "source_set_sha256": "fc3e928d96de0828834ac129ad54d784fe93f85505b461b006794ef6b0f2492b",
+    "observer_sha256": "59cc17f9f23fbc0ad980cbfee9446781e6cf99c7f3048bb7d3f3b291a0e335b2"
+  },
+  "program_sha256": [
+    "2f7a273391f745895849c39db91d7286581ea30e9bc7dd619b5cd4ea51702da2",
+    "d2f6badb1b3754850d4998003ed5eefe619f90ee683d93568c9cc32c0cc31291"
+  ],
+  "paired_boots": 64,
+  "trials_sha256": "c6a15f535c06cadb6e5cbb9787ba96512b4844334a3cbbf77e39745a1ded43fb",
+  "costs": {
+    "b-only/extra-0": {
+      "select_tstates": {
+        "BB": [
+          347598,
+          1262
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 345716
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 4,
+        "selects": 0,
+        "bank_changes": 32,
+        "rebuilds": 0,
+        "rebuild_tstates": 0,
+        "tstates": 110152
+      }
+    },
+    "b-only/extra-48": {
+      "select_tstates": {
+        "BB": [
+          437046,
+          1262
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 435164
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 4,
+        "selects": 0,
+        "bank_changes": 32,
+        "rebuilds": 0,
+        "rebuild_tstates": 0,
+        "tstates": 110152
+      }
+    },
+    "MMF017/extra-0": {
+      "select_tstates": {
+        "BBCCBCB": [
+          347598,
+          1262,
+          335617,
+          1262,
+          347615,
+          335617,
+          347615
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 345716,
+        "C": 333675
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 24,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 333675,
+        "tstates": 553741
+      },
+      "alternating": {
+        "reads": 120,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 2371848,
+        "tstates": 2595865
+      }
+    },
+    "MMF017/extra-48": {
+      "select_tstates": {
+        "BBCCBCB": [
+          437046,
+          1262,
+          425065,
+          1262,
+          437063,
+          425065,
+          437063
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 435164,
+        "C": 423123
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 24,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 423123,
+        "tstates": 643189
+      },
+      "alternating": {
+        "reads": 120,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 2997984,
+        "tstates": 3222001
+      }
+    },
+    "MMI008/extra-0": {
+      "select_tstates": {
+        "BBCCBCB": [
+          347598,
+          1262,
+          549990,
+          1262,
+          347615,
+          549990,
+          347615
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 345716,
+        "C": 548048
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 40,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 548048,
+        "tstates": 757240
+      },
+      "alternating": {
+        "reads": 184,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 3229340,
+        "tstates": 3442483
+      }
+    },
+    "MMI008/extra-48": {
+      "select_tstates": {
+        "BBCCBCB": [
+          437046,
+          1262,
+          611118,
+          1262,
+          437063,
+          611118,
+          437063
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 435164,
+        "C": 609176
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 40,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 609176,
+        "tstates": 818368
+      },
+      "alternating": {
+        "reads": 184,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 3742196,
+        "tstates": 3955339
+      }
+    },
+    "MMF055/extra-0": {
+      "select_tstates": {
+        "BBCCBCB": [
+          347598,
+          1262,
+          347923,
+          1262,
+          347615,
+          347923,
+          347615
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 345716,
+        "C": 345981
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 24,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 345981,
+        "tstates": 571851
+      },
+      "alternating": {
+        "reads": 120,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 2421072,
+        "tstates": 2650893
+      }
+    },
+    "MMF055/extra-48": {
+      "select_tstates": {
+        "BBCCBCB": [
+          437046,
+          1262,
+          437371,
+          1262,
+          437063,
+          437371,
+          437063
+        ]
+      },
+      "rebuild_tstates": {
+        "B": 435164,
+        "C": 435429
+      },
+      "first_four_B_tstates": 110152,
+      "grouped": {
+        "reads": 24,
+        "selects": 1,
+        "bank_changes": 64,
+        "rebuilds": 1,
+        "rebuild_tstates": 435429,
+        "tstates": 661299
+      },
+      "alternating": {
+        "reads": 120,
+        "selects": 7,
+        "bank_changes": 64,
+        "rebuilds": 7,
+        "rebuild_tstates": 3047208,
+        "tstates": 3277029
+      }
+    }
+  }
+}
