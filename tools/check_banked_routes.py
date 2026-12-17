@@ -63,7 +63,7 @@ def plan(drives, system, required, defaults=()):
                                    fallback=report.get('defaults_rejected'))
 
 
-def boot_trial(args, work, drives, image, trace):
+def stage_media(work, drives, image):
     disks = work / 'disks'
     disks.mkdir(parents=True)
     # Seed the requested physical media independently of the plan. Even a
@@ -79,12 +79,17 @@ def boot_trial(args, work, drives, image, trace):
     before['drivea.dsk'] = image
     for name, data in before.items():
         (disks / name).write_bytes(data)
+    return before
+
+
+def boot_trial(args, work, drives, image, trace):
+    before = stage_media(work, drives, image)
     result = subprocess.run([args.simulator, '-z', '-m', '00', '-d', 'disks'], cwd=work,
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, timeout=10, check=True)
     check(trace.encode() + b'\r\nSystem halted' in result.stdout, repr(result.stdout[-300:]))
     for name, data in before.items():
-        check((disks / name).read_bytes() == data, 'changed disk ' + name)
+        check((work / 'disks' / name).read_bytes() == data, 'changed disk ' + name)
 
 
 def trial(args, work, split, drives, system, required, defaults, expected, damage=False):
@@ -129,24 +134,31 @@ def trial(args, work, split, drives, system, required, defaults, expected, damag
                 provider_records=len(fdf)//128)
 
 
-def route_core(args, work, split):
+def route_core(args, work, split, *, retry=False):
     """Seal the core without either executable driver or any drive assignment."""
     work.mkdir(parents=True)
     builder = build.Builder(args.workspace, work, args.assembler)
     length = LINKS['LY_DISK'] - 0x100
     check(128 + length == PLAN_RECORD*128, 'plan overlaps core')
     _, reader = builder.assemble('first', 0, CORELEN=length, CORECRC=0)
-    bios = builder.component('routes', 0x100, 0x600, INSTALLED=1, SPLIT=split, SELECTORS=SELECTORS,
+    includes = {'recordio.inc': (build.PLATFORM / 'recordio.inc').read_text()}
+    if retry:
+        includes['input.inc'] = build.section((build.PLATFORM / 'biosplat.inc').read_text(),
+                                              'PL_CONST:', 'PL_CONOT:')
+        includes['say.inc'] = build.section((build.BANK / 'recovery.mac').read_text(),
+                                            'SAY:', '; Count touched stack')
+    bios = builder.component('routes', 0x100, 0x600, INSTALLED=2 if retry else 1,
+                             SPLIT=split, SELECTORS=SELECTORS,
                              PLAN=PLAN, PLANPOS=build.position(PLAN_RECORD), PLANLEN=PLAN_LENGTH,
                              MAPPOS=build.position(MAP_RECORD), MAPLEN=MAP_LENGTH,
                              FDFBASE=FDF_BASE, FDFPOS=build.position(FDF_RECORD), FDFCOUNT=FDF_LENGTH//128,
-                             includes={'recordio.inc': (build.PLATFORM / 'recordio.inc').read_text()},
+                             includes=includes,
                              **build.select(reader, 'READ CRC16'), **LINKS)
     first, _ = builder.assemble('first', 0, CORELEN=length,
                                 CORECRC=build.crc(builder.disk[128:128+length]))
     builder.store('first', 0, first, 128)
-    return bytes(builder.disk[:128+length]), build.select(
-        bios, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART')
+    symbols = build.select(bios, 'BIO_DRIVE BIO_TRACK BIO_SECTOR BIO_DMA BIO_QUART')
+    return bytes(builder.disk[:128+length]), symbols, builder.map['routes']['size']
 
 
 def driver_images(args, work, bios):
@@ -185,6 +197,87 @@ def install_routes(core, mapper, fdf, selectors, active, system):
     return image
 
 
+def retry_trials(args, root, split, baseline, drives, provider, mapper, fdf, incompatible):
+    """Change raw records only while the guest is waiting for an operator."""
+    _, bios, size = baseline
+    core, symbols, retry_size = route_core(args, root, split, retry=True)
+    check(symbols == bios, 'recovery moved private BIOS symbols')
+    selectors, active, _ = plan(drives, 'A', provider)
+    good = install_routes(core, mapper, fdf, selectors, active, 'A')
+    missing = install_routes(core, mapper, b'', selectors, active, 'A')
+    declined = install_routes(core, mapper, incompatible, selectors, active, 'A')
+    optional = install_routes(core, mapper, b'', selectors, active, 'B')
+
+    def damage(record, length):
+        image = good.copy()
+        image[record*128+length-1] ^= 1
+        return image
+
+    damaged = damage(FDF_RECORD, FDF_LENGTH)
+    menu = b'[V]erify [B]oot [H]alt > '
+    failed = b'Required FDF failed\r\n'
+    passed = b'Checks passed\r\n'
+    stop = b']\r\nSystem halted'
+    trace = '[*AB-------------P--]'
+    boot_trial(args, root / 'automatic', drives, good, trace)
+    results = dict(automatic=dict(boot=digest(good), trace=trace))
+
+    def run(name, image, reason, *, halt=False, fallback=False):
+        work = root / name
+        expected = stage_media(work, [] if halt else drives, image)
+        path = work / 'disks/drivea.dsk'
+
+        def change(new):
+            check(path.read_bytes() == expected[path.name], 'guest changed boot disk')
+            check(new[:len(core)] == core, 'repair changed boot code')
+            with path.open('r+b') as stream:
+                stream.seek(len(core))
+                stream.write(new[len(core):])
+            expected[path.name] = new
+
+        class Recovery:
+            @staticmethod
+            def exercise(exchange):
+                def expect(key, reply, final=False):
+                    answer = reply + (stop if final else menu)
+                    actual = exchange(key, answer, b'System halted' if final else None)
+                    check(actual == answer, f'{name}: unexpected output {actual!r}')
+
+                expect(b'', b'[' + reason)
+                expect(b'M', b'')  # no bypass for a required dependency
+                expect(b'v', reason)
+                if halt:
+                    expect(b'H', b'', final=True)
+                    return
+                if fallback:
+                    change(optional)
+                    expect(b'V', b'~' + passed)
+                    expect(b'B', b'~-B-------------P--', final=True)
+                    return
+                change(good)
+                expect(b'V', passed)
+                # Verification must neither publish CALL 5 nor authorize a later boot.
+                change(damaged)
+                expect(b'b', failed)
+                change(good)
+                expect(b'B', b'*AB-------------P--', final=True)
+
+        keys, trace, _, _ = reference.console.run_console(work, args, split, name, scenario=Recovery())
+        for disk, data in expected.items():
+            check((work / 'disks' / disk).read_bytes() == data, 'changed disk ' + disk)
+        results[name] = dict(initial=digest(image), keys=''.join(keys), transcript=trace,
+                             final=digest(expected[path.name]))
+
+    run('plan', damage(PLAN_RECORD, PLAN_LENGTH), b'Invalid installation plan\r\n')
+    run('mapper', damage(MAP_RECORD, MAP_LENGTH), b'Mapper failed\r\n')
+    run('absent', missing, failed)
+    run('damaged', damaged, failed)
+    run('incompatible', declined, failed)
+    run('change-system', missing, failed, fallback=True)
+    run('halt', missing, failed, halt=True)
+    return dict(core=digest(core), size=retry_size, added_bytes=retry_size-size, boots=results)
+
+
 def installed_trials(args, root, mixed, sparse, provider):
     """Exercise the real mapper -> Function 183 edge, including failures after installation."""
     cores = {}
@@ -192,8 +285,8 @@ def installed_trials(args, root, mixed, sparse, provider):
         cores[split] = route_core(args, root / f'{split:04X}', split)
     check(cores[0x8000][1] == cores[0xc000][1], 'split changed private BIOS symbols')
     mapper, fdf = driver_images(args, root / 'drivers', cores[0x8000][1])
-    result = dict(mapper=digest(mapper), fdf=digest(fdf), cores={}, boots={})
-    for split, (core, _) in cores.items():
+    result = dict(mapper=digest(mapper), fdf=digest(fdf), cores={}, boots={}, recovery={})
+    for split, (core, _, _) in cores.items():
         result['cores'][f'{split:04X}'] = digest(core)
 
         def run(case, drives, system, expected, *, driver=mapper, service=fdf, fault=None, edit=None):
@@ -258,6 +351,8 @@ def installed_trials(args, root, mixed, sparse, provider):
             run(label+'-absent', mixed, system, expected, service=b'')
             run(label+'-damaged', mixed, system, expected, fault=FDF_RECORD*128+FDF_LENGTH-1)
             run(label+'-incompatible', mixed, system, expected, service=wrong)
+        result['recovery'][f'{split:04X}'] = retry_trials(
+            args, root / f'{split:04X}/retry', split, cores[split], mixed, provider, mapper, fdf, wrong)
     return result
 
 
@@ -344,6 +439,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         results = exercise(args, Path(folder))
     results['sources'] = {path: digest((build.ROOT / path).read_bytes()) for path in (
+        'tools/check_banked_console.py', 'src/banked/route-retry.inc',
+        'src/banked/recovery.mac', 'src/platform/z80pack/biosplat.inc',
         'tools/build_banked.py', 'tools/check_banked_routes.py', 'tools/model_banked_rsx.py',
         'tools/check_banked_calls.py', 'src/banked/routes.mac', 'src/banked/route-install.inc', 'src/banked/first.mac',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/platform/z80pack/disk.mac',
