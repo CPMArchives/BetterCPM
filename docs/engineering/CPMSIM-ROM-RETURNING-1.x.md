@@ -3313,12 +3313,82 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/chain_remove.py" \
 
 The report is `$OUT/chain_occupied/chain-occupied.json`.
 
+## One changed byte in the HELLO cache
+
+On the private 332 KiB restoration build, Function 177 refused to
+unload TEST when HELLO's cached greeting differed by one bit.
+TEST and HELLO both returned 5253h before the next warm boot.
+Restoring one 128-byte record let the same session unload TEST,
+call HELLO again and then remove HELLO.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_payload.py)
+loads TEST and a marked B0 copy of HELLO, then deletes that B0
+source. While the CCP waits, the host changes the final exclamation
+mark in the cached greeting from 21h to 20h. It leaves the original
+A0 HELLO.RSX and the cache directory entry alone.
+
+| Check | Observed value |
+| --- | --- |
+| Offset in the 640-byte carrier, counting from zero | 563 |
+| Offset in the six-record cache file, counting from zero | 691 |
+| Raw byte offset on the focused 332 KiB A disk | 195,763 |
+| Stored CRC and original carrier CRC | 6C27h |
+| Changed carrier CRC | FD28h |
+
+The host locates the greeting in the raw image, then independently
+checks the directory allocation and sector mapping. The descriptor
+and all four carrier header records must be intact. This edit changes
+both the additive payload checksum and the full carrier CRC. The
+test establishes the rejection and recovery behavior. It cannot
+identify which comparison rejected the file.
+
+In each native session the [caller](../../tests/fixtures/conformance/rom-xsub/cache_return.mac)
+requires FFh from the unload and checks the resident state and
+gateway immediately. It resolves TEST again at the same service
+address and calls both providers. The marked greeting proves the
+resident HELLO survived. The whole A disk must match the damaged
+image after rejection and after the follow-up call.
+
+The DRI XSUB job makes the same request just after installation.
+XSUB still delivers BATCH42 and releases the console for MANUAL.
+Repair takes place after release. The runner accounts separately
+for the deleted submission entry and the six counted records.
+Every other A byte must match the native run at the corresponding
+stage. B retains the source deletion throughout.
+
+### Results and reproduction
+
+The same runner passed with two revisions of the test helpers.
+Each used the same protected ROM, observer and original DRI utilities.
+
+| Helper revision | Native PDS settings | XSUB settings |
+| --- | ---: | ---: |
+| [c68a078b](evidence/2026-12-17-cpmsim-rom/rom-xsub-payload-c68a078b.json) | 32/32 | 16/16 |
+| [12979a1e](evidence/2026-12-17-cpmsim-rom/rom-xsub-payload-12979a1e.json) | 32/32 | 16/16 |
+
+All corresponding A checkpoints matched. The XSUB caller binaries
+differ between the two helper revisions, affecting the B image and
+the entry trace. The records retain their individual input hashes.
+Free stack space was 44 loader and 12 BDOS bytes throughout. The
+system stack had 20 bytes free in native sessions and 12 under XSUB.
+These private runs leave maintained D501h coverage unchanged.
+
+Use a completed [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_payload.py" \
+  --prototype "$OUT" --output "$OUT/cache_payload"
+```
+
+The runner writes `cache_payload/cache-payload.json` under `$OUT`.
+
 ## Next evidence
 
-Exercise the same [full cache](#exhausting-the-cache-names-during-a-second-load)
-inside an original DRI XSUB job. Check that TEST stays callable,
-the job finishes and the console returns before releasing a slot
-and retrying HELLO.
+Combine a damaged HELLO payload with an unrelated user file in
+cache slot 00. Check that the loader chooses the correct remaining
+slot and that rejection, repair and removal preserve the user file.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
