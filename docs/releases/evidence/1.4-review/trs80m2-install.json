@@ -1,0 +1,29 @@
+{
+  "checks": [
+    "SYSGEN",
+    "installed cold boot",
+    "VER",
+    "STAT MEM",
+    "CONFIG F",
+    "NDR/PATH",
+    "RSX unload",
+    "HELP VAR"
+  ],
+  "cold": {
+    "read": 4799,
+    "transcript_sha256": "31769098f5884bbf0e6c7c863adb52e0b1c77bc8662f2c6b60dc7313c88edd15",
+    "write": 14
+  },
+  "com_bytes": 57344,
+  "filesystem_unchanged": true,
+  "install": {
+    "read": 1421,
+    "transcript_sha256": "a3d904b85d03ab1fefcc3d00c3fa7be4ddcf49ca45f9089fafd0517376ea8419",
+    "write": 160
+  },
+  "installed_protected_sha256": "fc5d2c190aa07c3571a313b68c0236a1d93a2bec3b65ef9e795d5d121a463a0c",
+  "scope": "Z80 execution with simulated physical sector transfers and BIOS console",
+  "status": "PASS",
+  "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
+  "target": "trs80m2"
+}

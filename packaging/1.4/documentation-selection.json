@@ -147,7 +147,15 @@
     "docs/platform/SUPPORT-1.3.md",
     "docs/releases/1.4-UTILITIES-QUALIFICATION.md",
     "docs/releases/evidence/1.4-utilities/inventory.json",
-    "docs/releases/evidence/1.4-utilities/result.json"
+    "docs/releases/evidence/1.4-utilities/result.json",
+    "docs/releases/1.4-FROZEN-REVIEW.md",
+    "metadata/release-assets-1.4.json",
+    "docs/releases/evidence/1.4-review/candidate-index.json",
+    "docs/releases/evidence/1.4-review/summary.json",
+    "docs/releases/evidence/1.4-review/review-bundle.json",
+    "docs/releases/evidence/1.4-review/cpmsim-install.json",
+    "docs/releases/evidence/1.4-review/trs80gp-install.json",
+    "docs/releases/evidence/1.4-review/trs80m2-install.json"
   ],
   "license_records": [
     "third_party/cpm-tools/LICENSE",
