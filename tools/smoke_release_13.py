@@ -1,4 +1,5 @@
 """Short final-System smoke on private copies; does not promote acceptance."""
+from platform_release import VERSION
 import argparse
 import hashlib
 import json
@@ -71,7 +72,7 @@ def main():
             texts=[screen(path) for path in sorted(out.glob('trs80-text-*.bin'))]
             for index,text in enumerate(texts):(out/f'screen-{index}.txt').write_text(text)
         text='\n'.join(texts)
-        expected=['1.3','candidate','Active H/M/V bytes: 192 0 0','WORK',
+        expected=[VERSION,'candidate','Active H/M/V bytes: 192 0 0','WORK',
                   'Enable variables','STAT 1.0','54272 bytes' if target=='trs80gp' else '57344 bytes']
         if args.help_delta and target!='z80pack':
             expected=[p for p in expected if p not in ('Active H/M/V bytes: 192 0 0','WORK')]

@@ -17,7 +17,7 @@ def main():
     p.add_argument('--cromemco-root',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
-    profile=PROFILES['cpmsim-fullram'];identity=source_identity(profile)
+    profile=PROFILES['cpmsim-e101-compare'];identity=source_identity(profile)
     root=prepare_profile(out/'comparison','z80pack',identity,profile)
     env=context_environment(root/'build/profile/context.json',root/'src/system/layout.inc')
     env['BETTERCPM_IDENTITY_STATE']='assigned'
@@ -30,19 +30,20 @@ def main():
         left=(root/relative).read_bytes();right=(a.cromemco_root/relative).read_bytes()
         assert left==right,'shared executable body differs: '+relative
         results.append({'artifact':relative,'bytes':len(left),'sha256':hashlib.sha256(left).hexdigest(),'status':'IDENTICAL'})
-    baseline='55612e001027bce02978d1cd010ee56e63549402'
+    baseline=identity['revision']
     sources={}
     for folder in ('src/bdos','src/ccp','src/cpx'):
         for path in sorted((ROOT/folder).rglob('*')):
             if not path.is_file():continue
             relative=str(path.relative_to(ROOT))
-            expected=subprocess.check_output(['git','show',baseline+':'+relative],cwd=ROOT)
-            assert expected==path.read_bytes(),'changed released core input: '+relative
+            expected=(a.cromemco_root/relative).read_bytes()
+            assert expected==path.read_bytes()==(root/relative).read_bytes(),'shared source differs: '+relative
             sources[relative]=hashlib.sha256(expected).hexdigest()
-    report={'status':'PASS','mainline_base':baseline,'artifacts':results,'unchanged_core_sources':sources,
-            'reuse_boundary':'Existing 1.3 shared BDOS/CCP/RCP behavior evidence applies to identical executable bodies. Cromemco BIOS, controller, boot and error paths require separate platform evidence; this is not 627 newly executed suite passes.'}
+    report={'status':'PASS','source_revision':baseline,'artifacts':results,'shared_core_sources':sources,
+            'comparison_profile':profile.name,
+            'reuse_boundary':'Same-source comparison at E101h. No executable-equivalence claim for E106h production cpmsim or the historical release.'}
     (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
-    print('PASS: Cromemco BDOS, CCP, RCP and protected file-loader bodies are byte-identical to cpmsim-fullram')
+    print('PASS: Cromemco BDOS, CCP, RCP and protected file-loader bodies are byte-identical to cpmsim-e101-compare')
 
 
 if __name__=='__main__':main()

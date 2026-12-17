@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from platform_release import HEADING
 import shutil
 import subprocess
 import sys
@@ -47,7 +48,7 @@ def main():
     assert installed[:160*128]==master[:160*128],'installation differs from source package'
     c=work('installed-cold',installed); t=start(c)
     try:
-        t.send('VER','BetterCP/M 1.3');t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
+        t.send('VER',HEADING);t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
         interactive(t,'CONFIG /STARTUP="VER"','Save pending cold-boot changes',b'Y','Pending cold-boot changes saved and verified.')
         interactive(t,'CONFIG /IOBYTE=85','Save disk-boot IOBYTE',b'Y','IOBYTE')
     finally:t.close()
@@ -55,7 +56,7 @@ def main():
     assert parse(saved[128:384],system_base=info['layout']['SYSTEM'])=='VER'
     c=work('saved-cold',saved);t=start(c)
     try:
-        assert b'BetterCP/M 1.3' in t.data,'saved startup did not execute'
+        assert HEADING.encode('ascii') in t.data,'saved startup did not execute'
         t.send('CONFIG /SHOW','Live IOBYTE (decimal): 85')
         t.cursor=len(t.data);os.write(t.master,b'CONFIG\r');t.expect('Your choice:')
         os.write(t.master,b'F');t.expect('Pending choices H/M/V: 2 0 0')
@@ -79,9 +80,10 @@ def main():
     t=start(c)
     try:
         t.send('STAT MEM','Maximum loadable COM: 56704 bytes')
-        t.send('VAR X=One;B:MARK %X%;VAR X=Two;B:MARK %X%','MARK: Two')
+        # VAR keeps mixed-case text. CP/M folds the transient command tail.
+        t.send('VAR X=One;B:MARK %X%;VAR X=Two;B:MARK %X%','MARK: TWO')
         t.send('VAR X','X=Two')
-        t.send('B:MARK FIRST;B:MARK %X%','MARK: Two')
+        t.send('B:MARK FIRST;B:MARK %X%','MARK: TWO')
         t.send('RSX LOAD NDR')
         t.send('NDR WORK B0:')
         t.send('WORK:MARK NAMED','MARK: NAMED')

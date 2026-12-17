@@ -2,6 +2,7 @@
 """Native IMSAI installation, saved defaults, and independently booted media."""
 import argparse, hashlib, json, os, re, shutil, subprocess, time
 from pathlib import Path
+from platform_release import HEADING
 from test_imsai_system import Terminal
 from startup_record import parse, choices
 from fdf_format import select_fdf
@@ -15,8 +16,16 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--image-dir',type=Path,required=True);p.add_argument('--simulator',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+ p.add_argument('--collection',action='store_true',help='install the exact System volume, without engineering-only transients')
  a=p.parse_args();src=a.image_dir.resolve();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
- info=json.loads((src/'candidate.json').read_text());master=(src/'disks/drivea.dsk').read_bytes();checks=[]
+ info=json.loads((src/'candidate.json').read_text());checks=[]
+ original=src/'disks/drivea.dsk'
+ if a.collection:
+  volumes=json.loads((src/'release/collection.json').read_text())['volumes']
+  system,=[item for item in volumes if item['volume']=='System']
+  original=src/'release'/system['image']
+  assert sha(original.read_bytes())==system['sha256']
+ master=original.read_bytes()
  def record(name,**extra):
   checks.append(dict(check=name,passed=True,**extra));(out/'progress.json').write_text(json.dumps(checks,indent=2)+'\n');print(name+' PASS',flush=True)
  def work(name,system=None):
@@ -30,7 +39,7 @@ def main():
   except BaseException:t.close();raise
   return t
  def finish(t):
-  t.cursor=len(t.data);t.type_command('BYE');t.expect('System halted');t.process.wait(timeout=5)
+  t.cursor=len(t.data);t.type_command('BYE /Y' if a.collection else 'BYE');t.expect('System halted');t.process.wait(timeout=5)
   if t.process.returncode:raise AssertionError('simulator exit')
  def command(t,text,question,answer,done):
   t.type_command(text);t.expect(question);os.write(t.master,answer);t.expect(re.escape(done));t.prompt()
@@ -58,7 +67,7 @@ def main():
   t.expect('Push ENTER for menu.');os.write(t.master,b'\r');menu_ready(t);os.write(t.master,b'\x03');menu_ready(t);os.write(t.master,b'\x03');t.prompt()
 
  # Populate the destination with unrelated files, including another CP/M user.
- w=work('install');dest=w/'disks/driveb.dsk';dest.write_bytes(bytes([0xE5])*RESERVED+master[RESERVED:])
+ w=work('install',master);dest=w/'disks/driveb.dsk';dest.write_bytes(bytes([0xE5])*RESERVED+master[RESERVED:])
  keep=bytes((i*17+3)&255 for i in range(6272));copyfile(w,dest,'KEEP.DAT',keep);copyfile(w,dest,'USERONE.TXT',b'user one sentinel\r\n',1)
  destination_before=dest.read_bytes();(w/'destination-before.dsk').write_bytes(destination_before)
  t=start(w)
@@ -75,7 +84,16 @@ def main():
  # Mount only the installed image as A for a real ROM cold boot.
  w=work('installed-cold',installed);t=start(w)
  try:
-  t.send('VER','BetterCP/M 1.3');t.send('STAT MEM','Maximum loadable COM: 57344 bytes');t.send('ATPA','IMSAI 56K TPA OVERWRITE PASS')
+  t.send('VER',HEADING);t.send('STAT MEM','Maximum loadable COM: 57344 bytes')
+  if a.collection:
+   assert original.read_bytes()==master
+   record('installed System cold boot',default_max_com=57344)
+   result=dict(status='PASS',system_sha256=sha(master),installed_sha256=sha(installed),
+               simulator_sha256=sha(a.simulator.read_bytes()),checks=checks)
+   (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+   print('PASS: IMSAI collection SYSGEN, populated filesystem and installed cold boot')
+   return
+  t.send('ATPA','IMSAI 56K TPA OVERWRITE PASS')
   command(t,'CONFIG /STARTUP="VER"','Save pending cold-boot changes',b'Y','Pending cold-boot changes saved and verified.')
   command(t,'CONFIG /IOBYTE=85','Save disk-boot IOBYTE',b'Y','Disk-boot IOBYTE saved; live unchanged.')
   t.send('CONFIG /SHOW','Live IOBYTE (decimal): 149');finish(t)
@@ -94,9 +112,9 @@ def main():
  (w/'disks/drived.dsk').write_bytes(destination_before)
  t=start(w)
  try:
-  assert b'BetterCP/M 1.3' in t.data,'saved startup did not run'
+  assert HEADING.encode('ascii') in t.data,'saved startup did not run'
   t.send('CONFIG /SHOW','Live IOBYTE (decimal): 85')
-  before_startup=t.data.count(b'BetterCP/M 1.3');t.send('\x03');assert t.data.count(b'BetterCP/M 1.3')==before_startup,'startup repeated on warm boot'
+  before_startup=t.data.count(HEADING.encode('ascii'));t.send('\x03');assert t.data.count(HEADING.encode('ascii'))==before_startup,'startup repeated on warm boot'
   t.send('CONFIG /LOGICAL=B /PHYSICAL=2 /FORMAT="IMSAI IBM 3740 243K"','Disk configuration changed')
   t.send('CONFIG /LOGICAL=C /PHYSICAL=1 /FORMAT="IMSAI IMSD2K runtime data"','Disk configuration changed')
   save_all(t);finish(t)
@@ -150,7 +168,7 @@ def main():
  for letter in 'bc':shutil.copy2(c/f'disks/drive{letter}.dsk',cl/f'disks/drive{letter}.dsk')
  t=start(cl)
  try:
-  assert b'BetterCP/M 1.3' in t.data
+  assert HEADING.encode('ascii') in t.data
   t.send('CONFIG /SHOW','Live IOBYTE (decimal): 85');t.send('STAT MEM','Maximum loadable COM: 57344 bytes');t.send('ATPA','IMSAI 56K TPA OVERWRITE PASS')
   t.send('CONFIG /SHOW','Saved logical-drive bindings:');finish(t)
  finally:t.close()

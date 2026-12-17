@@ -40,6 +40,10 @@ class BuildProfile:
 
 
 PROFILES = {
+    # Match Altair and Cromemco's E101h link addresses, without the
+    # E106h cpmsim-only XSUB hook. This is an engineering fixture.
+    'cpmsim-e101-compare': BuildProfile('cpmsim-e101-compare', 'z80pack',
+                                         0xC00, 0x10000, 0),
     # Engineering comparison: common cpmsim sources at IMSAI's gateway map.
     'cpmsim-imsai-compare': BuildProfile('cpmsim-imsai-compare', 'z80pack',
                                       0xC00, 0x10000, 0, gateway_bias=5),

@@ -1,4 +1,5 @@
 """Independent filesystem readback and inventory for the RomWBW release image."""
+from platform_release import VERSION
 import hashlib, json, subprocess
 
 REQUIRED={'ED.COM','TED.COM','SEARCH.COM','SQ.COM','USQ.COM','CR.COM','UNCR.COM',
@@ -24,6 +25,6 @@ def audit_image(out,files):
         records.append({'name':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
                         'cpm_sha256':hashlib.sha256(actual).hexdigest()});path.unlink()
     (out/'release.json').write_text(json.dumps({'status':'CANDIDATE; runtime qualification pending',
-        'version':'1.3','target':'romwbw','system_sha256':hashlib.sha256((out/'system.img').read_bytes()).hexdigest(),
+        'version':VERSION,'target':'romwbw','system_sha256':hashlib.sha256((out/'system.img').read_bytes()).hexdigest(),
         'included':records,'private_diagnostics':False,
         'excluded_platform_tools':['FDB','DUP','SYSBUILD','floppy format catalogs']},indent=2)+'\n')

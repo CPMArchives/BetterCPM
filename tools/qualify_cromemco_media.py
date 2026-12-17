@@ -147,7 +147,7 @@ def main():
             t.expect('OR-0143 SWAP LOGGED B NOW')
             (w/'disks/driveb.dsk').write_bytes(replacement)
             os.write(t.master,b'Y')
-            t.expect('OR-0143 RESET AND CREATE PASS' if reset else 'Disk R/O');t.prompt('B')
+            t.expect('OR-0143 RESET AND CREATE PASS' if reset else 'Disk R/O');t.prompt('A')
             assert b'OR-0143 FIXTURE OR PROTECTION FAIL' not in t.data
         finally:t.close()
         if not reset:assert (w/'disks/driveb.dsk').read_bytes()==replacement

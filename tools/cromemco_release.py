@@ -1,4 +1,5 @@
 """Prepare manifest-selected Cromemco System and Utilities volumes, with readback."""
+from platform_release import VERSION
 import hashlib
 import json
 import os
@@ -62,7 +63,7 @@ def build_collection(root,out,payload,assembler):
     (release/'diskdefs').write_text(DISKDEFS)
     reports=[]
     for label,items in volumes:
-        name=f'BetterCPM-1.3-Cromemco-{label}.dsk'
+        name=f'BetterCPM-{VERSION}-Cromemco-{label}.dsk'
         raw=image(payload if label=='System' else bytes(20480),items)
         target=release/name;target.write_bytes(raw)
         subprocess.run(['fsck.cpm','-T','raw','-f','bettercpm-cromemco','-n',str(target)],cwd=release,check=True)
@@ -77,7 +78,7 @@ def build_collection(root,out,payload,assembler):
             extraction.unlink()
         reports.append({'volume':label,'image':name,'sha256':sha(raw),'included':included})
     shutil.copy2(out/'system.conf',release/'system.conf')
-    report={'status':'CANDIDATE; runtime qualification pending','target':'cromemco','version':'1.3',
+    report={'status':'CANDIDATE; runtime qualification pending','target':'cromemco','version':VERSION,
             'manifest_sha256':sha((root/'metadata/distribution.json').read_bytes()),
             'volumes':reports,'omitted':omitted,'development_fixtures':False}
     (release/'collection.json').write_text(json.dumps(report,indent=2)+'\n')

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from platform_release import HEADING
 import re
 import struct
 import subprocess
@@ -146,7 +147,7 @@ def compile_image(assembler,release=False):
              ('R3CACHE.RSX',(system/'R3CACHE.RSX').read_bytes()),
              ('SYSTEM.SYS',package),
              ('STARTUP.SUB',b':VER /BANNER\r\n\x1a'),
-             ('README.TXT',b'BetterCP/M 1.3 IMSAI platform.\r\n'
+             ('README.TXT',HEADING.encode('ascii')+b' IMSAI platform.\r\n'
               b'Run VER /BANNER to identify the platform.\r\n'
               b'Use :VER /BANNER to display it again.\r\n'
               b'Use the matching IMSAI source and installation guide.\r\n\x1a')]
@@ -199,7 +200,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--work',type=Path)
     p.add_argument('--assembler',type=Path,default=Path.home()/'bin/z80asm')
-    p.add_argument('--release',action='store_true',help='build assigned 1.3 release identities; acceptance and publication remain separate')
+    p.add_argument('--release',action='store_true',help='build assigned release identities; acceptance and publication remain separate')
     p.add_argument('--collection',action='store_true',help='build the complete engineering utility collection')
     p.add_argument('--compile',action='store_true',help=argparse.SUPPRESS)
     a = p.parse_args()

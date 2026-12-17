@@ -1,4 +1,4 @@
-BetterCP/M 1.3 - Cromemco Z-1 / z80pack
+BetterCP/M 1.4 - Cromemco Z-1 / z80pack
 
 Boot the System disk in A:. Utilities use the same four-drive floppy format.
 Mount Utilities-1 in C: and Utilities-2 in D: initially. PATH searches C0: D0:.
