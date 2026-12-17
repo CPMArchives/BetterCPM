@@ -54,7 +54,8 @@ def directory_buffer(image):
     return directory
 
 
-def observer(simulator, work, header, callback, *, private_reader=False, private_punch=False, controller=None):
+def observer(simulator, work, header, callback, *, private_reader=False, private_punch=False,
+             controller=None, memory_observer=None):
     """Rebuild a separate guarded simulator from the qualified source manifest."""
     root = simulator.parents[1]
     record = root.parent / "environment.json"
@@ -73,6 +74,19 @@ def observer(simulator, work, header, callback, *, private_reader=False, private
         target = work / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
+    if memory_observer:
+        # Monitor only the private build's emulated CPU and DMA accesses.
+        # Leave getmem() inspection by the instruction observer independent.
+        mem = work / "cpmsim/srcsim/simmem.h"
+        source = mem.read_text()
+        for fn in ("memrdr", "memwrt", "dma_read", "dma_write"):
+            args = "WORD addr" if fn in ("memrdr", "dma_read") else "WORD addr, BYTE data"
+            signature = f"{fn}({args})\n{{"
+            if source.count(signature) != 1:
+                raise ValueError(f"unexpected memory handler {fn}")
+            source = source.replace(signature, signature + f"\n\textern void {memory_observer}(WORD);"
+                                    + f"\n\t{memory_observer}(addr);")
+        mem.write_text(source)
     if private_reader:
         # Isolate the reader from other cpmsim instances. Retain the same
         # nonblocking FIFO, port handler and EOF logic in the private build.

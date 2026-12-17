@@ -44,8 +44,10 @@ brought those totals to 396 and 398. The
 [scrolling and printer checks](#console-scrolling-and-printer-echo)
 brought those totals to 404 and 406. The
 [manual directory checks](#read-only-files-and-ccp-user-selection)
-brought cumulative coverage per disk set to **407 of 430** with the
-default A0 fallback and **409 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 407 and 409. The
+[character device checks](#reader-punch-list-and-iobyte)
+brought cumulative coverage per disk set to **415 of 430** with the
+default A0 fallback and **417 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1935,6 +1937,80 @@ python3 -B tools/run_validation_rom_readonly.py \
 The runner writes `rom-readonly.json`, `default/cards.tsv` and
 `cards.tsv`. The protected and RAM directories keep the transcripts,
 B snapshots, starting C image and final disks.
+
+## Reader, Punch, List and IOBYTE
+
+The [character device runner](../../tools/run_validation_rom_iofields.py)
+exercised all 256 IOBYTE values with the default DMA address of
+0080h and again with 4000h selected. The same [FIELDS program](../../tests/fixtures/conformance/rom-iofields.mac)
+ran on all three D501h disk sets. Each set used two protected boots
+and one paired RAM boot. Only one protected boot per set recorded
+instruction and port activity.
+
+All nine sessions used private Reader and Punch pipes. The runner
+rebuilt the pinned cpmsim sources and the matching cpmrecv helper
+with per-session pipe names. Both simulator builds passed the ROM
+guard controls. The unobserved build ran the protected and RAM
+comparisons. The [observer](../../tools/cpmsim_iofields_trace.h)
+extended the [device trace](../../tools/cpmsim_devices_trace.h)
+for the second protected run. No shipped simulator or OS files changed.
+
+| Cards | Check | Result |
+| --- | --- | --- |
+| 0436, 0438 | Queue Q through Function 2 lookahead, then read Ctrl-C, Ctrl-P, Ctrl-S, TAB and R from PTR | Each Function 3 made one READER call and returned its byte without console echo. Q remained pending through all five calls and Function 6 recovered it. |
+| 0439, 0440 | Send a graphic byte, TAB and Ctrl-P through Functions 4 and 5 | PUNCH received 50h 09h 10h and LIST received 4Ch 09h 10h. A subsequent Function 2 TAB produced seven spaces after A. Z appeared only on the console. |
+| 0442, 0444 | Set each byte with Function 8 and compare Function 7 with 0003h and the requested value | All values matched. Each combination also drove an actual Reader, Punch, List and console input/output trial. |
+| 0445 | Follow the BDOS selector through the BIOS jump table to the port | Functions 3, 4 and 5 always entered READER, PUNCH and LIST. The BIOS selected the physical endpoints. |
+| 0448 | Watch both 128-byte DMA buffers during the marked calls | Neither buffer was accessed. The selected DMA pointer stayed fixed and both sentinel patterns survived each pass. |
+
+The host independently predicted the input bytes, output streams and
+port events for these cpmsim assignments. EOF means 1Ah. A discarded
+output produced no port write. BAT used the selected Reader and List.
+
+| Field | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| CON, bits 1–0 | TTY | CRT | BAT | EOF or discard |
+| RDR, bits 3–2 | TTY | PTR | EOF | EOF |
+| PUN, bits 5–4 | TTY | PTP | Discard | Discard |
+| LST, bits 7–6 | TTY | CRT | LPT | Discard |
+
+Each observed boot matched 2,584 BDOS calls and 2,582 BIOS calls.
+The runner compared the entire console response, 134 Punch bytes and
+166 printer bytes in every session. The guest restored IOBYTE 95h
+and DMA 0080h before exiting. In separate control runs the observer
+caught deliberate reads at 0080h and 4000h and writes at 00FFh and
+407Fh. Each control required both the address and exit status 86.
+
+The [record](evidence/2026-12-17-cpmsim-rom/rom-iofields.json) includes
+stream bytes per DMA selection, trace and transcript hashes, observer
+addresses, simulator identities and disk hashes. The disks remained
+unchanged after setup. Protected runs retained 44 spare loader stack
+bytes, 20 system bytes and 12 BDOS bytes.
+
+Both previous ledger hashes reproduced before five CONSTEST rows moved
+from `NOT_CAPTURED` and three BIOSTEST rows from `-` to `PASS_CONTROLLED`.
+The required `NOT_CAPTURED` count is now zero. The remaining 15 default
+cases and 13 combined cases still have `-` in the cumulative ledger.
+These results cover the generic requirements. The separate IOBYTE
+routing profile remains outside these totals.
+
+### Repeat the character device checks
+
+Use the maintained images, simulator source tree and pinned suite from
+the [directory checks](#repeat-the-directory-checks) and a fresh output
+directory.
+
+```sh
+python3 -B tools/run_validation_rom_iofields.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-iofields.json`, `default/cards.tsv` and
+`cards.tsv`. Each observed directory retains `devices.trace` and
+`fields.trace` alongside the console and peripheral captures.
 
 ## Isolated DRI XSUB prototype
 
