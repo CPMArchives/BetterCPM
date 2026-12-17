@@ -3447,11 +3447,79 @@ PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_occupied.py" \
 
 The runner writes `cache_occupied/cache-occupied.json` under `$OUT`.
 
+## Recovery across nonconsecutive cache slots
+
+With unrelated user files in slots 00 and 02, TEST took 01 and
+HELLO took 03. Slot 04 remained available. A damaged HELLO record
+blocked removal of TEST. Both services still returned 5253h before
+warm boot. Once the original record was restored, removing TEST
+left the marked B0 HELLO callable even though its source was gone.
+Removing HELLO then retired only its own cache entry.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_gaps.py)
+repeated this sequence for all six nonconsecutive pairs possible
+with five slots. In those six layouts, unrelated files occupied
+every other name. The 01/03 pair therefore ran both with and without
+a spare name. Slot numbers are independent of the source drives,
+which remained A0 for TEST and B0 for HELLO.
+
+| User slots before loading | TEST | HELLO | Spare after loading |
+| --- | --- | --- | --- |
+| 00, 02 | 01 | 03 | 04 |
+| 01, 03, 04 | 00 | 02 | None |
+| 01, 02, 04 | 00 | 03 | None |
+| 01, 02, 03 | 00 | 04 | None |
+| 00, 02, 04 | 01 | 03 | None |
+| 00, 02, 03 | 01 | 04 | None |
+| 00, 01, 03 | 02 | 04 | None |
+
+Each unrelated file carries its own slot number, the near-match
+signature `BCPMRSC0` and distinct data in both 128-byte records.
+The runner resolves the directory entries and allocation blocks
+from the configured disk. It checks the complete 32-byte entries
+and both data records in every saved A image, including the final
+disk. An independent check read the cache descriptors and user
+records across 6,944 snapshots. All 19,840 user-file comparisons
+matched.
+
+| Helper revision | Native runs | DRI XSUB runs |
+| --- | ---: | ---: |
+| [c68a078b](evidence/2026-12-17-cpmsim-rom/rom-xsub-cache-gaps-c68a078b.json) | 224/224 | 112/112 |
+| [12979a1e](evidence/2026-12-17-cpmsim-rom/rom-xsub-cache-gaps-12979a1e.json) | 224/224 | 112/112 |
+
+All 672 sessions on the private 332 KiB restoration build passed.
+The earlier 96 slot-00 controls also reproduced their gateway
+traces, disk hashes and stack margins. The maintained D501h
+compatibility totals are unchanged.
+
+### Repeat the nonconsecutive slot checks
+
+Use the [occupied-slot inputs](#repeat-the-occupied-slot-recovery-checks)
+and a fresh output directory. Use `REV=c68a078b` with the earlier
+local helpers.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+EVIDENCE=docs/engineering/evidence/2026-12-17-cpmsim-rom
+REV=12979a1e
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_gaps.py" \
+  --prototype "$OUT" --baseline "$EVIDENCE/rom-xsub-payload-$REV.json" \
+  --output "$OUT/cache_gaps"
+```
+
+The runner writes `cache-gaps.json` and one directory for each
+layout. Each digit names an occupied slot, so `02` means 00 and 02.
+Each directory retains `cache-occupied.json`, transcripts, traces
+and disk snapshots. The summary hashes each family's sorted JSON
+results after omitting transcript hashes because the simulator
+prints elapsed times.
+
 ## Next evidence
 
-Separate TEST and HELLO with an occupied slot between them.
-Verify that retry follows the HELLO descriptor across the gap
-and leaves both intervening and earlier user files intact.
+After removing TEST from the lower slot, load it again while
+HELLO remains in the higher slot. Check that TEST reuses its
+retired name and that HELLO and the intervening user files
+survive both the reload and final cleanup.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h

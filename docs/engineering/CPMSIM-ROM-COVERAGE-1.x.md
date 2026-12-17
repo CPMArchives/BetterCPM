@@ -451,6 +451,9 @@ with each of two test helper revisions on the private 332 KiB build.
 With [slot 00 occupied during the same failure](CPMSIM-ROM-RETURNING-1.x.md#hello-recovery-with-slot-00-occupied),
 TEST used slot 01 and HELLO used slot 02. The unrelated user file
 survived rejection, repair and cleanup in all 96 sessions.
+The [nonconsecutive slot checks](CPMSIM-ROM-RETURNING-1.x.md#recovery-across-nonconsecutive-cache-slots)
+covered all six separated TEST and HELLO pairs and repeated 01/03
+with one spare name. All 672 sessions preserved the user files.
 
 ## Reproduction
 
