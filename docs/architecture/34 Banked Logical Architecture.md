@@ -282,8 +282,15 @@ Memory Management discovers available memory, allocates banks and tracks
 ownership of application space, common memory, private OS storage and
 module allocations. It manages mapping, address validation and transfers
 between banks. The platform supplies the operations to change the hardware map.
-The scope of general-purpose allocation services remains open. Physical
-bank numbers and split addresses belong to individual platform profiles.
+Physical bank numbers and split addresses belong to individual platform
+profiles.
+
+Banked 1.0 requires [extended-memory awareness](33%20Banked%20System%20Architecture.md#extended-memory)
+within this subsystem. Memory Management is the single authority for
+reservations, including those requested by RSXs and a future debugger.
+A platform with no spare banks remains usable. A future allocation
+service can build on this inventory without changing the CP/M application
+interface or adding an eleventh subsystem.
 
 ### 10 Platform BIOS
 
