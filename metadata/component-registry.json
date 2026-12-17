@@ -1297,9 +1297,9 @@
       "component": "BetterCP/M",
       "identity": "Core OS",
       "interface_version": "-",
-      "implementation_version": "1.3",
+      "implementation_version": "1.4",
       "status": "release candidate",
-      "notes": "Core OS 1.3 candidate: PDS 2.0, optional MCL and VAR. Focused release acceptance pending; not a qualified or published release."
+      "notes": "BetterCP/M (Standard) 1.4 candidate. Non-banked CP/M 2.2 with cpmsim compatibility improvements. Platform acceptance pending."
     },
     {
       "component": "CCP",

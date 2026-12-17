@@ -79,6 +79,9 @@ MP01:
         CALL    BDOS
 CCP_BOOTCMD:
         CALL    CCP_RESTART
+        IF PL_XRAM EQ 1
+        CALL PW_BASE+34                 ; restore validated DRI vectors after DU reset
+        ENDIF
         IF PL_IMSAI+PL_XSUB EQ 1
         LD A,(0054H)
         OR A
@@ -3188,14 +3191,14 @@ CCP_LEOF:                               ; finish transient filename parse
         LD C,14
         CALL BDOS
 CL_ENTRYDRIVE:
-        IF PL_XSUB EQ 1
+        IF PL_DRIX EQ 1
         LD DE,CL_XSUB
-        CALL PW_BASE+34                 ; inspect protected open COM before first read
+        CALL PW_BASE+34+17*PL_XRAM      ; inspect protected open COM before first read
         ENDIF
         LD A,(CCP_LUSAV)
         JP      LY_COMSTART
 
-        IF PL_XSUB EQ 1
+        IF PL_DRIX EQ 1
 CL_XSUB: DB      'XSUB    '
         ENDIF
 CCP_LFAIL:                              ; report transient load failure

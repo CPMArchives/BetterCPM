@@ -217,7 +217,7 @@ def compare(original, suite, baseline, output):
     with ThreadPoolExecutor(max_workers=3) as pool:
         runs = dict(pool.map(exercise, images))
     sources = (PROBE, retry.PROBE, flow.HEADER, flow.PROBE, buffered.HEADER, buffered.WITNESS, character.WITNESS,
-               protection.HEADER, transfers.HEADER, retry.CONTROLLER, Path(__file__),
+               protection.HEADER, transfers.HEADER, retry.CONTROLLER, Path(__file__).resolve(),
                *(Path(m.__file__) for m in (flow, buffered, character, character.keys)),
                *(Path(m.__file__) for m in (current, retry, protection, transfers, tables, lookup, ccp, ret)))
     record = dict(scope="Standard 1.4 cpmsim D506h current-only profile comparisons. No generic ledger changes.",

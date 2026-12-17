@@ -24,7 +24,11 @@ for name,tail in [('CONFIG',b'/SHOW'),('SYSGEN',b'X'),('STAT',b'MEM')]:
     data=(root/f'build/utilities/{name}.COM').read_bytes();sy=symbols(root/f'build/utilities/{name.lower()}.lst')
     target=sy['P12CHECK'];call=bytes((0xcd,target&255,target>>8));offset=data.index(call)
     rows=[]
-    for mode in ['matching','wrong-bios','wrong-opcode']+['id-'+str(i) for i in range(16)]:
+    modes=['matching','wrong-bios','wrong-opcode']+['id-'+str(i) for i in range(16)]
+    if name=='STAT' and 'SM_WARM' in sy:
+        modes+=['hook','hook-id']+['hook-'+str(i) for i in
+            (1,2,0x50,0x52,0x54,0x56,0xd709,0xd70c,0xd72a,0xd72b,0xd72d)]
+    for mode in modes:
         c=Z80(b'');c.mem=Memory(65536);c.mem[256:256+len(data)]=data
         # Stop immediately after the actual entry gate returns successfully.
         c.mem[256+offset+3:256+offset+6]=b'\xc3\xff\xff'
@@ -33,6 +37,18 @@ for name,tail in [('CONFIG',b'/SHOW'),('SYSGEN',b'X'),('STAT',b'MEM')]:
         if mode=='wrong-opcode':c.mem[0]=0
         if mode.startswith('id-'):c.mem[cid+int(mode[3:])]^=1
         c.mem[5:8]=bytes((0xdb,254,0xc9));c.mem[128]=len(tail);c.mem[129:129+len(tail)]=tail
+        if mode.startswith('hook'):
+            c.setword(1,0xd72f);c.setword(6,0xd706)
+            c.setword(0x50,0xd706);c.setword(0x52,0xd72f)
+            c.mem[0x54]=1;c.setword(0x56,0xe106)
+            c.mem[0xd706]=c.mem[0xd72a]=0xc3
+            c.mem[0xd709:0xd70d]=b'xsub'
+            c.setword(0xd72b,0xe106);c.setword(0xd72d,L['BIOS']+3)
+            if mode=='hook-id':c.mem[cid+15]^=1
+            elif mode!='hook':c.mem[int(mode[5:])]^=1
+            # Preserve the public jump while intercepting Function 9.
+            c.mem[5]=0xc3;c.setword(0xd707,0xd740)
+            c.mem[0xd740:0xd743]=bytes((0xdb,254,0xc9))
         # Intercept failure's JP 0 without altering the WBOOT identity under test.
         source=__import__('inspect').getsource(Z80.run)
         import textwrap
@@ -54,11 +70,11 @@ for name,tail in [('CONFIG',b'/SHOW'),('SYSGEN',b'X'),('STAT',b'MEM')]:
             if c.sp>g['SYS_STACK']-256:low[0]=min(low[0],c.sp)
         c.push=watch;c.run(256,limit=200000)
         assert low[0]>=g['SYS_STACK'],(name,mode,'pre-private stack overflow',low[0])
-        good=mode=='matching'
+        good=mode in ('matching','hook')
         assert bool(output)==(not good),(name,mode,output)
         if not good:assert b''.join(output)==(b'Requires matching BetterCP/M private build.\r\n' if name=='CONFIG' else b'Private utility build mismatch.\r\n')
         reads=c.mem.private_reads
-        if mode in ('wrong-bios','wrong-opcode'):assert reads==0
+        if mode in ('wrong-bios','wrong-opcode') or (mode.startswith('hook-') and mode!='hook-id'):assert reads==0
         assert bytes(c.mem[cid:cid+16])==before
         rows.append({'case':mode,'accepted':good,'private_reads':reads,'bdos_calls':calls,'entry_stack_bytes':g['SYS_STKTOP']-low[0]})
     results[name]=rows;save()

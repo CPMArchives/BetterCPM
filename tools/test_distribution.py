@@ -12,7 +12,7 @@ class DistributionGates(unittest.TestCase):
         from unittest.mock import patch
         package = json.loads((Path(__file__).resolve().parents[1]/'metadata/release-package.json').read_text())
         expected = 'BetterCP/M ' + package['version']
-        if package['version'] == '1.3' and not package['status'].startswith('qualified'):
+        if package['version'] in ('1.3', '1.4') and not package['status'].startswith('qualified'):
             expected += ' candidate'
         for development in (True, False):
             with patch('utility_versions.display_development',return_value=development):

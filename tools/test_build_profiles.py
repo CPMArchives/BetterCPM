@@ -39,7 +39,7 @@ class BuildProfiles(unittest.TestCase):
                 ('cromemco-fullram', 0xE2C8, 0xF591, 0x10000, 57344, 0),
                 ('altair-fullram', 0xE2C8, 0xF591, 0x10000, 57344, 0),
                 ('model2-fullram', 0xE2C8, 0xF5E9, 0x10000, 57344, 0),
-                ('cpmsim-fullram', 0xE2C8, 0xF591, 0x10000, 57344, 0),
+                ('cpmsim-fullram', 0xE2CD, 0xF591, 0x10000, 57344, 0),
                 ('cpmsim-legacy-checked', 0xD6C8, 0xE991, 0xF400, 54272, 3072)]:
             manifest, layout, _ = profile_inputs(PROFILES[name], SOURCE)
             values = symbols(layout)
@@ -47,6 +47,9 @@ class BuildProfiles(unittest.TestCase):
                              (bdos, bios, top))
             self.assertEqual(manifest['capacities']['maximum_com_bytes'], tpa)
             self.assertEqual(values['LY_TOPRSV'], reserved)
+            self.assertIn('PL_XRAM         EQU     '+str(int(name=='cpmsim-fullram')), layout)
+            self.assertIn('PL_LOCAL        EQU     0', layout)
+            self.assertIn('PL_XSUB         EQU     0', layout)
             self.assertEqual((values['LY_LOAD'], values['LY_STKL'], values['LY_STKT'],
                               values['LY_SECTS'], values['LY_RLCAP']),
                              (0x100, 0x4C0, 0x500, 13, 0x3A4))
@@ -99,7 +102,7 @@ class BuildProfiles(unittest.TestCase):
                   f'json.loads(subprocess.check_output([sys.executable,"-c",{child!r}]))]))')
         data = json.loads(subprocess.check_output([sys.executable, '-c', parent],
                                                  env=environment, cwd=self.root))
-        self.assertEqual(data[0]['BDOS'], 0xE2C8)
+        self.assertEqual(data[0]['BDOS'], 0xE2CD)
         self.assertEqual(data[0], data[2][0])
         self.assertEqual(symbols(data[1]), data[2][1])
         self.assertIn('BP_CHECKED EQU 1', data[1])

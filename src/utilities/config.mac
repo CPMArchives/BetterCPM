@@ -3059,6 +3059,7 @@ UI_MARK EQU CI_MARKER
 UI_COLUMNS EQU 79
         IF BP_CHECKED EQ 1
 P12CONFIG EQU 1
+P12HOOK EQU 0
         INCLUDE private-utility.inc
         ENDIF
 ; @config-pds@

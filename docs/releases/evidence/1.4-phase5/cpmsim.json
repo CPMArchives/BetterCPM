@@ -1,0 +1,212 @@
+{
+  "scope": "BetterCP/M (Standard) 1.4 Phase 5, cpmsim only",
+  "suite": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "inputs": {
+    "SUBMIT.COM": "58c1bffcd07a52e37939de20ce4799be92018a28846351928f4631ecebd27a5c",
+    "XSUB.COM": "70b2613c61c8ababb972faae71b37d0807d82eabb06f3c42f5b1d3781a00597e",
+    "IN42.COM": "1e6a394edafd0066feb5552f5e5efffe1d8df3b0590a2feac463f08cc31fffb8"
+  },
+  "production": {
+    "source": "d531f16bc9e06711193e1dac0a99529e9a2150ed",
+    "profile": "cpmsim-fullram",
+    "image_sha256": "4c82fb74668670812677c996ad321df95fad280b892f591217e2021988f8aeac",
+    "package_sha256": "2255fc7dd63424c1d8446d354a446745385dd583f1e2e8312648a471da03ba63",
+    "compatibility_id": "3e5e6ebbe7cb468ba29a2860e82304df",
+    "files": 43,
+    "free_bytes": 18432,
+    "validation": {
+      "filesystem": "PASS",
+      "file_integrity": "PASS",
+      "config_fingerprint": "PASS",
+      "boot": "PASS",
+      "acceptance": {
+        "cases": 23,
+        "unloaded_tpa": 57344,
+        "screen_pair_tpa": 53504,
+        "status": "PASS",
+        "shipped_startup_tpa": 57344
+      }
+    },
+    "acceptance": {
+      "boundary": {
+        "fit_bytes": 57344,
+        "rejected_bytes": 57472,
+        "returns": [
+          "RET",
+          "JP 0",
+          "BDOS 0",
+          "BIOS WBOOT"
+        ],
+        "maps": [
+          57344,
+          57344,
+          57344,
+          57344
+        ]
+      },
+      "stateful": {
+        "checks": 5,
+        "public_cpx": true,
+        "missing_rejected": true,
+        "unloaded_tpa": 57344
+      },
+      "monitor": {
+        "screen_pair_tpa": 53504,
+        "unloaded_tpa": 57344
+      },
+      "cpx-payload": {
+        "rejected": true,
+        "state_checks": 2,
+        "recovered": true
+      },
+      "cpx-public-id": {
+        "rejected": true,
+        "state_checks": 2,
+        "recovered": true
+      },
+      "cpx-old-format": {
+        "rejected": true,
+        "state_checks": 2,
+        "recovered": true
+      },
+      "cpx-truncated": {
+        "rejected": true,
+        "state_checks": 2,
+        "recovered": true
+      },
+      "cpx-late-crc": {
+        "rejected": true,
+        "state_checks": 2,
+        "recovered": true
+      },
+      "halt-stage2-code": {
+        "halt_before_prompt": true
+      },
+      "halt-stage2-id": {
+        "halt_before_prompt": true
+      },
+      "halt-ccp": {
+        "halt_before_prompt": true
+      },
+      "install-package": {
+        "filesystem_unchanged": true,
+        "cold_boot": true,
+        "tpa": 57344
+      },
+      "install-disk": {
+        "filesystem_unchanged": true,
+        "cold_boot": true,
+        "tpa": 57344
+      },
+      "export": {
+        "exact_host_package": true
+      },
+      "reject-package-identity": {
+        "target_unchanged": true
+      },
+      "reject-package-old-format": {
+        "target_unchanged": true
+      },
+      "reject-package-truncated": {
+        "target_unchanged": true
+      },
+      "reject-package-binding": {
+        "target_unchanged": true
+      },
+      "reject-package-stage2": {
+        "target_unchanged": true
+      },
+      "missing-rcp": {
+        "target_unchanged": true
+      },
+      "changed-pack": {
+        "target_unchanged": true
+      },
+      "missing-cache": {
+        "target_unchanged": true
+      },
+      "decline": {
+        "target_unchanged": true
+      }
+    },
+    "xsub": {
+      "bare": 32,
+      "with_ansiscrn": 32,
+      "default": {
+        "gateway": "E106",
+        "com_bytes": 57344,
+        "active_bytes": 54784,
+        "recovered_bytes": 57344,
+        "transcript_sha256": "1cc12e0dcca5fcb96001070f5cd9dae8b1dbeb51b2958c851c1459891d389a24"
+      },
+      "default_with_ansiscrn": {
+        "gateway": "D606",
+        "com_bytes": 54528,
+        "active_bytes": 51968,
+        "recovered_bytes": 57344,
+        "transcript_sha256": "3df81986a7094f41d358d0c002ba7ec785a87574a3b17a4eda11a19d3b2e1753"
+      },
+      "receipt_sha256": "65ebf6920682f838407cc9208b2b2b512ab4fe5b0125bfae1b7b0d945dcdbdb8"
+    }
+  },
+  "optional": {
+    "profile": "D506h current-only",
+    "generic": {
+      "P": 273,
+      "PASS_CONTROLLED": 157,
+      "-": 0,
+      "NOT_CAPTURED": 0
+    },
+    "xsub_profiles": 32,
+    "comparison_matches": [
+      "0069",
+      "0070",
+      "0071",
+      "0103",
+      "0104",
+      "0125",
+      "0126",
+      "0127",
+      "0128",
+      "0129",
+      "0246",
+      "0283",
+      "0314",
+      "0354"
+    ],
+    "differences": {
+      "0154": "E through P returned FFh without prompting, preserving D and login vector",
+      "0385": "protection restarted without waiting for a response",
+      "0387": "File R/O and Disk R/O without the DRI prefix",
+      "0411": "Bad Sector without the DRI prefix",
+      "0490": "question mark without a repeated command token",
+      "0580": "DIR included the user number in the drive prefix"
+    },
+    "ledger_sha256": "bf3f2ca78391f77928e9fa602d44828fefa02104bdee27eaa75510a13e16c652",
+    "comparison_sha256": "9eac2df37acfb0f059a49e28c396c95f0980222efb7ba48eb2257d3d54c21ced",
+    "media": {
+      "332-focused": {
+        "rom_hex_sha256": "edcaec829f9772f30c0219a17644108d563c605a27c7e369635e3f70151c8d8d",
+        "rom_disk_sha256": "e8c7d9e11dddf9bbb509f859278073e20f314e345648dc03e8ab0c05c2f78361",
+        "ram_disk_sha256": "65dc0d78d66a7b74cd2aba4d11b349d5a401cf77cc38da93ddccaf9ee11a5bb9",
+        "protected_xip": true,
+        "default_com_bytes": 54272
+      },
+      "692-focused": {
+        "rom_hex_sha256": "8ac9f6ebd3e2e0d0cc29a4b5d765405018f6b5b2e23b75fb900cc17e8ab9d0e8",
+        "rom_disk_sha256": "5bae6b3136eda9d8ba0d8e9701cd057bae1dabb698a58707dc135a9078970ec6",
+        "ram_disk_sha256": "7462752ec4254080ed42da31c0c84ddc8ed47d9256a6c72706090c3d4bb2ed6b",
+        "protected_xip": true,
+        "default_com_bytes": 54272
+      },
+      "692-development": {
+        "rom_hex_sha256": "8ac9f6ebd3e2e0d0cc29a4b5d765405018f6b5b2e23b75fb900cc17e8ab9d0e8",
+        "rom_disk_sha256": "ec147f2ebb6e2631625e7445bad96a6328c8b7e5e5919a4d0ac3147403961403",
+        "ram_disk_sha256": "e5094c6779fefdf69e2b472bdab86938e7e2832402a3a07b8547c0676e3b61b1",
+        "protected_xip": true,
+        "default_com_bytes": 54272
+      }
+    }
+  }
+}

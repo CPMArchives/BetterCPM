@@ -36,8 +36,8 @@ def build_stages(output: Path, identity: bytes, assembler: Path) -> dict:
     (output/'stage2.mac').write_text(source, encoding='ascii')
     stage2 = assemble(assembler, source, output/'stage2.bin', output/'stage2.lst', 0x500)
     inner_size = len(stage2)
-    from system_layout import CONTEXT
-    packed_stage = bool(CONTEXT and CONTEXT[0]['target']=='imsai')
+    from system_layout import CONTEXT, CHECKED_XSUB
+    packed_stage = CHECKED_XSUB or bool(CONTEXT and CONTEXT[0]['target']=='imsai')
     if packed_stage:
         from command_packing import pack, unpack
         packed = pack(stage2)
