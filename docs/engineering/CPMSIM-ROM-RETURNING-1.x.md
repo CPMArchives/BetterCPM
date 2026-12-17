@@ -42,8 +42,10 @@ brought those totals to 379 and 381. The
 [buffered console checks](#buffered-console-input)
 brought those totals to 396 and 398. The
 [scrolling and printer checks](#console-scrolling-and-printer-echo)
-brought cumulative coverage per disk set to **404 of 430** with the
-default A0 fallback and **406 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 404 and 406. The
+[manual directory checks](#read-only-files-and-ccp-user-selection)
+brought cumulative coverage per disk set to **407 of 430** with the
+default A0 fallback and **409 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1865,6 +1867,74 @@ python3 -B tools/run_validation_rom_flow.py \
 The runner writes `rom-flow.json`, `default/cards.tsv` and `cards.tsv`.
 Each session keeps its transcript, `printer.txt` and `pauses.txt`. The
 observed sessions also keep `flow.trace`.
+
+## Read-only files and CCP user selection
+
+The [directory runner](../../tools/run_validation_rom_readonly.py)
+selected the three manual DIRTEST cases individually on the maintained
+D501h images and their paired RAM systems. The earlier `/SAFE` run
+omitted these cases because an error can end the transient and USER
+requires a separate CCP command. All three cases passed on each of
+the six boots.
+
+| Case | Test | Result |
+| --- | --- | --- |
+| 0370 | Function 19, Delete | Returned FFh. Search First still found BTATTR.TMP in slot 03h. |
+| 0371 | Function 23, Rename | Returned FFh. Search First still found BTRNSRC.TMP in slot 03h. |
+| 0567 | CCP USER and Function 32 | After USER 1 the B1 copy of DIRTEST reported user 01h. The B0 copy left the case untested before the switch and again after USER 0. |
+
+DIRTEST clears the attribute and removes each temporary file before
+returning. Snapshots taken at the next prompt showed the expected
+deleted entry in B slot 3 after each case. That check covers cleanup.
+A [second program](../../tests/fixtures/conformance/rom-readonly.mac)
+independently tests persistence on files whose data can be read back.
+
+### Comparing writable and read-only files
+
+The runner creates REMOVE.DAT and SOURCE.DAT in C0, each containing
+257 distinguishable records (32,896 bytes), plus same-named files in
+C7. It copies the disk to D and sets the read-only bit on every
+directory entry for the two D0 files. The runner checks that these
+bits account for every difference between the starting disks. Each
+file in user 0 spans two directory entries on the 332 KiB format and
+three on the 692 KiB format.
+
+From B0, `ROTEST C:` and `ROTEST D:` use the drive byte from the CCP
+argument FCB. Both calls supply plain filenames. The program requests
+deletion of REMOVE.DAT followed by renaming SOURCE.DAT to TARGET.DAT.
+It emits the two results in order.
+
+| Drive | Delete | Rename | Complete disk comparison |
+| --- | --- | --- | --- |
+| C | 00h | 00h | All REMOVE entries in user 0 were deleted and all SOURCE entries in user 0 became TARGET. Only those directory bytes changed. |
+| D | FFh | FFh | Every byte matched the initial read-only image. |
+
+Independent cpmtools readback verified both protected files and the
+renamed writable file. Both user 7 copies on each drive survived.
+The [run record](evidence/2026-12-17-cpmsim-rom/rom-readonly.json)
+includes the command sequence, hashes for the payloads and disk
+snapshots, transcript hashes and stack margins. Protected runs retained
+44 bytes of spare loader stack, 20 for the system and 12 for BDOS.
+Both earlier ledger hashes reproduced. Only 0370, 0371 and 0567 moved
+from `NOT_CAPTURED` to `PASS_CONTROLLED`. There are 23 required cases
+open by default and 21 when the two earlier PATH checks are included.
+
+### Repeat the directory checks
+
+Use the three maintained images, simulator and pinned suite from the
+[flow checks](#repeat-the-flow-checks) with a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_readonly.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-readonly.json`, `default/cards.tsv` and
+`cards.tsv`. The protected and RAM directories keep the transcripts,
+B snapshots, starting C image and final disks.
 
 ## Isolated DRI XSUB prototype
 

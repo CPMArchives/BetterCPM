@@ -155,7 +155,7 @@ def run(image, simulator, base, work, program):
 
 
 
-def extend(source, prior, output, cards):
+def extend(source, prior, output, cards, *, owner="CONSTEST.COM"):
     """Add externally verified rows without reclassifying untouched or skipped cards."""
     if sha(source) != prior["cards_sha256"] or cards.keys() & prior["controlled_phases"].keys():
         raise ValueError("wrong predecessor or duplicate card")
@@ -167,9 +167,9 @@ def extend(source, prior, output, cards):
         card = row["ledger_entry"]
         if card not in cards:
             continue
-        if (card in updated or row["executable"] != "CONSTEST.COM" or row["classification"] != "REQUIRED"
+        if (card in updated or row["executable"] != owner or row["classification"] != "REQUIRED"
                 or row["returning"] != "NOT_CAPTURED" or row["combined"] != "NOT_CAPTURED" or row["controlled_phases"]):
-            raise ValueError(f"unexpected console card {card}")
+            raise ValueError(f"unexpected {owner} card {card}")
         row.update(combined="PASS_CONTROLLED", controlled_phases=cards[card])
         updated.add(card)
     counts = Counter(r["combined"] for r in rows if r["classification"] == "REQUIRED")
@@ -177,7 +177,7 @@ def extend(source, prior, output, cards):
     expected["NOT_CAPTURED"] -= len(cards)
     expected["PASS_CONTROLLED"] += len(cards)
     if len(rows) != 627 or updated != cards.keys() or counts != expected:
-        raise ValueError("incomplete console accounting")
+        raise ValueError("incomplete controlled accounting")
     output.mkdir(exist_ok=True)
     with (output / "cards.tsv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, reader.fieldnames, delimiter="\t", lineterminator="\n")
