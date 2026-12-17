@@ -1,0 +1,11 @@
+; One relative word at offset 1. Workspace starts 52 bytes after entry.
+        ASEG
+        ORG 0
+        LD HL,52
+        LD A,(HL)
+        ADD A,E
+        LD (HL),A
+        LD L,A
+        LD H,0
+        RET
+        END

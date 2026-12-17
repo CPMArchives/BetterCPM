@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Build Stage 6 cpmsim disks without selecting any optional provider."""
+import argparse
+from functools import partial
+from pathlib import Path
+import shutil
+import subprocess
+
+import build_banked as base
+import build_banked_integration as integration
+
+COLD_RECORD = base.SAVED_RECORD + 1
+
+
+def kernel():
+    code = (base.BANK/'system.mac').read_text()
+    # Retire the historical negative replacement fixture and watermark
+    # printer to make room for resident admission. Leave earlier builds intact.
+    code = code.replace(base.section(code, 'DONE:', 'FINISH:'), '')
+    code = code.replace(base.section(code, 'DEPTH:', 'ACTIVE:'), '        INCLUDE rsx-dispatch.inc\n')
+    code = code.replace(base.section(code, '; A damaged candidate', 'RESOLVE:'), '')
+    code = code.replace('        LD B,18\nCLEAR:', '        LD B,30\nCLEAR:')
+    code = code.replace(base.section(code, '        ; Test trap', 'RECHECK:'), '''        LD A,1
+        LD (STATE),A
+        LD A,16
+        CALL ROUTEX
+''')
+    code = code.replace(base.section(code, '        LD A,(PROFILE)', 'PROVIDER:'), '')
+    code = code.replace("        LD A,'C'\nREADY:", '        CALL XCOLD')
+    code = code.replace('WARMCOM: JP RESUMECCP', '        CALL RELINK\n        JP RESUMECCP')
+    code = code.replace('        JR Z,REPLACE', '        JP Z,CHANGE')
+    code = code.replace('        JP Z,DIRECT', '''        JP Z,DIRECT
+        CP 129
+        JR C,OTHER
+        CP 136
+        JP C,EXTCALL
+OTHER:''')
+    code = code.replace('        POP HL\n        JP NZ,FAIL\n        LD A,(OPENED)', '''        POP HL
+        JR Z,NDRGRANT
+        LD A,(XVECTOR)
+        OR A
+        JP Z,REFUSE
+        LD (XGRANT),A
+        XOR A
+        RET
+NDRGRANT:
+        LD A,(OPENED)''')
+    return code.replace('PROJECTION: DS 18,0', '''PROJECTION: DS 18,0
+XDESC:  DS 10,0
+XVECTOR: DB 0
+XGRANT: DB 0''').replace('Only the NDR provider is bound in this profile.', 'NDR and an optional leaf.')
+
+
+class Builder(integration.Builder):
+    def assemble(self, name, origin, source=None, includes=None, **links):
+        if name in ('startup-log', 'stat'):
+            includes = dict(includes or {})
+            includes['startup-report.inc'] = (base.BANK/'startup-report.inc').read_text().replace(
+                'NDR binding lost', 'RSX binding lost')
+        if name == 'bridge':
+            # Cold-only scratch is already covered by the core checksum.
+            source = (base.BANK/'bridge.mac').read_text().replace('        LD A,2', '''        LD HL,02D00H
+        LD DE,0CE00H
+        LD BC,0300H
+        LDIR
+        LD A,2''').replace('        LD HL,07300H', '''        LD HL,0C600H
+        LD DE,01000H
+        LD BC,0300H
+        LDIR
+        LD HL,0CE00H
+        LD BC,0300H
+        LDIR
+        LD HL,07300H''')
+        if name == 'ndr-leaf':
+            source = (base.BANK/'ndr-leaf.mac').read_text().replace('        LD A,255\n        RET\nMANAGER:',
+                '        LD A,(KIND)\n        JP 01000H\nMANAGER:')
+        if name == 'system':
+            source = kernel()
+            links['RSXPOS'] = base.position(COLD_RECORD)
+        data, labels = super().assemble(name, origin, source, includes, **links)
+        if name == 'system':
+            self.leaf.update(base.select(labels, 'OPENED GRANT XGRANT RESTART'))
+        return data, labels
+
+    def catalogue(self, g, abi):
+        super().catalogue(g, abi)
+        if any(g['S'+str(i)] != g['S0'] + 7*i for i in range(8)):
+            raise ValueError('public slot spacing changed')
+        image, labels = self.assemble('rsx-leaf', 0x1000, WINDOW=g['WINDOW'], INITIAL=base.crc(bytes(264)))
+        if labels['LIMIT']-labels['PAGE'] != 264 or len(image)>1536:
+            raise ValueError('resident leaf layout')
+        self.place('leaf-engine', 0x3600, 0x3900, image[:768])
+        self.place('leaf-tail', 0x2d00, 0x3000, image[768:])
+        self.leaf = dict(directory=labels['PAGE'], resident=len(image), cold_record=COLD_RECORD,
+                         kind=g['KIND'], catalogue=['NDR'], exports=['NDR '])
+
+    def data_disk(self, *, stat=None):
+        super().data_disk(stat=stat)
+        self.assemble('rsx-cli', 0x100)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', 'driveb.dsk', 'rsx-cli.bin', '0:RSX.COM'],
+                       cwd=self.work, check=True)
+        return (self.work / 'driveb.dsk').read_bytes()
+
+    def build(self, *args, **kwargs):
+        report = super().build(*args, **kwargs)
+        report['rsx'] = self.leaf
+        return report
+
+
+def build(args):
+    base.build_set(args.profile, args.assembler, args.output, recovery=args.monitor, separate_mapper=True,
+                   drive_map=base.LETTERS, saved_media=args.media,
+                   builder_type=partial(Builder, demo=args.demo.resolve(), alternate=args.mini))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('profile', type=Path)
+    parser.add_argument('--demo', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--monitor', choices=base.RECOVERY_VARIANTS, default='basic')
+    parser.add_argument('--mini', action='store_true')
+    parser.add_argument('--media', default='2=MMF055,3=MMI008,14=MMF055')
+    parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
+    build(parser.parse_args())

@@ -1,0 +1,36 @@
+/* Test simulator only. An explicit per-run file arms one fault at warm
+ * validation. Track actual leaf entry addresses independently of output. */
+    static unsigned mode, directory, opened, grant, xgrant, kind;
+    static int configured, invoked, injected, closed;
+    static FILE *audit;
+    if (!configured) {
+        configured = 1;
+        FILE *cfg = fopen("rsx-watch.cfg", "r");
+        if (cfg) {
+            if (fscanf(cfg, "%u %x %x %x %x %x", &mode, &directory, &opened,
+                       &grant, &xgrant, &kind) != 6) exit(91);
+            fclose(cfg);
+            audit = fopen("rsx-watch.log", "w");
+            if (!audit) exit(92);
+        }
+    }
+    if (audit && bc_bank == 2) {
+        if (bc_pc == 0x324c || bc_pc == 0x334c) {
+            if (injected) exit(93);
+            fprintf(audit, "call %04x\n", bc_pc);
+            invoked = 1;
+        }
+        if (mode && invoked && !injected && bc_pc == 0x1000 && getmem(kind) == 16) {
+            unsigned address = mode == 1 ? directory : 0x324c;
+            putmem(address, getmem(address) ^ 1);
+            fprintf(audit, "fault %04x\n", address);
+            injected = 1;
+        }
+        if (injected && !closed && bc_pc >= 0x3000 && bc_pc < 0x6000) exit(94);
+    }
+    if (injected && !closed && bc_bank == 0) {
+        if (getmem(opened) || getmem(grant) || getmem(xgrant) ||
+            getmem(0x1884) || getmem(0x1885)) exit(95);
+        fprintf(audit, "dispatch closed\n");
+        closed = 1;
+    }

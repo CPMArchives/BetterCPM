@@ -1,0 +1,44 @@
+; Function 182 lookup. Change the four-byte service ID to suit your module.
+        ASEG
+        ORG 0100H
+        LD C,182
+        LD DE,REQUEST
+        CALL 5
+        OR A
+        JR NZ,MISS
+        LD E,1
+        CALL ENTER
+        OR A
+        JR NZ,FAIL
+        LD A,L
+        PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+        CALL DIGIT
+        LD DE,OK
+        JR PRINT
+ENTER:  JP (HL)
+DIGIT:  AND 15
+        CP 10
+        JR C,DECIMAL
+        ADD A,7
+DECIMAL:
+        ADD A,'0'
+        LD E,A
+        LD C,2
+        JP 5
+MISS:   LD DE,ABSENT
+        JR PRINT
+FAIL:   LD DE,ERROR
+PRINT:  LD C,9
+        JP 5
+REQUEST: DB 1,20,0,0,'TICK',1,0
+        DS 10,0
+ABSENT: DB 'Service unavailable',13,10,'$'
+ERROR:  DB 'Service refused',13,10,'$'
+OK:     DB ' counter',13,10,'$'
+        END

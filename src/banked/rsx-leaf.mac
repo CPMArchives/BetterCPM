@@ -1,0 +1,389 @@
+; Stage 6 cpmsim, bank 2. One optional BRSX 4 leaf plus a disjoint
+; candidate page. Requests and replies use the existing 128-byte window.
+        ASEG
+        ORG 01000H
+        LD (OP),A
+        PUSH DE
+        CALL VERIFY
+        POP DE
+        JP NZ,BROKEN
+        LD A,(OP)
+        CP 16
+        JR NZ,NORMAL
+        XOR A
+        RET
+NORMAL: CP 4
+        JP Z,INVOKE
+        CP 5
+        JP Z,PROJECT
+        CP 6
+        JP Z,LOAD
+        CP 7
+        JP Z,LOAD
+        CP 8
+        JP Z,REMOVE
+        CP 9
+        JP Z,REPLACE
+        LD A,(PAGE)
+        OR A
+        JP Z,ERROR
+        LD A,(OP)
+        CP 10
+        JR Z,HOLD
+        CP 11
+        JR Z,RELEASE
+        CP 12
+        JR Z,QUEUE
+        CP 13
+        JR Z,DELIVER
+        CP 14
+        JR Z,SUBMIT
+        CP 15
+        JP NZ,ERROR
+; Complete the deferred 128-byte transfer into private state.
+        LD A,(DMA)
+        OR A
+        JP Z,ERROR
+        LD A,(PAGE)
+        LD D,A
+        LD E,128
+        LD HL,BUFFER
+        LD BC,128
+        LDIR
+        XOR A
+        LD (DMA),A
+        JR COMMIT
+SUBMIT: LD A,(DMA)
+        OR A
+        JP NZ,ERROR
+        LD HL,WINDOW
+        LD DE,BUFFER
+        LD BC,128
+        LDIR
+        LD A,1
+        LD (DMA),A
+        JR COMMIT
+HOLD:   LD HL,REFS
+        LD A,(HL)
+        CP 255
+        JP Z,ERROR
+        INC (HL)
+        JR COMMIT
+RELEASE:
+        LD HL,REFS
+        LD A,(HL)
+        OR A
+        JP Z,ERROR
+        DEC (HL)
+        JR COMMIT
+QUEUE:  LD A,(PENDING)
+        OR A
+        JP NZ,ERROR
+        LD A,E
+        LD (ARG),A
+        LD A,1
+        LD (PENDING),A
+        JR COMMIT
+DELIVER:
+        LD A,(PENDING)
+        OR A
+        JP Z,ERROR
+        XOR A
+        LD (PENDING),A
+        CALL SEAL
+        LD A,(ARG)
+        LD E,A
+INVOKE: LD A,(PAGE)
+        OR A
+        JP Z,ERROR
+        LD H,A
+        LD L,76
+        LD D,0
+        CALL ENTER
+        PUSH HL
+        CALL VERIFY
+        POP HL
+        JP NZ,BROKEN
+        XOR A
+        RET
+ENTER:  JP (HL)
+COMMIT: CALL SEAL
+        XOR A
+        RET
+
+; Return the published ordinal and six bytes of ID and version.
+PROJECT:
+        LD A,(PAGE)
+        OR A
+        JR Z,EMPTY
+        LD H,A
+        LD L,66
+        LD DE,WINDOW
+        LD BC,6
+        LDIR
+        LD A,(SERIAL)
+EMPTY:  LD (WINDOW+6),A
+        XOR A
+        RET
+
+IDLE:   LD A,(REFS)
+        LD HL,PENDING
+        OR (HL)
+        INC HL
+        OR (HL)
+        RET NZ
+        LD A,(PAGE)
+        OR A
+        JR Z,LOCKED
+        LD H,A
+        LD L,6
+        LD A,(HL)
+        CP 3
+        JR Z,LOCKED
+        XOR A
+        RET
+LOCKED: LD A,1
+        OR A
+        RET
+
+REMOVE: CALL IDLE
+        JP NZ,ERROR
+        XOR A
+        LD (PAGE),A
+        JR COMMIT
+REPLACE:
+        CALL IDLE
+        JP NZ,ERROR
+        JR CANDIDATE
+LOAD:   LD A,(PAGE)
+        OR A
+        JP NZ,ERROR
+CANDIDATE:
+        LD A,(SERIAL)
+        CP 7
+        JP NC,ERROR
+        CALL CHECKFILE
+        JP NZ,ERROR
+        LD A,(PAGE)
+        OR A
+        JR Z,FRESH
+; Preserve mutable state only for the identical original carrier.
+        LD HL,WINDOW
+        LD DE,IDENTITY
+        LD B,128
+        CALL MATCH
+        JP NZ,ERROR
+FRESH:  LD A,(PAGE)
+        CP 032H
+        LD A,032H
+        JR NZ,ALLOC
+        INC A
+ALLOC:  LD (NEXT),A
+        LD D,A
+        LD E,0
+        LD HL,WINDOW
+        LD BC,128
+        LDIR
+        LD A,(PAGE)
+        OR A
+        JR Z,ZERO
+        LD H,A
+        LD L,128
+        LD BC,128
+        LDIR
+        JR FIXUP
+ZERO:   XOR A
+        LD B,128
+FILL:   LD (DE),A
+        INC E
+        DJNZ FILL
+FIXUP:  LD A,(WINDOW+64)
+        ADD A,76
+        LD L,A
+        LD A,(NEXT)
+        LD H,A
+        LD A,(HL)
+        ADD A,76
+        LD (HL),A
+        INC L
+        LD (HL),H
+        LD A,H
+        CALL PAGECRC
+        LD (CODECRC),HL
+        LD HL,WINDOW
+        LD DE,IDENTITY
+        LD BC,128
+        LDIR
+        LD A,(NEXT)
+        LD (PAGE),A
+        LD HL,SERIAL
+        INC (HL)
+        JP COMMIT
+
+; Strict one-record profile. All fixed fields are checked, including
+; reserved bytes, export count, entry, stack, target binding and flags.
+CHECKFILE:
+        LD HL,WINDOW
+        LD DE,MAGIC
+        LD B,6
+        CALL MATCH
+        RET NZ
+        LD A,(OP)
+        CP 6
+        LD A,1
+        JR NZ,POLICY
+        LD A,3
+POLICY: CP (HL)
+        RET NZ
+        INC HL
+        LD A,(HL)
+        OR A
+        RET NZ
+        INC HL
+        LD B,8
+        CALL NAME
+        RET NZ
+        LD DE,FIXED
+        LD B,46
+        CALL MATCH
+        RET NZ
+        LD HL,WINDOW+66
+        LD B,4
+        CALL NAME
+        RET NZ
+        LD A,(HL)
+        OR A
+        JP Z,ERROR
+        LD HL,(WINDOW+72)
+        LD A,H
+        OR L
+        RET NZ
+        LD HL,(WINDOW+74)
+        LD A,H
+        OR L
+        RET NZ
+        LD HL,WINDOW+66
+        LD DE,NDRID
+        LD B,4
+        CALL MATCH
+        JP Z,ERROR
+        LD HL,WINDOW+8
+        LD DE,NDRID
+        LD B,8
+        CALL MATCH
+        JP Z,ERROR
+        LD HL,(WINDOW+64)
+        LD A,H
+        OR A
+        RET NZ
+        LD A,L
+        CP 51
+        JP NC,ERROR
+        LD DE,WINDOW+76
+        ADD HL,DE
+        LD A,(HL)
+        CP 180
+        JP NC,ERROR
+        INC HL
+        LD A,(HL)
+        OR A
+        RET NZ
+        LD HL,(WINDOW+62)
+        PUSH HL
+        LD HL,0
+        LD (WINDOW+62),HL
+        LD DE,WINDOW
+        LD BC,128
+        LD HL,0FFFFH
+        CALL CRC16
+        POP DE
+        LD (WINDOW+62),DE
+        OR A
+        SBC HL,DE
+        RET
+NAME:   LD A,(HL)
+        CP ' '
+        JP Z,ERROR
+LETTER: LD A,(HL)
+        CP ' '
+        JR Z,PAD
+        CP 'A'
+        JP C,ERROR
+        CP 'Z'+1
+        JP NC,ERROR
+        INC HL
+        DJNZ LETTER
+        XOR A
+        RET
+PAD:    LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        DJNZ PAD
+        RET
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+MAGIC:  DB 'BRSX',4,64
+FIXED:  DB 'BCPM-CPMSIM-LF01'
+        DW 52,256,0,0FFFFH,0FFFFH,1,0,0,1,0,64,0,0,0,128
+NDRID:  DB 'NDR     '
+
+; Check fixed metadata before following a retained address. Hash the
+; relocated code and recipe separately from mutable workspace.
+VERIFY: CALL SUM
+        LD DE,(CHECKSUM)
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD A,(PAGE)
+        OR A
+        RET Z
+        CP 032H
+        JR Z,RANGEOK
+        CP 033H
+        RET NZ
+RANGEOK:
+        CALL PAGECRC
+        LD DE,(CODECRC)
+        OR A
+        SBC HL,DE
+        RET
+PAGECRC:
+        LD D,A
+        LD E,0
+        LD BC,128
+        LD HL,0FFFFH
+        JP CRC16
+SEAL:   CALL SUM
+        LD (CHECKSUM),HL
+        RET
+SUM:    LD HL,0FFFFH
+        LD DE,PAGE
+        LD BC,LIMIT-PAGE
+        JP CRC16
+BROKEN: LD A,254
+        OR A
+        RET
+ERROR:  LD A,255
+        OR A
+        RET
+        INCLUDE crc.inc
+OP:     DB 0
+NEXT:   DB 0
+CHECKSUM: DW INITIAL
+PAGE:   DB 0
+SERIAL: DB 0
+CODECRC: DW 0
+REFS:   DB 0
+PENDING: DB 0
+DMA:    DB 0
+ARG:    DB 0
+IDENTITY: DS 128,0
+BUFFER: DS 128,0
+LIMIT:
+        END
