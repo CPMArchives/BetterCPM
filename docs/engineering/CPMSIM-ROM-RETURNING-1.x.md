@@ -46,8 +46,10 @@ brought those totals to 404 and 406. The
 [manual directory checks](#read-only-files-and-ccp-user-selection)
 brought those totals to 407 and 409. The
 [character device checks](#reader-punch-list-and-iobyte)
-brought cumulative coverage per disk set to **415 of 430** with the
-default A0 fallback and **417 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 415 and 417. The
+[file and disk protection checks](#file-and-disk-write-protection)
+brought cumulative coverage per disk set to **423 of 430** with the
+default A0 fallback and **425 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -1989,8 +1991,8 @@ bytes, 20 system bytes and 12 BDOS bytes.
 
 Both previous ledger hashes reproduced before five CONSTEST rows moved
 from `NOT_CAPTURED` and three BIOSTEST rows from `-` to `PASS_CONTROLLED`.
-The required `NOT_CAPTURED` count is now zero. The remaining 15 default
-cases and 13 combined cases still have `-` in the cumulative ledger.
+At this stage the required `NOT_CAPTURED` count reached zero, leaving
+15 default cases and 13 combined cases marked `-`.
 These results cover the generic requirements. The separate IOBYTE
 routing profile remains outside these totals.
 
@@ -2011,6 +2013,74 @@ python3 -B tools/run_validation_rom_iofields.py \
 The runner writes `rom-iofields.json`, `default/cards.tsv` and
 `cards.tsv`. Each observed directory retains `devices.trace` and
 `fields.trace` alongside the console and peripheral captures.
+
+## File and disk write protection
+
+The [protection runner](../../tools/run_validation_rom_protection.py)
+ran eight cases on each maintained disk set. Each set booted once with
+the protected ROM, once with the same ROM under a private simulator
+observer and once with the paired RAM system. All three sessions used
+the same B, C and D images and the pinned suite programs.
+
+| Cases | Operation | Required result |
+| --- | --- | --- |
+| 0368, 0369 | Sequential and random writes to record zero of B0:`BTRO.DAT` | `File R/O` |
+| 0379 | Make D:`ROTEST.TST` | `Disk R/O` |
+| 0380, 0381 | Sequential and random writes to record zero of D:`BTFULL.DAT` | `Disk R/O` |
+| 0382 | Delete D:`BTREL.DAT` | `Disk R/O` |
+| 0383 | Rename D:`BTREL.DAT` to D:`BTREN.DAT` | `Disk R/O` |
+| 0384 | Make D:`ROGUARD.TST` and check for mutation | `Disk R/O` and unchanged media |
+
+Each rejection abandoned the caller through 0000h and BIOS WBOOT.
+The CCP returned to B0 and accepted `DIR BTRO.DAT` after each command.
+A snapshot of the target disk at every prompt matched its initial
+image. All disks also matched at shutdown. The protected runs retained
+44 spare loader stack bytes, 20 system bytes and 12 BDOS bytes.
+
+For 0368 and 0369, the [observer](../../tools/cpmsim_protection_trace.h)
+saw the attribute set in the open FCB and a clear disk protection
+vector. The DMA buffer held 128 copies of E7h. Two additional stock
+ROM boots per set each cleared only the read-only bit on a fresh
+copy of B before running one case. Both writes returned success and
+changed exactly the intended record. RANDTEST correctly reported a
+failed protection test on these writable controls. They receive no
+ledger credit.
+
+D had free directory slots and every allocation block in use.
+Function 28 changed the protection vector from 0000h to 0008h before
+each attempted operation. The two D writes supplied the same zeros
+already on disk, so comparing the images alone could miss a write.
+The observer also checked the BDOS call, FCB, record and DMA contents
+where applicable, rejected any BIOS WRITE during the transient, and
+compared the allocation vector at the attempted operation and at
+0000h before relogin. It checked 21 bytes on the 332 KiB disk and 44
+on each 692 KiB disk.
+
+The [record](evidence/2026-12-17-cpmsim-rom/rom-protection.json)
+retains the input, transcript, trace, disk and snapshot hashes.
+Both preceding ledgers reproduced before the eight rows changed from
+`-` to `PASS_CONTROLLED`. Seven default cases remain open. They cover
+entry RET (0027, 0503, 0509), media change (0143), PATH lookup
+(0493, 0494) and original XSUB (0621). Five remain open when 0493
+and 0494 use `PATH $$`. Explicit Function 28 protection does not
+establish automatic detection of a changed disk.
+
+### Repeat the protection checks
+
+Use the same inputs as the [character device checks](#repeat-the-character-device-checks)
+and a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_protection.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-protection.json`, `default/cards.tsv` and
+`cards.tsv`. Each observed directory retains `protection.trace`.
+The separate `0368` and `0369` directories contain the writable controls.
 
 ## Isolated DRI XSUB prototype
 

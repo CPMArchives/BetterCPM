@@ -7,7 +7,28 @@ import zipfile
 from pathlib import Path
 from release_documentation import (MANUALS, MANIFEST, IDENTITY, SUMS, ROOT_NAME, FINAL_NAME,
                                   SELECTION_PATH, SOFTWARE_PATH, assemble, encoded, sha,
-                                  verify_documentation, verify_software)
+                                  links, remap_links, verify_documentation, verify_software)
+
+
+class DocumentationLinks(unittest.TestCase):
+    def test_help_example_and_live_link(self):
+        example = '`[PIP selectors](PIP.HLP#selectors)`'
+        text = example + ' and [`HELP`](../api.md#help)'
+        self.assertEqual(links(text), ['../api.md#help'])
+        mapped = remap_links('docs/spec/HELP.md', 'HELP.md', text.encode(),
+                             {'Reference/API.md': 'docs/api.md'}, 'revision', {})
+        self.assertEqual(mapped.decode(), example + ' and [`HELP`](Reference/API.md#help)')
+
+    def test_code_delimiters(self):
+        text = ('``a ` [example](ignored)`` [real](missing.md)\n'
+                '`multi-line\n[example](ignored)` and `<a href="ignored">`\n'
+                '```md\n\n[example](ignored)\n```\n'
+                '[ref]: topic.md\n<a href="index.html">')
+        self.assertEqual(links(text), ['missing.md', 'topic.md', 'index.html'])
+
+    def test_unmatched_and_escaped_ticks(self):
+        text = '` [live](a.md)\n\n\\`[live](b.md)\\`'
+        self.assertEqual(links(text), ['a.md', 'b.md'])
 
 
 class DocumentationRelease(unittest.TestCase):
