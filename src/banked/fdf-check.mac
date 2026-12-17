@@ -1,5 +1,9 @@
+; @native@
+; The second private slot holds the required MMF055 binding for C.
+; @reference@
 ; Run from the checked core before MMU setup. The B binding is still in
 ; the staged common image. Unit selection never changes its geometry.
+; @end-drives@
         ASEG
         ORG CHECKBASE
         LD A,(BINDING+19)

@@ -8,6 +8,19 @@ import build_banked as build
 
 
 class DriveBindings(unittest.TestCase):
+    def test_native_options(self):
+        for opts in (dict(native='b-only'), dict(native='unknown', separate_mapper=True),
+                     dict(native='MMI008', separate_mapper=True, data_format='MMF055')):
+            with self.subTest(opts=opts), self.assertRaisesRegex(ValueError, 'native trial'):
+                build.Builder(None, None, None, recovery=True, **opts)
+
+    def test_drive_source(self):
+        block = '; @native@\nnew\n; @reference@\nold\n; @end-drives@\n'
+        self.assertEqual(build.drive_source(block*2, True), 'new\nnew\n')
+        self.assertEqual(build.drive_source(block*2, False), 'old\nold\n')
+        with self.assertRaisesRegex(ValueError, 'incomplete drive'):
+            build.drive_source(block.split('old')[0], True)
+
     def test_fdf_profile(self):
         installer = build.install_banked
         tag = bytes(16)

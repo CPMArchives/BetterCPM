@@ -1,7 +1,7 @@
 {
   "sources": {
-    "tools/build_banked.py": "2871eef17b8a19248ff999ec62835551639a8ef8784eb3d45bb55936773a8d29",
-    "tools/install_banked.py": "112cf638f11aecff0b732195f9ccd8887d5c1b9bab6113d1051883d810e3e030",
+    "tools/build_banked.py": "d89f56f5eee69cfcce89152fff33a801583b27f06180661e4918251772e8a0aa",
+    "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3",
     "tools/check_banked_mapper.py": "eef860186a278465c690db8a2a75170cc9e57ead818482d829c674d12602b6e0",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "src/banked/recovery-boot.mac": "46890e74b4ae4a1364ad6d71165554b79a2e12349339485fe893ba0f3364c825",
@@ -10,9 +10,9 @@
     "src/banked/startup-report.inc": "c7e86d372f0876532424c3ff679a3b358c08e1a1232fc0dc6072837c580e3d01",
     "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59",
     "src/banked/fdf.mac": "fe188f3067416ef948edbe81f93aae873c6eaf005a3d378d079534b15f3ae334",
-    "src/banked/fdf-check.mac": "0874400bc7f3207b9b0011949cfb1efd8d2896d24742af96d6e04808dfd2b975",
+    "src/banked/fdf-check.mac": "4d10a9b126b8f2014f6bd65e51bf4fdeb9300d1f682a20691d95fa61e4a43170",
     "src/rsx/fdf.mac": "1a404a371a802b18bff33e5a732d8916dc6a42516101c54616ec4749d51c5f3a",
-    "src/banked/install.mac": "cdd38eff2c7c4510809346a3fe45c441b54487cf4e89183e5c4b6a76552dd310",
+    "src/banked/install.mac": "cfb4b2d8c0f961106c571f64fad1de3e5099efaf8f61865519fac418454bb2e6",
     "metadata/DISK.FDF": "adc8fe74ec0435482b574648ec476b366a1f2b826fca28a2a3f439c6d8c9573e"
   },
   "profiles": {

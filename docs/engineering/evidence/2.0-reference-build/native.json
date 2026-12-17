@@ -1,0 +1,407 @@
+{
+  "sources": {
+    "tools/build_banked.py": "d89f56f5eee69cfcce89152fff33a801583b27f06180661e4918251772e8a0aa",
+    "tools/check_banked_native.py": "4468a1658d1cd74dac207d8215dde05a2e3d65bb367484987fbea96c36a5a1d3",
+    "tools/fixtures/banked-native.mac": "c42b165317886b0af9bd7287a9bca2da09e7ba5547ca76a38a41250bd29a8eda",
+    "src/banked/gates.mac": "7c04de2011c2dc95ff5b46a74a914548e7696f9b3880dfc69ad7852d8c7e7e0c",
+    "src/banked/bios.mac": "83e05251bfcc1334283736eb097f592cfd72cffdef9e2971791a9b030ec06aa5",
+    "src/banked/files.mac": "5f8c4deaa5a36d0aea7ff78d786b8db474524a985550a61aa1495c99f40c906e",
+    "src/banked/system.mac": "1205df59c2e35715c9095c46f7f074326b66a5dfa4f512520b28a6e23acdac11",
+    "src/banked/console.mac": "48a325c4c1eedd34adeb7174877201925010c4beaf28dd7a7024696584c05cd3",
+    "src/banked/install.mac": "cfb4b2d8c0f961106c571f64fad1de3e5099efaf8f61865519fac418454bb2e6",
+    "src/banked/fdf-check.mac": "4d10a9b126b8f2014f6bd65e51bf4fdeb9300d1f682a20691d95fa61e4a43170",
+    "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59",
+    "src/ccp/ccp.mac": "c02aac5b9cb6420732411a0e80ac21f1baf575b43e44a4479f9118f9c64b61d1",
+    "src/bdos/unified.mac": "bbd88a56f1c0981970a1bda8920c5768bc942faf642bb9385b9082684ff12566",
+    "metadata/DISK.FDF": "adc8fe74ec0435482b574648ec476b366a1f2b826fca28a2a3f439c6d8c9573e",
+    "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3",
+    "tools/check_banked_mapper.py": "eef860186a278465c690db8a2a75170cc9e57ead818482d829c674d12602b6e0",
+    "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269"
+  },
+  "profiles": {
+    "basic/b-only/abi1/8000": {
+      "boot": "89c1fadb2480307d43862e777ef7624dcbe62efd55ef91828b9c64ff0864f48b",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "267bf66fcb871c72a656e9df1161d01cd42661a92f6c9b0f16baa2a289604bfd",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "dd74581ac7de29949718219ddcfdf19d50a635697ea61bb44712ef1a27f4e893"
+      }
+    },
+    "basic/b-only/abi1/C000": {
+      "boot": "71986eaf91a0e89b54bf7ddf199c4ac936a64467e0a3f95bfe90637df59113fb",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "df7f2587fb8d2f68be7e833e774e2cfc0e4888b8c5a03fcf3e39785f4f3ea027",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "86bc376ea660a36e58ae6f7f924c503340da6c0b53f35d448315a341dd860d33"
+      }
+    },
+    "basic/b-only/abi2/8000": {
+      "boot": "55ade41abdb33c8ee304ab5c0aa8d2486db6aa7f5af433a790e6f31ca49d5d3c",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "846a97d4a001d0f12f43c51b063bbc8579bc57fee99788f26f27e841a4787e10",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "00136043384f7a406dd03b443e98f4f3b465e7dd5606752fb74b9fcd7912fdaf"
+      }
+    },
+    "basic/b-only/abi2/C000": {
+      "boot": "56cc23f852a36890a7a1cb9a48ae631879fda19fcdb7e4ea5643fb43f7582c5e",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "8b049719387135a143757caded18242207d49ee07513fdec89b1004a8e94e58f",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "62acecabd3ee8a1e55e38e9d919defa91c116d5783d3387e6f59ae9fd80b34ea"
+      }
+    },
+    "basic/MMF017/abi1/8000": {
+      "boot": "3d3f0d5d1e40157f404dd05d2db0f8debdca8f9a75140378739f64d17c6d9c63",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "f7ca9d75438eae70a6598c6812c42fba1b88a4b5de222daa6ef91cc07d2c052b",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "561d76e7218aa43d346fe612ea674381867b147ef27858fa5a462cc6f27dac15",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "basic/MMF017/abi1/C000": {
+      "boot": "e06f955e820c85dd5838d27ff2d9b470f0cfbcac446aabecdd7497e5eeb8656a",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "b14ec7c3012ff7965173e40834a7bae910a8663f422fe1737eea51a3d26552bd",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "22dfe447e3756d02aecba4f55f67ea7514035577eba5508b464bbc70bd28bb60",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "basic/MMF017/abi2/8000": {
+      "boot": "c83c9499312cb01bff55cec9e9f313ea3d9a94fa450e10be27a9c624aecbed35",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "c8b15702e8e2e5534f2fcf327b1beef66647313321ffdfe87e3f17513455eacb",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "885857bf8643ba40e1207b56e7a9dd45f430229d815105ebbc71d63c3bf2685e",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "basic/MMF017/abi2/C000": {
+      "boot": "c4b99435f241d69ba2ee192921e4a1a63fd7ecc6436de3b9dee4f6af46d988f2",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "fafbc4be1f5c551fd557cc9b64b5f7412433a7f6e0f3c728ed3d3c2376654eb3",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "f1d0b48fdb98b80d5a65ef6666251229d0eeae69f9643fe62423f3b1ad4b8619",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "basic/MMI008/abi1/8000": {
+      "boot": "5b1f057bafde87ade168e0753db77843a46a919aaee10ef82a6477b06cae71a3",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "f7ca9d75438eae70a6598c6812c42fba1b88a4b5de222daa6ef91cc07d2c052b",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "28adddbb8bbb3b71b2e361d644f02ef398010265fa406a43abcf3b94e7749cf4",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "basic/MMI008/abi1/C000": {
+      "boot": "283919082089b079a437b52ea1b6aaa4c0409a3fd0216e35eba121362deb6943",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "b14ec7c3012ff7965173e40834a7bae910a8663f422fe1737eea51a3d26552bd",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "9c7d50180823d2fee8d1a505696c502c27a59aa303026e17eaac7a0b3ecb25f4",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "basic/MMI008/abi2/8000": {
+      "boot": "a25608d35540e6e8ee01ef7d928ccaf08ffec6aa1592feb0b540c4f6f0a0182b",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "c8b15702e8e2e5534f2fcf327b1beef66647313321ffdfe87e3f17513455eacb",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "3a5e8c1a8d56ac0494a4c234e0c3f26575e8dd4e802d28a541d60ec1bef6a17e",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "basic/MMI008/abi2/C000": {
+      "boot": "a01f47b313427b01b334629aad8e4c911db1df996a8968b6c9137fc3dafdcd8b",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "fafbc4be1f5c551fd557cc9b64b5f7412433a7f6e0f3c728ed3d3c2376654eb3",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b"
+      },
+      "disks": {
+        "B": "4451882ea9775731acf661821e89842622d655615d3dfd9052fd97dbd8543f5b",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "basic/MMF055/abi1/8000": {
+      "boot": "d9a753c1d8ef007f746e6ded03bcf421d8a6068a9a83dc9065ab61d1e48d8291",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "f7ca9d75438eae70a6598c6812c42fba1b88a4b5de222daa6ef91cc07d2c052b",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b",
+        "Required FDF": "39912c0009005a1a54aae46747a61658bcbd2522fd4bb77d7e86c1d0fd467e1d"
+      },
+      "disks": {
+        "B": "b77c72a88e2feeb3b99a87df4128e45a0a15eb26cbbd6e0ee8f1a28daa97bed0",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "basic/MMF055/abi1/C000": {
+      "boot": "e6662fa58afbecb6dd2149b1bb3d569f059aee8c3cff2e634aef9651cc766b16",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "b14ec7c3012ff7965173e40834a7bae910a8663f422fe1737eea51a3d26552bd",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b",
+        "Required FDF": "39912c0009005a1a54aae46747a61658bcbd2522fd4bb77d7e86c1d0fd467e1d"
+      },
+      "disks": {
+        "B": "3901ead414a74f7ed95c924575abe2ad3262c772eb6c9d247ff07bf4edd8e3cd",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "basic/MMF055/abi2/8000": {
+      "boot": "f7e32629e57ce6c1a67c30684322766690ab8e83c5e83d952810fad08ddc9332",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "c8b15702e8e2e5534f2fcf327b1beef66647313321ffdfe87e3f17513455eacb",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b",
+        "Required FDF": "39912c0009005a1a54aae46747a61658bcbd2522fd4bb77d7e86c1d0fd467e1d"
+      },
+      "disks": {
+        "B": "e5a625c540522b5b59e543fe225c43033ac4f87b3192dd178b2e7b75e7ee0875",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "basic/MMF055/abi2/C000": {
+      "boot": "aa8315677a5a912ed380143e7b835629c0f16c534c9fb287e956d50172276e1f",
+      "startup": "7b6c6576b5b7b5c24c8b4e037b21835ad4e2a6eb3e828c41377a5d5bc5d3bbc8",
+      "trace": "fafbc4be1f5c551fd557cc9b64b5f7412433a7f6e0f3c728ed3d3c2376654eb3",
+      "failures": {
+        "Installation": "f8d130b5a14ba56e3663d3a11505b208bf4a6171a2198018b835723b88e4406b",
+        "Required FDF": "39912c0009005a1a54aae46747a61658bcbd2522fd4bb77d7e86c1d0fd467e1d"
+      },
+      "disks": {
+        "B": "88c1890ad1b9c354ca468c0ceb19c643ffb8c1eeec75e04a20b7175f44b9ed70",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "ansi/b-only/abi1/8000": {
+      "boot": "3f6eaa19a155e44a5e61b2d47d092f51698ef41fb01e086135758b33f938262a",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "04ad8175e48fa39acdba910112d5eef5fa2944555436c369ba86fc6e1ce1805f",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "58b9513aaa73afc19c96cf5409241bdcff581f3d4e5fa5de38dba46d2dcd49c6"
+      }
+    },
+    "ansi/b-only/abi1/C000": {
+      "boot": "bf289892b9a00ab3d81c2bf49701d3b86e968419508caf560f550af8da2c917e",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "bae2f12c75b66afd98b95c0fddd2b64f6d17af6ee0ef86ff8329aa33b80138c8",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "025cf5caf4fe3948996cb3c989212136c4431f14675562f3ec69b3844f9ff0b2"
+      }
+    },
+    "ansi/b-only/abi2/8000": {
+      "boot": "342fb68bcc1869f4b3926bfff5b825a6602e5eef5d14ffa033135e22ba915a0a",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "9e3c20bbc8f0371e88aee336533c4e9d88794a71cf84eac5ac5088e5b9a0e13b",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "9b7e4fbfea96369b1db9340225d2bc317f57ff0492e6335376fdd7eed07698e6"
+      }
+    },
+    "ansi/b-only/abi2/C000": {
+      "boot": "b3af0dd6da14e72737e7b15af914a90fc41110d5d5c02c21d8fb007f37473902",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "c973ab5f191b7111405cfe91785b94cd212d702836ada2ff40873b5c2ed4b387",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "5c22c75f4c182d14362236767677d6fc45619d2bb4c4c3d155a087a011a1bdb2"
+      }
+    },
+    "ansi/MMF017/abi1/8000": {
+      "boot": "4c23523ebce96fe463f3458315f02b90e32b5bc6eb0e588ca7ec2a7f43710643",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "82887c74fb4bc5f99daa7cf0d5a04bec8150c4f74c10995e7e6f37394a069841",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "6edf6d3164b2f54be6f9fa805ca65ab9136aaf3e9ce7b71b7d76f7a923be27f0",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "ansi/MMF017/abi1/C000": {
+      "boot": "71b1d6c91dac0f055d32ca0b46ed2e2f8ea7c7404510463cfc70c1704b4a786c",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "c1a7ee3b0ded1137e8caab6e307b19150c4e8d39d29a73a99019154802456b6d",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "3da3cccd13c8fd6fd95be209a9f2b798681f4888e2624f50501b07b032f9766b",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "ansi/MMF017/abi2/8000": {
+      "boot": "d1164fdafcf336a0ee59c356c1ebceb45b0c8aa2d324258b8e8743628cb32c40",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "4f5749914c52d10550a9146b56e26043298a20752947ff06d1606c837846cf0c",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "3fbdd57a11141529a5a27960198d0426a7be6705a3006ddbc97f054e117066bc",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "ansi/MMF017/abi2/C000": {
+      "boot": "242b3b709d618840cbaa909a929d63059277ef02190556360836237ecef979ba",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "3693e9e8003bb41838a8b7d561f8ced59a820a064c788c10aee35a16ac6c0af1",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "21f7397783289411e2b66d061404afa2eca9589f6fa92ac92e947ddf113072dd",
+        "C": "9443eccddbf6127121d49252773b702a1bc40066db97e7c5fa9a997ff9591001"
+      }
+    },
+    "ansi/MMI008/abi1/8000": {
+      "boot": "b89550a953b59b73987bf760938df06e89b6fb563184bf5786dc20a141882676",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "82887c74fb4bc5f99daa7cf0d5a04bec8150c4f74c10995e7e6f37394a069841",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "c8ea74b4e0d085b0e926ae73ddd8267d4e16cb9d4c43db787aa365cb3dfb4ae4",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "ansi/MMI008/abi1/C000": {
+      "boot": "3eefc5af4a1218a16e67662e2e19fe4f342f36c8f1adbc9fad7874da7f2b2f8c",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "c1a7ee3b0ded1137e8caab6e307b19150c4e8d39d29a73a99019154802456b6d",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "078abb69d09d1064c7361a73e8fdcb7b913d980533904802afe67c2eb8c6ed6a",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "ansi/MMI008/abi2/8000": {
+      "boot": "b8063eb2e9ca7d23205410eda5dbad7731ba717f2aaafdb2a9d037ed474d0f7a",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "4f5749914c52d10550a9146b56e26043298a20752947ff06d1606c837846cf0c",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "36cc60c919c2334db8fded979e23983711a2ed9b54ca05fe6797b3a9ae707ef9",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "ansi/MMI008/abi2/C000": {
+      "boot": "49d451b9c02577e349f9bbabe822bc4c96599b0022c1813517f8a69b4730f766",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "3693e9e8003bb41838a8b7d561f8ced59a820a064c788c10aee35a16ac6c0af1",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551"
+      },
+      "disks": {
+        "B": "fc3c10bd46fc8b81b1f30e50bf842b994ffad84d136b74e050e8592748c40d5e",
+        "C": "457cf9f69c0ec28b8587bba6a6810d8d50a8da033b9c0a7cb5236e55461edfcc"
+      }
+    },
+    "ansi/MMF055/abi1/8000": {
+      "boot": "8b49137f7011e2ffffaa0d4bd522a8a1cea660f101a0dfb2dc6512e790b8cb72",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "82887c74fb4bc5f99daa7cf0d5a04bec8150c4f74c10995e7e6f37394a069841",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551",
+        "Required FDF": "aece1cc0467a9a4f68afabaabff5a8f696aa577b48bb0a21c2eac46af861835c"
+      },
+      "disks": {
+        "B": "dbc78b0b33f020300d6ff212dff39e52ec3897a7b66ad99dca5385a1ab68d443",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "ansi/MMF055/abi1/C000": {
+      "boot": "9ddcfb6ddd429109154f9aabee182b983748c2e1c6ce1bdabedb24f0ff5d7f4c",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "c1a7ee3b0ded1137e8caab6e307b19150c4e8d39d29a73a99019154802456b6d",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551",
+        "Required FDF": "aece1cc0467a9a4f68afabaabff5a8f696aa577b48bb0a21c2eac46af861835c"
+      },
+      "disks": {
+        "B": "d8605dacb325727c10ef6396ea2c27236a5c7dcc77c991cfd345de279b086be0",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "ansi/MMF055/abi2/8000": {
+      "boot": "92a0b3fd7ea14175d9503fcd2d470448aa9c45b1298c251470170b74ed869cb9",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "4f5749914c52d10550a9146b56e26043298a20752947ff06d1606c837846cf0c",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551",
+        "Required FDF": "aece1cc0467a9a4f68afabaabff5a8f696aa577b48bb0a21c2eac46af861835c"
+      },
+      "disks": {
+        "B": "3472f2e5d6cc8729e8251735607c8abe6a3ea470488eebcf34f7360f9c43dd2f",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    },
+    "ansi/MMF055/abi2/C000": {
+      "boot": "a19d086751ff7dde94139eed0f329386b5bd9324523fc9387ce119a692ea7b93",
+      "startup": "32ec74b6b677f1dd4e87adde023ada18b58f9258f3edcef23a9c75a69d589cb9",
+      "trace": "3693e9e8003bb41838a8b7d561f8ced59a820a064c788c10aee35a16ac6c0af1",
+      "failures": {
+        "Installation": "083385599028d06fcb127f2612f3b39f72b14b953af3cb5f81f45b4fb8252551",
+        "Required FDF": "aece1cc0467a9a4f68afabaabff5a8f696aa577b48bb0a21c2eac46af861835c"
+      },
+      "disks": {
+        "B": "4b5b4be8ef7a6d1e3ca74efba4608f8449e418db0bb83116fc87373a2af43e8d",
+        "C": "d87e084538d193d43f9800b2d4306955fd26b5be0f6cb86bd9cf62908d5060ef"
+      }
+    }
+  }
+}

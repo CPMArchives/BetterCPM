@@ -1,4 +1,8 @@
+; @native@
+; Private filesystem BIOS. Trap console/error exits
+; @reference@
 ; Private filesystem BIOS. Only B is mounted. Trap console/error exits
+; @end-drives@
 ; so a controller fault cannot restart the cold reader through bank 0.
         ASEG
         ORG LY_BIOS
@@ -28,9 +32,38 @@ BIOS:                                   ; public BIOS jump table
         JP MC_RAW
         JP MC_BASE
 
+; @native@
+; LY_BIOS+75, A = zero-based logical drive
+; Both the CCP and the public adapter may test membership without
+; disturbing the current drive. Z means A now holds a mapper slot.
+ROUTE:  CP 16
+        JR NC,ABSENT
+        PUSH HL
+        LD HL,SELECTORS
+        ADD A,L                   ; all sixteen selectors share one page
+        LD L,A
+        LD A,(HL)
+        POP HL
+        CP SLOTCOUNT
+        JR NC,ABSENT
+        CP A
+        RET
+ABSENT: LD A,255
+        OR A
+        RET
+SELECT: LD A,C
+        CALL ROUTE
+        JR NZ,MISSING
+        LD C,A
+        XOR A                     ; reselection rebuilds the directory iterator
+        LD (DIRBANK),A
+        JP LY_DISK+6
+MISSING:
+; @reference@
 SELECT: LD A,C
         CP 1
         JP Z,LY_DISK+6
+; @end-drives@
         LD HL,0
         RET
 IOFAIL: LD A,'E'

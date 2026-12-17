@@ -22,7 +22,11 @@ STOPIO: OUT (1),A
         OUT (160),A
         HALT
 
+; @native@
+; Resolve explicit and default drives against the private map. Copy
+; @reference@
 ; Admit only B. The interactive shell also allows default B. Copy
+; @end-drives@
 ; exactly the FCB span in use. Validate both spans before a mutation.
 FSBDOS: LD (FUNC),A
         CP 26
@@ -80,7 +84,12 @@ FETCH:  LD A,C
         LD A,(UB_DRIVE)
         INC A
 EXPLICIT:
+; @native@
+        DEC A
+        CALL LY_BIOS+75
+; @reference@
         CP 2
+; @end-drives@
         JP NZ,INVALID
         LD A,(FUNC)
         CP 33
@@ -214,15 +223,23 @@ DIRNEXT:
 DIRFIRST:
         CALL PATTERN
         JP NZ,INVALID
+; @native@
+; @reference@
         LD A,(UB_DRIVE)
         CP 1
         JP NZ,INVALID
+; @end-drives@
         LD A,(FCB)
         CP '?'
         JR Z,DIRCALL               ; all users, Standard leaves S2 alone
         OR A
         JR Z,DIRSPAN
+; @native@
+        DEC A
+        CALL LY_BIOS+75
+; @reference@
         CP 2
+; @end-drives@
         JR NZ,INVALID
 DIRSPAN:
         LD HL,GATE-15

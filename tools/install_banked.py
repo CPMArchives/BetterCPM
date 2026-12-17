@@ -58,6 +58,8 @@ def select(boot, report, unit=None, startup=None):
     if len(boot) != SIZE or digest(boot) != report['boot_sha256']:
         raise ValueError('boot disk differs from installation map')
     parts = report['components']
+    if 'native' in parts:
+        raise ValueError('fixed native drive trial requires its full matched disk set')
     required = ('boot', 'system', 'bios', 'reader', 'mapper', 'ndr', 'ccp',
                 'install', 'installation', 'startup', 'map-id')
     if 'recovery' in report or 'recovery' in parts:

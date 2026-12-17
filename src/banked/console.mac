@@ -65,9 +65,13 @@ AGAIN:  LD SP,07400H
         CALL NZ,CS_CANCEL
         CALL PDSWARM
         JP NZ,FAIL
+; @native@
+        LD DE,DRIVEMASK
+; @reference@
         ; Standard resets disk state on warm entry. Reset just B here
         ; since Function 13 would select the raw bootstrap on A.
         LD DE,2
+; @end-drives@
         LD C,37
         CALL UB_ENTRY
         CALL CLEAN
@@ -124,8 +128,12 @@ UNKNOWN:
         LD A,0FFH
         RET
 LOGIN:  LD A,C
+; @native@
+        JP ROUTECHECK
+; @reference@
         CP 1                       ; only B is a filesystem drive
         RET
+; @end-drives@
 
 ; Read one application byte at a time across CALL 5. GET checks the
 ; span before mapping. A missing terminator cannot read the gateway.

@@ -1,0 +1,143 @@
+; Stage 5C transient. Two open FCBs, two DMA buffers, one default drive.
+; The harness checks both complete images, including untouched neighbours.
+        ASEG
+        ORG 0100H
+        LD SP,04000H
+; Exercise the entire 257-byte private line buffer before touching a drive.
+        LD DE,ASK
+        LD C,9
+        CALL 5
+        LD A,255
+        LD (03000H),A
+        LD DE,03000H
+        LD C,10
+        CALL 5
+        LD A,(03001H)
+        INC A
+        JP NZ,BAD
+        LD A,(03100H)
+        CP 'z'
+        JP NZ,BAD
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        LD DE,LEFT
+        LD C,17
+        CALL 5
+        CP 4
+        JP NC,BAD
+        LD E,2
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD C,18                  ; selection rebuilt the shared iterator
+        CALL 5
+        INC A
+        JP NZ,BAD
+        LD A,CSPT
+        CALL VIEWS
+        LD E,1
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD A,36
+        CALL VIEWS
+        LD C,24
+        CALL 5
+        LD A,L
+        CP 6
+        JP NZ,BAD
+        LD A,H
+        OR A
+        JP NZ,BAD
+        LD DE,LEFT
+        CALL OPEN
+        LD DE,RIGHT
+        CALL OPEN
+        LD E,3                   ; D is in the mapper's range but unbound
+        LD C,14
+        CALL 5
+        INC A
+        JP NZ,BAD
+        LD E,15                  ; P is unbound. B must remain the default.
+        LD C,14
+        CALL 5
+        INC A
+        JP NZ,BAD
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        LD DE,02000H
+        CALL DMA
+        LD DE,LEFT
+        CALL READ
+        LD DE,09000H
+        CALL DMA
+        LD DE,RIGHT
+        CALL READ
+        LD A,(02000H)
+        CP 'B'
+        JP NZ,BAD
+        LD A,(09000H)
+        CP 'C'
+        JP NZ,BAD
+        LD DE,LEFT               ; write C record 0 over B record 1
+        CALL WRITE
+        LD DE,02000H
+        CALL DMA
+        LD DE,RIGHT
+        CALL WRITE
+        LD DE,LEFT
+        CALL CLOSE
+        LD DE,RIGHT
+        CALL CLOSE
+        LD DE,OK
+        JR PRINT
+VIEWS:  PUSH AF
+        LD C,31
+        CALL 5
+        CALL PUBLIC
+        POP AF
+        CP (HL)
+        JP NZ,BAD
+        LD C,27
+        CALL 5
+        CALL PUBLIC
+        BIT 7,(HL)
+        JP Z,BAD
+        RET
+PUBLIC: LD A,H
+        CP 0F9H
+        JP C,BAD
+        RET
+OPEN:   LD C,15
+        JR SLOT
+CLOSE:  LD C,16
+SLOT:   CALL 5
+        CP 4
+        RET C
+        JR BAD
+DMA:    LD C,26
+        JR IO
+READ:   LD C,20
+        JR IO
+WRITE:  LD C,21
+IO:     CALL 5
+        OR A
+        RET Z
+BAD:    LD DE,FAIL
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+LEFT:   DB 0,'SAME    DAT'
+        DS 24,0
+RIGHT:  DB 3,'SAME    DAT'
+        DS 24,0
+ASK:    DB 'Line> $'
+OK:     DB 13,10,'Two drives passed',13,10,'$'
+FAIL:   DB 'Two drives failed',13,10,'$'
+        END

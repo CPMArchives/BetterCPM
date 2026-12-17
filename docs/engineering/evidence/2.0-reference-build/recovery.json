@@ -10,7 +10,7 @@
     "src/utilities/common/duselect.inc": "fd3ce0cdc13dc4b332588fa77e7c272049b3bc4773c3117142472cfc23382fbd",
     "tools/banked_console_mem.py": "01c6d6afd6376ea5a96788418bebb0fa40477c5b3a330166378f381130637387",
     "src/banked/monitor-init.mac": "78faf5f00d60d13e01bd01e7fb01f6ad7ce620f2b1c3f6ba695d3c97cd3a5acc",
-    "src/banked/bios.mac": "d204888ec7e32b19303e0e0b875939e10c02afbfe08c3def79839a3a4e6b2578",
+    "src/banked/bios.mac": "83e05251bfcc1334283736eb097f592cfd72cffdef9e2971791a9b030ec06aa5",
     "src/bios/bios.mac": "a3cd0a7d3b4460021284370bd1398ecf3811aea6c2d0fa219c156cc2d5dd605c",
     "src/rsx/compact/ansi.mac": "9287c55d5e96ef873b67ece4e42b7ddcb9b563ce7fef3af31b91c88974f0476a",
     "src/rsx/compact/ansi-host.inc": "6f382a62a4170b5e0fa4f95b64e3622f4175fb527094a9751be4b9524469c077",
@@ -19,13 +19,13 @@
     "src/banked/recovery-key.inc": "464b80de435f18c082d1f862a40334a200cacab190aa1b37d64c0ff07dc1a298",
     "src/banked/recovery-boot.mac": "46890e74b4ae4a1364ad6d71165554b79a2e12349339485fe893ba0f3364c825",
     "src/banked/recovery.mac": "ab129e6a38c4c65e49dd48559d19cc63931e765e92b82810a5e53e4ce8cee8c0",
-    "src/banked/install.mac": "cdd38eff2c7c4510809346a3fe45c441b54487cf4e89183e5c4b6a76552dd310",
+    "src/banked/install.mac": "cfb4b2d8c0f961106c571f64fad1de3e5099efaf8f61865519fac418454bb2e6",
     "src/banked/recovery-return.mac": "ed234d849f547614621582944799c9232e6fec99b44db12745fb625fe62e9c9f",
     "src/banked/launch.mac": "d76003d4441d1595462d9f440e93b070527eac5c706d2c34d2f3a0e0a9a3fbd7",
-    "src/banked/console.mac": "2b253d239475570dca4238227c3652605a55e1ad559c47c5ce0f7dca76739e9d",
+    "src/banked/console.mac": "48a325c4c1eedd34adeb7174877201925010c4beaf28dd7a7024696584c05cd3",
     "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
     "src/banked/recovery-warm.mac": "e500e0dc74663056608d5652bcb6c1469667f714e63099feda3e3df8510b6a44",
-    "src/banked/system.mac": "4a6aa1cc93aed7e4df6c02d379847f5b59b50850bd5bf0000bba3faf79258ff0",
+    "src/banked/system.mac": "1205df59c2e35715c9095c46f7f074326b66a5dfa4f512520b28a6e23acdac11",
     "src/banked/mmu-init.inc": "4a7d4219a8332286e90afac4f7b7e640a684a36bc8f80e05a4affcf45e8ba4a9",
     "src/banked/mmu-retry.inc": "b6744d921b8f5153a6f2f3b7d3c8d4c9c5e0c1121af353996d04900dc5d88627",
     "src/banked/reader.inc": "ab4623a234f9e1c5474a178b141fc1680f976c874dae7cba122e5a9a82c4323c",
@@ -35,8 +35,8 @@
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "2871eef17b8a19248ff999ec62835551639a8ef8784eb3d45bb55936773a8d29",
-    "tools/install_banked.py": "112cf638f11aecff0b732195f9ccd8887d5c1b9bab6113d1051883d810e3e030"
+    "tools/build_banked.py": "d89f56f5eee69cfcce89152fff33a801583b27f06180661e4918251772e8a0aa",
+    "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3"
   },
   "profiles": {
     "abi1/8000": {
