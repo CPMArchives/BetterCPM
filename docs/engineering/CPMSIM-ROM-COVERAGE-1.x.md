@@ -491,6 +491,12 @@ three paired sets. The [evidence](evidence/2026-12-17-cpmsim-rom/rom-current-onl
 also covers eight separate profile cases. The regular Standard
 build retains A0 fallback.
 
+The [Standard 1.4 profile comparison](CPMSIM-ROM-RETURNING-1.x.md#standard-14-profile-comparison)
+examined the remaining 20 profile cases. Eight matched and twelve
+differed, leaving the generic result unchanged. The
+[record](evidence/2026-12-17-cpmsim-rom/rom-profiles.json) includes
+disk image and transcript hashes for both operator responses.
+
 ## Reproduction
 
 Use a clean export of the corresponding image revision for each campaign. Follow the

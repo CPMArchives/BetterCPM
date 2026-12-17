@@ -1,4 +1,7 @@
-; D:FAULT R/W/V from B0. The host changes only its private C medium
+; D:FAULT from B0. R/W sequential, T/U random, D/N delete/rename.
+; F requests a post-transfer write error.
+; V verifies the original payload and P verifies a completed write.
+; The host changes only its private C medium
 ; while we wait for Y. An abort must never reach the return marker.
         ORG 0100H
         LD SP,3800H
@@ -22,18 +25,30 @@
         JP NZ,FAIL
         LD HL,DMA
         LD B,128
+        LD A,(005DH)
+        CP 'P'
+        JR NZ,ORIG
+POST:   LD A,(HL)
+        CP 0A5H
+        JP NZ,FAIL
+        INC HL
+        DJNZ POST
+        JR EOF
+ORIG:   XOR A
 CHECK:  CP (HL)
         JP NZ,FAIL
         INC A
         INC HL
         DJNZ CHECK
-        LD C,20
+EOF:    LD C,20
         CALL FILEOP
         CP 1
         JP NZ,FAIL
         LD A,(005DH)
         CP 'V'
         LD DE,GOOD
+        JP Z,DONE
+        CP 'P'
         JP Z,DONE
         LD DE,READY
         LD C,9
@@ -53,9 +68,27 @@ FILL:   LD (HL),0A5H
         LD C,20
         CP 'R'
         JR Z,ACTIVE
+        LD C,21
         CP 'W'
+        JR Z,ACTIVE
+        CP 'F'
+        JR Z,ACTIVE
+        LD C,33
+        CP 'T'
+        JR Z,ACTIVE
+        LD C,34
+        CP 'U'
+        JR Z,ACTIVE
+        LD C,19
+        CP 'D'
+        JR Z,ACTIVE
+        CP 'N'
         JR NZ,FAIL
-        INC C
+        LD HL,NEWNAME
+        LD DE,FCB+16
+        LD BC,12
+        LDIR
+        LD C,23
 ACTIVE: LD A,C
         LD (3FFFH),A
         LD A,0A9H
@@ -65,9 +98,18 @@ ACTIVE: LD A,C
         JR NZ,FAIL
         XOR A
         LD (3FFEH),A
+        LD A,(3FFFH)
+        CP 19
+        JR Z,RESUME
+        CP 23
+        JR Z,RESUME
+        CP 33
         LD A,(FCB+32)
-        CP 1
+        JR NC,RANDOM
+        DEC A
+RANDOM: OR A
         JR NZ,FAIL
+RESUME:
         LD DE,BACK
         JR DONE
 FAIL:   LD DE,BAD
@@ -80,6 +122,7 @@ READY:  DB 'READY',13,10,'$'
 BACK:   DB 'CALLER RESUMED',13,10,'$'
 GOOD:   DB 'VERIFY OK',13,10,'$'
 BAD:    DB 'FAULT FAIL',13,10,'$'
+NEWNAME: DB 3,'TWO     DAT'
 FCB:    DB 3,'ONE     DAT'
         DS 24
 DMA     EQU 4001H

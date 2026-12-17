@@ -22,9 +22,11 @@ SCRIPT = transfers.disk_trace_start(ccp.START) + r'''line B: B
 set disk disks/drivec.dsk
 send -s -- "D:FAULT @MODE@\r"
 expect -exact "READY\r\n"
-if {"@MODE@" eq "R"} {
+if {"@MODE@" in {R T}} {
     file rename $disk intact.dsk
     close [open $disk wb]
+} elseif {"@MODE@" eq "F"} {
+    close [open report-after-write wb]
 } else {
     file attributes $disk -permissions 0444
 }
@@ -40,7 +42,7 @@ expect {
 }
 set timeout $saved_timeout
 expect_before timeout {exit 1} eof {exit 1}
-if {"@MODE@" eq "R"} {
+if {"@MODE@" in {R T}} {
     if {[file size $disk] != 0} {exit 1}
     file rename -force intact.dsk $disk
 } else {
@@ -48,7 +50,11 @@ if {"@MODE@" eq "R"} {
 }
 send -- "@KEY@"
 expect -exact {B0> _ }
-line {D:FAULT V} B
+if {"@MODE@" eq "F"} {
+    line {D:FAULT P} B
+} else {
+    line {D:FAULT V} B
+}
 ''' + ccp.STOP
 
 
@@ -79,7 +85,8 @@ CARDS = {"0392": "controller", "0393": "eof,operator", "0394": "bad_sector",
 
 
 def check_terminal(data, mode, abort):
-    lines = (("A", b"B:"), ("B", b"D:FAULT " + mode.encode()), ("B", b"D:FAULT V"),
+    verify = b"D:FAULT P" if mode == "F" else b"D:FAULT V"
+    lines = (("A", b"B:"), ("B", b"D:FAULT " + mode.encode()), ("B", verify),
              ("B", b"A:"), ("A", b"BYE /Y"))
     frames = [output for _, _, _, output in ccp.terminal_frames(data, lines)]
     result = b"READY\r\nY\r\nBad Sector\r\n"
@@ -113,8 +120,8 @@ def direct(work, g, attempts, inject=False):
 
 
 def check_operator(work, g, mode, abort):
-    write = int(mode == "W")
-    phase = 20 + write
+    phase = {"R": 20, "W": 21, "F": 21, "T": 33, "U": 34}[mode]
+    write = int(phase in (21, 34))
     track, record = divmod(g.directory_blocks * (g.block_bytes // 128), g.spt)
     track += g.off
     log = work / "bios.trace"
@@ -132,6 +139,52 @@ def check_operator(work, g, mode, abort):
                 **controller(work, g, track, record, commands))
 
 
+def check_directory(work, g, mode, abort):
+    phase = {"D": 19, "N": 23}[mode]
+    bios = work / "bios.trace"
+    rows = [tuple(int(v, 16) for v in line.split()) for line in bios.read_text().splitlines()]
+    writes = [r for r in rows if r[1] == 42 and r[3] == 2]
+    if (len(writes) != 1 or writes[0][:2] != (phase, 42)
+            or writes[0][4:6] != (g.off, 0) or writes[0][-1] != 6
+            or any(r[0] != phase or (r[1] != 42 and r[-1]) for r in rows)):
+        raise AssertionError("unexpected directory transfer")
+    # Only the first C directory sector contains ONE.DAT. All retries
+    # must address that sector. Recovery must never flush a second write.
+    log = work / "controller.trace"
+    commands = [tuple(map(int, line.split())) for line in log.read_text().splitlines()]
+    offset = g.raw_record_map()[0] * 128
+    expected = [(phase, 1, n, g.off, g.raw_track_bytes, offset, g.sector_bytes, 6) for n in range(1, 12)]
+    if ([r[:7] + r[-1:] for r in commands if r[1]] != expected
+            or any(r[0] != phase or (not r[1] and r[-1]) for r in commands)
+            or (abort and rows[-1][3] == 2)):
+        raise AssertionError("unexpected directory retries or restart")
+    return dict(bios_sha256=sha(bios), bios_status=6, commands=len(commands), controller_sha256=sha(log))
+
+
+def post_write(image, traced, work, base, abort):
+    """Return controller status 6 after the real write on a disposable C disk."""
+    script = SCRIPT.replace("@MODE@", "F").replace("@KEY@", r"\003" if abort else "I")
+    disk = work / "disks/drivec.dsk"
+
+    def seed(g, disks):
+        source = prepare(g, disks)
+        shutil.copyfile(disk, work / "before.dsk")
+        return source
+
+    g, _, report = tables.session(image, traced, work, dict(base, simulator_sha256=sha(traced)),
+                                  "FAULT", seed, {"drivec.dsk"}, script)
+    check_terminal((work / "transcript.bin").read_bytes(), "F", abort)
+    expected = bytearray((work / "before.dsk").read_bytes())
+    track, record = divmod(g.directory_blocks * (g.block_bytes // 128), g.spt)
+    offset = (track + g.off) * g.raw_track_bytes + g.raw_record_map()[record] * 128
+    if expected[offset:offset + 128] != bytes(range(128)):
+        raise AssertionError("wrong original record")
+    expected[offset:offset + 128] = b"\xa5" * 128
+    if disk.read_bytes() != expected or tables.readback(disk, "ONE.DAT") != b"\xa5" * 128:
+        raise AssertionError("unexpected post-transfer result")
+    return dict(report, **check_operator(work, g, "F", abort))
+
+
 def operator(image, simulator, traced, work, base, mode, abort):
     script = SCRIPT.replace("@MODE@", mode).replace("@KEY@", r"\003" if abort else "I")
     reports = []
@@ -145,7 +198,8 @@ def operator(image, simulator, traced, work, base, mode, abort):
     for key in ("initial", "final", "program_sha256", "stack_free"):
         if stock[key] != observed[key]:
             raise AssertionError(f"observer changed {key}")
-    evidence = check_operator(work / "observed", g, mode, abort)
+    check = check_directory if mode in ("D", "N") else check_operator
+    evidence = check(work / "observed", g, mode, abort)
     ram = work / "ram"
     shutil.copytree(work / "stock/disks", ram / "disks")
     shutil.copyfile(image / "diskdefs", ram / "diskdefs")

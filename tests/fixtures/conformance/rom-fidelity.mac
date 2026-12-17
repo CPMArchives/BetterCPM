@@ -1,0 +1,101 @@
+; Standard cpmsim 1.4. Local policy witnesses for the optional DRI profiles.
+; FAIL always abandons the probe. The host verifies the complete transcript,
+; the printer stream and the individual public BIOS calls.
+        ORG 100H
+        LD SP,3800H
+        LD DE,COLUMNS
+        CALL PRINT
+        LD B,0
+WRAP:   PUSH BC
+        LD E,'W'
+        LD C,2
+        CALL 5
+        POP BC
+        DJNZ WRAP
+        LD DE,STATUS
+        CALL PRINT
+; Wait for one ready status, then use 1. The BIOS trace distinguishes
+; polling from DRI's consume-at-status and reuse-at-input behavior.
+WAIT:   LD C,11
+        CALL 5
+        OR A
+        JR Z,WAIT
+        CALL GET
+        CP 'Q'
+        JP NZ,FAIL
+        LD DE,ONMSG
+        CALL PRINT
+        CALL GET
+        CP 'G'
+        JP NZ,FAIL
+        LD DE,OFFMSG
+        CALL PRINT
+        CALL GET
+        CP 'H'
+        JP NZ,FAIL
+        LD HL,LINES
+NEXT:   LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        PUSH HL
+        CALL PRINT
+        LD DE,BUFFER
+        LD C,10
+        CALL 5
+        POP HL
+        LD DE,BUFFER+1
+        LD B,(HL)
+        INC B
+CHECK:  LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ CHECK
+        LD A,(HL)
+        INC HL
+        OR A
+        JR NZ,NEXT
+; P is absent on the four-drive build. The original D drive must survive.
+        LD C,14
+        LD E,15
+        CALL 5
+        CP 0FFH
+        JR NZ,FAIL
+        LD C,25
+        CALL 5
+        CP 3
+        JR NZ,FAIL
+        LD DE,OK
+        JR DONE
+FAIL:   LD DE,BAD
+DONE:   CALL PRINT
+        JP 0
+PRINT:  LD C,9
+        JP 5
+GET:    LD C,1
+        JP 5
+COLUMNS: DB 13,10,'ABC',10,9,'L',13,10,'ABC',13,9,'R'
+        DB 13,10,'ABC',8,9,'B',13,10,8,9,'Z'
+        DB 13,10,'ABC',7,9,'G',13,10,'ABC',127,9,'D',13,10,'A','$'
+STATUS: DB 9,'W',13,10,'S>','$'
+ONMSG:  DB '1>','$'
+OFFMSG: DB '2>','$'
+TOGGLE: DB 13,10,'P>','$'
+MASK:   DB 13,10,'M>','$'
+BREAK:  DB 13,10,'C>','$'
+FIX:    DB 13,10,'E>','$'
+LINES:  DW TOGGLE
+        DB 2,'LX',1
+        DW MASK
+        DB 1,'A',1
+        DW BREAK
+        DB 3,'A',3,'B',1
+        DW FIX
+        DB 2,'AC',0
+OK:     DB 13,10,'SELECT FF D OK',13,10,'$'
+BAD:    DB 13,10,'FIDELITY FAIL',13,10,'$'
+BUFFER: DB 12
+        DS 13
+        END

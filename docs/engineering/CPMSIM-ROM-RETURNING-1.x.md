@@ -5,6 +5,8 @@ required cases cumulatively with the opt-in current-only boot setting
 on the paired D506h build. The [Phase 3](#dri-xsub-on-the-paired-compatibility-build)
 build retains A0 fallback and its **428 of 430** default result.
 These results use the default persistent-data configuration.
+The [Standard 1.4 profile comparison](#standard-14-profile-comparison)
+accounts for all 28 separate profile cases, including observed differences.
 
 On 14 December 2026 the [ROM runner](../../tools/run_validation_rom.py)
 completed 11 groups on each of the three development images from
@@ -3886,7 +3888,7 @@ this cpmsim configuration, including its declared lifecycle policy.
 | IOBYTE-DEVICE | 0446 | The [device probe](../../tests/fixtures/conformance/rom-iofields.mac) exercised all 256 assignments with DMA at 0080h and 4000h, checking physical streams and port events. |
 | BIOS-LIST | 0472 | For each assignment the guest called BIOS LISTST. TTY, CRT and cpmsim's always-ready LPT returned FFh. The unassigned route returned 00h. |
 
-The other 20 profile cases are outside this result. Ten concern
+The other 20 profile cases were outside Phase 4. Ten concern
 console and line editing (0069–0071, 0103–0104, 0125–0129), six concern
 interactive errors (0154, 0246, 0283, 0314, 0354, 0385) and four require
 exact diagnostic or resident-command presentation (0387, 0411, 0490,
@@ -3911,10 +3913,94 @@ The device, media, lookup and profile evidence is in
 `rom-current-only.json`. For a fresh A0 control omit `--current-only`
 and choose another output directory.
 
+## Standard 1.4 profile comparison
+
+On 17 December 2026 the [profile runner](../../tools/run_validation_rom_profiles.py)
+compared the remaining 20 profile-specific propositions on the same three
+D506h current-only builds. Eight matched the tested behavior and twelve
+differed. Together with the [eight earlier checks](#profile-observations)
+this accounts for all 28 selectable profile cases. The 430 baseline
+requirements and their cumulative results are unchanged. These comparisons
+do not imply adoption of an entire DRI profile.
+
+The [comparison record](evidence/2026-12-17-cpmsim-rom/rom-profiles.json)
+identifies the baseline by hash and stores the observed outcomes separately.
+The runner accepts only the pinned suite, the expected 627-row ledger and
+matching ROM, XIP, RAM and simulator inputs. Each experiment uses private
+copies of the disks.
+
+### Console and command behavior
+
+The [guest probe](../../tests/fixtures/conformance/rom-fidelity.mac)
+checks the counted bytes returned to the caller. The host compares the
+full terminal transcript, printer output and calls crossing the BIOS
+jump table. The tests repeat on unobserved ROM, observed ROM and RAM.
+
+| Cases | Result | What the guest or operator saw |
+| --- | --- | --- |
+| 0069–0071 | Differ | After ABC, LF left five spaces to the next tab stop and CR left eight. DRI predicts eight and five. BEL and DEL each advanced the column. Backspace stopped at zero. |
+| 0103 | Differ | Function 1 consumed Ctrl-P and changed printer echo. It returned the next ordinary byte. DRI returns 10h without toggling echo. |
+| 0104 | Differ | One Q was returned and echoed. Standard called BIOS CONIN once under Function 1. DRI consumes the byte under Function 11 and reuses it. |
+| 0125–0126 | Match | Function 10 consumed both Ctrl-P keys and returned LX. Only L went to LIST during line editing. |
+| 0127 | Match at the terminal | Sending C1h in binary mode returned 41h. The cpmsim BIOS already supplied 41h to BDOS. This test cannot isolate BDOS masking on an eight-bit BIOS. |
+| 0128 | Differ | Backspace emitted BS, space, BS. Ctrl-R emitted # and CR/LF, then redisplayed A without the two columns of prompt indentation. |
+| 0129 | Match | Noninitial Ctrl-C stayed in the buffer between A and B, displayed as ^C and returned as 03h. |
+| 0154 | Differ | On a four-drive build Function 14 returned FFh for P and Function 25 still reported D. No operator prompt intervened. |
+| 0490 | Differ | NOMATCH produced a question mark without a second copy of the offending token. |
+| 0580 | Differ | DIR C: identified the two visible files with a C0: prefix. DRI prints C: there. |
+
+### Disk errors before and after transfer
+
+Each set ran seven physical-error scenarios with Ignore and Ctrl-C,
+for 42 combinations across the three sets. The [operator probe](../../tests/fixtures/conformance/rom-operator.mac)
+requires a usable B0 prompt and an independent read after recovery.
+The [host checks](../../tools/run_validation_rom_retry.py) require the
+error to wait for input. Ignore must resume the caller and Ctrl-C must
+abandon it. The controller must issue eleven unsuccessful attempts for
+the affected operation. The BIOS reports 05h for reads or 06h for writes.
+
+| Cases | Result | Observation |
+| --- | --- | --- |
+| 0246, 0354 | Match | Sequential read, random read and random write failures entered the operator path. Sequential access advanced CR on Ignore, random access left it on record zero. |
+| 0283 | Match | A write blocked before transfer left the original record intact. If the controller reported failure after completing the transfer, the new bytes survived both responses. |
+| 0314 | Match | Delete and Rename each failed while writing the first directory sector. The directory remained unchanged on both paths, including after restart. |
+| 0385, 0387 | Differ | Read-only tests printed File R/O or Disk R/O and restarted without waiting for a response. DRI includes a drive-qualified prefix and waits for a key. |
+| 0411 | Differ | The dialogue printed Bad Sector without the drive-qualified DRI prefix. |
+
+The completed-write case needs the [private controller](../../tools/cpmsim_retry_controller.h).
+It lets each write complete successfully on the disposable C disk and
+only then reports status 06h. The whole image must match the original
+except for precisely one 128-byte record of A5h. This is a controlled
+ROM experiment. The six other scenarios also ran on unobserved ROM
+and paired RAM using ordinary file and permission changes on private
+media. An operator abort cannot promise rollback after a transfer.
+
+The [protection controls](../../tools/run_validation_rom_protection.py)
+repeat the file and disk rejections and verify successful writes when
+only the file's read-only attribute changes.
+
+### Reproduce the profile comparison
+
+After [reproducing Phase 4](#reproduce-phase-4), use the same staged
+source tree and a fresh output directory. The baseline JSON and its
+sibling `default/cards.tsv` must come from that build.
+
+```sh
+python3 -B "$OUT/source/tools/run_validation_rom_profiles.py" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --baseline "$OUT/results/rom-current-only.json" \
+  --output "$OUT/comparison"
+```
+
+A successful comparison reproduces the recorded Standard behavior,
+including known differences. The result is `rom-profiles.json`.
+
 ## Next evidence
 
 Broader XSUB support needs a placement that preserves the existing
-maximum COM size for the 16 remaining owner configurations. The
-remaining profile tests depend on which DRI fidelity contracts the
-project elects to adopt. Banked needs its own assessment of resident
-memory and gateway ownership.
+maximum COM size for the 16 remaining owner configurations. For
+Standard 1.4 the project can now choose which profile differences
+warrant changes. Function 1 Ctrl-P and unavailable-drive handling
+affect what a program receives. Exact DIR and diagnostic formatting
+matter chiefly to programs that parse console output. Banked needs
+its own assessment of resident memory and gateway ownership.
