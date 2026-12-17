@@ -3,31 +3,40 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from package_release_candidates import ROOT,source_files,documentation_members,read_report,sha
+from package_release_candidates import ROOT,documentation_sources,documentation_members,read_report,sha
 
 
 class Release13(unittest.TestCase):
     def test_published_identity_and_eight_unchanged_assets(self):
-        package=json.loads((ROOT/'metadata/release-package.json').read_text())
-        self.assertEqual(package['version'],'1.3')
-        self.assertTrue(package['status'].startswith('qualified'))
         layout=json.loads((ROOT/'metadata/release-assets-1.3.json').read_text())
         published=json.loads((ROOT/'docs/releases/evidence/1.3-publication/release.json').read_text())
         self.assertEqual(layout['accepted_commit'],published['accepted_commit'])
-        self.assertEqual(package['accepted_commit'],published['accepted_commit'])
+        publication=json.loads((ROOT/layout['publication_record']).read_text())
+        self.assertEqual(layout['version'], '1.3')
+        self.assertEqual(publication['status'], 'PUBLISHED AND VERIFIED')
+        self.assertEqual(publication['tag'], 'v1.3')
+        self.assertEqual(publication['source_commit'],published['accepted_commit'])
+        self.assertEqual(published['status'], 'MAINTAINER ACCEPTED RELEASE ARTIFACTS')
         self.assertEqual(published['accepted_commit'],'51e1092d01b2a23e6244faaa877a8c5c8d6eb388')
         approved=json.loads((ROOT/'docs/releases/evidence/1.3-frozen-51e/freeze.json').read_text())
         reviewed={a['filename']:a for a in approved['assets']}
         released={a['filename']:a for a in published['assets']}
         self.assertEqual(len(layout['assets']),8)
-        tracked=source_files()
+        self.assertEqual(approved['source_freeze_commit'], published['accepted_commit'])
+        self.assertEqual(set(released), {a['filename'] for a in layout['assets']})
         for asset in layout['assets']:
             self.assertIn('1.3',asset['filename'])
-            self.assertIn(asset['readme_template'],tracked)
+            self.assertTrue((ROOT/asset['readme_template']).is_file())
+            record=publication['published_assets'][asset['filename']]
+            self.assertEqual((record['sha256'],record['bytes'],record['url']),
+                             (asset['published_sha256'],asset['published_size_bytes'],asset['published_url']))
             self.assertEqual(asset['published_sha256'],released[asset['filename']]['sha256'])
             self.assertEqual(asset['published_sha256'],reviewed[asset['reviewed_filename']]['sha256'])
             self.assertEqual(asset['published_archive_root'],asset['archive_root']+'-candidate')
-        files,evidence=documentation_members(tracked,'a'*40,'1.3')
+        revision = published['accepted_commit']
+        tracked = documentation_sources(revision, '1.3')
+        self.assertEqual(json.loads(tracked['metadata/release-package.json'])['version'], '1.3')
+        files,evidence=documentation_members(tracked,revision,'1.3')
         self.assertEqual(len(evidence['manuals']),4)
         self.assertGreater(evidence['local_links_checked'],0)
         self.assertTrue(any('RELEASE-NOTES-1.3' in n for n in files))

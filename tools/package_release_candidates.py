@@ -6,9 +6,11 @@ and fresh-package installation remain explicit acceptance gates.
 """
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
+import tarfile
 import zipfile
 from build_qualified_cpmsim import offline_inputs, source_archive, verified_sources
 from release_source import source_files as selected_source_files, forbidden_digests, verify_members
@@ -186,18 +188,35 @@ def package_license_files(tracked, package_id, version="1.0"):
     return files
 
 
+def documentation_sources(commit, version):
+    """Read the selected edition from one Git revision, including its notices."""
+    from release_documentation import selection_mapping
+    folder = 'packaging/'+version+'/'
+    selected = folder+'documentation-selection.json'
+    selection = json.loads(git('show', commit+':'+selected))
+    mapping = selection_mapping(selection)
+    names = {src for dest, src in mapping.items()
+             if dest not in ('README.md', 'Provenance/selection.json',
+                             'Provenance/SOFTWARE-PACKAGES.json')}
+    names.update((selected, folder+'README-Documentation.md', folder+'third-party-notices.json',
+                  'metadata/release-package.json'))
+    with tarfile.open(fileobj=io.BytesIO(git('archive', commit, '--', *sorted(names)))) as archive:
+        return {name: archive.extractfile(name).read() for name in names}
+
+
 def documentation_members(tracked, commit, version):
     """Deliver the maintained four-manual edition with source-pinned links."""
     from release_documentation import selection_mapping, remap_links, check_links, excluded
     selected='packaging/'+version+'/documentation-selection.json'
     selection=json.loads(tracked[selected]);mapping=selection_mapping(selection)
+    reference = selection.get('reference_commit', commit)
     mapping['README.md']='packaging/'+version+'/README-Documentation.md'
     mapping['Provenance/selection.json']=selected
     mapping.pop('Provenance/SOFTWARE-PACKAGES.json')
     files={}
     for dest,source in mapping.items():
         if excluded(dest):raise ValueError('excluded documentation member: '+dest)
-        files[dest]=remap_links(source,dest,tracked[source],mapping,commit,selection.get('external_references',{}))
+        files[dest]=remap_links(source,dest,tracked[source],mapping,reference,selection.get('external_references',{}))
     links=check_links(files)
     files['Provenance/SOURCE-IDENTITY.json']=encoded({'source_commit':commit,'release_version':version,'edition':'four maintained Markdown manuals'})
     return files,{'manuals':selection['manuals'],'local_links_checked':links,'source_commit':commit,'generated_editions':'PDF/DOCX not included'}

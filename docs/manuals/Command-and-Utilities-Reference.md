@@ -1,20 +1,20 @@
-# BetterCP/M 1.2 Command and Utilities Reference
+# BetterCP/M (Standard) 1.4 Command and Utilities Reference
 
 License: original prose/illustrations are CC BY 4.0; original reusable code examples are GPL-2.0-or-later. Third-party material retains its own terms. See [licensing and example boundaries](../LICENSING.md).
 
-This edition describes BetterCP/M 1.2 for patched cpmsim, TRS-80 Model 4 and the 64 KiB Model II under trs80gp 2.5.8. Use matching System and Utilities downloads from the same release. Package identity and exact source/image hashes come from RELEASE.json and the release index. The prior 1.0 and 1.0.1 downloads and locks remain unchanged. See the [1.2 scope](../releases/1.2-SCOPE-AND-ACCEPTANCE.md) and [platform boundaries](../platform/SUPPORT-1.2.md); engineering receipts are not acceptance of differently hashed final media.
+This edition covers the non-banked **Standard 1.4 candidate**. The examples use patched cpmsim, TRS-80 Model 4 and the 64 KiB Model II unless a section specifies another target. See the [release notes](../releases/RELEASE-NOTES-1.4.md) for changes and the [platform record](../releases/1.4-PLATFORM-QUALIFICATION.md) for all nine emulator configurations. The published downloads remain at 1.3.
 
 The normal combined arrangement is A: System, B: primary Utilities, C: Companion Utilities, D: work. Use writable copies of images. Each target has separate System and Utilities downloads; Model II uses BCM2SS IMDs. The [distribution inventory](../../metadata/distribution.json), target build reports and RELEASE.json define available programs, not a development build directory. Qualification is emulator-based; physical hardware is unverified.
 
 <a id="notation"></a>
 
-## 1.2 operating profile
+## Standard 1.4 operating profile
 
 The unloaded complete-record COM limit is 57,344 bytes on cpmsim and Model II. Model 4 retains a 54,272-byte exception because of its keyboard/video reservation. Optional RSXs consume TPA while loaded; complete unload restores the unloaded limit. Read STAT MEM and the current page-zero gateway boundary instead of assuming a hard-coded size. The first RSX also incurs 1,024 bytes of general manager overhead. TCAP full-path accounting includes the renderer, personality, facts, descriptors, cache/alignment, caller helper, shared BIOS state and call/stack allowances: at most 1,280 bytes for ADM3A/VT52 and 1,792 for ANSI; there is no additional permanent display reservation.
 
-BetterCP/M 1.2 supplies integrated ADM3A, VT52 and ANSI personality/renderers implementing the independently versioned TCAP 2.0 direct API. Load one with `RSX LOAD ANSI`, unload it with `RSX UNLOAD ANSI`, and rediscover services after every layout mutation. No standalone screen backend is required by these integrated modules. Model 4 startup selects ADM3A; cpmsim and Model II start with the basic console. Separate ANSISCRN, M4SCRN and M2SCRN modules remain available to clients of SCRN/SCX, such as TED and DUMP paging. HELP and its topic library are shipped and use the TCAP 2.0 direct API. TYPE and TED retain their existing display interfaces; see the [full impact audit](../engineering/TCAP-Utility-Impact-Audit.md). The abandoned, unreleased TCAP 1.0/template designs are historical, not compatibility modes. The supported protocols are fixed 80x24 seven-bit paths, not arbitrary host geometry. See the [direct ABI and caller helper contract](../engineering/TCAP-Direct-ABI.md).
+BetterCP/M supplies integrated ADM3A, VT52 and ANSI personality/renderers implementing the independently versioned TCAP 2.0 direct API. Load one with `RSX LOAD ANSI`, unload it with `RSX UNLOAD ANSI`, and rediscover services after every layout mutation. No standalone screen backend is required by these integrated modules. Model 4 startup selects ADM3A; cpmsim and Model II start with the basic console. Separate ANSISCRN, M4SCRN and M2SCRN modules remain available to clients of SCRN/SCX, such as TED and DUMP paging. HELP and its topic library are shipped and use the TCAP 2.0 direct API. TYPE and TED retain their existing display interfaces; see the [full impact audit](../engineering/TCAP-Utility-Impact-Audit.md). The abandoned, unreleased TCAP 1.0/template designs are historical, not compatibility modes. The supported protocols are fixed 80x24 seven-bit paths, not arbitrary host geometry. See the [direct ABI and caller helper contract](../engineering/TCAP-Direct-ABI.md).
 
-For BetterCP/M 1.1.1, unqualified transient commands always search the current drive/user first. Numeric PATH supplies up to six ordered additional drive/user entries, default `$$: A0:`. Z-System syntax uses `$$` for the current DU, `$0` for user 0 on the current drive, and `A$` for the current user on drive A. A trailing colon is optional; `.` is no longer a PATH entry. Double literal dollars in SUBMIT source files. Use `PATH /A DU:` or `/ADD DU:` to append one entry, and `PATH /D DU:` or `/DEL DU:` to remove one. Duplicate additions, missing deletions and deletion of the final entry are rejected without changing the list. Use `PATH /H`, `/HELP` or `/VER`; `A0:PATH /DEFAULT` recovers the default. PATH is volatile: use the existing startup script to apply a preferred list after cold boot. NDR supplies named directories and PATH annotates matching numeric entries. Extended scripting remains outside 1.2.
+Unqualified transient commands always search the current drive/user first. Numeric PATH supplies up to six ordered additional drive/user entries, default `$$: A0:`. Z-System syntax uses `$$` for the current DU, `$0` for user 0 on the current drive, and `A$` for the current user on drive A. A trailing colon is optional; `.` is no longer a PATH entry. Double literal dollars in SUBMIT source files. Use `PATH /A DU:` or `/ADD DU:` to append one entry, and `PATH /D DU:` or `/DEL DU:` to remove one. Duplicate additions, missing deletions and deletion of the final entry are rejected without changing the list. Use `PATH /H`, `/HELP` or `/VER`; `A0:PATH /DEFAULT` recovers the default. PATH is volatile: use the existing startup script to apply a preferred list after cold boot. NDR supplies named directories and PATH annotates matching numeric entries. Conditional batch commands remain outside 1.4.
 
 ## Reading the entries
 
@@ -22,7 +22,7 @@ Each entry has Description, General Form, Quick Reference, Detailed Reference, E
 
 Square brackets in a grammar normally mean optional text; bracketed DU selectors, attribute expressions and historical tool options can be literal syntax. Read the entry before interpreting brackets. Ellipses mean repetition. A command prompt such as `A0>` is shown for context and is not typed. Ctrl-C means a control key; on the original Model 4, BREAK supplies ETX for these uses. A numeric convention belongs to the command: memory addresses and debugger values are hexadecimal; user numbers and many sizes/counts are decimal.
 
-Unqualified transient programs are searched in the current drive/user, then A0. Explicitly qualified program names restrict lookup to that location. A program found in A0 normally runs with the original working DU retained. Its file operands have their own location rules: `B0:DUMP D3:IMAGE.COM` locates the program in B0 and the input in D3. Do not infer operand defaults from the program location.
+Unqualified transient programs are searched in the current drive/user, then along PATH. Explicitly qualified program names restrict lookup to that location. A program found in A0 normally runs with the original working DU retained. Its file operands have their own location rules: `B0:DUMP D3:IMAGE.COM` locates the program in B0 and the input in D3. Do not infer operand defaults from the program location.
 
 An ordinary name is offered to built-in CCP commands and configured CPXs before transient lookup. `:DIR` or `.DIR` explicitly requests DIR.COM. There is no general automatic handoff from an unsupported resident option to a transient. Resident and transient entries are independently usable and cross-linked. RCP supplies resident DIR, ERA, REN, TYPE, COPY, MOVE, USER, CLS and VER. GET, GO, JUMP, PEEK/P, POKE and SAVE are built into the CCP. Only the supplied transient files are available without separately preparing other components.
 
@@ -34,12 +34,12 @@ BetterCP/M-owned utilities follow their documented query rules: exact `/H` or `/
 
 `VER` identifies the running OS; `VER /V` reports subsystem detail; `:VER /BANNER` selects the transient startup banner. `:DIR /VER` identifies DIR.COM rather than resident DIR. Utility, module, subsystem, API and distribution versions are independent. ZSM4 and LINK retain their original command interfaces and do not acquire BetterCP/M `/HELP` or `/VER`.
 
-Current main may describe development work beyond the lock. In particular, this reference uses FDB 1.0 (001) with its matching viewer, not development FDB 1.01 (002-dev). Optional 104/105 adapters and 56K fullram/checked profiles remain deferred. P2DOS is supplied but optional to load; neither startup script loads a clock provider or P2DOS.
+The checked cpmsim System disk supports a 56 KiB maximum COM at the default settings. P2DOS remains optional. The standard cpmsim and TRS-80 startup scripts leave clock providers and P2DOS unloaded.
 
 The file-specification chapter and shared messages follow the command sections. A shared grammar is available only where a command accepts it. All references to engineering reports retain their recorded version/platform scope; a historical component result is not new release-wide qualification.
 
 
-### Online topics in BetterCP/M 1.2
+### Online topics in BetterCP/M 1.4
 
 Enter `HELP` for the topic index, `HELP PIP` for a command, or
 `HELP PIP SELECTORS` for a section. Q goes back one level and exits at the
@@ -5366,7 +5366,7 @@ Press Ctrl-C to leave the main menu.
 
 CONFIG operates through the ordinary console and does not require a terminal-monitor extension.
 
-The 1.3 foundation adds menu F for Command Environment/PDS. It displays active HISTORY/MCL/VAR allocation bytes, saved and pending capacity choices, total pending PDS bytes and the next cold boot's maximum COM capacity. A cycles HISTORY through Off/128/192/384 bytes; B cycles MCL storage through Off/128; C cycles VAR storage through Off/128/256/512. Defaults are HISTORY 192, MCL Off and VAR Off. MCL splitting is active for interactive input when its storage is enabled at cold boot. VAR enables command variables/substitution at cold boot. Interactive semicolons separate commands outside double quotes (`VER;DIR`); balanced quotes are checked before dispatch. Empty segments are skipped, the original line is recorded once in history, and the input limit remains 127 characters. STARTUP/SUBMIT semicolons remain literal. Ordinary program returns and warm boots continue pending commands; recognized CCP/BDOS failures cancel them. Application-reported errors followed by a normal return still continue.
+Menu F controls the command environment and PDS. It displays active HISTORY/MCL/VAR allocation bytes, saved and pending capacity choices, total pending PDS bytes and the next cold boot's maximum COM capacity. A cycles HISTORY through Off/128/192/384 bytes; B cycles MCL storage through Off/128; C cycles VAR storage through Off/128/256/512. Defaults are HISTORY 192, MCL Off and VAR Off. MCL splitting is active for interactive input when its storage is enabled at cold boot. VAR enables command variables/substitution at cold boot. Interactive semicolons separate commands outside double quotes (`VER;DIR`); balanced quotes are checked before dispatch. Empty segments are skipped, the original line is recorded once in history, and the input limit remains 127 characters. STARTUP/SUBMIT semicolons remain literal. Ordinary program returns and warm boots continue pending commands; recognized CCP/BDOS failures cancel them. Application-reported errors followed by a normal return still continue.
 
 Return to the main menu and save pending cold-boot changes to persist these choices. A save does not resize the active layout: it takes a cold boot to activate it. Startup command and PDS changes preserve one another. `STAT MEM` reports the active PDS total, twelve metadata bytes and each allocation. Keep the matching `PDSCONF.OVL` in A:user 0; restore it from the same build if CONFIG requests it.
 
@@ -8170,6 +8170,8 @@ Before restarting an interrupted batch, examine the results to determine which o
 #### Description
 
 Allows compatible programs to receive input from a SUBMIT file through the CP/M buffered console-input interface. XSUB.COM is on the primary Utilities disk. Use an explicit companion location, such as `B0:XSUB B0:`, to load BATCHIO.RSX from the Utilities disk. The System disk must contain the matching R3PACK.RSX and R3CACHE.RSX runtimes. The locked 1.0 release still requires the [copy-to-A0 workaround](../releases/1.0-ERRATA.md#xsub-companion-must-be-copied-to-a0).
+
+**Original Digital Research XSUB** was tested separately with original SUBMIT on the checked cpmsim System disk. The companion argument, BATCHIO.RSX and switches below belong to the BetterCP/M command. See the [1.4 test scope](../releases/1.4-SCOPE-AND-ACCEPTANCE.md).
 
 #### General Form
 
