@@ -1,0 +1,1092 @@
+{
+  "profiles": {
+    "ansi/abi1/8000": {
+      "automatic": "892a5eceb3738d6ff5428b5fe731513b6f7bb7ef5cf9d20cd51f0143121e35d9",
+      "below_proxy": -31,
+      "boot": "f0d3c606401726931c632c8327d4255e12058c79f9000f1a20b9216c55b13518",
+      "data": "03cababcbf6b6ffe6250ca6c1802980f9d21440bd1a54e32d90de881dfed0278",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "free": 481,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FE07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "326e1f1de175b64ee92f0a95cbf05e7799ef6cd0149256e52a0f84abb17e7fb9",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "75b8a2dfaa3eb77bd8ee510f3f46b9cf34d03e84a1530f9b52ac820680e82078"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "116b5251ab264e7c7f551a1cb63ffb2072392f1e92267ee619fe2d0c55290ce6",
+        "config": "b7de2896ef9303df6e565719874c844cf6c5143a5ae33b8144cbc443f941c4a1",
+        "control": "b6827b288644a6ee08383bc27e4fde932452b5c39904dc109134d21cf2e7b1d5",
+        "fallback": "35baffc1d907f2916014f794bd644d9b5a754914b52812bc9426333ca55f479a",
+        "live": "7082e6415344ccde42cebb0431057369849e8c3cc090b39046b058f8adbaf5e0",
+        "minimal": "836a41f89264dedaacb3adb4483a2c537c23d3cdb9047958787a637780a9e41f",
+        "retry": "509b85991fc7091c4fdbf3ee9e7c5c4f1d6276714d71e4ea21c389377ced0252",
+        "skip": "0b692d2a73b68a766e5f2c9a1a75bd64b8162211be58b36d68464919a69cb1f1"
+      }
+    },
+    "ansi/abi1/C000": {
+      "automatic": "2caffe56abc4029be71cffcc87b09b5b236c32c332adbc3c5d984a83e4978ba5",
+      "below_proxy": -31,
+      "boot": "cd0e0793b77f8d704bf5f83d172535949d2a2b6812bc7f23069a39a53f84d942",
+      "data": "82ec8757636ce0cdd28ffa61f7b4b8dab3d45a2cb136b5bf3601ca1d6e735b3c",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "free": 481,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FE07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "18de8d5f382d5d5abc25fd546b9a7807b11705f51da268f8cf9ff9db927541db",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "fab9483680e1412a4d9e68408cb5e4c9a47dd8829a49cd11b480cf1c7db7d382"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "116b5251ab264e7c7f551a1cb63ffb2072392f1e92267ee619fe2d0c55290ce6",
+        "config": "b7de2896ef9303df6e565719874c844cf6c5143a5ae33b8144cbc443f941c4a1",
+        "control": "b6827b288644a6ee08383bc27e4fde932452b5c39904dc109134d21cf2e7b1d5",
+        "fallback": "35baffc1d907f2916014f794bd644d9b5a754914b52812bc9426333ca55f479a",
+        "live": "fd5613f9c4b763c532f8897152b238812295a557e918c90a61bbe111e203e46c",
+        "minimal": "836a41f89264dedaacb3adb4483a2c537c23d3cdb9047958787a637780a9e41f",
+        "retry": "509b85991fc7091c4fdbf3ee9e7c5c4f1d6276714d71e4ea21c389377ced0252",
+        "skip": "0b692d2a73b68a766e5f2c9a1a75bd64b8162211be58b36d68464919a69cb1f1"
+      }
+    },
+    "ansi/abi2/8000": {
+      "automatic": "88315d4e9b2be90d3b6658603feddee83591977cd3226a6805808bc79b3eaeeb",
+      "below_proxy": 225,
+      "boot": "ef25adbf428b9de6f64376ec7ccb5e8e8c337d0b40fdfad602e4dba406b17d07",
+      "data": "b8582d2462feaddff2f22259742407f414610c1355e79f2ca977c5c35a867f26",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "free": 737,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FD07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "e126cc5f717ec929d63f8fe01fa735bc8acccff072a6a68eedd2041cb8ceb382",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "cb63a0c03c5a8c90e13496dfd232905b1e9b5dad0016ee54cdfd53870fa9f058"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "116b5251ab264e7c7f551a1cb63ffb2072392f1e92267ee619fe2d0c55290ce6",
+        "config": "b7de2896ef9303df6e565719874c844cf6c5143a5ae33b8144cbc443f941c4a1",
+        "control": "b6827b288644a6ee08383bc27e4fde932452b5c39904dc109134d21cf2e7b1d5",
+        "fallback": "35baffc1d907f2916014f794bd644d9b5a754914b52812bc9426333ca55f479a",
+        "live": "896496ee9e5f5aef8a2fec7c353e5bd531df786b5af9ff6ac97abfe8cfd7dc91",
+        "minimal": "836a41f89264dedaacb3adb4483a2c537c23d3cdb9047958787a637780a9e41f",
+        "retry": "509b85991fc7091c4fdbf3ee9e7c5c4f1d6276714d71e4ea21c389377ced0252",
+        "skip": "0b692d2a73b68a766e5f2c9a1a75bd64b8162211be58b36d68464919a69cb1f1"
+      }
+    },
+    "ansi/abi2/C000": {
+      "automatic": "68db5e019da5de9f416740665de2b3686850491ef4d72bbd7b81798ae836e854",
+      "below_proxy": 225,
+      "boot": "a984fceab351252f42920c217860a66a6e79631bbfd8f28156a1a7a1bc553dc0",
+      "data": "67ba4ba5e47c7a1a867bc891933cb387e5753e8195b4d54308b68e7e6cdc2200",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
+      },
+      "free": 737,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FD07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "6f874e3bc08d8c5b71159af431c92d7b2ae4ad90437bc9b099db871b75c034de",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "89e29a99dea9c1d2ba1844f64f1c3e0e327fdd4873fc6495a98b741c1fde3bc8"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "116b5251ab264e7c7f551a1cb63ffb2072392f1e92267ee619fe2d0c55290ce6",
+        "config": "b7de2896ef9303df6e565719874c844cf6c5143a5ae33b8144cbc443f941c4a1",
+        "control": "b6827b288644a6ee08383bc27e4fde932452b5c39904dc109134d21cf2e7b1d5",
+        "fallback": "35baffc1d907f2916014f794bd644d9b5a754914b52812bc9426333ca55f479a",
+        "live": "fa9eb35b0dca9faa74249453acd86b3f49bba9df1fe8db517db3d86d0226806d",
+        "minimal": "836a41f89264dedaacb3adb4483a2c537c23d3cdb9047958787a637780a9e41f",
+        "retry": "509b85991fc7091c4fdbf3ee9e7c5c4f1d6276714d71e4ea21c389377ced0252",
+        "skip": "0b692d2a73b68a766e5f2c9a1a75bd64b8162211be58b36d68464919a69cb1f1"
+      }
+    },
+    "basic/abi1/8000": {
+      "automatic": "64eccc2a23d20ce614d5adfae2a58f6343970a0137d7624d9e3a811d61c93601",
+      "below_proxy": -31,
+      "boot": "a7d1afe04752bf0e27bf56b60cdab05dfc0f94d494a8e061d2e876b7d228ace6",
+      "data": "98728f3b3c55f75920a244db2409734fa936e554af05cb2057a1383954b2a744",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "free": 481,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FE07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "fca5f6da35884f9085fe27f57a6a95f247fc714a460c7dedd829f131fa77a6f7",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "a4ac29c77207903815a3e6145ea5b6d386a8a258089ebe498831452907c73212"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "e690b3fbd507f70966db773b7ab8e82ae8dfd1d180508260de01666bfec58f04",
+        "config": "fbdea59900296980577ea82637add69d58d4e44efa28866de7b844e4fa808900",
+        "control": "e533fa604644ac3b0b2fafbb49d1e1d21dbafd1f2fc5914eb81a0abdfc4befe0",
+        "live": "36aec49a91a07e354e4cce84f581389bcd5714c002db948916cd6adde7f3b6c3",
+        "minimal": "39a277f11c53dee988202ccb1ffaba1ca983d8c1d84dad03c3fe4b53e6367e69",
+        "retry": "53d4b498785a2887b2bd1df70fd73cad3b4e0b5114a715555b9223ff4cccb556"
+      }
+    },
+    "basic/abi1/C000": {
+      "automatic": "fb50f0909bbb8d604b1901f9fd422741373694f91f85111bb062ee74ea888b68",
+      "below_proxy": -31,
+      "boot": "0f86a458f18a92a1ef0df227d7108fb3506abb8a462be101ebffdf4ff188cbe1",
+      "data": "cc37cdcb42ee1f6c28cc7fe487ca43001973049ae57517c143827771e67ca8c0",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "free": 481,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FE07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "086169310fa3fcafe6f767be7aec662c3e6621dacf5606d084aa6df34f62bd07",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "9be05f39f4cc5db0243012a5db6cc540f4a8227f1a63a44c682a21b9099ca479"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "e690b3fbd507f70966db773b7ab8e82ae8dfd1d180508260de01666bfec58f04",
+        "config": "fbdea59900296980577ea82637add69d58d4e44efa28866de7b844e4fa808900",
+        "control": "e533fa604644ac3b0b2fafbb49d1e1d21dbafd1f2fc5914eb81a0abdfc4befe0",
+        "live": "fbcf0d05cfaa0d1c8bc780c8f7bfe52aea5ec2ac7cc8214f5dc7ee05c6fc2643",
+        "minimal": "39a277f11c53dee988202ccb1ffaba1ca983d8c1d84dad03c3fe4b53e6367e69",
+        "retry": "53d4b498785a2887b2bd1df70fd73cad3b4e0b5114a715555b9223ff4cccb556"
+      }
+    },
+    "basic/abi2/8000": {
+      "automatic": "aaaa2f6741eab0892684038b3fb72f6ee23947654769ec51640bd8c24a0cdc51",
+      "below_proxy": 225,
+      "boot": "b9506aca28c070e29243bea3dbf8141e2289010987cd734ffcdeed3ec33dfb81",
+      "data": "e45bc832a866a5878711d460bc16f3523b9cc3eb3145347e97dcd7e7b150dfb9",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "free": 737,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FD07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "271bfc508c2d728404bdd1b7f6a5dc668d2a9d65f996e3224557dd893391de2a",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "2ff5013775e36c66fc8ce8b0b0f216c24663110c0d2540e1a70f9e76dca20d89"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "e690b3fbd507f70966db773b7ab8e82ae8dfd1d180508260de01666bfec58f04",
+        "config": "fbdea59900296980577ea82637add69d58d4e44efa28866de7b844e4fa808900",
+        "control": "e533fa604644ac3b0b2fafbb49d1e1d21dbafd1f2fc5914eb81a0abdfc4befe0",
+        "live": "7c685ee460ad0a6dcef2183a255563b6f74ac9949d23d64b04c5e49baefd778f",
+        "minimal": "39a277f11c53dee988202ccb1ffaba1ca983d8c1d84dad03c3fe4b53e6367e69",
+        "retry": "53d4b498785a2887b2bd1df70fd73cad3b4e0b5114a715555b9223ff4cccb556"
+      }
+    },
+    "basic/abi2/C000": {
+      "automatic": "163f1bb55cd7a13eb149f515c45dbf1321f44ba94e5f9a9d5d6ec945dc1ae472",
+      "below_proxy": 225,
+      "boot": "ac0ea4e7c84efddea49f5e9c7349a4f5f75fe298f611bf6580ca160966f1a1d2",
+      "data": "4af5e38e96761d58140cc9ea7eb8adf45181e876e1ba8a13343ea1dcfa3713bb",
+      "fault1": {
+        "events": [
+          "call 324c",
+          "fault 145c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault2": {
+        "events": [
+          "call 324c",
+          "fault 324c",
+          "dispatch closed"
+        ],
+        "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
+      },
+      "fault3": {
+        "events": [
+          "call 324c",
+          "fault 1564",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "fault4": {
+        "events": [
+          "call 324c",
+          "fault 334c",
+          "dispatch closed"
+        ],
+        "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
+      },
+      "free": 737,
+      "live": {
+        "banks": [
+          0,
+          1,
+          2
+        ],
+        "iff": [
+          0
+        ],
+        "launches": 18,
+        "peaks": {
+          "bdos": {
+            "bank": 0,
+            "bytes": 32,
+            "pc": "0A2D",
+            "sp": "6D5A"
+          },
+          "boot": {
+            "bank": 0,
+            "bytes": 16,
+            "pc": "44C1",
+            "sp": "73F0"
+          },
+          "ccp": {
+            "bank": 0,
+            "bytes": 20,
+            "pc": "153C",
+            "sp": "709C"
+          },
+          "cold": {
+            "bank": 0,
+            "bytes": 2,
+            "pc": "0149",
+            "sp": "00FE"
+          },
+          "entry": {
+            "bank": 1,
+            "bytes": 24,
+            "pc": "0EF8",
+            "sp": "FD07"
+          },
+          "exchange": {
+            "bank": 0,
+            "bytes": 4,
+            "pc": "406D",
+            "sp": "FC7B"
+          },
+          "fdf": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "0C2F",
+            "sp": "0D91"
+          },
+          "leaf": {
+            "bank": 2,
+            "bytes": 24,
+            "pc": "66E8",
+            "sp": "73E8"
+          },
+          "os": {
+            "bank": 0,
+            "bytes": 14,
+            "pc": "40C0",
+            "sp": "6FF2"
+          },
+          "recovery": {
+            "bank": 0,
+            "bytes": 8,
+            "pc": "7E68",
+            "sp": "6E78"
+          }
+        }
+      },
+      "map_sha256": "decf5054899c23d5499ed552dff1b48a2b8ec1adae5932174b7a85182d771612",
+      "placement": {
+        "events": [
+          "call 324c",
+          "call 324c",
+          "call 334c",
+          "call 334c",
+          "call 334c",
+          "call 344c"
+        ],
+        "trace": "789fa21f5d817fee5c3c25e074bb606e77dd58e958ccba315173bf4a4ccf672e"
+      },
+      "tpa": 63488,
+      "traces": {
+        "bare": "e690b3fbd507f70966db773b7ab8e82ae8dfd1d180508260de01666bfec58f04",
+        "config": "fbdea59900296980577ea82637add69d58d4e44efa28866de7b844e4fa808900",
+        "control": "e533fa604644ac3b0b2fafbb49d1e1d21dbafd1f2fc5914eb81a0abdfc4befe0",
+        "live": "73c95dd2049efecefde9f05709463f1a94c135b12998005bbfd45b2c15235e26",
+        "minimal": "39a277f11c53dee988202ccb1ffaba1ca983d8c1d84dad03c3fe4b53e6367e69",
+        "retry": "53d4b498785a2887b2bd1df70fd73cad3b4e0b5114a715555b9223ff4cccb556"
+      }
+    }
+  },
+  "simulators": {
+    "cpu": "af0059f01843a4fa17e35d7caf4f680460042289f12caeb4960e2cda7403db39",
+    "observer": "4d57939c480b46bf37f4d4b6305680982b559c9b5337cad9ce83c21f26bf10c9"
+  },
+  "sources": {
+    "sdk/banked/client.mac": "a0b61bb16347c04985963412a3f3db6845b1c8ab7e5ad3e3df7faaf92f4e3b47",
+    "sdk/banked/counter.mac": "1d9932a143326b052d87754f6b2abc6342b4925b94be305ae1d19f2a93757555",
+    "sdk/banked/diskdefs": "649c116989ee63d2bca39d7876a6abdd963d9cec862828776b8d5400034c40c9",
+    "sdk/banked/leaf.py": "96133ba6f398d197a42fda7850c47468f4d132f98f7a1bd36cd0baa62378883f",
+    "tools/build_banked_modules.py": "09aba0fc636e2c38b6373c3da25804c186507a7f7eb435442290bf196395185d",
+    "tools/check_banked_integration.py": "582c1149addd59ca6ab862b0daf28d4f46b62d756fd7657899cbfe5472c75f12",
+    "tools/check_banked_module_matrix.py": "51b4aad5a0ad84629551c994b9c12ae6bee8823aa157ac7321780cf4a264335a",
+    "tools/check_banked_modules.py": "c2622f66a8e300e8a5e1dcf08da472a0082cc3f4dab95e5f0b29e97908eca3e7",
+    "tools/fixtures/banked-retire.mac": "c7db99b058372841754ccd4b5e864c7fd8562ce072f693de10f6bcd57242fb28",
+    "tools/fixtures/banked-rsx-observer.h": "adccb85cb00c5688854e469fd8dc12959c0deec9ba797e0ac5619b963e3dca74"
+  }
+}

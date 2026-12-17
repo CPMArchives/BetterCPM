@@ -1,0 +1,127 @@
+# Writing a BetterCP/M Banked service
+
+Stage 6 developer preview for the cpmsim leaf profile. A leaf is a
+routine called by a client through a common entry point. It runs in
+private bank 2 and returns directly to the OS. This preview supports
+up to seven optional leaves alongside NDR. The format and limits can still change.
+
+## Build outside the OS tree
+
+Copy this directory to a fresh working directory. Use Udo Munk's
+z80asm, Python 3 and cpmtools. The example uses only these files to
+build the client and provider. Set `image` to an absolute path to a
+fresh Stage 6 default CCP image directory with its matching map.
+Run the following in the copied directory, with the simulator stopped.
+
+```sh
+z80asm -fb -ocounter.bin counter.mac
+z80asm -fb -oCOUNT.COM client.mac
+python3 -B leaf.py pack COUNTER TICK counter.bin COUNTER.RSX --fixup 1
+mkdir disks
+cp "$image"/drive?.dsk disks/
+cpmcp -T raw -f banked disks/driveb.dsk COUNT.COM 31:COUNT.COM
+cpmcp -T raw -f banked disks/driveb.dsk COUNTER.RSX 31:COUNTER.RSX
+"$sim" -z -m 00 -d disks
+```
+
+Use the supplied diskdefs only with the reference B disk (MMF017).
+Set `sim` to the absolute cpmsim executable path. Press Return to boot
+and try the following at B31.
+
+| Command | Expected result |
+| --- | --- |
+| `COUNT` | Service unavailable |
+| `RSX COUNTER.RSX` | RSX updated |
+| `RSX /L` | NDR and TICK 1.0 |
+| `COUNT` twice | 01 then 02 |
+| `RSX COUNTER.RSX R` | Reload the identical image on another page |
+| `COUNT` | 03 |
+| `RSX /U` | Remove the optional leaf and discard its state |
+| `COUNT` | Service unavailable |
+| `B0:EXIT` | Stop the simulator |
+
+The client increments the byte at the start of private workspace. It
+prints two hexadecimal digits. Change the four-letter ID in client.mac
+and the pack command together to try your own service. Each installation
+or preserving reload consumes one of seven public slots until a cold
+restart. Removal leaves the old slot retired.
+
+## Run two services together
+
+Starting with a fresh disk set containing COUNT.COM and COUNTER.RSX,
+build [double.mac](double.mac) and a second client in the copied SDK.
+Stop the simulator before copying files.
+
+```sh
+z80asm -fb -odouble.bin double.mac
+sed 's/TICK/STEP/g' client.mac > step.mac
+z80asm -fb -oDOUBLE.COM step.mac
+python3 -B leaf.py pack DOUBLE STEP double.bin DOUBLE.RSX --fixup 1
+cpmcp -T raw -f banked disks/driveb.dsk DOUBLE.COM 31:DOUBLE.COM
+cpmcp -T raw -f banked disks/driveb.dsk DOUBLE.RSX 31:DOUBLE.RSX
+"$sim" -z -m 00 -d disks
+```
+
+| Command | Expected result |
+| --- | --- |
+| `RSX COUNTER.RSX` then `RSX DOUBLE.RSX` | Both installations succeed |
+| `RSX /L` | NDR, TICK and STEP |
+| `COUNT` then `DOUBLE` | 01 then 02 |
+| `RSX /U` | RSX rejected. Choose a service ID when several are loaded. |
+| `RSX DOUBLE.RSX R` then `DOUBLE` | STEP relocates and returns 04 |
+| `RSX /U TICK` | Only TICK retires |
+| `COUNT` then `DOUBLE` | Service unavailable, then 06 |
+
+Use the ID displayed by `RSX /L` for removal. Both the module name and
+service ID must be unique among active providers. The seven slots count
+successful admissions, including preserving reloads. Only cold boot
+reclaims retired slots. The limit also includes any pinned cold provider.
+
+## Install at cold boot
+
+Use a separate copy. The installer creates a new disk, checks the input
+against the original map and refuses to overwrite an existing output.
+Keep the original image directory intact.
+
+```sh
+python3 -B leaf.py pack COUNTER TICK counter.bin COLD.RSX --fixup 1 --cold
+mkdir cold
+cp "$image"/drive[b-p].dsk cold/
+python3 -B leaf.py install "$image/drivea.dsk" "$image/map.json" COLD.RSX cold/drivea.dsk
+cpmcp -T raw -f banked cold/driveb.dsk COUNT.COM 31:COUNT.COM
+"$sim" -z -m 00 -d cold
+```
+
+The installer writes the 128-byte carrier into reserved raw record 349
+of physical unit zero. Normal boot admits it before starting the CCP.
+COUNT works immediately. Removal and replacement are refused. Recovery
+M skips it for one boot. A cold restart resets the counter. An invalid
+optional carrier prints `RSX rejected` and leaves NDR available.
+
+## Provisional interface
+
+[client.mac](client.mac) uses Function 182 with DE pointing to a 20-byte
+request. Bytes 0–3 are 1,20,0,0. Supply the four-byte uppercase service
+ID at 4, required major at 8 and minimum minor at 9. Zero the remaining
+bytes. A zero status in A grants the entry in HL for this transient.
+Resolve again after a change or a program return. Pass one byte in E.
+The call returns A=0 and the provider's HL result. FFh means refused.
+
+[counter.mac](counter.mac) begins at relative offset zero. The one
+16-bit self-reference starts at byte 1 of `LD HL,52`. [leaf.py](leaf.py)
+pads the code to 52 bytes, so offset 52 identifies the first byte of
+128 bytes of zero-initialized mutable state. Use relative branches.
+Keep stack use within 64 bytes. Return with RET. Do not call BDOS, BIOS
+or another provider, change interrupt state or mapping, or retain pointers
+into a caller's memory. This is trusted native Z80 code. The loader checks
+format and integrity and cannot enforce arbitrary instruction behaviour.
+
+The 128-byte carrier uses the BRSX 4 header with binding
+`BCPM-CPMSIM-LF01`, one static relocation, one export and no imports,
+hooks or live pointers. Its 76-byte recipe includes the original
+little-endian fixup offset and descriptor. The entry starts at byte 76.
+Policy 1 allows an identical-image preserving reload. Policy 3 pins a
+cold installation. Use uppercase A–Z names of 1–8 letters and service IDs
+of 1–4 letters. NDR is reserved. Version defaults to 1.0. Use
+`--major` and `--minor` to set it. This trial cannot load Standard 1.x
+RSX files directly. Port the source to the applicable Banked interface.

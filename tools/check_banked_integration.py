@@ -284,9 +284,9 @@ class Automatic(integrated.Builder):
         return super().assemble(name, origin, source, includes, **links)
 
 
-def control(work, args, source, report):
+def control(work, args, source, report, builder_type=Automatic):
     work.mkdir()
-    builder = Automatic(args.profile, work, args.assembler, demo=args.demo,
+    builder = builder_type(args.profile, work, args.assembler, demo=args.demo,
                         separate_mapper=True, recovery=True, monitor=report['recovery']['variant']=='ansi',
                         drive_map=base.LETTERS, saved_media='2=MMF055,3=MMI008,14=MMF055')
     ctl = builder.build(report['abi'], report['split'], 'B0:SUBMIT STARTUP', installable=True)
@@ -305,12 +305,12 @@ def control(work, args, source, report):
     return dest
 
 
-def qualify(work, args, source, plain, observer):
+def qualify(work, args, source, plain, observer, builder_type=Automatic):
     work.mkdir()
     report = json.loads((source/'map.json').read_text())
     ansi = report['recovery']['variant'] == 'ansi'
     check(report['common'] == 0xf900 and report['shell']['name'] == 'default', 'command profile')
-    auto = control(work/'build', args, source, report)
+    auto = control(work/'build', args, source, report, builder_type)
     traces = {}
     for case in ['live', 'control', 'minimal', 'retry', 'config', 'bare'] + (['fallback', 'skip'] if ansi else []):
         traces[case] = trial(work/case, args, auto if case == 'control' else source, plain, case)

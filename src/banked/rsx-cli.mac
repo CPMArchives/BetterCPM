@@ -1,0 +1,177 @@
+; RSX /L, RSX NAME.RSX [R] or RSX /U [ID]. Use the first standard FCB, current
+; user and optional explicit drive. Close the file before admission.
+        ASEG
+        ORG 0100H
+FCB     EQU 05CH
+        LD A,(080H)
+        OR A
+        JP Z,HELP
+        LD HL,082H
+        LD A,(HL)
+        CP '/'
+        JR NZ,OPEN
+        INC HL
+        LD A,(HL)
+        CP 'U'
+        JR Z,UNLOAD
+        CP 'L'
+        JP NZ,HELP
+        LD A,(080H)
+        CP 3
+        JP Z,LIST
+        JP HELP
+UNLOAD: LD A,(080H)
+        CP 3
+        JR Z,REMOVE
+        SUB 4
+        JP C,HELP
+        JP Z,HELP
+        CP 5
+        JP NC,HELP
+        LD C,A
+        LD B,0
+        LD HL,084H
+        LD A,(HL)
+        CP ' '
+        JP NZ,HELP
+        INC HL
+        LD DE,WANTED
+        LDIR
+        ; Select by exact ID, regardless of major version. Skip NDR.
+SEARCH: LD HL,ORDINAL
+        INC (HL)
+        CALL FETCH
+        JP NZ,FAIL
+        LD DE,WANTED
+        LD HL,REQUEST+4
+        LD B,4
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,SEARCH
+        INC DE
+        INC HL
+        DJNZ MATCH
+REMOVE: LD B,1
+        JR APPLY
+OPEN:   LD B,0
+        LD A,(080H)
+        LD E,A
+        LD D,0
+        LD HL,080H
+        ADD HL,DE
+        LD A,(HL)
+        CP 'R'
+        JR NZ,MODE
+        DEC HL
+        LD A,(HL)
+        CP ' '
+        JR NZ,MODE
+        LD B,2
+MODE:   LD A,B
+        LD (ACTION),A
+        LD C,15
+        CALL FILE
+        CP 4
+        JR NC,FAIL
+        LD DE,IMAGE
+        LD C,26
+        CALL 5
+        LD C,20
+        CALL FILE
+        OR A
+        JR NZ,CLOSEBAD
+        LD DE,TAIL
+        LD C,26
+        CALL 5
+        LD C,20
+        CALL FILE
+        CP 1
+        JR NZ,CLOSEBAD
+        LD C,16
+        CALL FILE
+        CP 4
+        JR NC,FAIL
+        LD A,(ACTION)
+        LD B,A
+APPLY:  LD DE,IMAGE
+        LD C,0F0H
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD DE,GOOD
+        JR SAY
+CLOSEBAD:
+        LD C,16
+        CALL FILE
+FAIL:   LD DE,BAD
+        JR SAY
+HELP:   LD DE,USAGE
+SAY:    LD C,9
+        JP 5
+FILE:   LD DE,FCB
+        JP 5
+; Enumerate through the public resolver. Report interface versions in
+; decimal so the result is directly comparable with the SDK arguments.
+FETCH:  LD A,(ORDINAL)
+        LD (REQUEST+18),A
+        LD DE,REQUEST
+        LD C,182
+        CALL 5
+        OR A
+        RET
+LIST:   CALL FETCH
+        CP 10
+        RET Z
+        OR A
+        JP NZ,FAIL
+        LD HL,REQUEST+4
+        LD B,4
+ID:     PUSH BC
+        PUSH HL
+        LD E,(HL)
+        CALL EMIT
+        POP HL
+        POP BC
+        INC HL
+        DJNZ ID
+        LD E,' '
+        CALL EMIT
+        LD A,(REQUEST+14)
+        CALL NUMBER
+        LD E,'.'
+        CALL EMIT
+        LD A,(REQUEST+15)
+        CALL NUMBER
+        LD E,13
+        CALL EMIT
+        LD E,10
+        CALL EMIT
+        LD HL,ORDINAL
+        INC (HL)
+        JP LIST
+NUMBER: LD B,0
+DIVIDE: CP 10
+        JR C,DIGIT
+        SUB 10
+        INC B
+        JR DIVIDE
+DIGIT:  PUSH AF
+        LD A,B
+        OR A
+        CALL NZ,NUMBER
+        POP AF
+        ADD A,'0'
+        LD E,A
+EMIT:   LD C,2
+        JP 5
+ORDINAL: DB 0
+REQUEST: DB 1,20,1,0
+        DS 16,0
+WANTED: DB '    '
+ACTION: DB 0
+GOOD:   DB 'RSX updated',13,10,'$'
+BAD:    DB 'RSX rejected',13,10,'$'
+USAGE:  DB 'RSX /L, RSX NAME.RSX [R] or RSX /U [ID]',13,10,'$'
+IMAGE:  DS 128,0
+TAIL:   DS 128,0
+        END

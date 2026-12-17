@@ -1,0 +1,88 @@
+; Guest client. Prove that each outstanding resource independently
+; prevents retirement and that a retired public gate remains unusable.
+        ASEG
+        ORG 0100H
+        CALL LOOK
+        LD (STALE+1),HL
+        LD B,3
+        CALL ACCEPT
+        CALL BLOCKED
+        LD B,4
+        CALL ACCEPT
+        LD B,5
+        LD E,4
+        CALL ACCEPT
+        CALL BLOCKED
+        LD B,6
+        CALL ACCEPT
+        LD A,L
+        CP 7
+        JP NZ,FAIL
+        LD B,7
+        LD DE,COPY
+        CALL ACCEPT
+        CALL BLOCKED
+        LD B,8
+        CALL ACCEPT
+        LD E,1
+        CALL STALE
+        OR A
+        JP NZ,FAIL
+        LD A,L
+        CP 43
+        JP NZ,FAIL
+        LD B,1
+        CALL ACCEPT
+        CALL REVOKED
+        LD B,0
+        LD DE,IMAGE
+        CALL ACCEPT
+        CALL LOOK
+        LD (NEW+1),HL
+        CALL REVOKED
+        LD E,1
+NEW:    CALL 0
+        OR A
+        JP NZ,FAIL
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        LD B,1
+        CALL ACCEPT
+        LD DE,OK
+        JR SAY
+STALE:  JP 0
+REVOKED:
+        CALL STALE
+        CP 255
+        RET Z
+        JR FAIL
+BLOCKED:
+        LD B,1
+        CALL DENY
+        LD B,2
+        LD DE,IMAGE
+DENY:   LD C,0F0H
+        CALL 5
+        CP 255
+        RET Z
+        JR FAIL
+LOOK:   LD C,182
+        LD DE,REQ
+        JR RESULT
+ACCEPT: LD C,0F0H
+RESULT: CALL 5
+        OR A
+        RET Z
+FAIL:   LD DE,BAD
+SAY:    LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'Reference, callback, DMA and stale gate passed',13,10,'$'
+BAD:    DB 'Lifecycle failed',13,10,'$'
+REQ:    DB 1,20,0,0,'TICK',1,0
+        DS 10,0
+COPY:   DB 42
+        DS 127,0
+IMAGE:
+        END

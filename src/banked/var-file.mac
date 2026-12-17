@@ -1,0 +1,558 @@
+; Default Banked CCP file operations. Reloaded and checked on every call.
+; B=0 for cold load, otherwise HL/B is the upper-case slash option and tail.
+; Carry returns a BDOS 9 diagnostic in DE. Never interpret input as commands.
+        ASEG
+        ORG VBASE
+BDOS    EQU 5
+        LD A,B
+        OR A
+        JR Z,DEFAULT
+        LD DE,HELP
+        CALL MATCH
+        JP Z,SHOW
+        LD DE,CLEAR
+        CALL MATCH
+        JP Z,ERASE
+        LD DE,SAVE
+        CALL MATCH
+        LD A,1
+        JR Z,OPTION
+        LD DE,LOAD
+        CALL MATCH
+        LD A,2
+        JR Z,OPTION
+        LD DE,MERGE
+        CALL MATCH
+        JP NZ,SYNTAX
+        LD A,3
+OPTION: LD (MODE),A
+        LD A,B
+        OR A
+        JR NZ,SPEC
+DEFAULT:
+        LD HL,BOOT
+        LD B,13
+SPEC:   PUSH HL
+        PUSH BC
+        LD E,255
+        CALL USER
+        LD (OLD),A
+        LD (AREA),A
+        POP BC
+        POP HL
+        CALL PARSE
+        JP C,SYNTAX
+        LD A,(AREA)
+        LD E,A
+        CALL USER
+        CALL ACTION
+        PUSH AF
+        PUSH DE
+        LD DE,0080H
+        CALL DMA
+        LD A,(OLD)
+        LD E,A
+        CALL USER
+        POP DE
+        POP AF
+        RET
+USER:   LD C,32
+        JP BDOS
+DMA:    LD C,26
+        JP BDOS
+
+; Match an entire switch and consume following blanks only on success.
+MATCH:  PUSH HL
+        PUSH BC
+MCHAR:  LD A,(DE)
+        OR A
+        JR Z,MEND
+        LD C,A
+        LD A,B
+        OR A
+        JR Z,MFAIL
+        LD A,C
+        CP (HL)
+        JR NZ,MFAIL
+        INC DE
+        INC HL
+        DEC B
+        JR MCHAR
+MEND:   LD A,B
+        OR A
+        JR Z,MOK
+        LD A,(HL)
+        CP ' '
+        JR NZ,MFAIL
+        CALL BLANK
+MOK:    XOR A
+        POP DE
+        POP DE
+        RET
+MFAIL:  POP BC
+        POP HL
+        LD A,1
+        OR A
+        RET
+BLANK:  LD A,B
+        OR A
+        RET Z
+        LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        DEC B
+        JR BLANK
+SHOW:   LD A,B
+        OR A
+        JP NZ,SYNTAX
+        LD DE,USAGE
+        LD C,9
+        CALL BDOS
+        OR A
+        RET
+ERASE:  LD A,B
+        OR A
+        JP NZ,SYNTAX
+        LD HL,LIVE
+        LD DE,LIVE+1
+        LD BC,255
+        LD (HL),A
+        LDIR
+        RET
+
+; One [drive[user]:]basename[.VAR] only. No paths or wildcard operations.
+PARSE:  PUSH HL
+        PUSH BC
+PSCAN:  LD A,(HL)
+        CP ':'
+        JR Z,QUAL
+        INC HL
+        DJNZ PSCAN
+        POP BC
+        POP HL
+        JR STEM
+QUAL:   POP BC
+        POP HL
+        LD A,(HL)
+        SUB 'A'
+        CP 16
+        JP NC,BAD
+        INC A
+        LD (TARGET),A
+        INC HL
+        DEC B
+        LD A,(HL)
+        CP ':'
+        JR Z,COLON
+        CALL DIGIT
+        RET C
+        LD C,A
+        LD A,(HL)
+        CP ':'
+        JR Z,SETAREA
+        LD A,C
+        CP 4
+        JR NC,BAD
+        ADD A,A
+        LD C,A
+        ADD A,A
+        ADD A,A
+        ADD A,C
+        LD C,A
+        CALL DIGIT
+        RET C
+        ADD A,C
+        CP 32
+        JR NC,BAD
+        LD C,A
+        LD A,(HL)
+        CP ':'
+        JR NZ,BAD
+SETAREA:
+        LD A,C
+        LD (AREA),A
+COLON:  INC HL
+        DEC B
+STEM:   LD DE,TARGET+1
+        LD C,8
+SCHAR:  LD A,B
+        OR A
+        JR Z,SEND
+        LD A,(HL)
+        CP '.'
+        JR Z,EXT
+        CP ' '
+        JR Z,SEND
+        CP '0'
+        JR C,PUNCT
+        CP '9'+1
+        JR C,LETTER
+        CP 'A'
+        JR C,BAD
+        CP 'Z'+1
+        JR C,LETTER
+PUNCT:  CP '_'
+        JR Z,LETTER
+        CP '-'
+        JR NZ,BAD
+LETTER: DEC C
+        JP M,BAD
+        LD (DE),A
+        INC DE
+        INC HL
+        DJNZ SCHAR
+        JR SEND
+EXT:    LD A,C
+        CP 8
+        JR Z,BAD
+        LD DE,SUFFIX
+        CALL MATCH
+        JR NZ,BAD
+        LD A,B
+        OR A
+        RET Z
+        JR BAD
+SEND:   LD A,C
+        CP 8
+        JR Z,BAD
+        CALL BLANK
+        RET Z
+BAD:    SCF
+        RET
+DIGIT:  LD A,(HL)
+        SUB '0'
+        CP 10
+        JR NC,BAD
+        INC HL
+        DEC B
+        OR A
+        RET
+
+; Read into scratch even for replacement saves. Only overwrite a valid
+; snapshot. A missing default on cold boot is normal.
+ACTION: LD HL,TARGET
+        CALL OPEN
+        JR NZ,EXISTS
+        LD A,(MODE)
+        OR A
+        RET Z
+        CP 1
+        JP Z,WRITE
+        LD DE,MISSING
+        SCF
+        RET
+EXISTS: LD DE,BUF
+        CALL READ
+        JP NZ,INVALID
+        LD DE,BUF+128
+        CALL READ
+        JP NZ,INVALID
+        LD DE,BUF+256
+        CALL READ
+        JP NZ,INVALID
+        LD DE,EXTRA
+        CALL READ
+        CP 1
+        JP NZ,INVALID
+        LD HL,BUF
+        LD DE,MAGIC
+        LD B,5
+HEADER: LD A,(DE)
+        CP (HL)
+        JP NZ,INVALID
+        INC DE
+        INC HL
+        DJNZ HEADER
+        CALL CHECKSUM
+        LD DE,(BUF+382)
+        OR A
+        SBC HL,DE
+        JP NZ,INVALID
+        CALL VALIDATE
+        JP C,INVALID
+        LD A,(MODE)
+        CP 1
+        JR NZ,IMPORT
+        LD (REPLACE),A
+        LD A,(FCB+9)
+        BIT 7,A
+        JP NZ,IOERR
+        JP WRITE
+IMPORT: CP 3
+        JR NZ,PUBLISH
+        CALL COMBINE
+        JP C,FULL
+PUBLISH:
+        LD HL,TABLE
+        LD DE,LIVE
+        LD BC,256
+        LDIR
+        OR A
+        RET
+
+; The incoming sorted table wins ties. Insert only missing live records,
+; never modifying LIVE until the complete result fits.
+COMBINE:
+        LD HL,(LIVE)
+        LD DE,LIVE+2
+        ADD HL,DE
+        LD (STOP),HL
+        EX DE,HL
+NEXTREC:
+        LD DE,(STOP)
+        OR A
+        SBC HL,DE
+        RET Z
+        ADD HL,DE
+        LD (CURRENT),HL
+        LD B,(HL)
+        INC HL
+        INC HL
+        CALL V_IDENT
+        CALL V_FIND
+        JR NZ,SKIP
+        LD HL,(CURRENT)
+        CALL V_ADVANCE
+        LD DE,(CURRENT)
+        OR A
+        SBC HL,DE
+        LD (LENGTH),HL
+        LD DE,(TABLE)
+        ADD HL,DE
+        LD A,H
+        OR A
+        JR NZ,TOOBIG
+        LD A,L
+        CP 255
+        JR NC,TOOBIG
+        LD (TABLE),HL
+        LD DE,TABLE+2
+        ADD HL,DE
+        LD DE,(V_END)
+        LD (V_END),HL
+        PUSH HL
+        EX DE,HL
+        LD DE,(V_SLOT)
+        OR A
+        SBC HL,DE
+        LD B,H
+        LD C,L
+        ADD HL,DE
+        POP DE
+        JR Z,INSERT
+        DEC DE
+        DEC HL
+        LDDR
+INSERT: LD HL,(CURRENT)
+        LD DE,(V_SLOT)
+        LD BC,(LENGTH)
+        LDIR
+SKIP:   LD HL,(CURRENT)
+        CALL V_ADVANCE
+        JR NEXTREC
+TOOBIG: SCF
+        RET
+
+; Write and close a new file before retiring the previous snapshot.
+; Never reuse scratch names left by an interrupted save.
+WRITE:  LD A,(TARGET)
+        LD (TEMP),A
+        LD (BACKUP),A
+        LD HL,TEMP
+        CALL OPEN
+        JP NZ,BUSY
+        LD HL,BACKUP
+        CALL OPEN
+        JP NZ,BUSY
+        LD HL,BUF
+        LD DE,BUF+1
+        LD BC,125
+        LD (HL),0
+        LDIR
+        LD HL,MAGIC
+        LD DE,BUF
+        LD BC,5
+        LDIR
+        LD HL,LIVE
+        LD DE,TABLE
+        LD BC,256
+        LDIR
+        CALL CHECKSUM
+        LD (BUF+382),HL
+        LD HL,TEMP
+        CALL INIT
+        LD C,22
+        CALL FILE
+        INC A
+        JP Z,IOERR
+        LD DE,BUF
+        CALL PUT
+        JR NZ,ABORT
+        LD DE,BUF+128
+        CALL PUT
+        JR NZ,ABORT
+        LD DE,BUF+256
+        CALL PUT
+        JR NZ,ABORT
+        CALL CLOSE
+        JR Z,DISCARD
+        LD A,(REPLACE)
+        OR A
+        JR Z,PROMOTE
+        LD HL,TARGET
+        LD DE,BACKUP
+        CALL RENAME
+        JR Z,DISCARD
+PROMOTE:
+        LD HL,TEMP
+        LD DE,TARGET
+        CALL RENAME
+        JR Z,ROLLBACK
+        LD A,(REPLACE)
+        OR A
+        RET Z
+        LD HL,BACKUP
+        CALL DELETE
+        JP Z,BUSY
+        OR A
+        RET
+ROLLBACK:
+        LD A,(REPLACE)
+        OR A
+        JR Z,DISCARD
+        LD HL,BACKUP
+        LD DE,TARGET
+        CALL RENAME
+        JP Z,BUSY
+        JR DISCARD
+ABORT:  CALL CLOSE
+DISCARD:
+        LD HL,TEMP
+        CALL DELETE
+        JP IOERR
+
+; Each operation starts with a clean 36-byte FCB. OPEN and RENAME
+; return Z on FFh, sequential I/O returns Z on success.
+RENAME: PUSH DE
+        CALL INIT
+        POP HL
+        LD DE,FCB+16
+        LD BC,12
+        LDIR
+        LD C,23
+        JR DIRIO
+DELETE: CALL INIT
+        LD C,19
+        JR DIRIO
+OPEN:   CALL INIT
+        LD C,15
+        JR DIRIO
+CLOSE:  LD C,16
+DIRIO:  CALL FILE
+        INC A
+        RET
+INIT:   LD DE,FCB
+        LD BC,12
+        LDIR
+        XOR A
+        LD B,24
+IZERO:  LD (DE),A
+        INC DE
+        DJNZ IZERO
+        RET
+READ:   CALL DMA
+        LD C,20
+        JR RECORD
+PUT:    CALL DMA
+        LD C,21
+RECORD: CALL FILE
+        OR A
+        RET
+FILE:   LD DE,FCB
+        JP BDOS
+CHECKSUM:
+        LD HL,0FFFFH
+        LD DE,BUF
+        LD BC,382
+        INCLUDE crc.inc
+VALIDATE:
+        INCLUDE var-check.inc
+V_CORRUPT:
+        SCF
+        RET
+        INCLUDE var-lookup.inc
+V_CAP:  DW 256
+V_OWNER: DW TABLE
+V_FIRST: DW 0
+V_END:  DW 0
+V_PREV: DW 0
+V_CUR:  DW 0
+V_NAME: DW 0
+V_NEXT: DW 0
+V_SLOT: DW 0
+V_KLEN: DB 0
+V_FOUND: DB 0
+V_KEY:  DS 8,0
+STOP:   DW 0
+CURRENT: DW 0
+LENGTH: DW 0
+MODE:   DB 0
+OLD:    DB 0
+AREA:   DB 0
+REPLACE: DB 0
+MAGIC:  DB 'BVAR',1
+BOOT:   DB 'B0:SYSTEM.VAR'
+TARGET: DB 0,'        VAR'
+TEMP:   DB 0,'VARSAVE TMP'
+BACKUP: DB 0,'VARSAVE BAK'
+SAVE:   DB '/SAVE',0
+LOAD:   DB '/LOAD',0
+MERGE:  DB '/MERGE',0
+CLEAR:  DB '/CLEAR',0
+HELP:   DB '/HELP',0
+SUFFIX: DB '.VAR',0
+SYNTAX: LD DE,INVALIDCMD
+        SCF
+        RET
+INVALID: LD A,(MODE)
+        OR A
+        LD DE,BOOTERR
+        JR Z,WARN
+        LD DE,DAMAGED
+WARN:
+        SCF
+        RET
+IOERR:  LD DE,FAILED
+        SCF
+        RET
+BUSY:   LD DE,SCRATCH
+        SCF
+        RET
+FULL:   LD DE,NOSPACE
+        SCF
+        RET
+INVALIDCMD: DB 'VAR invalid. Try VAR /HELP.',13,10,'$'
+MISSING: DB 'VAR file not found.',13,10,'$'
+BOOTERR: DB 'Ignoring invalid B0:SYSTEM.VAR.',13,10,'$'
+DAMAGED: DB 'VAR file invalid.',13,10,'$'
+FAILED: DB 'VAR save failed.',13,10,'$'
+SCRATCH: DB 'Check VARSAVE.TMP and VARSAVE.BAK.',13,10,'$'
+NOSPACE: DB 'VAR full.',13,10,'$'
+USAGE:  DB 'VAR [name]           List all or show one',13,10
+        DB 'VAR name=value       Set a variable. Use %name% in commands.',13,10
+        DB 'VAR /D name          Delete one',13,10
+        DB 'VAR /CLEAR           Clear memory only',13,10
+        DB 'VAR /SAVE [file]     Save all variables',13,10
+        DB 'VAR /LOAD [file]     Replace all variables',13,10
+        DB 'VAR /MERGE [file]    Add or update. File values win.',13,10
+        DB 'VAR /HELP            Show this help',13,10
+        DB 'Default B0:SYSTEM.VAR loads before STARTUP.SUB at normal cold boot.',13,10
+        DB 'VAR /SAVE WORK.VAR   Use current drive and user or qualify with B0:',13,10,'$'
+; Temporary workspace outside the checked code, below the top of the TPA.
+FCB     EQU VBASE+4096
+BUF     EQU FCB+36
+TABLE   EQU BUF+126
+EXTRA   EQU BUF+384
+LIMIT   EQU EXTRA+128
+        END

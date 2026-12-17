@@ -1,0 +1,19 @@
+; A prompt example contains literal dollars, so use character output.
+        ASEG
+        ORG 0100H
+        LD HL,TEXT
+NEXT:   LD A,(HL)
+        OR A
+        JP Z,0
+        INC HL
+        PUSH HL
+        LD E,A
+        LD C,2
+        CALL 5
+        POP HL
+        JR NEXT
+TEXT:   DB 'VAR /HELP shows how to save and restore variables.',13,10
+        DB 'Try VAR TAG=Lab then PROMPT $D$U$N $[TAG]>',13,10
+        DB 'NDR /LOAD B0:WORK.NDR then PATH LAB: DEV: TOOLS:',13,10
+        DB 'Try WHO, SUBMIT ASK, BIG, STAT MEM, CONFIG /SHOW or EXIT.',13,10,0
+        END

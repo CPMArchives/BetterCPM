@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Replay the integration matrix with an installed leaf and inject warm faults."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+
+import build_banked_modules as modules
+import check_banked_modules as guest
+import check_banked_integration as test
+from check_banked_calls import check, digest
+
+
+class Automatic(test.Automatic, modules.Builder):
+    pass
+
+
+def instrument(work, source):
+    # Use a separate simulator for destructive tests. The normal and stack
+    # runs never link the fault hook. No change to the guest disk or sources.
+    builder = test.stacks.BUILDER
+    hook = (test.FIXTURES/'banked-rsx-observer.h').read_text()
+    header = test.stacks.HEADER.read_text().replace('    bc_bank = selbnk;', '    bc_bank = selbnk;\n'+hook)
+    (work/'cpmsim_stack_trace.h').write_text(header)
+    shutil.copyfile(builder, work/builder.name)
+    out = work/'fault'
+    subprocess.run([sys.executable, '-B', work/builder.name, source, '--output', out],
+                   check=True, stdout=subprocess.DEVNULL)
+    return Path(json.loads((out/'provenance.json').read_text())['binary'])
+
+
+class Fault:
+    def __init__(self, ansi, second):
+        self.ansi, self.second = ansi, second
+
+    def exercise(self, x):
+        menu = test.recovery.ANSI_MENU if self.ansi else test.recovery.MENU
+        row = test.commands.ROW if self.ansi else bytes
+        prompt = row(b'B31> _ ')+row(b'B31> ') if self.ansi else test.commands.prompt()
+        x(b'', test.recovery.HINT)
+        x(b'\r', prompt)
+        if self.second:
+            check(row(b'RSX updated') in x(b'RSX OTHER.RSX\r', prompt), 'missing second leaf')
+        reply = x(b'count\r', menu)
+        check(row(b'01 counter') in reply and b'RSX binding lost' in reply, 'missing warm diagnostic')
+        check(b'RSX binding lost' in x(b'L', menu), 'lost recovery event')
+        x(b'M', prompt)
+        check(row(b'Service unavailable') in x(b'count\r', prompt), 'minimal boot admitted leaf')
+        x(b'exit\r', b'System halted', b'System halted')
+
+
+def audit(work, args, image, simulator, fault, name, service, files):
+    root = work/('watch'+str(fault))
+    shutil.copytree(image, root/'disks')
+    report = json.loads((image/'map.json').read_text())
+    guest.add(root, args, report, files)
+    check((root/'diskdefs').read_bytes() == (guest.SDK/'diskdefs').read_bytes(), 'SDK disk format drift')
+    info = report['rsx']
+    watch = [info[n] for n in ('directory', 'OPENED', 'GRANT', 'XGRANT')]
+    if fault > 2:
+        # Damage the idle neighbour while the first provider has just run.
+        watch[0] += info['stride']
+    watch.append(info['kind'])
+    (root/'rsx-watch.cfg').write_text(str(fault)+' '+' '.join(f'{n:x}' for n in watch))
+    ansi = report['recovery']['variant'] == 'ansi'
+    session = Fault(ansi, fault > 2) if fault else guest.Scenario('hot', ansi, name, service)
+    _, trace, _, _ = test.console.run_console(root, SimpleNamespace(simulator=simulator),
+                                          report['split'], 'watch', scenario=session)
+    events = (root/'rsx-watch.log').read_text().splitlines()
+    if fault:
+        target = watch[0] if fault & 1 else (0x324c if fault == 2 else 0x334c)
+        check(events == ['call 324c', f'fault {target:04x}', 'dispatch closed'], f'fault trace {events}')
+    else:
+        check('call 324c' in events and 'call 334c' in events, 'replacement did not move')
+    return dict(trace=trace, events=events)
+
+
+def run(work, args, image, plain, observer, diagnostic):
+    report = json.loads((image/'map.json').read_text())
+    sdk = work/'developer'
+    name, service = guest.independent(sdk, image, args.assembler)
+    installed = work/'installed'
+    shutil.copytree(image, installed)
+    boot = installed/'drivea.dsk'
+    shutil.copyfile(sdk/'cold.dsk', boot)
+    report['boot_sha256'] = digest(boot.read_bytes())
+    (installed/'map.json').write_text(json.dumps(report, sort_keys=True, indent=2)+'\n')
+    # The automatic reader must run with the same cold configuration.
+    class Control(Automatic):
+        def build(self, *a, **kw):
+            result = super().build(*a, **kw)
+            self.disk[349*128:350*128] = (sdk/'cold.rsx').read_bytes()
+            result['boot_sha256'] = digest(self.disk)
+            return result
+
+    result = test.qualify(work/'sessions', args, installed, plain, observer, Control)
+    files = guest.test_files(work, args, sdk, name, service)
+    other = 'IDLE' if service != 'IDLE' else 'REST'
+    subprocess.run([sys.executable, '-B', 'leaf.py', 'pack', 'SECOND', other,
+                    'leaf.bin', 'other.rsx', '--fixup', '1'], cwd=sdk, check=True)
+    files['OTHER.RSX'] = (sdk/'other.rsx').read_bytes()
+    for mode in (1, 2, 3, 4):
+        result['fault'+str(mode)] = audit(work, args, installed, diagnostic, mode, name, service, files)
+    result['placement'] = audit(work, args, image, diagnostic, 0, name, service, files)
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('profile', 'source', 'images', 'demo', 'transcripts'):
+        parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
+    args = parser.parse_args()
+    for key, value in vars(args).items():
+        setattr(args, key, value.resolve())
+    results = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        plain, observer, meta = test.simulators(root, args.source)
+        diagnostic = instrument(root, root/'z80pack')
+        for path in sorted(args.images.glob('*/abi*/*/map.json'), reverse=True):
+            key = str(path.parent.relative_to(args.images))
+            print('Replaying '+key, file=sys.stderr)
+            with tempfile.TemporaryDirectory() as trial:
+                results[key]=run(Path(trial), args, path.parent, plain, observer, diagnostic)
+    check(set(results) == guest.expected_profiles(), 'missing profiles')
+    inputs = [Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
+              test.FIXTURES/'banked-rsx-observer.h', test.FIXTURES/'banked-retire.mac',
+              guest.SDK/'diskdefs', guest.SDK/'leaf.py', guest.SDK/'counter.mac', guest.SDK/'client.mac']
+    sources = {str(file.resolve().relative_to(guest.ROOT)): digest(file.read_bytes()) for file in inputs}
+    print(json.dumps(dict(profiles=results, simulators=meta, sources=sources), indent=2, sort_keys=True))

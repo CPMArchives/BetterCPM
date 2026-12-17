@@ -1,0 +1,12 @@
+; A second independent service. Add twice the caller's E to private state.
+        ASEG
+        ORG 0
+        LD HL,52
+        LD A,(HL)
+        ADD A,E
+        ADD A,E
+        LD (HL),A
+        LD L,A
+        LD H,0
+        RET
+        END
