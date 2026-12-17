@@ -1,12 +1,12 @@
 # BetterCP/M
 
-**BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).
+**[BetterCP/M (Standard) 1.4](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4)** is available for patched cpmsim, TRS-80 Model 4 and the 64 KiB TRS-80 Model II. On cpmsim, original Digital Research SUBMIT and XSUB work together with the full 56 KiB default COM capacity. See the [release notes](https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/releases/RELEASE-NOTES-1.4.md) and [all platform downloads](https://cpmarchives.github.io/BetterCPM/#download).
 
-BetterCP/M is a compact, maintainable CP/M-compatible operating system for Z80-class computers. Download the System package for your platform from the [published v1.3 release](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3), then follow the [quick start](#quick-start) below. Matching Utilities, complete Source and the four-manual Documentation collection are separate downloads. See the [documentation index](docs/README.md).
+BetterCP/M is a compact, maintainable CP/M-compatible operating system for Z80-class computers. Download the System package for your platform from [current downloads](#current-downloads), then follow the [quick start](#quick-start) below. Matching Utilities, complete Source and the four-manual Documentation collection are separate downloads. See the [documentation index](docs/README.md).
 
 The project begins with CP/M 2.2 as its compatibility baseline while redesigning the operating system around explicit interfaces, documented state, reproducible builds, portable hardware boundaries, and independently testable subsystems. The objective is not simply to reproduce Digital Research CP/M source code, but to provide a clean and well-specified CP/M environment that remains practical on small 8-bit systems.
 
-The released 1.3 packages use focused acceptance and retained exact-image installation, cold-boot and reconstruction evidence. Support covers patched z80pack `cpmsim`, TRS-80 Model 4, 64 KiB Model II under `trs80gp`, and Altair Z80 / Tarbell under the pinned serial-only z80pack emulator; physical hardware is outside this qualification. See [maintained platforms](docs/platform/SUPPORT-1.3.md) and [Model II installation](docs/platform/MODEL2-INSTALLATION.md).
+All nine [emulator targets](https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/releases/1.4-PLATFORM-QUALIFICATION.md) passed platform checks. The [archive review](https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/releases/1.4-FROZEN-REVIEW.md) covers installation, cold boot and source reconstruction. Physical hardware remains untested.
 
 The finalized visual design is defined in the [BetterCP/M Visual Identity standard](specifications/VISUAL-IDENTITY.md).
 
@@ -47,7 +47,7 @@ For a detailed explanation of how artificial intelligence is used in BetterCP/M,
 
 ## Current system
 
-The released 1.3 system boots reproducibly on **patched z80pack `cpmsim`**, **TRS-80 Model 4**, **64 KiB TRS-80 Model II under `trs80gp`**, and **Altair Z80 / Tarbell under the pinned serial-only z80pack emulator**. It provides a working BetterCP/M BIOS, BDOS, directory services, command processor, transient-program loader, resident commands, CPX command extensions, and relocatable RSX services.
+Standard 1.4 boots reproducibly on **patched z80pack `cpmsim`**, **TRS-80 Model 4** and **64 KiB TRS-80 Model II under `trs80gp`**. It provides a working BetterCP/M BIOS, BDOS, directory services, command processor, transient-program loader, resident commands, CPX command extensions, and relocatable RSX services.
 
 The system supports four physical drives, runtime disk-format assignment, ordinary CP/M drive/user operation, persistent command history, SUBMIT/XSUB operation, configurable disk services, and the standard CP/M file operations exercised by the project's compatibility suite.
 
@@ -84,21 +84,21 @@ provisional P0–P3 priorities, and planned or exploratory ports. It distinguish
 bounded emulator validation, preliminary boot reports, and physical-hardware
 status; all current testing is emulator-based.
 
-## Current downloads — 1.3
+## Current downloads
 
-Choose matching System and Utilities packages. The Altair download combines System and Utilities and has its own matching Source ZIP. The original platform Utilities ZIPs include primary and NOAH companion media, instructions and license notices.
+Choose matching 1.4 System and Utilities packages for cpmsim and TRS-80. The Altair download combines System and Utilities and has its own matching Source ZIP. The original platform Utilities ZIPs include primary and NOAH companion media, instructions and license notices.
 
-| Platform | System | Utilities |
+| Platform | System | Utilities or source |
 | --- | --- | --- |
-| Patched cpmsim | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-cpmsim.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-cpmsim.zip) |
-| TRS-80 Model 4 | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model4.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model4.zip) |
-| TRS-80 Model II | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-System-Model2.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-Utilities-1.3-Model2.zip) |
-| Altair Z80 / Tarbell | [System + Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip) | [Matching Altair source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip) |
-| IMSAI Z80 / FIF | [System + Utilities + launcher](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip) | [Matching IMSAI source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip) |
+| Patched cpmsim | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-cpmsim.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-cpmsim.zip) |
+| TRS-80 Model 4 | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-Model4.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-Model4.zip) |
+| TRS-80 Model II | [System](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-System-Model2.zip) | [Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-Utilities-1.4-Model2.zip) |
+| Altair Z80 / Tarbell (1.3) | [System + Utilities](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip) | [Matching Altair source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip) |
+| IMSAI Z80 / FIF (1.3) | [System + Utilities + launcher](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip) | [Matching IMSAI source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip) |
 
-[Source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Source.zip) · [Four-manual Documentation](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Documentation.zip) · [Checksums](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-SHA256SUMS.txt) · [Release index](https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RELEASE.json)
+[Source](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-Source.zip) · [Four-manual Documentation](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-Documentation.zip) · [Checksums](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-SHA256SUMS.txt) · [Release index](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4/BetterCPM-1.4-RELEASE.json)
 
-The release source is frozen at `51e1092d01b2a23e6244faaa877a8c5c8d6eb388`. The approved ZIP bytes and hashes are unchanged; download filenames omit `-candidate`, while embedded candidate labels/roots remain build-time records. The published release index records maintainer acceptance. [Frozen provenance](docs/releases/1.3-FROZEN-REVIEW.md) and the [publication record](docs/releases/evidence/1.3-publication/publication.json) distinguish these identities. Earlier [1.2](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.2), [1.1](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.1), [1.0.1](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.0.1) and [1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.0) downloads remain available and unchanged.
+The 1.4 downloads preserve all eight reviewed ZIPs byte for byte. The boot banner, internal paths and build records retain candidate labels. The release index records approval. The separate [1.3 platform packages](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) remain available for Altair, IMSAI, Cromemco, RomWBW and Kaypro II and IV. Earlier [1.2](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.2), [1.1](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.1), [1.0.1](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.0.1) and [1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.0) downloads remain available and unchanged.
 
 ## Earlier release — BetterCP/M 1.0
 
@@ -205,7 +205,7 @@ With Utilities installed, also inspect `DIR B:` and `DIR C:`. Continue with the 
 
 ## Building BetterCP/M
 
-To use the released system, start with the downloads above. For exact 1.3 reconstruction, use the matching Source ZIP and [Source Build and Reconstruction Guide](docs/SOURCE-BUILD.md). The commands below build the current checkout, which may differ from the released bytes.
+To use the released system, start with the downloads above. For 1.4 reconstruction, use the matching Source ZIP and the [frozen build instructions](https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/releases/1.4-FROZEN-REVIEW.md). The commands below build the current checkout, which may differ from the released bytes.
 
 The complete current development image can be generated with:
 
@@ -252,6 +252,7 @@ BetterCP/M distinguishes between the **project/engineering record** and the **pu
 
 The project record documents architectural decisions, implementation milestones, qualification evidence, current work, and deferred designs. The principal entry points are:
 
+- [Standard 1.4 scope and acceptance](https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/releases/1.4-SCOPE-AND-ACCEPTANCE.md) and [release notes](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4)
 - [1.3 scope and focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md) and [release notes](docs/releases/RELEASE-NOTES-1.3.md);
 - [`docs/releases/1.0-ROADMAP.md`](docs/releases/1.0-ROADMAP.md) — historical 1.0 scope and work sequence;
 - [`docs/releases/1.0-IMPLEMENTATION-CONTRACTS.md`](docs/releases/1.0-IMPLEMENTATION-CONTRACTS.md) — retained 1.0 implementation contracts;
@@ -283,7 +284,7 @@ BetterCP/M compatibility is defined by documented behavioral requirements rather
 
 The system is tested with the separately maintained [**CP/M 2.2 Compatibility Suite**](https://github.com/CPMArchives/cpm-2.2-compatibility-suite), together with subsystem regression tests, platform tests, native/cross-build comparisons, and physical-system qualification procedures.
 
-Historical milestone results retain their exact builds and scope. The November 2 card accounting and Model 4 batch are not universal two-platform passes. Later exact-package installation, native query, offline reproduction and protected-XIP receipts are summarized in the [retained release notes](docs/releases/RELEASE-NOTES-1.0.md) and [five-package lock](docs/releases/non-documentation-lock-1.0/README.md). New documentation checks do not rerun those trials. These receipts establish their stated emulator scope; no physical hardware qualification is implied. Current publication and exact-package acceptance are recorded by the [v1.3 release](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3) and its release index.
+Historical milestone results retain their exact builds and scope. The November 2 card accounting and Model 4 batch are not universal two-platform passes. Later exact-package installation, native query, offline reproduction and protected-XIP receipts are summarized in the [retained release notes](docs/releases/RELEASE-NOTES-1.0.md) and [five-package lock](docs/releases/non-documentation-lock-1.0/README.md). New documentation checks do not rerun those trials. These receipts establish their stated emulator scope; no physical hardware qualification is implied. Current publication and exact-package acceptance are recorded by the [v1.4 release](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4) and its release index.
 
 ## Related projects
 
