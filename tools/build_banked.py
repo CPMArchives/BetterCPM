@@ -55,6 +55,37 @@ FULL_SLOTS = 0x5000
 FULL_CHECKSUMS = FULL_SLOTS + 16*80
 
 
+SAVED_RECORD = install_banked.FDF_RECORD + install_banked.FDF_LENGTH // 128
+SAVED_BASE = 0x7e00
+SAVED_IMAGE = 0x2c00
+
+
+def media_formats(spec):
+    """Provision distinct physical volumes before assigning them to drives."""
+    media = dict.fromkeys(LETTERS, 'MMF017')
+    if spec == 'ccs':
+        return media
+    seen = set()
+    for item in spec.split(','):
+        unit, _, fmt = item.partition('=')
+        if unit not in {str(i) for i in range(2, 15)} or unit in seen or fmt not in NATIVE_PROFILES[1:]:
+            raise ValueError('expected distinct units 2..14 with MMF017, MMI008 or MMF055')
+        seen.add(unit)
+        media[LETTERS[int(unit)]] = fmt
+    return media
+
+
+def saved_record(tag, slots):
+    """Same encoding as SAVEMAP. Slot 0 names the upper slice, never raw A."""
+    if len(tag) != 16 or len(slots) != 16 or slots[1] != 1:
+        raise ValueError('invalid saved map or boot drive')
+    used = [slot for slot in slots if slot != 255]
+    if len(set(used)) != len(used) or any(slot not in range(16) for slot in used):
+        raise ValueError('overlapping or invalid volume')
+    body = (tag + bytes(slots)).ljust(126, b'\0')
+    return body + struct.pack('<H', crc(body))
+
+
 def ccs_routes(letters):
     """Fixed Stage 5C slices. Unit zero always belongs to the raw reader."""
     if not isinstance(letters, str) or 'B' not in letters or len(set(letters)) != len(letters) or any(
@@ -236,12 +267,21 @@ def memory_text(report):
         body += row(parts['native']['address'], parts['native']['size'], 'Bank 0 drive tables')
     if 'selectors' in parts:
         body += row(parts['selectors']['address'], parts['selectors']['size'], 'Bank 0 drive selectors')
+    if 'saved_map' in report:
+        part = parts['saved-map']
+        body += row(part['resident'], part['size'], 'Bank 0 drive configuration')
+        extra = report['saved_map']['extra_csv_bytes']
+        if extra:
+            body += row(LOG_DATA + 16, extra, 'Bank 0 extra checksums')
     return header.encode(), body.encode()
 
 
 class Builder:
     def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False,
-                 data_format=FORMAT, native=None, drive_map=None):
+                 data_format=FORMAT, native=None, drive_map=None, saved_media=None):
+        self.saved = saved_media is not None
+        if self.saved and drive_map != LETTERS:
+            raise ValueError('saved maps require a full physical inventory')
         if drive_map is not None:
             if native is not None:
                 raise ValueError('cannot combine fixed drive map with native pair')
@@ -277,6 +317,11 @@ class Builder:
             if (self.format.raw_tracks, self.format.cks) != (80, 16):
                 raise ValueError('fixed CCS slice geometry changed')
             self.volumes = dict.fromkeys(ccs_routes(drive_map), self.format)
+        if self.saved:
+            self.media = media_formats(saved_media)
+            self.volumes = {letter: fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', fmt)
+                            for letter, fmt in self.media.items()}
+            self.has_fdf = 'MMF055' in self.media.values()
         if native and native != 'b-only':
             self.volumes['C'] = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', native)
         self.module = model.layouts(workspace)[0]['NDR']
@@ -303,6 +348,10 @@ class Builder:
                         lambda m: m[1 if self.drive_map else 2], source, flags=re.M | re.S)
         if re.search(r'^; @(mapped|legacy|end-map)@', source, re.M):
             raise ValueError('incomplete mapped source block')
+        source = re.sub(r'^; @saved@\n(.*?)^; @fixed@\n(.*?)^; @end-saved@\n',
+                        lambda m: m[1 if self.saved else 2], source, flags=re.M | re.S)
+        if re.search(r'^; @(saved|fixed|end-saved)@', source, re.M):
+            raise ValueError('incomplete saved-map source block')
         source = drive_source(source, self.native)
         if '; @mcl-runtime-fixups@' in source:
             source = source.replace('; @mcl-runtime-fixups@',
@@ -352,10 +401,26 @@ class Builder:
         checksums, stride = (FULL_CHECKSUMS, 16) if self.drive_map else (CHECKSUMS, 32)
         records = bytearray(0x5600-FULL_SLOTS if self.drive_map else SELECTORS-SLOTS)
         index = bytearray([255]*16)
+        cursor = checksums
+        self.csv_end = 0
         for slot, (letter, fmt) in enumerate(self.volumes.items()):
             if self.drive_map:
                 slot = LETTERS.index(letter)
-            if fmt.cks > stride or fmt.dsm >= 1024 or fmt.sector_bytes > 512:
+            csv = checksums + slot*stride
+            if self.saved:
+                expected = {'MMF017': (80, 256), 'MMI008': (160, 512), 'MMF055': (80, 256)}
+                if (fmt.raw_tracks, fmt.sector_bytes) != expected[self.media[letter]]:
+                    raise ValueError('unsupported slice geometry')
+                # Pack variable-length vectors. Extra space follows the private log.
+                if cursor <= 0x5600 < cursor + fmt.cks:
+                    cursor = LOG_DATA + 16
+                csv = cursor
+                cursor += fmt.cks
+                if cursor > 0x8000:
+                    raise ValueError('checksum workspace exceeds private RAM')
+                if cursor > LOG_DATA:
+                    self.csv_end = cursor
+            if fmt.cks > (32 if self.saved else stride) or fmt.dsm >= 1024 or fmt.sector_bytes > 512:
                 raise ValueError('unsupported native geometry')
             binding = fmt.binding(self.routes[letter])
             if len(binding) != 64 or bool(binding[19] & 15 or binding[52]) != (fmt.name == 'MMF055'):
@@ -363,7 +428,7 @@ class Builder:
             index[LETTERS.index(letter)] = slot
             offset = slot*80
             header = struct.pack('<8H', 0, 0, 0, 0, g['DIRBUF'], self.tables+offset+17,
-                                 checksums+slot*stride, g['ALVIEW'])
+                                 csv, g['ALVIEW'])
             records[offset:offset+80] = header + binding
         if self.drive_map:
             self.place('selectors', SELECTORS, 0x4600, index)
@@ -508,19 +573,31 @@ class Builder:
     def fdf_service(self, tables, reader):
         """Load the shared FDF mapping routines in the unused half of the BIOS buffer."""
         base, length = install_banked.FDF_BASE, install_banked.FDF_LENGTH
-        if (base, base + length) != (0xc00, 0xe00) or any(f.sector_bytes != 256 for f in self.volumes.values()):
+        if (base, base + length) != (0xc00, 0xe00) or any(f.sector_bytes not in (256, 512) for f in self.volumes.values()):
             raise ValueError('FDF would overlap sector staging')
         src = (SRC / 'rsx/fdf.mac').read_text()
         includes = {'fdf-map.inc': section(src, 'FD_BAD:', 'FD_SUPER:'),
                     'fdf-size.inc': section(src, 'FD_GETSIZE:', '        .DEPHASE')}
+        if self.saved:
+            old = '        LD B,4\n\nFD_PTR:'
+            if includes['fdf-map.inc'].count(old) != 1:
+                raise ValueError('FDF slot validation changed')
+            includes['fdf-map.inc'] = includes['fdf-map.inc'].replace(old, old.replace('B,4', 'B,16'))
         code, _ = self.assemble('fdf', base, includes=includes, FDFBASE=base, LY_TAB=tables)
         slot = code.ljust(length, b'\0')
         self.place('fdf-space', base, base+length, bytes(length))
         self.store('fdf', install_banked.FDF_RECORD*128, slot, length)
         self.map['fdf'].update(address=base, code_bytes=len(code))
+        if self.saved:
+            required = next(i for i, fmt in enumerate(self.media.values()) if fmt == 'MMF055')
+            binding = tables + 80*required + 16
+        elif self.native:
+            binding = tables + 96
+        else:
+            binding = self.map['common']['address'] + tables - COMMON + 96
         self.component('fdf-check', 0x580, 0x600, CHECKBASE=0x580, FDFBASE=base,
                        FDFPOS=position(install_banked.FDF_RECORD), FDFLEN=length, FDFCRC=crc(slot),
-                       BINDING=tables+96 if self.native else self.map['common']['address']+tables-COMMON+96,
+                       BINDING=binding,
                        **select(reader, 'READ CRC16'))
 
     def terminal(self, bios, reader, split):
@@ -539,7 +616,7 @@ class Builder:
         if labels['D_NEXT'] != MON_BASE or labels['D_END'] != MON_BASE + len(code):
             raise ValueError('ANSI image boundaries changed')
         padded = code.ljust((len(code)+127)//128*128, b'\0')
-        if MON_BASE + len(padded) > min(split, LOG_DATA):
+        if MON_BASE + len(padded) > min(split, SAVED_BASE if self.saved else LOG_DATA):
             raise ValueError('ANSI exceeds private bank 0')
         self.store('ansi', MON_RECORD*128, padded, len(padded))
         self.map['ansi'].update(address=MON_BASE, code_bytes=len(code))
@@ -720,14 +797,27 @@ class Builder:
                                     **select(raw, 'RAWDRIVE RAWTRACK RAWSECTOR RAWDMA RAWREAD RAWWRITE'),
                                     **select(g, 'BV DIRBUF ALVIEW DPVIEW GET WINDOW'),
                                     LY_TAB=self.tables, **select(bios, 'ROUTE'), LY_BIOS=LAYOUT['LY_BIOS'])
+            saved = {}
+            if self.saved:
+                code, saved = self.assemble(
+                    'saved-map', SAVED_BASE, MAPBASE=SAVED_BASE, MAPPOS=position(SAVED_RECORD),
+                    BOOTIO=mapper['Z_BOOTIO'], MAPID=install_id, SELECTORS=SELECTORS,
+                    **select(links, 'STAGE READ CRC16 GET WINDOW'))
+                if saved['LOADMAP'] != SAVED_BASE or SAVED_IMAGE < 0x2800 + self.map['common']['size']:
+                    raise ValueError('invalid saved map staging')
+                self.place('saved-map', SAVED_IMAGE, SAVED_IMAGE + LOG_DATA - SAVED_BASE, code)
+                self.map['saved-map']['resident'] = SAVED_BASE
+                self.degraded = saved['DEGRADED']
             query = self.component('drive-query', 0x5f40, 0x6000, SLICE_TRACKS=self.format.raw_tracks,
                                    **select(mapper, 'Z_PHYSICAL Z_DPH'), **select(bios, 'ROUTE'),
-                                   **select(g, 'WINDOW GET PUT BDCF'))
+                                   **select(g, 'WINDOW GET PUT BDCF'),
+                                   **(select(saved, 'SAVEMAP') if self.saved else {}))
             adapter = self.component('public-bdos', 0x1350, 0x1400,
                                      **select(ub, 'UB_ENTRY RESETDMA USERDMA UB_DRIVE FSBDOS'),
                                      **select(raw, 'RAWDMA RAWDRIVE'), **select(query, 'DRIVEQUERY'),
                                      INSTALL=0x5800, WARMKIT=WARM_KIT, **select(g, 'GET PUT WINDOW VECTOR'),
-                                     DEFAULT=0 if 'A' in self.volumes else 1)
+                                     DEFAULT=0 if 'A' in self.volumes else 1,
+                                     **(dict(ROUTE=bios['ROUTE']) if self.saved else {}))
             links.update(select(public, 'PUBLICBIOS'))
             links.update(select(adapter, 'PUBRESET PUBIO PUBINIT PUBDMA PUBTAIL SYNCIO'))
         k = self.component('system', 0x100, 0x540,
@@ -840,7 +930,16 @@ class Builder:
                          MAPPHYS=mapper['Z_PHYSICAL'], MAPTABLE=tables)
         if self.has_fdf:
             spans['FDFCHECK'] = self.map['fdf-check']['address']
+        if self.saved:
+            spans.update(LOADMAP=SAVED_BASE, MAPIMAGE=SAVED_IMAGE, DEGRADED=self.degraded,
+                         LGLINE=self.log['LGLINE'], ROUTES=SELECTORS, FINDDPH=mapper['Z_DPH'],
+                         MAPSIZE=self.map['saved-map']['size'])
         source = wide_descriptor((BANK / 'recovery.mac').read_text()) if self.drive_map else None
+        if self.saved:
+            # Additional cold checks put the failure target beyond JR range.
+            if source.count('JR NZ,FAILED') != 2:
+                raise ValueError('recovery failure branches changed')
+            source = source.replace('JR NZ,FAILED', 'JP NZ,FAILED')
         code, _ = self.assemble('recovery', base, source=source, includes=shared, RECBASE=base, STAGE=0x100,
                                 RECSTACK=RECOVERY_STACK,
                                 SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
@@ -930,7 +1029,13 @@ LGOTHER: CALL    ISMEM
             import build_rcp_transients as rcp
             base, symbols = self.assemble('dir', rcp.ORIGIN, rcp.dir_source(banked=True))
             files['0:DIR.COM'] = rcp.transient(base, symbols['BC_DIR'], symbols['UV_CHECK'], symbols['UV_TDIR'])
-            files['0:CONFIG.COM'] = self.assemble('config-show', 0x100, includes={
+            extra = {}
+            if self.saved:
+                for key, fmt in [('mmi', 'MMI008'), ('mmf', 'MMF055')]:
+                    entry = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', fmt)
+                    extra[key+'-binding.inc'] = directives(entry.binding(1)[1:])
+                files['0:COLD.COM'] = jump(COMMON + 3)
+            files['0:CONFIG.COM'] = self.assemble('config-show', 0x100, includes={**extra,
                 'profile-name.inc': directives(self.format.name.encode('ascii') + b'\r\n\r\n$'),
                 'profile-binding.inc': directives(self.format.binding(1)[1:])})[0]
         if stat is not None:
@@ -977,6 +1082,8 @@ LGOTHER: CALL    ISMEM
         if installable:
             self.store('installation', end, install_banked.record(tag, abi, routes['B'], self.format.name), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
+        if self.saved:
+            self.store('saved-map-record', SAVED_RECORD*128, saved_record(tag, range(16)), 128)
         if self.recovery:
             first = self.recovery_loader(abi, tag, linked['mapper'], g['TABLES'])
         else:
@@ -1013,6 +1120,11 @@ LGOTHER: CALL    ISMEM
         profile = {'recovery': dict(variant='ansi' if self.monitor else 'basic')} if self.recovery else {}
         if self.separate_mapper:
             profile['recovery']['separate_mapper'] = True
+        if self.saved:
+            if self.csv_end and self.log['LGMAX'] + 4 > 16:
+                raise ValueError('log overlaps checksum vectors')
+            extra = self.csv_end - LOG_DATA - 16 if self.csv_end else 0
+            profile['saved_map'] = dict(record=SAVED_RECORD, formats=self.media, extra_csv_bytes=extra)
         return dict(**profile, storage=dict(raw_boot=dict(driver='reader', unit=0),
                                  drives={letter: dict(driver='mapper', unit=routes[letter], format=fmt.name)
                                          for letter, fmt in self.volumes.items()}),
@@ -1024,7 +1136,7 @@ LGOTHER: CALL    ISMEM
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
               installable=False, recovery=None, separate_mapper=False, data_format=FORMAT, native=None,
-              drive_map=None):
+              drive_map=None, saved_media=None):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if recovery is not None and recovery not in RECOVERY_VARIANTS:
         raise ValueError('unknown recovery profile')
@@ -1040,7 +1152,8 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
                                       monitor=recovery == 'ansi', separate_mapper=separate_mapper,
-                                      data_format=data_format, native=native, drive_map=drive_map)
+                                      data_format=data_format, native=native, drive_map=drive_map,
+                                      saved_media=saved_media)
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
                                            bindings=bindings, drivers=drivers,
                                            installable=installable or recovery is not None)
@@ -1091,7 +1204,16 @@ def main():
     parser.add_argument('--native', choices=NATIVE_PROFILES,
                         help='private drive tables with CCS on B: and optional C: format')
     parser.add_argument('--drive-map', help='fixed CCS trial, e.g. B, BDFP or ABCDEFGHIJKLMNOP')
+    parser.add_argument('--saved-media', help='enable CONFIG /SAVE on 16 slots, e.g. ccs or 2=MMF055,3=MMI008')
     args = parser.parse_args()
+    if args.saved_media is not None:
+        if args.drive_map is not None:
+            parser.error('--saved-media supplies its own full inventory')
+        args.drive_map = LETTERS
+        try:
+            media_formats(args.saved_media)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.drive_map is not None:
         if args.native or not args.separate_mapper or args.data_unit != 1 or args.data_format != 'MMF017':
             parser.error('--drive-map requires --separate-mapper and default B: without --native')
@@ -1114,7 +1236,7 @@ def main():
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output, native=args.native,
               bindings=DEFAULT_BINDINGS if args.drive_map else bindings, drive_map=args.drive_map,
               installable=args.installable, recovery=args.recovery,
-              separate_mapper=args.separate_mapper, data_format=fmt)
+              separate_mapper=args.separate_mapper, data_format=fmt, saved_media=args.saved_media)
 
 
 if __name__ == '__main__':

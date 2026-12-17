@@ -8,6 +8,27 @@ import build_banked as build
 
 
 class DriveBindings(unittest.TestCase):
+    def test_installed_formats(self):
+        self.assertEqual(build.media_formats('ccs'), dict.fromkeys(build.LETTERS, 'MMF017'))
+        media = build.media_formats('2=MMI008,14=MMF055')
+        self.assertEqual([media[c] for c in 'BCOP'], ['MMF017', 'MMI008', 'MMF055', 'MMF017'])
+        for bad in ('', '0=MMI008', '1=MMF055', '15=MMI008', '16=MMF017', '2=unknown',
+                    '2=MMF017,2=MMI008', '3=MMF055,', '02=MMF055'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                build.media_formats(bad)
+
+    def test_saved_record(self):
+        tag = bytes(range(16))
+        slots = [15, 1] + [255]*13 + [0]
+        record = build.saved_record(tag, slots)
+        self.assertEqual(record[:126], tag + bytes(slots) + bytes(94))
+        self.assertEqual(record[126:], struct.pack('<H', build.crc(record[:126])))
+        for bad in (slots[1:], [255]*16, slots[:-1]+[15], slots[:-1]+[16], slots[:-1]+[-1]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                build.saved_record(tag, bad)
+        with self.assertRaises(ValueError):
+            build.saved_record(tag[:-1], slots)
+
     def test_fixed_ccs_maps(self):
         self.assertEqual(build.ccs_routes('PFDB'), {'B': 1, 'D': 3, 'F': 5, 'P': 15})
         full = build.ccs_routes('ABCDEFGHIJKLMNOP')

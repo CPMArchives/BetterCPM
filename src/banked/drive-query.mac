@@ -1,11 +1,19 @@
-; Read-only Function 181 for mapped CCS. B=0 returns a borrowed common
-; descriptor. Other operations use a checked, caller-owned 80-byte record.
+; Function 181. B=0 returns a borrowed descriptor, B=1 and 3 copy
+; 80-byte records. Saved profiles also list volumes and save selectors.
         ASEG
         ORG 05F40H
 DRIVEQUERY:
+; @saved@
+        LD A,B
+        CP 053H
+        JP Z,SAVEMAP
+        OR A
+        JR NZ,REQUEST
+; @fixed@
         LD A,B
         OR A
         JR NZ,REQUEST
+; @end-saved@
         LD HL,HEADER
         LD DE,BDCF
         LD BC,16
@@ -34,6 +42,11 @@ REQUEST:
         LD A,B
         CP 1
         JR Z,PHYSICAL
+; @saved@
+        CP 04DH                   ; installed media, including unassigned slots
+        JR Z,LOGICAL
+; @fixed@
+; @end-saved@
         CP 3
         JR Z,LOGICAL
         LD HL,2                    ; setters, format and other operations
@@ -69,9 +82,19 @@ LOGICAL:
         PUSH DE
         LD HL,0
         LD (WINDOW+65),HL
+; @saved@
+        LD A,B
+        CP 04DH
+        LD A,(WINDOW)
+        JR Z,VOLUME
+        CALL ROUTE
+        JR NZ,HOLE
+VOLUME:
+; @fixed@
         LD A,(WINDOW)
         CALL ROUTE
         JR NZ,HOLE
+; @end-saved@
         OR A
         JR NZ,BOUND
         LD HL,SLICE_TRACKS

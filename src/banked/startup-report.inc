@@ -94,5 +94,9 @@ LG19:   DB 'ANSI skipped, using basic console',0
 LG20:   DB 'Mapper failed',0
         ENDIF
         IF HASFDF EQ 1
+; @saved@
+LG21:   DB 'FDF unavailable, dependent drives offline',0
+; @fixed@
 LG21:   DB 'Required FDF failed',0
+; @end-saved@
         ENDIF

@@ -163,6 +163,59 @@ AGAIN:  LD D,(IX+1)
         LD HL,MAPERR
         JP NZ,ERROR
         ENDIF
+; @saved@
+        LD HL,MAPIMAGE             ; CCP later reuses the checked staging bytes
+        LD DE,LOADMAP
+        LD BC,MAPSIZE
+        LDIR
+        LD A,(ACTION)
+        CP 'M'
+        JR NZ,USEMAP
+        LD HL,DEFAULTS
+        CALL REPORT
+        JR MAPOK
+USEMAP: CALL LOADMAP
+        LD B,EVINST
+        LD HL,MAPFAIL
+        JP NZ,ERROR
+MAPOK:
+        IF HASFDF EQ 1
+        ; The bootstrap volume is native CCS. Withhold only data volumes
+        ; that require a missing mapping service. Recheck on every attempt.
+        CALL FDFCHECK
+        JR Z,DRIVESOK
+        LD A,4
+        LD (DEGRADED),A
+        LD HL,ROUTES
+        LD B,16
+FILTER: LD A,(HL)
+        CP 255
+        JR Z,KEEPSLOT
+        PUSH HL
+        PUSH BC
+        CALL FINDDPH
+        LD DE,16+19
+        ADD HL,DE
+        LD A,(HL)
+        AND 15
+        LD DE,52-19
+        ADD HL,DE
+        OR (HL)
+        POP BC
+        POP HL
+        JR Z,KEEPSLOT
+        LD (HL),255
+KEEPSLOT:
+        INC HL
+        DJNZ FILTER
+        LD A,EVFDF
+        CALL LGADD
+        LD A,EVFDF
+        CALL LGLINE
+DRIVESOK:
+        ENDIF
+        LD A,EVPASS
+; @fixed@
         IF HASFDF EQ 1
         CALL FDFCHECK
         LD B,EVFDF
@@ -170,6 +223,7 @@ AGAIN:  LD D,(IX+1)
         JP NZ,ERROR
         ENDIF
         LD A,EVPASS
+; @end-saved@
         CALL LGADD
         LD HL,OK
         CALL REPORT
@@ -322,7 +376,13 @@ UNIT:   DB 'B: unit '
 NUMBER: DB '0',13,10,0
 ENABLED: DB 'Startup enabled',13,10,0
 DISABLED: DB 'Startup disabled',13,10,0
+; @saved@
+DEFAULTS: DB 'Using installed drive defaults',13,10,0
+MAPFAIL: DB 'Saved drive map (M for defaults)',0
 OK:     DB 'Checks passed',13,10,0
+; @fixed@
+OK:     DB 'Checks passed',13,10,0
+; @end-saved@
 INSTALLERR: DB 'Installation',0
 STARTERR: DB 'Startup',0
 NDRERR: DB 'NDR',0
