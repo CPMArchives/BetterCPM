@@ -166,8 +166,9 @@ alone does not establish Banked execution.
 - Require separate evidence for polling and interrupts. A terminal callback
   may run while another service in the same bank is suspended. Give it a
   safe stack and direct backend. Prevent recursive entry through BDOS.
-- Budget 60 KiB usable TPA as the release target minimum. Preserve the
-  demonstrated 62 KiB on the cpmsim controls. A 62 KiB COM fills
+- Target 62 KiB of usable TPA for release. Pursue 63 KiB only where the
+  platform permits it without sacrificing features, compatibility,
+  extensibility, maintainability or performance. A 62 KiB COM fills
   `0100h–F8FFh`, leaving 1,792 protected bytes. The [NDR trials](../engineering/2.0-CONSOLE-NDR.md)
   leave 304 bytes free with caller buffers and 48 with packed names.
   Recompute these figures on the complete installed profile, including
