@@ -263,6 +263,9 @@ def memory_text(report):
         if base + parts[key]['size'] > split:
             raise ValueError('private allocation exceeds split: ' + key)
         body += row(base, parts[key]['size'], title)
+    if 'session' in report:
+        for address, size, label in report['session']:
+            body += row(address, size, label)
     if 'native' in parts:
         body += row(parts['native']['address'], parts['native']['size'], 'Bank 0 drive tables')
     if 'selectors' in parts:
@@ -277,6 +280,8 @@ def memory_text(report):
 
 
 class Builder:
+    pd2 = 0x17f4
+
     def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False,
                  data_format=FORMAT, native=None, drive_map=None, saved_media=None):
         self.saved = saved_media is not None
@@ -695,6 +700,9 @@ class Builder:
                   'names.inc': section(names, 'CN_NORMAL:', 'CN_PROMPT:'),
                   'prompt-end.inc': section(names, 'CN_PCLOSE:'),
                   'workspace.inc': section(source, '; @ndr-ccp@', '        .DEPHASE').split('\n', 1)[1]}
+        return self.link_ccp(shared)
+
+    def link_ccp(self, shared):
         code, labels = self.assemble('ccp', 0x1e00, includes=shared, CCPBASE=0x1e00,
                                      BCSTDISK=position(STARTUP), RAWREAD=0x1180,
                                      **({'SKIPCMD': SKIP_CMD} if self.recovery else {}))
@@ -704,7 +712,7 @@ class Builder:
         return labels, crc(code.ljust(CCP_COUNT*128, b'\0'))
 
     def worker(self):
-        links = dict(**LAYOUT, LY_PD2=0x17f4, LY_HIST=57604, PW_BASE=0x1700, PL_IMSAI=0,
+        links = dict(**LAYOUT, LY_PD2=self.pd2, LY_HIST=57604, PW_BASE=0x1700, PL_IMSAI=0,
                      RX_BASE=LAYOUT['LY_EXT']+0xa3, RX_STACK=LAYOUT['LY_EXT']+0x65, BP_CHECKED=1)
         runtime = (SRC / 'system/mcl-worker.inc').read_text()
         raw, symbols = self.assemble('runtime', 0x3000, absolute(runtime, 0x3000), **links)
@@ -879,7 +887,7 @@ class Builder:
             banner = '        CALL STARTMON\n' + banner
         ccp_checks['console-banner.inc'] = banner
         console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
-                       MONBASE=0x648, MONCALL=0x642, PD2=0x17f4,
+                       MONBASE=0x648, MONCALL=0x642, PD2=self.pd2,
                        COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
                        XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],
                        **select(ccp, 'CCP_STKTOP CCP_BOOTCMD CCP_MTOOBIG CCP_MREAD CS_CANCEL'), **links)
@@ -1049,6 +1057,9 @@ LGOTHER: CALL    ISMEM
                            cwd=self.work, check=True)
         return disk.read_bytes()
 
+    def map_tag(self, end):
+        return sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]
+
     def build(self, abi, split, startup, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS, installable=False):
         if abi not in (1, 2) or split not in (0x8000, 0xc000):
             raise ValueError('unsupported cpmsim profile')
@@ -1078,7 +1089,7 @@ LGOTHER: CALL    ISMEM
                                  symbols['MAPID'] if installable else None, bios, linked['mapper'])
         self.store('startup', STARTUP*128, startup_record.build(startup, system_base=LAYOUT['LY_SYS']), 256)
         end = install_banked.OFFSET if installable else len(self.disk)
-        tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]
+        tag = self.map_tag(end)
         if installable:
             self.store('installation', end, install_banked.record(tag, abi, routes['B'], self.format.name), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
@@ -1136,7 +1147,7 @@ LGOTHER: CALL    ISMEM
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
               installable=False, recovery=None, separate_mapper=False, data_format=FORMAT, native=None,
-              drive_map=None, saved_media=None):
+              drive_map=None, saved_media=None, builder_type=Builder):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if recovery is not None and recovery not in RECOVERY_VARIANTS:
         raise ValueError('unknown recovery profile')
@@ -1150,7 +1161,7 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 dest = stage / f'abi{abi}' / f'{split:04X}'
                 dest.mkdir(parents=True)
                 with tempfile.TemporaryDirectory() as tmp:
-                    builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
+                    builder = builder_type(workspace, Path(tmp), assembler, recovery=recovery is not None,
                                       monitor=recovery == 'ansi', separate_mapper=separate_mapper,
                                       data_format=data_format, native=native, drive_map=drive_map,
                                       saved_media=saved_media)

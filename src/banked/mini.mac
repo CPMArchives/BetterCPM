@@ -1,0 +1,124 @@
+; Independent B: command processor. No stock editor, parser, CPX or startup.
+; The only common inputs are the shell ABI and private CALL 5 / COM handoff.
+        ASEG
+        ORG 01E00H
+        INCLUDE shell-header.inc
+CS_CANCEL:
+        RET
+CCP_ENTRY:
+        LD SP,CCP_STKTOP
+        LD DE,TITLE
+        CALL SAY
+CCP_BOOTCMD:
+        LD SP,CCP_STKTOP
+        LD E,1
+        LD C,14
+        CALL 5
+        LD A,(AREA)
+        LD E,A
+        LD C,32
+        CALL 5
+        LD A,(AREA)
+        LD DE,LOW
+        CP 15
+        JR Z,ASK
+        LD DE,HIGH
+ASK:    CALL SAY
+        LD DE,LINE
+        LD C,10
+        CALL 5
+        LD A,(LINE+1)
+        OR A
+        JR Z,CCP_BOOTCMD
+        LD B,A
+        LD HL,LINE+2
+FOLD:   LD A,(HL)
+        CP 'a'
+        JR C,ADV
+        CP 'z'+1
+        JR NC,ADV
+        SUB 32
+        LD (HL),A
+ADV:    INC HL
+        DJNZ FOLD
+        LD A,(LINE+1)
+        CP 4
+        JR NZ,RUN
+        LD A,(LINE+2)
+        CP 'B'
+        JR NZ,RUN
+        LD A,(LINE+5)
+        CP ':'
+        JR NZ,RUN
+        LD HL,(LINE+3)
+        LD DE,03531H
+        OR A
+        SBC HL,DE
+        LD A,15
+        JR Z,CHANGE
+        LD HL,(LINE+3)
+        LD DE,03133H
+        OR A
+        SBC HL,DE
+        JR NZ,MISS
+        LD A,31
+CHANGE: LD (AREA),A
+        JP CCP_BOOTCMD
+RUN:    LD A,(LINE+1)
+        CP 9
+        JR NC,MISS
+        LD HL,EMPTY
+        LD DE,0496DH
+        LD BC,36
+        LDIR
+        LD A,(LINE+1)
+        LD C,A
+        LD HL,LINE+2
+        LD DE,0496EH
+        LDIR
+        LD A,(AREA)
+        LD (0046H),A
+        LD A,0F1H                     ; both test users pack as F1
+        LD (4),A
+        LD E,0
+        LD C,32
+        CALL 5
+        LD DE,0496DH
+        LD C,15
+        CALL 5
+        INC A
+        JR Z,MISS
+        LD DE,04B00H
+        LD C,26
+        CALL 5
+        LD HL,EMPTY
+        LD DE,005CH
+        LD BC,36
+        LDIR
+        XOR A
+        LD (005CH),A
+        LD (0080H),A
+        LD A,13
+        LD (0081H),A
+        LD A,1
+        LD (0048H),A
+        LD A,(AREA)
+        JP 01874H
+MISS:   LD DE,UNKNOWN
+        CALL SAY
+        JP CCP_BOOTCMD
+SAY:    LD C,9
+        JP 5
+TITLE:  DB 13,10,'Mini CCP 1',13,10,'$'
+LOW:    DB 13,10,'mini B15# $'
+HIGH:   DB 13,10,'mini B31# $'
+UNKNOWN: DB 13,10,'No such program$'
+AREA:   DB 31
+EMPTY:  DB 2,'        COM'
+        DS 24,0
+LINE:   DB 32
+        DS 34,0
+CCP_STACK:
+        DS 128,0
+CCP_STKTOP:
+        END
