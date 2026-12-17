@@ -15,6 +15,9 @@ OFFSET = SIZE - startup_record.RECORD_SIZE - 128
 BASE = 0x1800
 UNITS = (1, 2, 3)
 FORMAT = 'California Computer Systems (40T, DS, DD, 332K)'
+MAPPER_RECORD = 336
+MAPPER_BASE = 0x800
+MAPPER_LENGTH = 8 * 128
 
 
 def record(tag, abi, unit):
@@ -45,6 +48,19 @@ def select(boot, report, unit=None, startup=None):
         required += ('recovery', 'recovery-return', 'recovery-warm', 'loader-shadow', 'skip-command')
         if variant == 'ansi':
             required += ('ansi', 'monitor-init', 'skip-monitor')
+    separate = report.get('recovery', {}).get('separate_mapper', False)
+    if 'mapper' not in parts:
+        raise ValueError('missing installation dependency: mapper')
+    if separate or 'mapper-space' in parts or parts['mapper']['offset'] != MAPPER_BASE-128:
+        if separate is not True or 'mapper-space' not in parts:
+            raise ValueError('incomplete separate mapper profile')
+        required += ('mapper-space',)
+        for name, start in [('mapper', MAPPER_RECORD*128), ('mapper-space', MAPPER_BASE-128)]:
+            part = parts[name]
+            if (part['offset'], part['size'], part['address']) != (start, MAPPER_LENGTH, MAPPER_BASE):
+                raise ValueError('invalid mapper slot')
+        if any(boot[MAPPER_BASE-128:MAPPER_BASE-128+MAPPER_LENGTH]):
+            raise ValueError('occupied mapper destination')
     for name in required:
         if name not in parts:
             raise ValueError('missing installation dependency: ' + name)

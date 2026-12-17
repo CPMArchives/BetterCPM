@@ -97,6 +97,8 @@ class Placement(unittest.TestCase):
             self.assertFalse((root / 'images').exists())
             with self.assertRaisesRegex(ValueError, 'requires recovery'):
                 build.Builder(root, root, root / 'unused', monitor=True)
+            with self.assertRaisesRegex(ValueError, 'requires recovery'):
+                build.Builder(root, root, root / 'unused', separate_mapper=True)
 
     def test_no_partial_publication_or_overwrite(self):
         with TemporaryDirectory() as temp:

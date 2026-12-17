@@ -21,4 +21,4 @@ EVINIT  EQU 16
 EVSHELL EQU 17
 EVRESET EQU 18
 EVSKIP  EQU 19
-EVLAST  EQU EVSKIP
+EVMAP   EQU 20                      ; separate mapper profile only
