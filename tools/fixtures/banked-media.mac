@@ -1,0 +1,194 @@
+; Stage 5C. Keep one transient running while the host changes unit 2.
+; Never reuse an open FCB across a disk change.
+        ASEG
+        ORG 0100H
+        LD SP,04000H
+        LD C,28                 ; protect B so a global reset is observable
+        CALL 5
+        LD E,2
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD DE,09000H
+        LD C,26
+        CALL 5
+        LD DE,OLD
+        LD C,17
+        CALL SLOT
+        LD C,18
+        CALL SLOT
+        CALL FIRST
+        LD C,29
+        CALL MASKB
+        LD DE,BLOCKS
+        CALL SWAP
+; A new directory checksum must mark C read-only until an explicit reset.
+        CALL FIRST
+        LD C,29
+        CALL 5
+        CP 6
+        JP NZ,BAD
+        LD A,'2'
+        LD (STEP),A
+        CALL RESETC
+        LD A,'3'
+        LD (STEP),A
+        LD DE,FULLMAP
+        CALL VECTOR
+        LD DE,OLD
+        LD C,17
+        CALL REJECT
+        LD DE,TARGET
+        LD C,15
+        CALL SLOT
+        LD HL,TARGET
+        LD DE,SAVED
+        LD BC,36
+        LDIR
+        CALL FILL
+        LD DE,TARGET
+        LD C,21
+        CALL 5
+        CP 2                    ; out of allocation blocks
+        JP NZ,BAD
+        LD HL,TARGET
+        LD DE,SAVED
+        LD B,36
+SAME:   LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        INC DE
+        DJNZ SAME
+        LD DE,TARGET
+        LD C,16
+        CALL SLOT
+        LD DE,FULLMAP
+        CALL VECTOR
+        LD A,'4'
+        LD (STEP),A
+        CALL FIRST
+        LD DE,ENTRIES
+        CALL SWAP
+        CALL RESETC
+        LD DE,DIRMAP
+        CALL VECTOR
+        LD DE,NEW
+        LD C,22                 ; no directory entry despite free blocks
+        CALL REJECT
+        LD A,'5'
+        LD (STEP),A
+        CALL FIRST
+        LD DE,FRESH
+        CALL SWAP
+        CALL RESETC
+        LD DE,ANCHORMAP
+        CALL VECTOR
+        LD DE,NEW
+        LD C,22
+        CALL SLOT
+        CALL FILL
+        LD DE,NEW
+        LD C,21
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD DE,NEW
+        LD C,16
+        CALL SLOT
+        LD DE,WRITTENMAP
+        CALL VECTOR
+        LD C,29
+        CALL MASKB
+        LD E,1
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD DE,OK
+        JR PRINT
+BAD:    LD DE,FAIL
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+SWAP:   LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        CP '!'
+        JP NZ,BAD
+        RET
+FIRST:  LD DE,ALLDAT
+        LD C,17
+SLOT:   CALL 5
+        CP 4
+        RET C
+        JP BAD
+REJECT: CALL 5
+        INC A
+        RET Z
+        JP BAD
+RESETC: LD DE,4
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD C,18                 ; no continuation of the old search
+        CALL REJECT
+        LD C,24
+        CALL MASKB
+        LD C,29
+        CALL MASKB
+        LD C,25
+        CALL 5
+        CP 2
+        RET Z
+        JP BAD
+MASKB:  CALL 5
+        LD A,H
+        OR A
+        JP NZ,BAD
+        LD A,L
+        CP 2
+        RET Z
+        JP BAD
+; Ask the live BDOS to rebuild on demand. Compare all (DSM+8)/8 bytes.
+VECTOR: PUSH DE
+        LD C,27
+        CALL 5
+        POP DE
+        LD A,H
+        CP 0F9H
+        JP C,BAD
+        LD B,ALVSIZE
+COMPARE: LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        INC DE
+        DJNZ COMPARE
+        RET
+FILL:   LD HL,09000H
+        LD B,128
+LOOP:   LD (HL),B
+        INC HL
+        DJNZ LOOP
+        RET
+OLD:    DB 0,'OLD?    DAT'
+        DS 24,0
+ALLDAT: DB 0,'????????DAT'
+        DS 24,0
+TARGET: DB 0,'TARGET  DAT'
+        DS 24,0
+NEW:    DB 0,'NEW     DAT'
+        DS 24,0
+SAVED:  DS 36,0
+BLOCKS: DB 'Mount full disk$'
+ENTRIES: DB 13,10,'Mount full directory$'
+FRESH:  DB 13,10,'Mount fresh disk$'
+OK:     DB 13,10,'Media passed',13,10,'$'
+FAIL:   DB 13,10,'Media failed '
+STEP:   DB '1',13,10,'$'
+        INCLUDE expected-vectors.inc
+        END

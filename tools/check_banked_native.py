@@ -15,6 +15,7 @@ import install_banked as installer
 from check_banked_calls import check, digest
 
 FIXTURE = Path(__file__).parent / 'fixtures/banked-native.mac'
+MEDIA = FIXTURE.with_name('banked-media.mac')
 
 # The executable's location must not change an unqualified file open.
 PROBE = """        ASEG
@@ -83,6 +84,104 @@ class Session:
         line(b'xl', b'FILE WILL NOT FIT')
         line(b'big', b'62 KiB COM passed')
         exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
+
+
+class MediaChange:
+    """Change the bytes of the mounted file while the guest waits for a key."""
+    def __init__(self, ansi, disk, changes):
+        self.ansi, self.disk, self.changes = ansi, disk, changes
+
+    def exercise(self, exchange):
+        row = recovery.AnsiConsole.row if self.ansi else bytes
+        prompt = row(b'B31> _ ') + row(b'B31> ') if self.ansi else reference.console.prompt()
+        exchange(b'', recovery.HINT)
+        exchange(b'R', recovery.ANSI_MENU if self.ansi else recovery.MENU)
+        exchange(b'M', prompt)
+        keys = b'media\r'
+        for message, before, after in self.changes:
+            exchange(keys, row(message))
+            check(self.disk.read_bytes() == before, 'unexpected writes before ' + message.decode())
+            with self.disk.open('r+b') as stream:
+                stream.write(after)
+            keys = b'!'
+        reply = exchange(keys, prompt)
+        check(row(b'Media passed') in reply, 'media reset or retry failed: ' + repr(reply[-240:]))
+        exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
+
+
+def test_media(args, work, source, builder, fmt, ansi, split):
+    """Separate disk capacity from directory capacity and check every changed byte."""
+    root = work / 'changes'
+    disks = root / 'disks'
+    disks.mkdir(parents=True)
+    boot = (source / 'drivea.dsk').read_bytes()
+    (disks / 'drivea.dsk').write_bytes(boot)
+    b, c = disks / 'driveb.dsk', disks / 'drivec.dsk'
+    shutil.copyfile(source / b.name, b)
+    builder.write_diskdefs()
+    # Each fixture owns a contiguous prefix of the volume's blocks.
+    # The most significant bit of byte zero represents block zero.
+    size = (fmt.dsm+8)//8
+    vectors = []
+    for label, count in [('FULLMAP', fmt.dsm+1), ('DIRMAP', fmt.directory_blocks),
+                         ('ANCHORMAP', fmt.directory_blocks+1), ('WRITTENMAP', fmt.directory_blocks+2)]:
+        bits = ((1 << count)-1) << (8*size-count)
+        vectors.append(label + ':\n' + build.directives(bits.to_bytes(size, 'big')))
+    builder.assemble('media', 0x100, MEDIA.read_text(), ALVSIZE=size,
+                     includes={'expected-vectors.inc': '\n'.join(vectors)})
+
+    def put(disk, name, data):
+        (work / 'seed').write_bytes(data)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', disk, 'seed', '31:'+name],
+                       cwd=work, check=True)
+
+    put(b, 'media.com', (work / 'media.bin').read_bytes())
+    system = b.read_bytes()
+    builder.write_diskdefs(fmt)
+    blank = (source / c.name).read_bytes()
+    c.write_bytes(blank)
+    put(c, 'old1.dat', b'1'*128)
+    put(c, 'old2.dat', b'2'*128)
+    old = c.read_bytes()
+    c.write_bytes(blank)
+    put(c, 'target.dat', b'')
+    put(c, 'filler.dat', b'F' * ((fmt.dsm+1-fmt.directory_blocks)*fmt.block_bytes))
+    full = c.read_bytes()
+
+    # Give every directory slot a unique empty file. No data block is allocated.
+    directory = bytearray(blank)
+    slots = fmt.raw_record_map()
+
+    def offset(record):
+        track, sector = divmod(fmt.reserved_records + record, fmt.spt)
+        return (track*fmt.spt + slots[sector])*128
+
+    for i in range(fmt.drm+1):
+        start = offset(i//4) + i%4*32
+        directory[start:start+32] = bytes([31]) + f'D{i:07d}DAT'.encode() + bytes(20)
+
+    c.write_bytes(blank)
+    put(c, 'anchor.dat', b'A'*128)
+    fresh = c.read_bytes()
+    # cpmcp fills unused records in a new block with zeroes. A sequential
+    # write must leave those bytes alone, even in the same physical sector.
+    block = fmt.directory_blocks + 1
+    entry = offset(0) + 32
+    record = offset(block * (fmt.block_bytes//128))
+    check(fresh[entry:entry+32] == b'\xe5'*32 and fresh[record:record+128] == b'\xe5'*128,
+          'fresh disk layout changed')
+    expected = bytearray(fresh)
+    expected[entry:entry+32] = (b'\x1fNEW     DAT\0\0\0\1' + bytes([block])).ljust(32, b'\0')
+    expected[record:record+128] = bytes(range(128, 0, -1))
+    c.write_bytes(old)
+    changes = [(b'Mount full disk', old, full), (b'Mount full directory', full, directory),
+               (b'Mount fresh disk', directory, fresh)]
+    session = MediaChange(ansi, c, changes)
+    _, trace, _, _ = reference.console.run_console(root, args, split, fmt.name, scenario=session)
+    check((disks / 'drivea.dsk').read_bytes() == boot and b.read_bytes() == system,
+          'media change modified a system disk')
+    check(c.read_bytes() == expected, 'unexpected fresh disk writes')
+    return dict(trace=trace, full=digest(full), directory=digest(directory), result=digest(expected))
 
 
 def after_submit(data):
@@ -163,9 +262,9 @@ def exercise(args, work, variant, choice, abi, split):
     for name in ('big.com', 'xl.com', 'path.com'):
         copy(args.demo / tail / 'driveb.dsk', '0:'+name, name)
     oracle = {}
+    secondary = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', choice) if dual else None
     for letter in drives:
-        key = 'MMF017' if letter == 'B' else choice
-        fmt = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', key)
+        fmt = builder.format if letter == 'B' else secondary
         builder.write_diskdefs(fmt)
         disk = disks / f'drive{letter.lower()}.dsk'
         shutil.copyfile(source / disk.name, disk)
@@ -174,8 +273,7 @@ def exercise(args, work, variant, choice, abi, split):
         if letter == 'B':
             copy(disk, 'path.com', '0:path.com')
             if dual:
-                c = build.fdf_format.select_fdf(build.ROOT / 'metadata/DISK.FDF', choice)
-                builder.assemble('dual', 0x100, FIXTURE.read_text(), CSPT=c.spt)
+                builder.assemble('dual', 0x100, FIXTURE.read_text(), CSPT=secondary.spt)
                 copy(disk, 'dual.bin', '31:dual.com')
         else:
             builder.assemble('probe', 0x100, PROBE)
@@ -200,8 +298,11 @@ def exercise(args, work, variant, choice, abi, split):
     for letter, expected in oracle.items():
         actual = (disks / f'drive{letter.lower()}.dsk').read_bytes()
         check(actual == expected, 'unexpected write on ' + letter)
-    return dict(boot=digest(boot), startup=startup, trace=trace, failures=failures,
-                disks={k: digest(v) for k, v in oracle.items()})
+    result = dict(boot=digest(boot), startup=startup, trace=trace, failures=failures,
+                  disks={k: digest(v) for k, v in oracle.items()})
+    if dual:
+        result['media'] = test_media(args, work, source, builder, secondary, variant == 'ansi', split)
+    return result
 
 
 def main():
@@ -228,6 +329,7 @@ def main():
                         profiles[key] = exercise(args, Path(folder), variant, choice, abi, split)
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
         'tools/build_banked.py', 'tools/check_banked_native.py', 'tools/fixtures/banked-native.mac',
+        'tools/fixtures/banked-media.mac',
         'src/banked/gates.mac', 'src/banked/bios.mac', 'src/banked/files.mac', 'src/banked/system.mac',
         'src/banked/console.mac', 'src/banked/install.mac', 'src/banked/fdf-check.mac',
         'src/platform/z80pack/disk.mac', 'src/ccp/ccp.mac', 'src/bdos/unified.mac', 'metadata/DISK.FDF',
