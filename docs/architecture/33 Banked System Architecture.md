@@ -187,6 +187,30 @@ its own stack and messages. Prove source substitution first. Claim drop-in
 replacement only after the installed CCP changes with byte-identical
 kernel, BDOS and BIOS binaries.
 
+### Extended memory
+
+**Decision · 18 December 2026.** BetterCP/M Banked 1.0 must be aware of
+extended memory. The TPA remains the program's ordinary address space.
+Extra private RAM can hold data outside that view. Switching banks
+changes which bytes the CPU sees at a given address.
+
+Memory Management owns the bank inventory and all reservations. The
+platform describes the usable private regions and firmware exclusions.
+Count shared RAM once. A fixed profile may declare its reservations at
+boot. Account for OS, application and resident service storage before
+offering any spare capacity. An optional RSX or debugger must reserve
+through the same owner. No component may assume that an unselected
+bank is free.
+
+Boot, recovery and normal CP/M operation must work with zero spare
+banks. Preserve the TPA target and account for any common code, stack
+or buffer costs. Keep bounded transfers and restoration of the caller's
+mapping in Memory Management. An optional service can later manage
+application handles, quotas and lifetimes.
+
+The [roadmap](../engineering/2.0-ARCHITECTURE-ROADMAP.md#extended-memory-scope)
+records the Stage 6 investigation and the provisional Banked 1.1 scope.
+
 ## 4. I/O and terminal services
 
 Core I/O supports independently developed physical and virtual devices.
