@@ -384,11 +384,11 @@ added 0436, 0438–0440, 0442, 0444, 0445 and 0448. The
 added 0368, 0369 and 0379–0384. The
 [logged media replacement checks](CPMSIM-ROM-RETURNING-1.x.md#logged-media-replacement)
 added 0143. They also confirmed that the 692 KiB format checks the
-first 32 of its 80 directory records. Cumulative coverage
-per disk set is **424 of 430** with the default A0 fallback and
-**426 of 430** when 0493 and 0494 use current-only `PATH $$`.
-The observed RET path through BIOS WBOOT leaves
-0027, 0503 and 0509 open under the pinned ledger.
+first 32 of its 80 directory records. At that point coverage
+per disk set was 424 of 430 with the default A0 fallback and
+426 of 430 when 0493 and 0494 used current-only `PATH $$`.
+The earlier RET path through BIOS WBOOT left 0027, 0503 and
+0509 open until Phase 2.
 Profile requirements remain open.
 
 The [isolated D506h experiment](CPMSIM-ROM-RETURNING-1.x.md#isolated-dri-xsub-prototype)
@@ -461,10 +461,16 @@ the surviving service worked after either provider was removed.
 
 The [Phase 1 regression baseline](CPMSIM-ROM-RETURNING-1.x.md#rsx-cache-regression-baseline)
 closes the private cache investigation with six repeatable sessions.
-All six passed with each helper revision. The maintained build remains
-at 424 of 430 required cases per disk set, or 426 with current-only
-lookup for 0493 and 0494. The next work concerns the
-[three RET requirements](CPMSIM-ROM-RETURNING-1.x.md#why-three-ret-cases-remain-open).
+All six passed with each helper revision.
+
+[Phase 2](CPMSIM-ROM-RETURNING-1.x.md#direct-ccp-return-without-wboot)
+closed 0027, 0503 and 0509 on the maintained paired cpmsim builds.
+Ordinary RET reaches the protected CCP continuation without WBOOT,
+including from the last byte of a full-size COM. The 11 returning
+groups matched their original results on all three disk sets.
+Cumulative coverage is **427 of 430** per set by default and
+**429 of 430** with current-only `PATH $$` for 0493 and 0494.
+Original DRI XSUB (0621) remains open in both ledgers.
 
 ## Reproduction
 

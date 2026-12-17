@@ -37,12 +37,15 @@ The permanent reader loads one 128-byte record into protected buffer memory,
 checks the inclusive last destination byte against the active ECB_TPATOP,
 and copies only fitting records into the TPA. EOF permits execution; other
 read results and oversized records enter warm boot without executing a partial
-image. User number and DMA=0080h are restored on either exit. Successful launch
-saves the current target of the public page-zero WBOOT jump as its protected
-return address. Entry RET therefore bypasses a transient program's temporary
-page-zero hook while still reaching the protected reconstruction path after the
-CCP has been completely overwritten. As with all full-TPA loads, a program must
-provide its own stack for deep use; the initial protected return stack is small.
+image. User number and DMA=0080h are restored on either exit.
+
+The paired cpmsim ROM and RAM builds [call 0100h from the protected gateway](CPMSIM-ROM-RETURNING-1.x.md#direct-ccp-return-without-wboot).
+Entry RET resumes the call and reconstructs the CCP without BIOS WBOOT.
+The standalone RAM system tracks and other platforms using the original
+gateway save the target of the public page-zero WBOOT jump as the return
+address. Both paths bypass a transient's temporary page-zero hook and
+survive a completely overwritten CCP. A program must provide its own stack
+for deep use because the initial protected return stack is small.
 
 The active ceiling includes installed RSXs: it is read at run time, not taken
 from the default 53 KiB constant. CPXs and the CCP are reconstructible; RSXs,

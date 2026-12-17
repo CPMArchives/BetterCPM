@@ -50,9 +50,11 @@ brought those totals to 415 and 417. The
 [file and disk protection checks](#file-and-disk-write-protection)
 brought those totals to 423 and 425. The
 [media replacement checks](#logged-media-replacement)
-brought cumulative coverage per disk set to **424 of 430** with the
-default A0 fallback and **426 of 430** when 0493 and 0494 use `PATH $$`.
-Release scope is unchanged.
+brought those totals to 424 and 426. The
+[direct CCP return checks](#direct-ccp-return-without-wboot) brought
+cumulative coverage per disk set to **427 of 430** with the default A0
+fallback and **429 of 430** when 0493 and 0494 use `PATH $$`. Release
+scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
 records both geometries. The focused and full 692 KiB ledgers were identical.
@@ -1015,6 +1017,9 @@ B0 before command input. This separates gateway reconstruction (0595)
 from recovery of the saved command environment (0504).
 
 ### Why three RET cases remain open
+
+This describes the earlier gateway. [Phase 2](#direct-ccp-return-without-wboot)
+closes all three cases on the paired cpmsim builds.
 
 The [full-TPA design](FULL-TPA-COM-LOADING.md) allows a transient to
 overwrite the CCP. The [gateway](../../src/system/gateway.mac) pushes
@@ -3616,16 +3621,91 @@ Use the affected full checks above when needed. The private export
 is pinned to its original image. A changed system needs evidence
 from its own build before it can claim the same results.
 
+## Direct CCP return without WBOOT
+
+On 17 December 2026 Phase 2 closed 0027, 0503 and 0509 on the
+focused 332 KiB, focused 692 KiB and development 692 KiB disk sets.
+The [run record](evidence/2026-12-17-cpmsim-rom/rom-ret.json) extends
+the [media ledger](#logged-media-replacement). Only those three rows
+changed. The 11 returning groups ran again on each protected image.
+Each resulting card file matched its 14 December digest. The remaining
+controlled results are cumulative across campaigns.
+
+| Required case | Evidence on each disk set |
+| --- | --- |
+| 0027 | ENTRYTST /0027, a one-record COM and a full-size COM returned to the protected continuation. |
+| 0503 | CCPTEST /0028 and the full-size return recovered the caller's prompt. CCPTEST /0002 ran after recovery. |
+| 0509 | RET bypassed page zero and WBOOT. JP 0 used the temporary hook. BDOS Function 0 bypassed the hook. Both warm exits reached BIOS WBOOT. |
+
+### How the call survives a full TPA
+
+The paired cpmsim [gateway](../../src/system/gateway.mac) calls
+0100h from DF19h in ROM. Its return word DF1Ch is above the entire
+transient area. The paired RAM continuation is D5ECh. The continuation
+clears carry before entering the [BIOS loader](../../src/platform/z80pack/biosplat.inc).
+Cold and warm starts set carry. The loader preserves this distinction
+while fetching the [reloader](../../src/platform/trs80m4/ccprelod.mac)
+into the finished program's space.
+
+On RET, Function 37 with a zero mask invalidates the hardware selection
+while preserving logged and read-only drives. After reconstructing the
+CPXs and CCP, the reloader restores page zero, sets DMA to 0080h and
+publishes the current drive. CCP_RESTART restores the caller's drive
+and user before command input. Boot still uses the full drive mask and
+SYS_WBOOT with Function 13. The ROM retains 448 spare bytes. The
+reloader occupies 927 of 932 bytes. The standalone RAM system tracks
+and other platform builds retain their original return convention.
+
+### What the trace proves
+
+Each disk set passed ten observed direct returns across default and
+current-only lookup, including two runs of the 54,272-byte XRET.COM.
+It switched from B0 to C7, marked C read-only, changed DMA to 0200h
+and redirected both page-zero jump operands. It set carry at D4FEh
+and executed RET at D4FFh, the last available byte. The trace saw
+0140h and 014Bh in the jump operands on return, restored vectors and
+DMA at CCP entry, then B0 at input. The login and read-only masks
+were 0007h and 0004h. The [observer](../../tools/cpmsim_exit_trace.h)
+checks the stack transition and rejects page zero, the WBOOT vector
+or body, SYS_WBOOT, Function 13 or a nonempty Function 37 mask from
+the continuation through the prompt.
+
+Stock protected and observed runs agreed on disk contents and stack
+margins. The paired RAM runs passed the same terminal checks. The
+minimum free stack space in the protected termination sessions was
+42 bytes for the loader, 12 for the system and 12 for BDOS. Capacity
+checks still accepted 54,400, 54,272 and 53,376 bytes at minimum,
+default and maximum PDS settings and rejected one more record at
+each boundary. Programmed boot, CCP restart, write protection and
+media replacement checks also passed on the three rebuilt sets.
+
+### Repeat the direct return checks
+
+Build all three [protected images and XIP receipts](CPMSIM-ROM-COVERAGE-1.x.md#reproduction)
+from this revision. Use the same qualification simulator, its source tree,
+the matching CCP listing and the CP/M 2.2 suite at
+`a9a878fcd2e36698c7e856654a85847a004fdd20`. Choose a fresh output
+directory. The [runner](../../tools/run_validation_rom_ret.py) rebuilds
+both predecessor ledgers before crediting the new cases.
+
+```sh
+python3 -B tools/run_validation_rom_ret.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --ccp-listing "$BUILD/ccp/ccp.lst" --output "$OUT"
+```
+
+Expect 273 returning passes and 154 controlled passes by default.
+The combined ledger has 156 controlled passes, including 0493 and
+0494 with `PATH $$`. This is Standard cpmsim evidence only.
+
 ## Next evidence
 
-Phase 2 addresses [RET requirements 0027, 0503 and 0509](#why-three-ret-cases-remain-open)
-together on the maintained build. The prompt already returns. The
-remaining question is whether a transient can return to the CCP
-without BIOS WBOOT while retaining full-TPA loading. Check the actual
-return route and restored command environment before updating the ledger.
-
-Keep 0621 separate. Original DRI XSUB still rejects the maintained
-D501h gateway. The private export accepts 16 of 32 PDS settings. Moving
-the remaining 86h and C6h gateways down to 06h would cost one complete
-COM record and has no approval. Banked needs its own review of the
-transaction stack, scratch lifetime and native gateway ownership.
+0621 remains open. Original DRI XSUB rejects the maintained D501h
+gateway. The private export accepted 16 of 32 PDS settings on the
+earlier return path. Recheck any proposed solution with the new
+continuation. Moving the remaining 86h and C6h gateways down to 06h
+would cost a complete COM record and has no approval. Banked needs
+its own review of the transaction stack, scratch lifetime and native
+gateway ownership.

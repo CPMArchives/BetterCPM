@@ -13,6 +13,7 @@
   ; catching two workspace collisions. Specification 29 relocates components
   ; into explicit growth regions while leaving page-zero ABI addresses intact.
 SYSBASE         EQU     LY_SYS
+SYS_RETLINK EQU 0                       ; cpmsim builder binds the private continuation
 BDOS            EQU     LY_BDOS
 HISTBASE        EQU     LY_HIST         ; fixed warm-boot-persistent history
 CPMGATE         EQU     HISTBASE-3
@@ -61,6 +62,7 @@ SYS_COMDONE:                            ; handle transient program return
         LD (0048H),A                    ; EOF clears lookup recovery; errors WBOOT
         OR A
         JP NZ,0000H
+        IF SYS_RETLINK EQ 0
   ; Patch 2026-09-08: DRI's CCP calls a transient, so its entry RET bypasses
   ; the public jump at 0000H.  Save that jump's present target rather than zero.
   ; The target remains protected while the command environment is overwritten,
@@ -69,6 +71,14 @@ SYS_COMDONE:                            ; handle transient program return
         LD HL,(0001H)
         PUSH HL
         JP 0100H
+        ELSE
+  ; The protected end of the CCP call survives a completely overwritten TPA.
+  ; Clear carry explicitly. A transient may return with either flag value.
+        CALL    0100H
+SYS_CCPRET:
+        OR      A
+        JP      SYS_RETLINK
+        ENDIF
 
         REPT    SYSBASE+020H-$          ; explicit bytes keep native/cross images equal
         DB      0
@@ -134,6 +144,7 @@ SYS_STOP:
         LD      C,13                    ; default drive A, DMA 0080h, fresh disk state
         CALL    BDOS
         POP     AF
+SYS_PUBLISH:
   ; Publish the command drive before the first CCP instruction. The CCP packs
   ; the user nibble at transient entry. UB_SELECT leaves the selected drive in C.
         LD      (0004H),A

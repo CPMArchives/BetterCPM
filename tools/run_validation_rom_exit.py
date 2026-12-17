@@ -56,7 +56,7 @@ def script(lines):
     return "".join(commands) + ccp.STOP.removeprefix("line A: A\n")
 
 
-def prepare(g, disks, entry):
+def prepare(g, disks, entry, *, direct=False):
     work = disks.parent
     source = ccp.MARKER.read_text().replace("@ID@", "SHORT")
     binary = tables.assemble(Path.home() / "bin/z80asm", source, work / "SHORT.COM",
@@ -76,9 +76,18 @@ def prepare(g, disks, entry):
     probes = {"ENTRYTST.COM": entry, "TINY.COM": b"\xc9" + bytes(127)}
     for cmd, instruction in EXITS.items():
         name = cmd.decode()
-        source = FIXTURE.read_text().replace("; @exit@", instruction)
+        source = FIXTURE.read_text()
+        if direct:
+            # Mark C read-only before leaving C7. Place the full-size COM's
+            # final RET in the last byte of the last whole record.
+            source = source.replace("        LD DE,0200H", "        LD C,28\n        CALL 5\n        LD DE,0200H")
+            if cmd == b"XRET":
+                instruction = "JP 0D4FEH"
+        source = source.replace("; @exit@", instruction)
         probes[name + ".COM"] = tables.assemble(Path.home() / "bin/z80asm", source,
                                                 work / (name + ".COM"), work / (name + ".lst"), 0x100)
+    if direct:
+        probes["XRET.COM"] = probes["XRET.COM"].ljust(54270, b"\xa5") + b"\x37\xc9"  # SCF / RET
     for name, data in probes.items():
         tables.put(b, name, data)
         if tables.readback(b, name) != data:
@@ -119,6 +128,8 @@ def check_trace(work, image, fields, block):
     warm = f"{fields['WARM_VECTOR']:04X}"
     bdos = f"{fields['BDOS']:04X}"
     policy = 0
+    direct = "CCP_RETURN" in fields
+    target = f"{fields.get('CCP_RETURN', fields['WARM_VECTOR']):04X}"
 
     def state(phase, drive, user=0):
         return (f"{phase} {drive} {user} 0080 C3 {warm} 95 {ord(drive)-65:02X} "
@@ -148,11 +159,11 @@ def check_trace(work, image, fields, block):
                 if (drive, name) not in installed:
                     installed[drive, name] = tables.readback(disk, name)
                 data = installed[drive, name]
-            expected.extend(["result 00", "jump", identity(data), f"entry {selected} 0 0080 {warm}"])
+            expected.extend(["result 00", "jump", identity(data), f"entry {selected} 0 0080 {target}"])
             if cmd == b"BYE /Y":
                 continue
             if cmd in (RET, ENTRY_RET, TINY, GOOD, b"XRET"):
-                expected.append("ret " + warm)
+                expected.append("ret " + target)
             elif cmd in (ZERO, b"XZERO"):
                 expected.append("function0")
             else:
@@ -168,7 +179,17 @@ def check_trace(work, image, fields, block):
             policy = 1
         if cmd == b"PATH /DEFAULT":
             policy = 0
-        expected.extend([f"warm {opcode} {live} {user} {operands}", reloader, state("ccp", live, user)])
+        if direct and expected[-1].startswith("ret "):
+            if cmd == b"XRET":
+                expected.append("last-record")
+            # A is logged by reconstruction, B by the caller, C by the
+            # qualified marker or the state-changing probe.
+            login = 7 if live == "C" else 3
+            readonly = 4 if cmd == b"XRET" else 0
+            expected.append(f"continue {live} {user} {operands} {login:04X} {readonly:04X}")
+        else:
+            expected.append(f"warm {opcode} {live} {user} {operands}")
+        expected.extend([reloader, state("ccp", live, user)])
     path = work / "exit.trace"
     actual = path.read_text().splitlines()
     if actual != expected:
@@ -190,7 +211,7 @@ def run(image, simulator, traced, work, base, fields, test, entry):
     blocks = []
 
     def seed(g, disks):
-        blocks.append(prepare(g, disks, entry))
+        blocks.append(prepare(g, disks, entry, direct="CCP_RETURN" in fields))
         return test
 
     for variant, binary in (("stock", simulator), ("observed", traced)):

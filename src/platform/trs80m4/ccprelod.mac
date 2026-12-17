@@ -9,6 +9,7 @@
 ; ********************************************************************************
 
 RELOADBASE      EQU     LY_LOAD
+CR_DIRECT EQU 0                         ; selected by the cpmsim builder
 HISTBASE        EQU     LY_HIST
 BIOPHREAD       EQU     LY_BIOS+51
 DIRLOGIN        EQU     LY_EXT+003H
@@ -57,6 +58,9 @@ CRSTART:                                ; enter command-environment reloader
 
 CRBODY:                                 ; begin reconstruction body
         LD      SP,CRSTKTOP
+        IF CR_DIRECT EQ 1
+        PUSH    AF                      ; preserve entry reason across the rebuild
+        ENDIF
         LD      A,5
         CALL    LY_BIOS+66              ; reset unfinished monitor output before reconstruction
         LD HL,PW_BASE
@@ -68,7 +72,15 @@ CRBODY:                                 ; begin reconstruction body
   ; 07-Sep-2026 -- a BIOS caller may leave another physical drive selected
   ; without changing BDOS's cached A: context. Do not reload RCP.CPX from
   ; that drive using A:'s old DPB. Invalidate before the first file lookup.
+        IF CR_DIRECT EQ 1
+        POP     AF
+        PUSH    AF
+        SBC     A,A                     ; all drives on boot, no drives on RET
+        LD      D,A                     ; Function 37 with mask 0 invalidates only
+        LD      E,A                     ; the active hardware context
+        ELSE
         LD      DE,0FFFFH
+        ENDIF
         LD      C,37
         CALL    LY_BDOS
         LD      C,0
@@ -161,11 +173,17 @@ CRLINK:                                 ; link loaded CPX through pending tail
         LD      (HL),D
 
 CRLINKD:                                ; finish CPX link
+        IF CR_DIRECT EQ 1
+        EX      DE,HL                   ; DE still holds CRBASE from CRLINK
+        LD      (CRPREV),HL
+        JR      CRCPXNEXT
+        ELSE
         LD      HL,(CRBASE)
         LD      (CRPREV),HL
         LD      HL,CRCOUNT
         DEC     (HL)                   ; next profile iteration reloads A
         JR      CRCPXLP
+        ENDIF
 
 ; -------------------------------------------------------------------------------
 ; Load CCP Carrier
@@ -186,7 +204,23 @@ CRCCP:                                  ; load relocatable CCP
         LD      HL,(ECB_GENERATION)
         INC     HL
         LD      (ECB_GENERATION),HL
+        IF CR_DIRECT EQ 1
+        POP     AF
+        JP      C,SYS_WBOOT
+  ; Complete the suspended CCP call. Reinstall vectors and default DMA
+  ; without resetting login and read-only vectors. CCP_RESTART restores
+  ; the saved command drive and user before input.
+        CALL    LY_SYS                  ; SYS_INIT
+        JP      NZ,CRFAIL
+        LD      DE,0080H
+        LD      C,26
+        CALL    LY_BDOS
+        LD      C,25
+        CALL    LY_BDOS
+        JP      LY_SYS+043H             ; SYS_PUBLISH, checked by the builder
+        ELSE
         JP      SYS_WBOOT
+        ENDIF
 
   ; Load one BCM1/BCPX module below CRBOUND, then relocate it at CRBASE.
 

@@ -66,12 +66,18 @@ def verified_boot(image: Path) -> tuple[dict, bytes]:
     if (manifest["boot_integrated"] is not True or
             manifest["protected_xip_qualified"] is not False):
         raise AssertionError("ROM boot manifest overclaims or omits boot status")
-    if (manifest["entry"] != 0xFE1E or manifest["stub_bytes"] != 34 or
-            manifest["reloader_reference_count"] != 47 or
+    payload = (image / "rom/rom-boot.bin").read_bytes()
+    # Keep earlier campaign images replayable with their own reloader layout.
+    reference_counts = {
+        bytes.fromhex("2a 01 00 e5 c3 00 01"): 47,  # save WBOOT and jump
+        bytes.fromhex("cd 00 01 b7 c3 b0 f3"): 51,  # call and resume
+    }
+    if (payload[0x19:0x20] not in reference_counts or
+            manifest["entry"] != 0xFE1E or manifest["stub_bytes"] != 34 or
+            manifest["reloader_reference_count"] != reference_counts[payload[0x19:0x20]] or
             manifest["ccp_external_reference_count"] != 89 or
             manifest["spare_bytes"] != 448):
         raise AssertionError("accepted ROM boot layout changed")
-    payload = (image / "rom/rom-boot.bin").read_bytes()
     base = int(ROM_START, 16)
     if (manifest["base"] != base or manifest["end"] != 0x10000 or
             manifest["bytes"] != len(payload) or base + len(payload) != 0x10000):
