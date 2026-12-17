@@ -3514,12 +3514,72 @@ and disk snapshots. The summary hashes each family's sorted JSON
 results after omitting transcript hashes because the simulator
 prints elapsed times.
 
+## Reusing a retired TEST slot
+
+TEST reclaimed its original A0 cache name twice while HELLO stayed
+in a higher slot. The disk and the live chain told different parts
+of the story. Both reloads reproduced the entire original two-provider
+disk byte for byte. Each time, `RSX LIST` showed HELLO first and
+TEST second, in the order the surviving providers had been loaded.
+
+The [runner](../../tests/fixtures/conformance/rom-xsub/cache_reuse.py)
+loads TEST from A0, appends a distinct HELLO from B0 and deletes
+the B0 source. After the first TEST removal, Function 182 can no
+longer find TEST. Function 198 still prints the marked B0 greeting
+and returns 5253h. The A0 copy of HELLO has a different greeting.
+
+1. Reload TEST and call both services. Remove TEST again. The A
+   disk must match the first HELLO-only image and the marked
+   HELLO must still answer.
+2. Reload TEST a second time and call both services. Remove HELLO
+   first. Only the user byte of its cache entry may change to E5h.
+   TEST must still return 5253h. Remove TEST, check the empty list
+   and verify the complete memory map.
+
+The ten fully occupied layouts cover every lower TEST and higher
+HELLO pair in slots 00 through 04. Two more layouts leave spare
+names available. Pair 01/03 leaves 04 free and pair 01/02 leaves
+03 and 04 free. Each layout ran all 32 PDS profiles with native
+gateway ownership on the private 332 KiB restoration build.
+
+| Helper revision | Sessions | TEST reloads |
+| --- | ---: | ---: |
+| [c68a078b](evidence/2026-12-17-cpmsim-rom/rom-xsub-cache-reuse-c68a078b.json) | 384/384 | 768/768 |
+| [12979a1e](evidence/2026-12-17-cpmsim-rom/rom-xsub-cache-reuse-12979a1e.json) | 384/384 | 768/768 |
+
+Both helper revisions produced identical per-layout results after
+excluding transcript timing. The minimum free stack space was 44
+bytes for the loader, 12 for the system and 12 for BDOS. A separate
+directory and allocation check across 9,984 A snapshots confirmed
+all 27,456 user-file comparisons. In the eight layouts with earlier
+controls, all seven comparable A and B disk hashes matched in each
+of 512 sessions. No XSUB hook was active during these reloads.
+
+### Repeat the slot reuse checks
+
+Use the [restoration export](#repeat-the-restoration-experiment)
+and a fresh output directory. Use `REV=c68a078b` for the earlier
+local helpers.
+
+```sh
+FIXTURES=tests/fixtures/conformance/rom-xsub
+EVIDENCE=docs/engineering/evidence/2026-12-17-cpmsim-rom
+REV=12979a1e
+PYTHONPATH="$OUT/source/tools" python3 -B "$FIXTURES/cache_reuse.py" \
+  --prototype "$OUT" --baseline "$EVIDENCE/rom-xsub-payload-$REV.json" \
+  --output "$OUT/cache_reuse"
+```
+
+The runner writes `cache-reuse.json` and one `result.json` per
+layout and profile. Each layout key lists the slots occupied by
+unrelated user files. Its digest covers the sorted JSON results
+keyed by profile, excluding the transcript hashes.
+
 ## Next evidence
 
-After removing TEST from the lower slot, load it again while
-HELLO remains in the higher slot. Check that TEST reuses its
-retired name and that HELLO and the intervening user files
-survive both the reload and final cleanup.
+Repeat the two reloads after DRI XSUB releases the gateway on the
+16 supported restoration profiles. Compare the native gateway,
+provider order and final A disk against the matching controls above.
 
 Keep 0621 open on the maintained D501h build. The 86h and C6h
 settings still reject DRI XSUB. Moving those gateways down to 06h
