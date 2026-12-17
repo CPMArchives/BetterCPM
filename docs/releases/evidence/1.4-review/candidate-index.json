@@ -1,0 +1,51 @@
+{
+  "accepted_commit": null,
+  "assets": [
+    {
+      "filename": "BetterCPM-1.4-Documentation-candidate.zip",
+      "sha256": "4d2c0c2571698d29703f7f8711c61458723db9978e2c42175dcf8aab10c7d4a3",
+      "size_bytes": 785462
+    },
+    {
+      "filename": "BetterCPM-1.4-Source-candidate.zip",
+      "sha256": "e151e6eaf0f3c6776c89dd943cf1001b788eb6faf0bfd88e4459bc884f4043d3",
+      "size_bytes": 416667469
+    },
+    {
+      "filename": "BetterCPM-1.4-System-cpmsim-candidate.zip",
+      "sha256": "0a164736d33f542fdeb1593c8c12dd04c55a49120b4fe7de3283801f70b57eb6",
+      "size_bytes": 1558226
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-cpmsim-candidate.zip",
+      "sha256": "6b45334648696f510b79dca9d764b717e52cda60ec1e7ca9b58119cf730d9a10",
+      "size_bytes": 249134
+    },
+    {
+      "filename": "BetterCPM-1.4-System-Model4-candidate.zip",
+      "sha256": "d6764ee0a06221c6e881cb00a90164819e62e96611a5c077f27ef4e50b2885b5",
+      "size_bytes": 288034
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-Model4-candidate.zip",
+      "sha256": "461f549a735c8cd3e86820e7255341ae2a7affb3d6b4f35df36ccde74c3a3071",
+      "size_bytes": 265631
+    },
+    {
+      "filename": "BetterCPM-1.4-System-Model2-candidate.zip",
+      "sha256": "54d3b40504701154dc45dae71a2c44c1ded1443dbd431da5a66a8f55d370305e",
+      "size_bytes": 247976
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-Model2-candidate.zip",
+      "sha256": "cb57ff8e0bba14f319d73492a5a5824e4f4535baecf571811d1a84a57f8f32b9",
+      "size_bytes": 230067
+    }
+  ],
+  "packaging_commit": "c713f67272f1bdc639053e0d52da4aef776fe80f",
+  "schema": 1,
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "status": "CANDIDATE; NOT ACCEPTED",
+  "tag": null,
+  "version": "1.4"
+}

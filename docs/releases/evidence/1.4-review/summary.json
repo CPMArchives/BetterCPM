@@ -1,0 +1,247 @@
+{
+  "additional_checks": [
+    "TED and DASM versions",
+    "SEARCH text match",
+    "MD5SUM list and check",
+    "CRCKSUM list and eight checksums",
+    "PATCH one byte and COMPARE"
+  ],
+  "assets": [
+    {
+      "filename": "BetterCPM-1.4-Documentation-candidate.zip",
+      "sha256": "4d2c0c2571698d29703f7f8711c61458723db9978e2c42175dcf8aab10c7d4a3",
+      "size_bytes": 785462
+    },
+    {
+      "filename": "BetterCPM-1.4-Source-candidate.zip",
+      "sha256": "e151e6eaf0f3c6776c89dd943cf1001b788eb6faf0bfd88e4459bc884f4043d3",
+      "size_bytes": 416667469
+    },
+    {
+      "filename": "BetterCPM-1.4-System-cpmsim-candidate.zip",
+      "sha256": "0a164736d33f542fdeb1593c8c12dd04c55a49120b4fe7de3283801f70b57eb6",
+      "size_bytes": 1558226
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-cpmsim-candidate.zip",
+      "sha256": "6b45334648696f510b79dca9d764b717e52cda60ec1e7ca9b58119cf730d9a10",
+      "size_bytes": 249134
+    },
+    {
+      "filename": "BetterCPM-1.4-System-Model4-candidate.zip",
+      "sha256": "d6764ee0a06221c6e881cb00a90164819e62e96611a5c077f27ef4e50b2885b5",
+      "size_bytes": 288034
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-Model4-candidate.zip",
+      "sha256": "461f549a735c8cd3e86820e7255341ae2a7affb3d6b4f35df36ccde74c3a3071",
+      "size_bytes": 265631
+    },
+    {
+      "filename": "BetterCPM-1.4-System-Model2-candidate.zip",
+      "sha256": "54d3b40504701154dc45dae71a2c44c1ded1443dbd431da5a66a8f55d370305e",
+      "size_bytes": 247976
+    },
+    {
+      "filename": "BetterCPM-Utilities-1.4-Model2-candidate.zip",
+      "sha256": "cb57ff8e0bba14f319d73492a5a5824e4f4535baecf571811d1a84a57f8f32b9",
+      "size_bytes": 230067
+    }
+  ],
+  "index_sha256": "eb5b403c92d493c786894ce6b81f5bd24c7d25fd1cd7d3e7533bccc83ccbc677",
+  "members": {
+    "documentation": 174,
+    "source": 4540,
+    "system-cpmsim": 73,
+    "system-model2": 33,
+    "system-model4": 35,
+    "utilities-cpmsim": 34,
+    "utilities-model2": 34,
+    "utilities-model4": 34
+  },
+  "native_build_work_respack": "PASS",
+  "native_source": {
+    "files": 585,
+    "logical_images": {
+      "BetterCPM-Build-80T-DS-800K.img": "3c413694b009f85e6fb39181e13eb560c28316fdc683741b36b971b259ee6f7c",
+      "BetterCPM-Sources-1-80T-DS-800K.img": "811b626e5d1d02c318ba4f494934d13e9f88096952fa38dcdee1466258c57f2e",
+      "BetterCPM-Sources-2-80T-DS-800K.img": "12902d4c0edefbc36959b05425b97f3e56ed3297620c5025405a485159b047c9",
+      "BetterCPM-Sources-3-80T-DS-800K.img": "e01267ef14dcbe8a04087a5a44ca12c16f001731aa98bb97799f6133dff96132",
+      "BetterCPM-Sources-4-80T-DS-800K.img": "c890488676ea3641602f89ae76468f4f6b0f193d8ddbaaf69c864a8441bbc732",
+      "BetterCPM-Sources-5-80T-DS-800K.img": "7c7df58a86d13f47bd783802776b9f4b824d5a1404d53c95e0e0f87cb8c46ab9",
+      "BetterCPM-Sources-6-80T-DS-800K.img": "a377063121b86504b8721559bacf75a68acca1182ae0b5f907a261793ddf024d",
+      "BetterCPM-Sources-7-80T-DS-800K.img": "d8129364e610f586e6c87281d2f6ef743f37738773c7bfc61f0d22ef62f4ebe8",
+      "BetterCPM-Work-80T-DS-800K.img": "6cd3738fb174b6a5935cd8b293fb7063e2f4bea440500aa209d543b10ceb7a40"
+    },
+    "utf8_files": 5,
+    "volumes": 7
+  },
+  "offline_runtime": {
+    "executables": {
+      "cpmsim/cpmsim": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "cpmsim/srctools/bin2hex": "5e2fbfeb136c57c1ce82e912ad800d00ca5f9ca418ec5b2dee7f92b0b35d78cd",
+      "cpmsim/srctools/cpmrecv": "9a3a7f11a228a8000c7ae97c7d77cd5ccfbe2d79a5294bc77787b7f0b44a13e1",
+      "cpmsim/srctools/cpmsend": "c046dcb77849e63f1e1efa03a989c0f99c35d4c5a449eb80beb8d4b763aae448",
+      "cpmsim/srctools/mkdskimg": "2841cdb54f4c9494dabd807f6771b1889435395dd9b8edf47b31c86051f531cd",
+      "cpmsim/srctools/ptp2bin": "c13bae047331e38085aaf486a155c52f0dee2b253e3df026d3507968e885887d"
+    },
+    "guest_utilities": {
+      "cpmtools/mount.com": "a25834591c94a9bf8fd6623303dfea66c5fdaa7bcc988e3bcd0cb1dc7a4d15ce",
+      "cpmtools/r.com": "611ba1f903a21f406a9a5dd50d10ea64089fd83161ca4a3c396e743b0a5c8f65",
+      "cpmtools/w.com": "e26591c1f49448767e91d065ce1dbac56a7228f2d9361057f43de9d563626720"
+    },
+    "source_archive_sha256": "010576d4035f6db5e616a6cb143dab47754ca375d9e7a451ee9bdf1b700a5b3b"
+  },
+  "packaging_commit": "c713f67272f1bdc639053e0d52da4aef776fe80f",
+  "platforms": {
+    "cpmsim": {
+      "compare_version": "PASS",
+      "execution": "cpmsim",
+      "extended_utility_checks": "PASS",
+      "help_var_from_companion": "PASS",
+      "installation_and_cold_boot": "PASS",
+      "installed_protected_sha256": "a4854475127bb7a8ce5b02621e86c1869896472c638fd8f4711af888238f257c",
+      "noah_create_and_crc": "PASS",
+      "rebuilt_images": {
+        "BetterCPM-Distribution-z80pack-332K.dsk": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
+        "BetterCPM-NOAH-z80pack-332K.dsk": "1260bcef154b534c75a4a66f68b9a28032df80df710638c6ca62221450fc3874",
+        "BetterCPM-Utilities-z80pack-332K.dsk": "efc9c3bd37cd6207f34b50188d910eb025941719e62e12e8b9c19d1a34089f1e"
+      },
+      "recovered_com_bytes": 57344,
+      "submitted_input": "PASS",
+      "transcript_sha256": "8256fbfa2b0673129add689bf9d70cfc7846e22ad1d85c172975d539b6528b1c",
+      "utilities_unchanged": true
+    },
+    "trs80gp": {
+      "compare_version": "PASS",
+      "execution": "Z80 with simulated sector and console I/O",
+      "extended_utility_checks": "PASS",
+      "installation_and_cold_boot": "PASS",
+      "installed_protected_sha256": "66d82d912fc2350812e79868892f5a950fcc5591c69c9549684330451ef4d87a",
+      "noah_create_and_crc": "PASS",
+      "rebuilt_images": {
+        "BetterCPM-Distribution-trs80gp-80T-DS-System.dmk": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+        "BetterCPM-NOAH-trs80gp-80T-DS-800K.dmk": "1a29197db7f580ebad58f2dae379f8e63d8a56c7c07daeb4bb2d72ebf707fbef",
+        "BetterCPM-Utilities-trs80gp-80T-DS-800K.dmk": "a21cf2e2f3ca598ab1137792f3745b1e03553d5e7211e16dde4aa981d341ceec"
+      },
+      "recovered_com_bytes": 54272,
+      "submitted_input": "PASS",
+      "transcript_sha256": "4a83d33d002427077e23523f800cb3697ca89ebf242aa35d64bd4c27beef2327",
+      "utilities_unchanged": true
+    },
+    "trs80m2": {
+      "compare_version": "PASS",
+      "execution": "Z80 with simulated sector and console I/O",
+      "extended_utility_checks": "PASS",
+      "installation_and_cold_boot": "PASS",
+      "installed_protected_sha256": "fc5d2c190aa07c3571a313b68c0236a1d93a2bec3b65ef9e795d5d121a463a0c",
+      "noah_create_and_crc": "PASS",
+      "rebuilt_images": {
+        "BetterCPM-Distribution-trs80m2-77T-SS-System.imd": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
+        "BetterCPM-NOAH-trs80m2-77T-SS-584K.imd": "33010b8eb45849e0d61a49a15cf8f925b1c45262d58f8731183f9a1336aff8c0",
+        "BetterCPM-Utilities-trs80m2-77T-SS-584K.imd": "4c7da425fb11949eeea82f016e063057e338b1883d13c2c3ed016a92116cda85"
+      },
+      "recovered_com_bytes": 57344,
+      "submitted_input": "PASS",
+      "transcript_sha256": "4a16b6f10228401fc5ab9e2fe65d1acd3fe6dfb82e719332626b6f7ad59569e6",
+      "utilities_unchanged": true
+    }
+  },
+  "reader_boundaries": {
+    "model4": {
+      "accepted_bytes": 54272,
+      "maximum_com": 54272,
+      "method": "production reader / controlled disk records",
+      "protected_canary": "PASS",
+      "raw_com": 54273,
+      "rejected_bytes": 54400,
+      "target": "model4"
+    },
+    "trs80m2": {
+      "accepted_bytes": 57344,
+      "maximum_com": 57344,
+      "method": "production reader / controlled disk records",
+      "protected_canary": "PASS",
+      "raw_com": 57345,
+      "rejected_bytes": 57472,
+      "target": "trs80m2"
+    },
+    "z80pack": {
+      "accepted_bytes": 57344,
+      "maximum_com": 57344,
+      "method": "production reader / controlled disk records",
+      "protected_canary": "PASS",
+      "raw_com": 57350,
+      "rejected_bytes": 57472,
+      "target": "z80pack"
+    }
+  },
+  "reconstructed": {
+    "altair": {
+      "companions": {
+        "BetterCPM-1.4-Altair-Utilities-1.dsk": "0e9c95fe81445c514be1341777d2965ada1a0e4584fa8c4d5104d95ef5076904",
+        "BetterCPM-1.4-Altair-Utilities-2.dsk": "fa713976ffe665b7e2a44b4d11f011bfa432820ab88e41d5e67a2f3d84156c3e",
+        "BetterCPM-1.4-Altair-Utilities-3.dsk": "279f83ab069e578ee028a5f196844104fef1ae05978240e540b488b9cc06c0f7"
+      },
+      "system_sha256": "b3a7cac8b12c16fe871d2c6587a790e506fdc6923065f87bec620dda1a166401"
+    },
+    "cpmsim": {
+      "companions": {
+        "SYSTEM.SYS": "95208e421d9887fd17c6d8efd847b9be05fd258bdf2fbb13026fb48d4034f27d"
+      },
+      "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659"
+    },
+    "cromemco": {
+      "companions": {
+        "BetterCPM-1.4-Cromemco-Utilities-1.dsk": "34bbb20d208a667cb8680cb440870dd4cb316d887022a41e4ed6f178936f148b",
+        "BetterCPM-1.4-Cromemco-Utilities-2.dsk": "0226b4581dd202d3ec5230676a0199462411f20757c5d9e10cd647ec3ca61148",
+        "BetterCPM-1.4-Cromemco-Utilities-3.dsk": "9fab0fe9636b6584d47b9b953e9f42a5daa1139266284c321c277493379737a8"
+      },
+      "system_sha256": "27dfd2ed9b288a4baf3084df2d6b8505623e279b5004dd5853d24e73386e51a9"
+    },
+    "imsai": {
+      "companions": {
+        "BetterCPM-1.4-IMSAI-Utilities-1.dsk": "f8fb6b7518b1d1b564a91274bd866ab960f64711c39f71b1fc6784a222b091e4",
+        "BetterCPM-1.4-IMSAI-Utilities-2.dsk": "2fc6a5cf83f68a4959612a651f052d12d88dbeaa8aa07ab7e95b5301d36a4f94",
+        "BetterCPM-1.4-IMSAI-Utilities-3.dsk": "56eab08f99c0a654a6e22b5f673cbeb03767b01b437e783f8d4122b92a30228a"
+      },
+      "system_sha256": "7eef7c93ebfe17f0eee4f065c157ccd5feb69ae6b1d9de0fcb1e7da36beab35b"
+    },
+    "kaypro-ii": {
+      "companions": {
+        "utilities-01.logdisk": "f8132ed444b460fdd08e2c8b08731ead945a625ed91c06dfd914c590179e310d",
+        "utilities-02.logdisk": "3a5e7191a8da47f88c8e350bdfb08f24c10a8abab6e195b638b29b8b6566065f",
+        "utilities-03.logdisk": "0e9669bf33e495196b4a8189b9a13eea8298992f6ad235f9bf1ddf02cb5226f5"
+      },
+      "system_sha256": "96f4c1000d87d11fa66cfff25c8a8e06466d3d490435fe617c034a6c98d6b1e5"
+    },
+    "kaypro-iv": {
+      "companions": {
+        "utilities-01.logdisk": "867180b7235fcd718ad1e1826f1136230c4b8219fd9d71a66f7f7493ea36b000",
+        "utilities-02.logdisk": "2a4bc9b48e0d5c82855a640ca56b5b005f398a7eb636ed731ecfbac063282e6e"
+      },
+      "system_sha256": "e2a02055d3aeebaad9d8ea50e735f55fae23e634bf68e79f65ea98876fa43243"
+    },
+    "romwbw": {
+      "companions": {},
+      "system_sha256": "044c27fffd078f54cc31f0ab3ad808fb35c86ad800a849382f407233c40879c5"
+    },
+    "trs80gp": {
+      "companions": {
+        "SYSTEM.SYS": "49f27cd45e824409eca0130e0543c89bbd20dfd617293fc66cb608e33e5b1921"
+      },
+      "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088"
+    },
+    "trs80m2": {
+      "companions": {
+        "SYSTEM.SYS": "c7f78be7279d41504a925595c003d657abefa5f11456a07d5bb2aa78b255c389"
+      },
+      "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da"
+    }
+  },
+  "release_acceptance": "PENDING",
+  "repeat_assembly": "PASS",
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "status": "PASS_STANDARD_14_CANDIDATE_CHECKS",
+  "utilities_inventory_sha256": "c7116e364676fe199eaacff935f89c72cb936f09399f04939adee4cf83ddf7a8"
+}

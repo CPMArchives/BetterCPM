@@ -1,0 +1,32 @@
+{
+  "cold_boot_identity_and_ordinary_com": "PASS",
+  "filesystem_unchanged": true,
+  "installed_protected_sha256": "a4854475127bb7a8ce5b02621e86c1869896472c638fd8f4711af888238f257c",
+  "installed_raw_sha256": "9a4c26da7705a7c977440f25ce2d0e094ea315c085c6e8ff4fb2b6af7e3903ee",
+  "maintainer_release_acceptance": "PENDING",
+  "maximum_com": 57344,
+  "populated_filesystem_sha256": "52a5fda5c207f5c1e265be65a06f4689aec0773d967801ec07037896903cc813",
+  "protected_normalization": [
+    [
+      4947,
+      36,
+      72
+    ],
+    [
+      4960,
+      6,
+      3
+    ],
+    [
+      4965,
+      192,
+      160
+    ]
+  ],
+  "scope": "one package install, entire populated filesystem preservation, independent cold boot, identity/memory/ordinary COM",
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "source_master_unchanged": true,
+  "status": "PASS_FOCUSED_INSTALL",
+  "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
+  "target": "z80pack"
+}

@@ -104,6 +104,15 @@ def text_file(data: bytes) -> bytes:
     return text.replace("\n", "\r\n").encode("ascii") + b"\x1a"
 
 
+def archive_text(path: Path) -> bytes:
+    """Preserve UTF-8 documentation, keeping the assembler inputs ASCII."""
+    data = path.read_bytes()
+    if path.suffix.lower() not in (".md", ".txt"):
+        return text_file(data)
+    text = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    return text.replace("\n", "\r\n").encode("utf-8") + b"\x1a"
+
+
 def submit_file(data: bytes) -> bytes:
     """Remove repository commentary from a native SUBMIT command stream."""
     text = data.decode("ascii").replace("\r\n", "\n").replace("\r", "\n")
@@ -426,7 +435,7 @@ def main() -> None:
         if not source.is_file() or source.name.startswith("."):
             continue
         name = cpm_name(source, archive_used)
-        content = text_file(source.read_bytes())
+        content = archive_text(source)
         blocks = (len(content) + BLOCK_SIZE - 1) // BLOCK_SIZE
         entries = max(1, ((len(content) + 127) // 128 + 127) // 128)
         if blocks > max_source_blocks or entries > max_source_entries:
@@ -444,6 +453,7 @@ def main() -> None:
     archive_doc = ["BETTERCP/M COMPLETE SOURCE SET", "",
                    f"Volumes in this set: {len(archive_volumes)}.",
                    "Together these disks preserve the complete src/ tree.",
+                   "Platform README files retain their UTF-8 punctuation.",
                    "Use the build disk, BUILD.SUB and its canonical source",
                    "names to build SYSTEM.SYS. SOURCES.DOC maps every volume.", ""]
     archive_manifest = ["BETTERCP/M SOURCE FILE MAP", "",

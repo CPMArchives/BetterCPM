@@ -3,6 +3,6 @@
   "name": "BetterCP/M release package",
   "version": "1.4",
   "status": "Standard 1.4 release candidate",
-  "notes": "Feature freeze for non-banked Standard. Platform qualification and packaging pending.",
+  "notes": "Feature freeze for non-banked Standard. Nine emulator targets qualified. Eight core archives await maintainer approval.",
   "previous_publication": "docs/releases/evidence/1.3-publication/publication.json"
 }

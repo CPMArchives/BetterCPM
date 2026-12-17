@@ -16,6 +16,20 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def check_cpmsim_binding(master, installed, fmt):
+    """Check the entire reserved area relative to the unique drive A binding."""
+    binding = fmt.binding(0)
+    if master.count(binding) != 1 or len(master) != len(installed):
+        raise ValueError('expected one drive A binding and equal system lengths')
+    start = master.index(binding)
+    # The bootstrap counts cylinder tracks. Only SPT, OFF and flags change.
+    expected = [(start+1, 36, 72), (start+14, 6, 3), (start+19, 0xc0, 0xa0)]
+    actual = [(i,a,b) for i,(a,b) in enumerate(zip(master, installed)) if a!=b]
+    if actual != expected:
+        raise ValueError(f'unexpected system changes: {actual[:10]}')
+    return actual
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--system',type=Path,required=True)
@@ -55,9 +69,7 @@ def main():
                      (b'\r',b'A0> _ ',60)]
             install = session(args.simulator.resolve(),disks,steps,out/'install-transcript.txt')
             actual = dest.read_bytes()
-            normalized = [(i,a,b) for i,(a,b) in enumerate(zip(master[:reserved],actual[:reserved])) if a!=b]
-            # Established surface-track -> cylinder-track bootstrap binding.
-            assert normalized == [(4952,36,72),(4965,6,3),(4970,0xc0,0xa0)], normalized
+            normalized = check_cpmsim_binding(master[:reserved], actual[:reserved], fmt)
             assert actual[reserved:] == before[reserved:], 'filesystem modified'
             # Cold startup may create/delete $$$.SUB on this private boot copy.
             assert (disks/'drivea.dsk').read_bytes()[:reserved] == master[:reserved], 'source protected area modified'
