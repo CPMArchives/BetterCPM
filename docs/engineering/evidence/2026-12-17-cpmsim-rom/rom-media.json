@@ -1,0 +1,1186 @@
+{
+  "scope": "Measured on default PATH. Combined retains the earlier PATH $$ checks for 0493/0494.",
+  "default": {
+    "cards_sha256": "ace211b7a2fa2e29df62e5b06ea3ccf2e4319b9a1c57c8e30d7979353b5575c3",
+    "required": {
+      "P": 273,
+      "PASS_CONTROLLED": 151,
+      "-": 6,
+      "NOT_CAPTURED": 0
+    },
+    "controlled_phases": {
+      "0424": "empty_B,seed_C,return_B",
+      "0425": "seed_C,repeat_C",
+      "0426": "empty_B,final_B",
+      "0427": "return_B,closed_B,deleted_B",
+      "0431": "empty_B,seed_C",
+      "0432": "empty_B,seed_C,return_B",
+      "0433": "return_B,changed_B,restored_B,final_B",
+      "0449": "bios.transfers",
+      "0450": "bios.selection_hl,bios.samples",
+      "0453": "translation.boundaries",
+      "0454": "translation.vectors",
+      "0456": "application_dma,directory_dma",
+      "0457": "faults,recovery",
+      "0458": "writes",
+      "0465": "programmed_wboot",
+      "0466": "opcode_repair",
+      "0464": "programmed_boot",
+      "0468": "status",
+      "0469": "input",
+      "0470": "output",
+      "0471": "reader",
+      "0473": "layers",
+      "0475": "prompts",
+      "0477": "edited",
+      "0479": "blank",
+      "0480": "tab",
+      "0481": "case",
+      "0482": "builtins",
+      "0483": "exact",
+      "0484": "precedence",
+      "0485": "selection",
+      "0486": "prefix",
+      "0487": "primary",
+      "0488": "preparation",
+      "0489": "recovery",
+      "0495": "explicit_drive",
+      "0025": "jump_zero",
+      "0028": "entry_word",
+      "0501": "partial_read",
+      "0504": "exit_comparison",
+      "0026": "function_zero",
+      "0595": "reconstruction",
+      "0390": "bios_read",
+      "0391": "bios_write",
+      "0405": "sequential",
+      "0516": "limits",
+      "0420": "line_buffer",
+      "0519": "drive_resources",
+      "0392": "controller",
+      "0393": "eof,operator",
+      "0394": "bad_sector",
+      "0395": "ignore",
+      "0396": "abort",
+      "0397": "ccp_restart",
+      "0581": "wait",
+      "0586": "abandon",
+      "0587": "verify",
+      "0540": "missing,partial,oversized",
+      "0013": "drive_prefix",
+      "0014": "wildcards",
+      "0015": "case_padding",
+      "0020": "uppercase_tail",
+      "0570": "directory",
+      "0574": "rename",
+      "0578": "users",
+      "0569": "precedence",
+      "0575": "save",
+      "0572": "erase",
+      "0577": "type",
+      "0579": "recovery",
+      "0590": "overlay",
+      "0593": "cold",
+      "0600": "raw_disk",
+      "0606": "character_layers",
+      "0607": "device_paths",
+      "0612": "stat",
+      "0620": "submitted_stream",
+      "0052": "CONSTEST/0052",
+      "0053": "CONSTEST/0053",
+      "0054": "CONSTEST/0054",
+      "0055": "CONSTEST/0055",
+      "0056": "CONSTEST/0056",
+      "0057": "CONSTEST/0057",
+      "0058": "CONSTEST/0058",
+      "0059": "CONSTEST/0059",
+      "0060": "CONSTEST/0060",
+      "0061": "CONSTEST/0061",
+      "0062": "CONSTEST/0062",
+      "0075": "CONSTEST/0075",
+      "0076": "CONSTEST/0076",
+      "0077": "CONSTEST/0077",
+      "0081": "CONSTEST/0081",
+      "0082": "CONSTEST/0082",
+      "0083": "CONSTEST/0083",
+      "0084": "CONSTEST/0084",
+      "0085": "CONSTEST/0085",
+      "0091": "CONSTEST/0091",
+      "0092": "CONSTEST/0092",
+      "0093": "CONSTEST/0093",
+      "0094": "CONSTEST/0094",
+      "0095": "CONSTEST/0095",
+      "0096": "CONSTEST/0096",
+      "0097": "CONSTEST/0097,ECHO",
+      "0098": "CONSTEST/0098,ECHO",
+      "0099": "CONSTEST/0099",
+      "0100": "CONSTEST/0100,ECHO",
+      "0106": "CONSTEST/0106",
+      "0108": "CONSTEST/0108",
+      "0109": "CONSTEST/0109",
+      "0111": "CONSTEST/0111",
+      "0112": "CONSTEST/0112",
+      "0113": "CONSTEST/0113,BUFFER",
+      "0114": "CONSTEST/0114",
+      "0115": "CONSTEST/0115",
+      "0116": "CONSTEST/0116",
+      "0122": "CONSTEST/0122,BUFFER",
+      "0107": "CONSTEST/0107,BUFFER",
+      "0118": "CONSTEST/0118",
+      "0119": "CONSTEST/0119",
+      "0120": "CONSTEST/0120",
+      "0121": "CONSTEST/0121",
+      "0123": "CONSTEST/0123",
+      "0117": "CONSTEST/0117",
+      "0063": "FLOW/2-stop",
+      "0064": "FLOW/9-stop",
+      "0065": "FLOW/2-list",
+      "0066": "FLOW/9-list",
+      "0078": "FLOW/6-stop",
+      "0079": "FLOW/6-list",
+      "0101": "FLOW/1-stop",
+      "0102": "FLOW/1-list",
+      "0370": "DIRTEST/0370,ROTEST/delete",
+      "0371": "DIRTEST/0371,ROTEST/rename",
+      "0567": "USER 1,DIRTEST/0567,USER 0",
+      "0436": "FIELDS/reader",
+      "0438": "FIELDS/queued",
+      "0440": "FIELDS/list",
+      "0442": "FIELDS/query",
+      "0444": "FIELDS/encoding",
+      "0439": "FIELDS/punch",
+      "0445": "FIELDS/vectors",
+      "0448": "FIELDS/dma",
+      "0368": "RANDTEST/0368",
+      "0369": "RANDTEST/0369",
+      "0379": "DISKTEST/0379",
+      "0380": "DISKTEST/0380",
+      "0381": "DISKTEST/0381",
+      "0382": "DISKTEST/0382",
+      "0383": "DISKTEST/0383",
+      "0384": "DISKTEST/0384",
+      "0143": "MEDIA/reject,MEDIA/reset,MEDIA/last"
+    }
+  },
+  "cards_sha256": "73ab2701cadf9be0efdb509d101c57768a3b2b463d6233efecdc31ddca73b82c",
+  "required": {
+    "P": 273,
+    "PASS_CONTROLLED": 153,
+    "-": 4,
+    "NOT_CAPTURED": 0
+  },
+  "controlled_phases": {
+    "0424": "empty_B,seed_C,return_B",
+    "0425": "seed_C,repeat_C",
+    "0426": "empty_B,final_B",
+    "0427": "return_B,closed_B,deleted_B",
+    "0431": "empty_B,seed_C",
+    "0432": "empty_B,seed_C,return_B",
+    "0433": "return_B,changed_B,restored_B,final_B",
+    "0449": "bios.transfers",
+    "0450": "bios.selection_hl,bios.samples",
+    "0453": "translation.boundaries",
+    "0454": "translation.vectors",
+    "0456": "application_dma,directory_dma",
+    "0457": "faults,recovery",
+    "0458": "writes",
+    "0465": "programmed_wboot",
+    "0466": "opcode_repair",
+    "0464": "programmed_boot",
+    "0468": "status",
+    "0469": "input",
+    "0470": "output",
+    "0471": "reader",
+    "0473": "layers",
+    "0475": "prompts",
+    "0477": "edited",
+    "0479": "blank",
+    "0480": "tab",
+    "0481": "case",
+    "0482": "builtins",
+    "0483": "exact",
+    "0484": "precedence",
+    "0485": "selection",
+    "0486": "prefix",
+    "0487": "primary",
+    "0488": "preparation",
+    "0489": "recovery",
+    "0493": "current_drive",
+    "0494": "current_user",
+    "0495": "explicit_drive",
+    "0025": "jump_zero",
+    "0028": "entry_word",
+    "0501": "partial_read",
+    "0504": "exit_comparison",
+    "0026": "function_zero",
+    "0595": "reconstruction",
+    "0390": "bios_read",
+    "0391": "bios_write",
+    "0405": "sequential",
+    "0516": "limits",
+    "0420": "line_buffer",
+    "0519": "drive_resources",
+    "0392": "controller",
+    "0393": "eof,operator",
+    "0394": "bad_sector",
+    "0395": "ignore",
+    "0396": "abort",
+    "0397": "ccp_restart",
+    "0581": "wait",
+    "0586": "abandon",
+    "0587": "verify",
+    "0540": "missing,partial,oversized",
+    "0013": "drive_prefix",
+    "0014": "wildcards",
+    "0015": "case_padding",
+    "0020": "uppercase_tail",
+    "0570": "directory",
+    "0574": "rename",
+    "0578": "users",
+    "0569": "precedence",
+    "0575": "save",
+    "0572": "erase",
+    "0577": "type",
+    "0579": "recovery",
+    "0590": "overlay",
+    "0593": "cold",
+    "0600": "raw_disk",
+    "0606": "character_layers",
+    "0607": "device_paths",
+    "0612": "stat",
+    "0620": "submitted_stream",
+    "0052": "CONSTEST/0052",
+    "0053": "CONSTEST/0053",
+    "0054": "CONSTEST/0054",
+    "0055": "CONSTEST/0055",
+    "0056": "CONSTEST/0056",
+    "0057": "CONSTEST/0057",
+    "0058": "CONSTEST/0058",
+    "0059": "CONSTEST/0059",
+    "0060": "CONSTEST/0060",
+    "0061": "CONSTEST/0061",
+    "0062": "CONSTEST/0062",
+    "0075": "CONSTEST/0075",
+    "0076": "CONSTEST/0076",
+    "0077": "CONSTEST/0077",
+    "0081": "CONSTEST/0081",
+    "0082": "CONSTEST/0082",
+    "0083": "CONSTEST/0083",
+    "0084": "CONSTEST/0084",
+    "0085": "CONSTEST/0085",
+    "0091": "CONSTEST/0091",
+    "0092": "CONSTEST/0092",
+    "0093": "CONSTEST/0093",
+    "0094": "CONSTEST/0094",
+    "0095": "CONSTEST/0095",
+    "0096": "CONSTEST/0096",
+    "0097": "CONSTEST/0097,ECHO",
+    "0098": "CONSTEST/0098,ECHO",
+    "0099": "CONSTEST/0099",
+    "0100": "CONSTEST/0100,ECHO",
+    "0106": "CONSTEST/0106",
+    "0108": "CONSTEST/0108",
+    "0109": "CONSTEST/0109",
+    "0111": "CONSTEST/0111",
+    "0112": "CONSTEST/0112",
+    "0113": "CONSTEST/0113,BUFFER",
+    "0114": "CONSTEST/0114",
+    "0115": "CONSTEST/0115",
+    "0116": "CONSTEST/0116",
+    "0122": "CONSTEST/0122,BUFFER",
+    "0107": "CONSTEST/0107,BUFFER",
+    "0118": "CONSTEST/0118",
+    "0119": "CONSTEST/0119",
+    "0120": "CONSTEST/0120",
+    "0121": "CONSTEST/0121",
+    "0123": "CONSTEST/0123",
+    "0117": "CONSTEST/0117",
+    "0063": "FLOW/2-stop",
+    "0064": "FLOW/9-stop",
+    "0065": "FLOW/2-list",
+    "0066": "FLOW/9-list",
+    "0078": "FLOW/6-stop",
+    "0079": "FLOW/6-list",
+    "0101": "FLOW/1-stop",
+    "0102": "FLOW/1-list",
+    "0370": "DIRTEST/0370,ROTEST/delete",
+    "0371": "DIRTEST/0371,ROTEST/rename",
+    "0567": "USER 1,DIRTEST/0567,USER 0",
+    "0436": "FIELDS/reader",
+    "0438": "FIELDS/queued",
+    "0440": "FIELDS/list",
+    "0442": "FIELDS/query",
+    "0444": "FIELDS/encoding",
+    "0439": "FIELDS/punch",
+    "0445": "FIELDS/vectors",
+    "0448": "FIELDS/dma",
+    "0368": "RANDTEST/0368",
+    "0369": "RANDTEST/0369",
+    "0379": "DISKTEST/0379",
+    "0380": "DISKTEST/0380",
+    "0381": "DISKTEST/0381",
+    "0382": "DISKTEST/0382",
+    "0383": "DISKTEST/0383",
+    "0384": "DISKTEST/0384",
+    "0143": "MEDIA/reject,MEDIA/reset,MEDIA/last"
+  },
+  "controlled": {
+    "0143": "MEDIA/reject,MEDIA/reset,MEDIA/last"
+  },
+  "withheld": {
+    "0027": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0503": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0509": "Entry RET bypasses 0000h but uses BIOS WBOOT",
+    "0621": "DRI XSUB rejects the D501h gateway at 015Dh before testing the resident signature"
+  },
+  "baseline_sha256": "f1ad41c280b6eb6a6f888b523d936e51d8b521c324eecb09d1bd9163347d9b3f",
+  "suite_revision": "a9a878fcd2e36698c7e856654a85847a004fdd20",
+  "suite_ledger_sha256": "2e5cbbd461078867103f24d2012d18fa3c904f092853b91ddb44c4c8d778846e",
+  "simulator_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "layout": {
+    "CCPBASE": 54876,
+    "DRIVE": 54988,
+    "USERNO": 54989,
+    "CCP_READLN": 328,
+    "CCP_EDFIN": 1599,
+    "CCP_DISPATCH": 93,
+    "CCP_COUNT": 7063,
+    "CCP_DATA": 7064,
+    "V_COMMAND": 6217,
+    "CCP_NAVIGATE": 1865,
+    "CCP_CORE": 1994,
+    "CPX_DISPATCH": 3929,
+    "CCP_LOAD": 4103,
+    "CCP_LOOP": 71,
+    "CCP_SAVE": 3219,
+    "CPX_RETURN": 3957,
+    "EDIT_KEY": 701,
+    "CCP_MKTAIL": 2231,
+    "CCP_LOP": 4367,
+    "CCP_FCB": 5483,
+    "DMA": 54990,
+    "WARM_VECTOR": 61868,
+    "COMDONE": 57091,
+    "COM_JUMP": 57117
+  },
+  "probe_sha256": "10df81d89243d3be8846f748db0d0d6562f81f2af22080601cb53b2ac5012b4c",
+  "runner_sha256": "55fda7f03bef1d9575d38c37e9709fca2d869f9fd5c600e839f7a320856ef3d1",
+  "scripts": {
+    "reject": "98f2eee9e5a8171d95c866feb80fc32e1b57c96d57752ebc33b28b096a3f310b",
+    "reset": "09746dccd2192925e76f7f3d10e9f29dba23e1d3cc0b07e0153bc04d726d8544",
+    "same": "0c591f2ab2b857575dad1df30ad9cbbf02f19060b9ba03b24f1e3a0dabebface",
+    "equal": "9e6ac5411ebf93dab49231a4077519c0f35272972a058b940920d4697a8bcaa8",
+    "last": "98f2eee9e5a8171d95c866feb80fc32e1b57c96d57752ebc33b28b096a3f310b",
+    "outside": "dda160bcd6ecd3cf74320ced69b953b0c282dfcb18f3a2328f8e55a779f49d47"
+  },
+  "helpers": {
+    "run_validation_rom_ccp": "f2f5ca4975eb35a311696f80358df6f427748a8f53e7a9272b301e8dd9cb2019",
+    "run_validation_rom_character": "d6d1a3d7328850e31880306654321d32c9b14a0b6fb9f83bc35e4dd2f8468ebb",
+    "run_validation_rom_exit": "a0abe8efb2f49325e6ad157fbedf4327713756a2846982c3c77545080db2a54e",
+    "run_validation_rom_lookup": "1282a02258fd6c0207bc591676cf0e430a2650b8a47d8232e404ddd941a27f24",
+    "run_validation_rom_protection": "b72520d950d1297214bfbacc86928f93129dc119f27e5578ae1c942730b3ab20",
+    "run_validation_rom_resident": "95dfd49b3f63276b1de25b0d23bb0ef4f5d84f8efff4c8d2806abd15f65ccffb",
+    "run_validation_rom_retry": "23a642215ac5866b455c5110f9a4e079a7f47c442b09d8b049589503e8209d09",
+    "run_validation_rom": "f871a6d2c7589f51c39a874e465a821b602b41001ccbfbd60c21f467a4af1804",
+    "run_validation_rom_tables": "95a71030b67c98881fe4ae1a2a2f81c79891c8922c3e2e0022742f5fd85c1a15"
+  },
+  "runs": {
+    "332-focused": {
+      "source_disks": {
+        "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+        "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+      },
+      "image_sha256": "06f87ce91bda2efd94fe6c449f162c238c4da64ed37d6317a6b18795b543f43a",
+      "hex_sha256": "ae8f5a0afe3114f4159180e7d8f18204825ede11a31194d239bcef2580abe965",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+          "driveb.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drivec.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+          "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+        }
+      },
+      "cks": 16,
+      "entries": 64,
+      "media": {
+        "reject": {
+          "record": 0,
+          "checksums": [
+            97,
+            108
+          ],
+          "logged": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "exchanged": "9b9c94de4c60a949a7f45e849704921c91aa3262f92d44360b05c76d8403f511",
+          "recovered": "9b9c94de4c60a949a7f45e849704921c91aa3262f92d44360b05c76d8403f511",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "California Computer Systems (40T, DS, DD, 332K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "9fe9fa29c69dba4053d75bce7e9971fa2a65d3b9a88090632de0f05963410c31",
+            "initial": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "final": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "9b9c94de4c60a949a7f45e849704921c91aa3262f92d44360b05c76d8403f511",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "transcript_sha256": "7040e47f3f75e78e4748bf2674e2262c194012e559f475e9f9bc59ec19fe5995"
+          }
+        },
+        "reset": {
+          "record": 0,
+          "checksums": [
+            97,
+            108
+          ],
+          "logged": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "exchanged": "9b9c94de4c60a949a7f45e849704921c91aa3262f92d44360b05c76d8403f511",
+          "recovered": "d10b8a5ddb8bc5648fcba0e380d59f302f8e4600ca39d07532cf66a831c66bf9",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "California Computer Systems (40T, DS, DD, 332K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "d7517c0806d34c3e359d3cd6821e517671cb1ad92bee41e315ec8739dd329321",
+            "initial": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "final": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "d10b8a5ddb8bc5648fcba0e380d59f302f8e4600ca39d07532cf66a831c66bf9",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "transcript_sha256": "5a266a2c49398c30f09a5a418c6b850ca4f15f635c1b70ba3b842e7b65516999"
+          }
+        },
+        "same": {
+          "record": 0,
+          "checksums": [
+            97,
+            97
+          ],
+          "logged": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "exchanged": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "recovered": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "California Computer Systems (40T, DS, DD, 332K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "d859cc84b164e17f39b0b62bb07592d20103d1661f6d0d1209c7a3753343f6bd",
+            "initial": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "final": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "transcript_sha256": "48b6d264923fe5d0b68f86ccdf57ec39f50c7917cbd5fd322a7d24d2ce982762"
+          }
+        },
+        "equal": {
+          "record": 0,
+          "checksums": [
+            97,
+            97
+          ],
+          "logged": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+          "exchanged": "c80490f028dc886e251f11ce2825b8187545aa3666feaeaa632da72a598400d9",
+          "recovered": "c80490f028dc886e251f11ce2825b8187545aa3666feaeaa632da72a598400d9",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "California Computer Systems (40T, DS, DD, 332K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "4c9113a9ca92354c7f9619dd1238a991581672a7624e59eaf553ee5248df8bfe",
+            "initial": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "final": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "c80490f028dc886e251f11ce2825b8187545aa3666feaeaa632da72a598400d9",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+              "driveb.dsk": "b3515da2f8a3b3c15f359bef5ffa1761f7771a649f270f45299cdd5fb94c1682",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "transcript_sha256": "b8644d6a3971c5c3f9e828e784dbefa3c64dc48d513d12c2ee1c2315bd81b10a"
+          }
+        },
+        "last": {
+          "record": 15,
+          "checksums": [
+            97,
+            108
+          ],
+          "logged": "69e0684b74f4f5fe6a8c8650ae59c38788707a61c3b2749963805cb57ab5ec49",
+          "exchanged": "47ffd0217df5e9a09a20e5ce4d9292dde531904752b3bc4d01dc3b4a6baedc26",
+          "recovered": "47ffd0217df5e9a09a20e5ce4d9292dde531904752b3bc4d01dc3b4a6baedc26",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "California Computer Systems (40T, DS, DD, 332K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "bc631c7ff572b564a66d8f90a94493b6744f4ecaaf050ca7d8ac219f8af92133",
+            "initial": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "69e0684b74f4f5fe6a8c8650ae59c38788707a61c3b2749963805cb57ab5ec49",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "final": {
+              "drivea.dsk": "a62a29f54d26350231411a6ed523e5e743c987dade9ba149188ec81e3594b946",
+              "driveb.dsk": "47ffd0217df5e9a09a20e5ce4d9292dde531904752b3bc4d01dc3b4a6baedc26",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "9cd219579d4eb16bb3825e82a5acd52cc06124253893b43ae6cf169b0c71e32b",
+              "driveb.dsk": "69e0684b74f4f5fe6a8c8650ae59c38788707a61c3b2749963805cb57ab5ec49",
+              "drivec.dsk": "e0e7de67c1fc6ab8adaf95e342bdfade700670fc0945b0426f9a5b85eaf9322b",
+              "drived.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab"
+            },
+            "transcript_sha256": "b1b774cd81a1f97d8b0ae1e64d02bf07b97c36ce8053d72cf11681426bf2ef99"
+          }
+        }
+      }
+    },
+    "692-focused": {
+      "source_disks": {
+        "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "cks": 32,
+      "entries": 320,
+      "media": {
+        "reject": {
+          "record": 0,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "recovered": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "80936230640c8bb10c8c5f3914841b46b035fec87d4e2d4c62bfb4d2a7b515eb",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "b53a08cefd24edb57a6d58710e68b1dfa984d590d1a891b614f3a286314f3577"
+          }
+        },
+        "reset": {
+          "record": 0,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "recovered": "905488cc52df423851a79af9dc1f7702bac293e47136efd6e7b7da882ec59076",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "7dbbbbae4e3442d4765b37e3f404077280c86d126ce107cb31c4e3dfef56ad9a",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "905488cc52df423851a79af9dc1f7702bac293e47136efd6e7b7da882ec59076",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "6afc4748900d2bcf6bcc074f1197c96e1cc4ec02d4ae0abdf62d7dee006a4fee"
+          }
+        },
+        "same": {
+          "record": 0,
+          "checksums": [
+            101,
+            101
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "recovered": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "d970a2e230c81fd924b2afe605effc014dd385978581dea97b922d497e636159",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "1d3a6838ebf540f99487fa64a549a90ca3906d87a1ccec9ec0e0fc5bf8912fc3"
+          }
+        },
+        "equal": {
+          "record": 0,
+          "checksums": [
+            101,
+            101
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+          "recovered": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "7f8298084a48c3d07456e9d66a1d276801fb3f1525f369b49fe545c0443e9762",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "5285e8c08617e8a2ff5541b5835c178290a310a06e807921e206396f8b79367d"
+          }
+        },
+        "last": {
+          "record": 31,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+          "exchanged": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+          "recovered": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "e045be12650985f1a8695f9e4e10f777d4bd025a65c4c7d789d976defb71d3c1",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "f07845c5cf90741dc28fad78c76865ecc3ad6b4fdbdf27719f1b1eb4ff3b970b"
+          }
+        },
+        "outside": {
+          "record": 32,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+          "exchanged": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+          "recovered": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "191ba7b089cc12f0b018d988c0674513adf379e3e3a99edf11446ae6fceb6857",
+            "initial": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "50cb6baec1901fdce1e57865d6fd92131fe0495be829612e3ac9ef5ae0d85ce7",
+              "driveb.dsk": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "40d638679fa57b4a5dfb0e77e73c39d8e85a62b8e13fc9617c3c264524139c82",
+              "driveb.dsk": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "f5e0e7bcf252ead7768715068d382a1044543d9f8f364ade9d1f6274edcb2b0b"
+          }
+        }
+      }
+    },
+    "692-development": {
+      "source_disks": {
+        "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+        "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+      },
+      "image_sha256": "5f9501fd83c2353ffc4d673196b81b50b861d0385e61e555b5478ccc0a858cba",
+      "hex_sha256": "8c3c84c126f33cab29b6362922a078d671f2ebc8560982ac1a1f038f78801edf",
+      "ram": {
+        "disks": {
+          "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+          "driveb.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drivec.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+          "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+        }
+      },
+      "cks": 32,
+      "entries": 320,
+      "media": {
+        "reject": {
+          "record": 0,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "recovered": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "87076e8717c669ca6540018ce2af9c2bbaa60eb9bc728f420b25cc27b2508935",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "b7e9bd98f69c19e6b119013eda5459b55548806334edcf8ee21038efc75204fb"
+          }
+        },
+        "reset": {
+          "record": 0,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "51d755000db0e0928c84195b099311f5d055bc9dabe9687c0de9692626353c9d",
+          "recovered": "905488cc52df423851a79af9dc1f7702bac293e47136efd6e7b7da882ec59076",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "55a742f566d061ff3e0cc5601aeb2bb976ce8386dd5f4c47c46215e26c4aa8ea",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "905488cc52df423851a79af9dc1f7702bac293e47136efd6e7b7da882ec59076",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "0d42aeb5c9b4cc59c5245fda969a607fc710276c3cc96f9e9af03beb0b206d1f"
+          }
+        },
+        "same": {
+          "record": 0,
+          "checksums": [
+            101,
+            101
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "recovered": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "aa6154c9c0174c3eeca0e048a92f3cc97f60c595a221b0a1e3003dea531d498b",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "9a68013bab2c3cec2314cb41f22ce70753ba0c3e499c834602c1957296093ac1"
+          }
+        },
+        "equal": {
+          "record": 0,
+          "checksums": [
+            101,
+            101
+          ],
+          "logged": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+          "exchanged": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+          "recovered": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "fa3a43b74e183e66dcc08c96a5e9316ef9c159e4580c8ed17a70e86bc901e734",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "cd4b5c92339b7185f04c3aa9424f16f3cdd634b590bd90650d7625d2e700e33f",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "68f903f617cbb41e776ea88c69b1cfa90db7a9c3093574ad3de1415ff2753ee9",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "92d0563763fdc8feb2d9b5fdb22a9a41a6d5b72bd241141e1815c4ecb5cc8f7e"
+          }
+        },
+        "last": {
+          "record": 31,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+          "exchanged": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+          "recovered": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "edd00364e96dc1ae6f87a400dcab25f5716ac90f7c717151fce029559b00d472",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "ecd925b1ae0847196151195406ac43bec16162f1de7327e4fdf2252977ae3473",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "39fce9e46b3f69ea7131c0382581b69543133dd408219260d27eb21ebe52efcb",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "bf6c53e9270d81856838ec101a72e7c417018d518b8b97e27cafcb62b5d6db67"
+          }
+        },
+        "outside": {
+          "record": 32,
+          "checksums": [
+            101,
+            112
+          ],
+          "logged": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+          "exchanged": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+          "recovered": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+          "rom": {
+            "command": "C:MEDIA",
+            "exit_status": 0,
+            "format": "Dictaphone 6000 CP/M Rev. A (80T, DS, DD, 692K)",
+            "program_sha256": "a39c0bc358bba6ba0df6ba2a64e42eb245a8d564f8adb1803773601e9f2cbddc",
+            "transcript_sha256": "13b8edf441e6bc451e77e654a99539ede59814019d3e9b4e3f6ecec3c30a464b",
+            "initial": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "final": {
+              "drivea.dsk": "9385f91ecce9dee5f7f8e60ca425c17fc9b48782e0e10fb91bc863fdf3b930d0",
+              "driveb.dsk": "480fc17dfaffcfcf0838eb1862f4a3f0c9e312b22561dffdee856ccf924abe25",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "stack_free": {
+              "loader": 44,
+              "system": 18,
+              "bdos": 12
+            }
+          },
+          "ram": {
+            "disks": {
+              "drivea.dsk": "765c74dfae07011e071ac5d151cf386d20a12fa8bb75a9eaaba4971b082ecd21",
+              "driveb.dsk": "b2909499b15fad2da81abd32590dfd91eab25b6411482f418fef6cc5fe63e1ce",
+              "drivec.dsk": "721f23c520e6e6564948765d7055c1545f331821510bbe6bd6f60a7a15b8df19",
+              "drived.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7"
+            },
+            "transcript_sha256": "755948471c8781c50f2292f4788663d0da251900ad32e8a0f4dd33dddf2fc004"
+          }
+        }
+      }
+    }
+  }
+}

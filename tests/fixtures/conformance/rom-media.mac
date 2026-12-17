@@ -1,0 +1,128 @@
+; CP/M 2.2 OR-0143. Run from C on private cpmsim media.
+; W = rejected Make, R = reset B then Make, S = same disk, E = equal sum.
+; U = first unchecked record, read only. No drive switch after exchange.
+; Print the login and read-only vectors returned by BDOS at each boundary.
+        ORG 100H
+        LD A,(82H)
+        LD (MODE),A
+        LD DE,ANCHOR
+        CALL FIND
+        LD E,1
+        LD C,14
+        CALL 5
+        LD C,31
+        CALL 5
+        LD DE,11
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        CALL WORDOUT
+        CALL SPACE
+        LD DE,OLD
+        CALL FIND
+        CALL VECTORS
+        LD DE,GATE
+        CALL PRINT
+        LD C,1
+        CALL 5
+; The first directory search after exchange must be on B itself.
+        CALL VECTORS
+        LD A,(MODE)
+        LD DE,OLD
+        CP 'S'
+        JR Z,READ
+        LD DE,EQUAL
+        CP 'E'
+        JR Z,READ
+        LD DE,NEW
+READ:   CALL FIND
+        CALL VECTORS
+        LD A,(MODE)
+        CP 'W'
+        JR Z,MAKE
+        CP 'R'
+        JP NZ,0
+        LD DE,2
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,BAD
+        CALL VECTORS
+        LD DE,NEW
+        CALL FIND
+        CALL VECTORS
+MAKE:   LD DE,CREATED
+        LD C,22
+        CALL 5
+        CP 4
+        JR NC,BAD
+        LD DE,CREATED
+        LD C,16
+        CALL 5
+        CP 4
+        JR NC,BAD
+        CALL VECTORS
+        LD DE,DONE
+        CALL PRINT
+        JP 0
+FIND:   LD C,17
+        CALL 5
+        CP 4
+        RET C
+BAD:    LD DE,ERROR
+        CALL PRINT
+        JP 0
+VECTORS:
+        LD C,24
+        CALL 5
+        CALL WORDOUT
+        LD E,'/'
+        CALL CHAR
+        LD C,29
+        CALL 5
+        CALL WORDOUT
+        LD DE,CRLF
+PRINT:  LD C,9
+        JP 5
+WORDOUT:
+        PUSH HL
+        LD A,H
+        CALL BYTEOUT
+        POP HL
+        LD A,L
+BYTEOUT:
+        PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,SHOW
+        ADD A,7
+SHOW:   LD E,A
+CHAR:   LD C,2
+        JP 5
+SPACE:  LD E,' '
+        JR CHAR
+MODE:   DB 0
+GATE:   DB 'EXCHANGE B',13,10,'$'
+DONE:   DB 'CREATED',13,10,'$'
+ERROR:  DB 'MEDIA ERROR',13,10,'$'
+CRLF:   DB 13,10,'$'
+ANCHOR: DB 1,'STAT    COM'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+OLD:    DB 2,'OLD     TXT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+NEW:    DB 2,'NEW     TXT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+EQUAL:  DB 2,'DOL     TXT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+CREATED:DB 2,'CREATED TXT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        END

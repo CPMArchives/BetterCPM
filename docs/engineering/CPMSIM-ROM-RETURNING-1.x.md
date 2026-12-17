@@ -48,8 +48,10 @@ brought those totals to 407 and 409. The
 [character device checks](#reader-punch-list-and-iobyte)
 brought those totals to 415 and 417. The
 [file and disk protection checks](#file-and-disk-write-protection)
-brought cumulative coverage per disk set to **423 of 430** with the
-default A0 fallback and **425 of 430** when 0493 and 0494 use `PATH $$`.
+brought those totals to 423 and 425. The
+[media replacement checks](#logged-media-replacement)
+brought cumulative coverage per disk set to **424 of 430** with the
+default A0 fallback and **426 of 430** when 0493 and 0494 use `PATH $$`.
 Release scope is unchanged.
 
 The [card ledger](evidence/2026-12-14-cpmsim-rom/rom-returning-cards.tsv)
@@ -2059,9 +2061,9 @@ on each 692 KiB disk.
 The [record](evidence/2026-12-17-cpmsim-rom/rom-protection.json)
 retains the input, transcript, trace, disk and snapshot hashes.
 Both preceding ledgers reproduced before the eight rows changed from
-`-` to `PASS_CONTROLLED`. Seven default cases remain open. They cover
+`-` to `PASS_CONTROLLED`. Seven default cases remained open at this stage. They covered
 entry RET (0027, 0503, 0509), media change (0143), PATH lookup
-(0493, 0494) and original XSUB (0621). Five remain open when 0493
+(0493, 0494) and original XSUB (0621). Five remained open when 0493
 and 0494 use `PATH $$`. Explicit Function 28 protection does not
 establish automatic detection of a changed disk.
 
@@ -2081,6 +2083,82 @@ python3 -B tools/run_validation_rom_protection.py \
 The runner writes `rom-protection.json`, `default/cards.tsv` and
 `cards.tsv`. Each observed directory retains `protection.trace`.
 The separate `0368` and `0369` directories contain the writable controls.
+
+## Logged media replacement
+
+A directory checksum mismatch on B made that drive read-only on
+all three cpmsim disk sets. The [runner](../../tools/run_validation_rom_media.py)
+repeated each exchange on protected ROM and paired RAM. The
+[guest program](../../tests/fixtures/conformance/rom-media.mac) used
+public BDOS calls and kept B selected throughout the exchange. This
+extends the [earlier storage test](CPMSIM-ROM-COVERAGE-1.x.md)
+by reading B again without first evicting its directory via A.
+
+The program runs from C, finds A:`STAT.COM`, selects B and reports the
+DPB checksum count. After finding B:`OLD.TXT`, it waits for input.
+The host replaces the contents of the open private B image in place.
+The replacement changes only the three letters of the filename. The
+data record, allocation and all other directory bytes stay identical.
+
+Functions 24 and 29 returned the following login and read-only vectors.
+Bits 0, 1 and 2 represent A, B and C respectively.
+
+| Boundary in the reset run | Logged in | Read-only |
+| --- | --- | --- |
+| Before exchange and before rereading B | 0007h | 0000h |
+| After finding NEW.TXT in a changed, checked record | 0007h | 0002h |
+| After Function 37 with mask 0002h | 0005h | 0000h |
+| After finding NEW.TXT again | 0007h | 0000h |
+| After making and closing CREATED.TXT | 0007h | 0000h |
+
+Without the reset, Make reported `Disk R/O` and the CCP accepted
+`DIR B:`. The entire replacement image survived unchanged. With the
+reset, exactly one unused 32-byte directory entry became an empty
+`CREATED.TXT`. The host compared images before exchange, after
+exchange, at the next prompt and at shutdown. It also extracted the
+original 128-byte payload under its expected name.
+
+### Limits of detection
+
+The directory checksum is the sum of a 128-byte record modulo 256.
+Changing OLD to NEW adds 11. Changing OLD to DOL preserves the sum.
+The guest found DOL but B stayed writable, just as it did when the
+host reinstalled the identical image. Neither control attempted a write.
+
+| Disk set | Directory records, zero-based | Records checked | Last rejection tested | First unchecked change tested |
+| --- | --- | --- | --- | --- |
+| 332 KiB focused | 0–15 | 0–15 | 15 | All records checked |
+| 692 KiB focused and development | 0–79 | 0–31 | 31 | 32 |
+
+Both 692 KiB sets found NEW in record 32 with a clear read-only
+vector. The same substitution in record 31 triggered protection.
+On these disks, 128 of 320 directory entries fall within the checked
+region. Always reset the drive after exchanging disks. A replacement
+can go undetected even when the new directory is readable.
+
+The [run record](evidence/2026-12-17-cpmsim-rom/rom-media.json)
+covers 34 boots, five scenarios on the 332 KiB set and six on each
+692 KiB set, each with both boot systems. Protected runs left 44
+loader, 18 system and 12 BDOS stack bytes free. Both prior ledgers
+reproduced before 0143 alone moved to `PASS_CONTROLLED`. BDOSTEST's
+original returning status remains `-`. The external test covers the
+response to detected changes under the pinned OR-0143 definition.
+
+### Repeat the media checks
+
+Use the [protection check inputs](#repeat-the-protection-checks)
+and a fresh output directory.
+
+```sh
+python3 -B tools/run_validation_rom_media.py \
+  --focused-332 "$FOCUSED_332" --focused-692 "$FOCUSED_692" \
+  --development-692 "$DEVELOPMENT_692" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" --suite "$SUITE" \
+  --output "$OUT"
+```
+
+The runner writes `rom-media.json`, `default/cards.tsv` and `cards.tsv`.
+Each session retains its terminal capture and private B snapshots.
 
 ## Isolated DRI XSUB prototype
 
