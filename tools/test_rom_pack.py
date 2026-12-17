@@ -8,6 +8,8 @@ import json
 import tempfile
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 from build_rom_pack import ROM_BASE, ROM_END, build, component_inputs
 
 
@@ -70,13 +72,14 @@ def main() -> None:
     used = manifest["used_bytes"]
     if image[used:] != b"\xFF" * manifest["spare_bytes"]:
         raise AssertionError("ROM packing padding is not erased-state FFh")
-    if manifest["used_bytes"] != 7966 or manifest["spare_bytes"] != 482:
+    bias = 5 if PAIRED_XSUB else 0
+    if manifest["used_bytes"] != 7966 - bias or manifest["spare_bytes"] != 482 + bias:
         raise AssertionError("accepted ROM packing budget changed")
     if manifest["candidate_entry_inputs"] != {
-            "template": 0xF476, "cold_initializer": 0xFDF2, "bdos": 0xDF9E}:
+            "template": 0xF476 - bias, "cold_initializer": 0xFDF2 - bias, "bdos": 0xDF9E}:
         raise AssertionError("accepted candidate entry addresses changed")
-    print("ROM packing verified: 5488 immutable-source + 2428 template + "
-          "25 initializer + 6 operand + 19 trampoline bytes; 482 spare; relocation still required")
+    print(f"ROM packing verified: {5488 - bias} immutable-source + 2428 template + "
+          f"25 initializer + 6 operand + 19 trampoline bytes; {482 + bias} spare; relocation still required")
 
 
 if __name__ == "__main__":

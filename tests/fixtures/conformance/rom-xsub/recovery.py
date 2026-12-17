@@ -63,7 +63,7 @@ def probes(disks):
             raise AssertionError("incorrect mixed boundary media")
 
 
-def check(image, simulator, observed, files, output):
+def check(image, simulator, observed, files, output, *, direct=False):
     base = retry.inputs(image, simulator)
     cases = {}
     for case in ("inactive", "stale", "matching", "loaded", "mixed"):
@@ -72,7 +72,7 @@ def check(image, simulator, observed, files, output):
             work = output / case / mode
             args = image, binary, work, dict(base, simulator_sha256=sha(binary))
             if case == "mixed":
-                report, owners = ownership.mixed(*args, files, probes=probes)
+                report, owners = ownership.mixed(*args, files, probes=probes, direct=direct)
             else:
                 report, owners = stale(*args, case)
             reports.append(report)

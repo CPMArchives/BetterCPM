@@ -23,6 +23,15 @@ static void observe_submit(void)
             log = fopen("submit.trace", "w");
             if (!log) { perror("submit.trace"); exit(87); }
         }
+#ifdef DRI_PROFILE
+        fprintf(log, "owner %04X %02X", submit_word(TPATOP), getmem(0x54));
+        if (getmem(0x54)) {
+            fprintf(log, " %04X %04X %04X %04X %04X", submit_word(0x50),
+                    submit_word(0x52), submit_word(0x56), submit_word(submit_word(0x50) + 0x25),
+                    submit_word(submit_word(0x50) + 0x27));
+        }
+        fputc('\n', log);
+#endif
         entering = 0;
         running = 1;
         xsub = submit_word(0x100) == 0xbc01 && submit_word(0x104) == 0x0157;
@@ -49,6 +58,13 @@ static void observe_submit(void)
         fputc('\n', log);
         buffer = 0;
     }
+#ifdef DRI_PROFILE
+    if (PC == CCP_RETURN) {
+        fprintf(log, "ret %04X %04X\n", submit_word(1), submit_word(6));
+        running = 0;
+        fflush(log);
+    }
+#endif
     if (PC == WARM_VECTOR) {
         fprintf(log, "warm %04X %04X\n", submit_word(1), submit_word(6));
         running = 0;

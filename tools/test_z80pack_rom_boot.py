@@ -14,7 +14,7 @@ from pathlib import Path
 
 from build_z80pack_rom_boot import intel_hex
 from test_cpmsim_rom_guard import ROM_START
-from system_layout import LAYOUT
+from system_layout import LAYOUT, PAIRED_XSUB
 from fdf_format import select_fdf
 from startup_record import build as startup_record
 
@@ -72,11 +72,13 @@ def verified_boot(image: Path) -> tuple[dict, bytes]:
         bytes.fromhex("2a 01 00 e5 c3 00 01"): 47,  # save WBOOT and jump
         bytes.fromhex("cd 00 01 b7 c3 b0 f3"): 51,  # call and resume
     }
+    if PAIRED_XSUB:
+        reference_counts = {bytes.fromhex("cd 00 01 b7 c3 ab f3"): 51}
     if (payload[0x19:0x20] not in reference_counts or
-            manifest["entry"] != 0xFE1E or manifest["stub_bytes"] != 34 or
+            manifest["entry"] != (0xFE19 if PAIRED_XSUB else 0xFE1E) or manifest["stub_bytes"] != 34 or
             manifest["reloader_reference_count"] != reference_counts[payload[0x19:0x20]] or
             manifest["ccp_external_reference_count"] != 89 or
-            manifest["spare_bytes"] != 448):
+            manifest["spare_bytes"] != (453 if PAIRED_XSUB else 448)):
         raise AssertionError("accepted ROM boot layout changed")
     base = int(ROM_START, 16)
     if (manifest["base"] != base or manifest["end"] != 0x10000 or
@@ -105,11 +107,12 @@ def stack_measurements(transcript: str) -> dict:
         }
         for match in pattern.finditer(transcript)
     }
+    bias = 5 if PAIRED_XSUB else 0
     expected = {
         "loader": (LAYOUT["STACK_LOW"], LAYOUT["STACK_TOP"],
                    LAYOUT["STACK_TOP"] - LAYOUT["STACK_LOW"]),
-        "system": (0xD624, 0xD644, 32),
-        "bdos": (0xD70B, 0xD733, 40),
+        "system": (0xD624 + bias, 0xD644 + bias, 32),
+        "bdos": (0xD70B + bias, 0xD733 + bias, 40),
     }
     if set(stacks) != set(expected):
         raise AssertionError(f"incomplete stack measurement: {stacks}")

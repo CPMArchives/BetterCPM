@@ -16,7 +16,7 @@ PW_CSECTS:
         INCLUDE command-record.inc
 
 PW_ENTER:
-        IF PL_IMSAI EQ 1
+        IF PL_IMSAI+PL_XSUB EQ 1
         CALL LG_CAPTURE
         ENDIF
         LD A,(LY_SYS+095H)
@@ -116,6 +116,14 @@ PW_READY:
         DEC HL
         DEC HL
         DEC HL
+        IF PL_XSUB EQ 1
+; Moving xx46 to xx06 uses the partial record below the PDS.
+        LD A,L
+        CP 046H
+        JR NZ,AL_COLD
+        LD L,6
+AL_COLD:
+        ENDIF
         LD (LY_SYS+090H),HL
         LD (6),HL
         LD (HL),0C3H
@@ -153,7 +161,7 @@ PW_UNLATCH:
         LD HL,LY_SYS+095H
         RES 2,(HL)
 PW_DONE:
-        IF PL_IMSAI EQ 1
+        IF PL_IMSAI+PL_XSUB EQ 1
         CALL LG_BOUND
         ENDIF
         XOR A
@@ -436,7 +444,82 @@ MC_SOURCE:
 ; Foreign CP/M resident hooks live below the ordinary gateway. Reconstruct the
 ; CCP below that reservation until the hook restores the original warm vector.
 ; 0050h..0057h are private reserved page-zero bytes, below the default FCB.
-        IF PL_IMSAI EQ 1
+        IF PL_IMSAI+PL_XSUB EQ 1
+        IF PL_XSUB EQ 1
+LG_CAPTURE:
+; Rebuild scratch on every pass. Only the live native owner sets the
+; unhooked ceiling, including the WBOOT where XSUB has released itself.
+        XOR A
+        LD (0054H),A
+        LD A,(LY_SYS+095H)
+        BIT 1,A
+        RET Z
+        LD DE,(LY_PDSF)
+        DEC DE
+        DEC DE
+        DEC DE
+        LD A,E
+        CP 046H
+        JR NZ,AL_WARM
+        LD E,6
+AL_WARM:
+        LD (LY_SYS+090H),DE
+; Recognize the pinned DRI pair from its two public targets and its
+; own saved gateway. On release WBOOT changes before BDOS is restored.
+        LD HL,(0006H)
+        LD A,H
+        CP 040H
+        RET C
+        LD A,L
+        CP 6
+        RET NZ
+        OR A
+        SBC HL,DE
+        RET NC
+        ADD HL,DE
+        LD A,(HL)
+        CP 0C3H
+        RET NZ
+        LD L,9
+        LD A,(HL)
+        CP 'x'
+        RET NZ
+        INC HL
+        LD A,(HL)
+        CP 's'
+        RET NZ
+        INC HL
+        LD A,(HL)
+        CP 'u'
+        RET NZ
+        INC HL
+        LD A,(HL)
+        CP 'b'
+        RET NZ
+        LD L,02BH
+        LD A,(HL)
+        CP E
+        RET NZ
+        INC HL
+        LD A,(HL)
+        CP D
+        RET NZ
+        LD L,02FH
+        LD BC,(0001H)
+        LD A,H
+        CP B
+        RET NZ
+        LD A,L
+        CP C
+        RET NZ
+        LD (0056H),DE
+        LD (0052H),HL
+        LD L,6
+        LD (0050H),HL
+        LD A,1
+        LD (0054H),A
+        RET
+        ELSE
 LG_CAPTURE:
         LD A,(LY_SYS+095H)
         BIT 1,A
@@ -475,6 +558,7 @@ LG_NEW:
         LD A,1
         LD (0054H),A
         RET
+        ENDIF
 LG_BOUND:
         LD A,(0054H)
         OR A

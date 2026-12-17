@@ -78,6 +78,7 @@ PL_M2           EQU     0
 PL_ALTAIR       EQU     0
 PL_CROM         EQU     0
 PL_IMSAI        EQU     0
+PL_XSUB         EQU     0               ; paired cpmsim DRI-compatible profile
 PL_WBW          EQU     0
 PL_KP           EQU     0
 

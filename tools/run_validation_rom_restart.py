@@ -8,6 +8,8 @@ import shutil
 from pathlib import Path
 from typing import NamedTuple
 
+from system_layout import LAYOUT
+
 import run_validation_rom as returning
 import run_validation_rom_ccp as ccp
 import run_validation_rom_exit as exits
@@ -76,9 +78,10 @@ def check_trace(path, fields, prefix):
             raise AssertionError(f"missing {phase} at event {pos}")
         row = rows[pos]
         if pos:  # Initial power-on page zero and RAM are unspecified.
-            expected.update(top=0xD501, opcode=0xC3, target=fields["BDOS"], user=0)
+            expected.update(top=LAYOUT["TPA"], opcode=0xC3, target=fields["BDOS"], user=0)
             drive = expected["drive"]
-            public = b"\xc3" + (bios + 3).to_bytes(2, "little") + bytes([0x95, drive, 0xc3, 1, 0xd5])
+            public = (b"\xc3" + (bios + 3).to_bytes(2, "little") + bytes([0x95, drive, 0xc3])
+                      + LAYOUT["TPA"].to_bytes(2, "little"))
             expected.setdefault("page", public)
             expected.setdefault("dma", 0x80)
         if any(getattr(row, key) != value for key, value in expected.items()):

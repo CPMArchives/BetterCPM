@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 from fdf_format import select_fdf
-from system_layout import LAYOUT
+from system_layout import LAYOUT, PAIRED_XSUB
 from test_z80pack_rom_boot import PROFILES, select_profile, verified_boot
 
 # Independent acceptance fixture. Pin the measured ROM link and its writable
@@ -47,6 +47,11 @@ ROM = (
     (0xD624, "System stack"),
     (0xD5D0, "Gateway entry reserve"),
 )
+if PAIRED_XSUB:
+    # The five reclaimed bytes move the upper ROM blocks down. Live RAM
+    # moves up by five bytes. BDOS and the system gateway stay pinned.
+    ROM = tuple((address + (5 if address < 0xDF00 else -5 if address >= 0xEC9C else 0), label)
+                for address, label in ROM)
 RAM = (
     (LAYOUT["CEILING"], "Platform-reserved memory"),
     (LAYOUT["MODULEBUF"], "Shared physical/module buffers"),
@@ -94,11 +99,15 @@ exit [lindex [wait] 3]
 def check_map(block, fixed, lengths, maximum, rsx, cpx):
     # TEST takes 1536 bytes. RCP takes 8448 bytes. The CCP takes 8704 bytes.
     pds = LAYOUT["SYSTEM"] - 12 - sum(lengths)
-    gateway = pds - rsx - 3
+    native_low = pds - rsx
+    gap = 64 if PAIRED_XSUB and native_low & 255 == 0x49 else 0
+    gateway = native_low - gap - 3
     ccp = gateway - cpx - 8704
     rows = [*fixed, (pds, "PDS (persistent command data)")]
     if rsx:
-        rows.append((gateway + 3, "Loaded RSX allocation"))
+        rows.append((native_low, "Loaded RSX allocation"))
+    if gap:
+        rows.append((native_low - gap, "Gateway alignment gap"))
     rows.append((gateway, "Dynamic CP/M gateway"))
     if cpx:
         rows.append((gateway - cpx, "Loaded CPX allocation"))

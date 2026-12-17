@@ -2320,12 +2320,20 @@ MEMREPORT:                              ; report BetterCP/M memory map
         IF SM_DUAL EQ 1
   ; The gateway installs the BIOS WBOOT vector in page zero. Address 0006h
   ; moves when RSXs load, so it cannot identify the fixed memory layout.
+        IF PL_XSUB EQ 1
+        CALL    SM_BIOS
+        ELSE
         LD      HL,(0001H)
+        ENDIF
         LD      DE,SM_WBOOT
         OR      A
         SBC     HL,DE
         JP      Z,SM_ROM
+        IF PL_XSUB EQ 1
+        CALL    SM_BIOS
+        ELSE
         LD      HL,(0001H)
+        ENDIF
         LD      DE,LY_BIOS+3
         OR      A
         SBC     HL,DE
@@ -2384,6 +2392,48 @@ SM_LIVE:
         LD      BC,LY_SYS-1
         LD      DE,MPDS
         CALL    MAPLINE
+        IF SM_DUAL*PL_XSUB EQ 1
+        LD      HL,(ECB+8)
+        LD      BC,(PM_LOW)
+        LD      A,H
+        CP      B
+        JR      NZ,SM_NATIVE
+        LD      A,L
+        CP      C
+        JR      Z,SM_GATE
+SM_NATIVE:
+        DEC     BC
+        LD      DE,MRSX
+        CALL    MAPLINE
+SM_GATE:
+        LD      BC,(ECB+8)
+        DEC     BC
+        LD      A,C
+        CP      048H
+        JR      NZ,SM_NO_GAP
+        LD      H,B
+        LD      L,9
+        LD      DE,SM_GAP
+        CALL    MAPLINE
+        LD      BC,(ECB+8)
+        LD      C,8
+SM_NO_GAP:
+        LD      H,B
+        LD      L,C
+        DEC     HL
+        DEC     HL
+        LD      DE,MGATE
+        CALL    MAPLINE
+        LD      A,(0054H)
+        DEC     A
+        JR      NZ,SM_COMMAND
+        LD      HL,(ECB+16)
+        LD      BC,(0056H)
+        DEC     BC
+        LD      DE,SM_XMSG
+        CALL    MAPLINE
+        JR      SM_COMMAND
+        ENDIF
         LD      HL,(ECB+16)
         INC     HL
         INC     HL
@@ -2410,6 +2460,7 @@ MRGATE:LD      HL,(ECB+16)              ; mrgate
         POP     HL
         LD      DE,MGATE
         CALL    MAPLINE
+SM_COMMAND:
         LD      HL,(ECB+12)
         LD      DE,(ECB+14)
         ADD     HL,DE
@@ -2465,6 +2516,96 @@ MRTPA: LD      HL,(ECB+12)              ; mrtpa
         JP      FINISH
 
         IF SM_DUAL EQ 1
+        IF PL_XSUB EQ 1
+; Paired cpmsim D506h profile. Recognize the pinned DRI layout only when
+; the worker, active vectors and both saved jumps agree with live owners.
+SM_BIOS:
+        LD      HL,(0001H)
+        LD      A,(0054H)
+        DEC     A
+        RET     NZ
+        LD      DE,(0052H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(ECB+16)
+        LD      A,L
+        OR      A
+        JP      NZ,SM_UNKNOWN
+        LD      A,H
+        CP      040H
+        JP      C,SM_UNKNOWN
+        LD      DE,(0056H)
+        OR      A
+        SBC     HL,DE
+        JP      NC,SM_UNKNOWN
+        LD      HL,(PM_LOW)
+        LD      BC,(ECB+8)
+        OR      A
+        SBC     HL,BC
+        JP      C,SM_UNKNOWN
+        LD      HL,(ECB+8)
+        DEC     HL
+        DEC     HL
+        DEC     HL
+        LD      A,L
+        CP      046H
+        JR      NZ,SM_SAVED
+        LD      L,6
+SM_SAVED:
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(ECB+16)
+        LD      L,6
+        LD      DE,(0006H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(0050H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        EX      DE,HL
+        LD      A,(HL)
+        CP      0C3H
+        JP      NZ,SM_UNKNOWN
+        LD      L,9
+        LD      DE,SM_SIG
+        LD      B,4
+SM_SIGCHECK:
+        LD      A,(DE)
+        CP      (HL)
+        JP      NZ,SM_UNKNOWN
+        INC     HL
+        INC     DE
+        DJNZ    SM_SIGCHECK
+        LD      L,02FH
+        LD      DE,(0001H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        EX      DE,HL
+        LD      L,02BH
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        LD      HL,(0056H)
+        OR      A
+        SBC     HL,DE
+        POP     HL
+        JP      NZ,SM_UNKNOWN
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        RET
+SM_GAP: DB      'Gateway alignment gap','$'
+SM_SIG: DB      'xsub'
+SM_XMSG: DB     'DRI XSUB reservation','$'
+        ENDIF
 SM_UNKNOWN:
         LD      DE,SM_BAD
         CALL    PRINT

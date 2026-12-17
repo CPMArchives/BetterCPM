@@ -1,5 +1,10 @@
 # BetterCP/M (Standard) 1.x protected CP/M 2.2 returning tests
 
+[Phase 3](#dri-xsub-on-the-paired-compatibility-build) brings the
+D506h compatibility build to **428 of 430** required cases with the
+default A0 fallback and **430 of 430** across the two PATH settings.
+These are cumulative results for the default persistent-data settings.
+
 On 14 December 2026 the [ROM runner](../../tools/run_validation_rom.py)
 completed 11 groups on each of the three development images from
 [the protected ROM campaign](CPMSIM-ROM-COVERAGE-1.x.md). The 332 KiB
@@ -1580,7 +1585,8 @@ python3 -B tools/run_validation_rom_devices.py \
 
 The [runner](../../tools/run_validation_rom_submit.py) at `d2755bcd`
 reproduced both device ledgers and added **0620**. **0621 failed** with
-the original XSUB and remains open. The [record](evidence/2026-12-15-cpmsim-rom/rom-submit.json)
+the original XSUB on D501h. [Phase 3](#dri-xsub-on-the-paired-compatibility-build)
+covers the paired D506h build. The [record](evidence/2026-12-15-cpmsim-rom/rom-submit.json)
 keeps this failure separate from the passing BetterCP/M control. There
 were 80 open required cases under the default PATH and 78 in the combined
 ledger at this stage. Earlier passes retain their original inputs.
@@ -3700,12 +3706,118 @@ Expect 273 returning passes and 154 controlled passes by default.
 The combined ledger has 156 controlled passes, including 0493 and
 0494 with `PATH $$`. This is Standard cpmsim evidence only.
 
+## DRI XSUB on the paired compatibility build
+
+On 17 December 2026 the unmodified Digital Research XSUB passed
+requirement **0621** on the 332 KiB focused, 692 KiB focused and
+692 KiB development sets. The [Phase 3 record](evidence/2026-12-17-cpmsim-rom/rom-xsub.json)
+adds just 0621 to each [Phase 2 ledger](#direct-ccp-return-without-wboot).
+The [compatibility builder](../../tools/build_cpmsim_compat.py) uses
+the current Standard sources. It selects D506h in a separate target
+tree, leaving the ordinary D501h build and other machines unchanged.
+
+| Standard cpmsim with HISTORY 192, MCL and VAR off | Default A0 fallback | With 0493 and 0494 from `PATH $$` |
+| --- | ---: | ---: |
+| D501h direct return | 427 / 430 | 429 / 430 |
+| D506h direct return and original DRI XSUB | 428 / 430 | 430 / 430 |
+
+The [runner](../../tools/run_validation_rom_xsub.py) repeats the 11
+returning groups, direct-return tests and both search policies on the
+new images. The 273 returning results matched the saved card files for
+each set. Controlled results from earlier campaigns retain their original
+evidence. The combined total uses 157 controlled passes and spans two
+lookup policies. With the default policy, B0 and A1 can still find
+commands in A0. The combined count covers required cases only. It
+does not certify the 28 profile-required cases, a release or another port.
+
+### What ran on the guest
+
+1. DRI SUBMIT queued five records. The original XSUB installer read
+   06h at 0006h and installed WBOOT at CB2Fh and BDOS at CB06h.
+   Its RET reached the protected continuation. The trace distinguished
+   actual BIOS warm boots from direct returns.
+2. IN42 requested buffered input through BDOS Function 10. It received
+   a count of seven and the bytes `BATCH42` without keyboard input.
+   The next command printed `FINAL`. The deleted queue retained the
+   expected records in reverse order. Native BATCHIO and ordinary DRI
+   SUBMIT ran separately as controls.
+3. STAT MEM identified the live XSUB reservation. A 51,712-byte COM
+   fit below CB00h and the next record was rejected. A later IN42 waited
+   for the keyboard and accepted the six bytes `MANUAL`. XSUB restored
+   WBOOT before BDOS. The worker recovered D506h, the 54,272-byte COM
+   ran again and the next record was rejected.
+4. Protected, observed protected and paired RAM boots agreed on the
+   visible sequence. The five recovery checks on each protected set
+   covered stale scratch, an existing TEST service and reconstruction
+   with TEST and XSUB active together. The mixed probe deliberately
+   erased the saved scratch and executed JP 0. Its warm-boot notice
+   remains required. Ordinary RET produces no such notice.
+
+Programmed boot, CCP restart, protection and media replacement checks
+also passed on the three rebuilt sets.
+
+### Placement and limits
+
+The compatibility build moves the RAM gateway, HISTORY, RSX boundary,
+system and BDOS up five bytes. Disk and BIOS RAM origins stay fixed.
+The protected ROM still starts at DF00h with 453 bytes spare. Its
+CCP carrier uses 6,630 of 6,656 bytes and its PDS worker uses 1,726 of
+1,792 bytes. The private guard watches the relocated stacks. The
+ordinary build reproduced the Phase 2 ROM and both focused 332 KiB
+boot disks byte for byte.
+
+On each command reconstruction the [PDS worker](../../src/system/pds-worker.mac)
+recovers the native gateway from the current RSX boundary. It recognizes
+the DRI signature, saved BDOS target and paired live vectors before
+reserving the full resident page range. The [CCP](../../src/ccp/ccp.mac)
+reinstalls the live pair after reconstruction. The [RSX manager](../../src/system/r3entry.mac)
+and [cache worker](../../src/system/r3cache.mac) restore the empty
+gateway if the first load fails.
+
+| D506h profile before alignment | Settings | Published low byte | Original XSUB |
+| --- | ---: | --- | --- |
+| 06h | 4 | 06h | Pass |
+| 46h | 12 | 06h | Pass |
+| 86h | 4 | 86h | Installer rejects |
+| C6h | 12 | C6h | Installer rejects |
+
+The 332 KiB matrix checked all 32 settings with and without TEST,
+including the largest complete COM and the first rejected record.
+The 64-byte adjustment fits inside an incomplete record in the 46h
+settings. All 12 also ran the failed-load, service, XSUB and unload
+sequence on protected and RAM boots. Lowering 86h or C6h to 06h
+would cost one full record. The build preserves those capacities.
+All 16 incompatible settings reached the original diagnostic at
+0179h. In particular, both the minimum and maximum owner settings
+are incompatible with original DRI XSUB.
+
+### Reproduce Phase 3
+
+Start with the [qualification simulator](CPMSIM-ROM-COVERAGE-1.x.md#reproduction),
+its source tree and the same CP/M 2.2 suite at
+`a9a878fcd2e36698c7e856654a85847a004fdd20`. Choose an unused output
+directory. Run from the repository root.
+
+```sh
+python3 -B tools/build_cpmsim_compat.py \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --suite "$SUITE" --output "$OUT"
+```
+
+The paired media are in `$OUT/source/build/{pair,pair692,full692}`.
+The results directory contains `rom-xsub.json`, `default/cards.tsv`
+and `cards.tsv`. To repeat the tests on the same images, choose a
+new results directory and run the staged copy.
+
+```sh
+python3 -B "$OUT/source/tools/run_validation_rom_xsub.py" \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --suite "$SUITE" --output "$OUT/recheck"
+```
+
 ## Next evidence
 
-0621 remains open. Original DRI XSUB rejects the maintained D501h
-gateway. The private export accepted 16 of 32 PDS settings on the
-earlier return path. Recheck any proposed solution with the new
-continuation. Moving the remaining 86h and C6h gateways down to 06h
-would cost a complete COM record and has no approval. Banked needs
-its own review of the transaction stack, scratch lifetime and native
-gateway ownership.
+A single-policy result still depends on the decision about A0
+fallback. Broader XSUB support needs a placement that retains the
+existing maximum COM size for the 16 remaining owner configurations.
+Banked needs its own assessment of resident memory and gateway ownership.

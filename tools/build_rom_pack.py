@@ -9,14 +9,14 @@ import json
 import re
 from pathlib import Path
 
-from system_layout import LAYOUT
+from system_layout import LAYOUT, PAIRED_XSUB
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNERSHIP = ROOT / "metadata/rom-ram-ownership.tsv"
 ROM_BASE = 0xDF00
 ROM_END = 0x10000
 # Unrelocated 1.x input split. The three boot-written RSX operands are mutable.
-EXPECTED_IMMUTABLE = 5488
+EXPECTED_IMMUTABLE = 5483 if PAIRED_XSUB else 5488
 EXPECTED_MUTABLE = 886
 
 

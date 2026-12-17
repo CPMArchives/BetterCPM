@@ -10,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from system_layout import PAIRED_XSUB
+
 TOOLS = Path(__file__).resolve().parent
 RECEIPT = "rom-xip-qualification.json"
 
@@ -36,7 +38,7 @@ def main() -> None:
     previous = (original / RECEIPT).read_bytes()
     report = json.loads(previous)
     if (report["protected_xip_qualified"] is not True or
-            report["entry"] != 0xFE1E or report["entry"] != json.loads(manifest)["entry"] or
+            report["entry"] != (0xFE19 if PAIRED_XSUB else 0xFE1E) or report["entry"] != json.loads(manifest)["entry"] or
             report["image_sha256"] != hashlib.sha256(payload).hexdigest() or
             report["hex_sha256"] != hashlib.sha256(boot_hex).hexdigest() or
             report["simulator_sha256"] != hashlib.sha256(args.simulator.read_bytes()).hexdigest()):

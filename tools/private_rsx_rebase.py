@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from build_ccp import assemble
 from build_cpx_module import relocation_offsets
-from system_layout import LAYOUT, expand_layout
+from system_layout import LAYOUT, PAIRED_XSUB, expand_layout
 
 PREFIX = 96
 HELPERS = (
@@ -119,11 +119,29 @@ def boot_image(assembler, text, symbol, output, stem):
     """Raw entry/resolver self-rebases once, then becomes a direct entry JP."""
     base = LAYOUT['RSX']
     text = expand_layout(text)
-    text = re.sub(r'(\bORG[ \t]+[^\n]+\n)', lambda m:m[0]+PROLOGUE, text, count=1)
+    prologue = PROLOGUE
+    if PAIRED_XSUB and stem == 'rsxloader':
+        # HL is one past the private window. The aligned empty gateway
+        # overlaps three bitmap bytes, consumed before this point.
+        prologue = prologue.replace('        JR NZ,PZ_BYTE', """        JR NZ,PZ_BYTE
+        LD A,L
+        CP 049H
+        JR NZ,PZ_DONE
+        LD L,6
+        LD (HL),0C3H
+        INC HL
+        LD DE,LY_BDOS
+        LD (HL),E
+        INC HL
+        LD (HL),D
+PZ_DONE:""")
+    text = re.sub(r'(\bORG[ \t]+[^\n]+\n)', lambda m:m[0]+prologue, text, count=1)
     text = re.sub(r'^[ \t]*END[ \t]*$', 'PZ_MAP:\n        END', text, flags=re.M)
     first = assemble(assembler, text, output/(stem+'-pre.bin'), output/(stem+'-pre.lst'), base)
     alternate = assemble(assembler, shifted(text, symbol, base+0x101),
                          output/(stem+'-alt.bin'), output/(stem+'-alt.lst'), base+0x101)
+    if PAIRED_XSUB and stem == 'rsxloader' and not len(first) <= 957 < 960 <= len(first)+128:
+        raise ValueError('aligned gateway outside the consumed relocation bitmap')
     offsets = relocation_offsets(first[PREFIX:], alternate[PREFIX:], 0x101)
     bits = bitmap([n+PREFIX for n in offsets])
     body = '\n'.join('        DB '+','.join(map(str,bits[i:i+16])) for i in range(0,128,16))
