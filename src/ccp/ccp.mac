@@ -116,6 +116,8 @@ CCP_DISPATCH:                           ; dispatch acquired or cold-start comman
         LD      A,(CCP_COUNT)
         OR      A
         JR      Z,CCP_LOOP
+        CALL    CCP_ECHO
+        JR      Z,CCP_LOOP
         CALL    CN_NORMAL
         JR      C,CCP_LOOP
         CALL    CCP_UPPER
@@ -1469,141 +1471,117 @@ CCP_NAVNO:                              ; report non-navigation command
         OR      A
         RET
 
-  ; The resident monitor is intentionally small, but it is always available.
-  ; A successful keyword match leaves HL/B at its first argument.  Carry set
-  ; tells the caller that the line belonged to the monitor, even when the
-  ; command itself had to print a syntax error.
-
 ; -------------------------------------------------------------------------------
 ; Core Command Dispatch
 ; -------------------------------------------------------------------------------
 
-CCP_CORE:                               ; dispatch resident monitor command
-        LD      HL,CCP_KGET
-        LD      C,3
-        CALL    CCP_MATCH
-        JR      NC,CCP_CJUMP
-        CALL    CCP_GET
-        SCF
-        RET
-
-CCP_CJUMP:                              ; recognize JUMP command
-        LD      HL,CCP_KJUMP
-        LD      C,4
-        CALL    CCP_MATCH
-        JR      NC,CCP_CPEEK
-        CALL    CCP_JUMP
-        SCF
-        RET
-
-CCP_CPEEK:                              ; recognize PEEK command
-        LD      HL,CCP_KPEEK
-        LD      C,4
-        CALL    CCP_MATCH
-        JR      C,CCP_CPDISP
-        LD      HL,CCP_KP
-        LD      C,1
-        CALL    CCP_MATCH
-        JR      NC,CCP_CPOKE
-
-CCP_CPDISP:                             ; recognize P abbreviation
-        CALL    CCP_PEEK
-        SCF
-        RET
-
-CCP_CPOKE:                              ; recognize POKE command
-        LD      HL,CCP_KPOKE
-        LD      C,4
-        CALL    CCP_MATCH
-        JR      NC,CCP_CGO
-        CALL    CCP_POKE
-        SCF
-        RET
-
-CCP_CGO:                                ; recognize GO command
-        LD      HL,CCP_KSAVE
-        LD      C,4
-        CALL    CCP_MATCH
-        JR      NC,CCP_CGOTRY
-        CALL    CCP_SAVE
-        SCF
-        RET
-
-CCP_CGOTRY:                             ; dispatch GO or SAVE command
-        LD      HL,CCP_KGO
-        LD      C,2
-        CALL    CCP_MATCH
-        RET     NC
-        CALL    CCP_GO
-        SCF
-        RET
-
-  ; Compare a keyword and require either end of line or a following blank.
-  ; This prevents P from stealing PIP and GET from stealing GETFILE.
-
-; ================================================================================
-; =                          Command Parsing Utilities                           =
-; =                                                                              =
-; = Provides shared keyword, numeric, argument, command-tail, and default-FCB    =
-; = parsing services used by resident CCP commands.                              =
-; ================================================================================
-; -------------------------------------------------------------------------------
-; Keyword Matching
-; -------------------------------------------------------------------------------
-
-CCP_MATCH:                              ; match command keyword
+  ; ECHO consumes the expanded, case-preserving text before NDR can rewrite
+  ; directory names. Return Z only for an exact, unqualified command word.
+CCP_ECHO:
         LD      A,(CCP_COUNT)
-        CP      C
-        JR      NC,CCP_MLENOK
-        OR      A                       ; a short command is a miss, never a match
+        CP      4
+        RET     C                       ; shorter than ECHO, hence NZ
+        SUB     4
+        LD      B,A
+        LD      HL,CCP_DATA
+        LD      DE,CCP_KECHO
+        LD      C,4
+CCP_EWORD:
+        LD      A,(DE)
+        XOR     (HL)
+        AND     0DFH                    ; ignore ASCII case on keyword only
+        RET     NZ
+        INC     HL
+        INC     DE
+        DEC     C
+        JR      NZ,CCP_EWORD
+        LD      A,B
+        OR      A
+        JR      Z,CCP_EOL
+        LD      A,(HL)
+        CP      ' '
+        RET     NZ
+        INC     HL                      ; consume exactly one separator
+        DEC     B
+        CALL    CCP_EDTEXT              ; counted BDOS 2 output, including '$'
+CCP_EOL:
+        LD      DE,CCP_NEWLINE
+        LD      C,9
+        CALL    BDOS
+        XOR     A
         RET
+CCP_KECHO:     DB      'ECHO'
 
-CCP_MLENOK:                             ; keyword length can match
+  ; Each monitor entry has a length, uppercase keyword and handler address.
+  ; Keep a whole-word match (including the P alias) and hand the routine
+  ; the first non-space argument in HL and its remaining length in B.
+CCP_CORE:
+        LD      HL,CCP_MONITORS
+CCP_MNEXT:
+        LD      A,(HL)
+        OR      A
+        RET     Z                       ; end of table, carry clear
+        INC     HL
+        LD      C,A
+        LD      A,(CCP_COUNT)
+        LD      B,A
         LD      DE,CCP_DATA
-        PUSH    BC
-
-CCP_MLOOP:                              ; compare keyword characters
+CCP_MLOOP:
+        LD      A,B
+        OR      A
+        JR      Z,CCP_MMISS
         LD      A,(DE)
         CP      (HL)
-        JR      NZ,CCP_MNO
+        JR      NZ,CCP_MMISS
         INC     DE
         INC     HL
+        DEC     B
         DEC     C
         JR      NZ,CCP_MLOOP
-        POP     BC
-        LD      A,(CCP_COUNT)
-        SUB     C
-        LD      B,A
-        JR      Z,CCP_MYES
-        LD      A,(DE)
-        CP      ' '
-        JR      NZ,CCP_MRETNO
-
-CCP_MSKIP:                              ; skip matched keyword
-        INC     DE
-        DJNZ    CCP_MSPMORE
-        EX      DE,HL
-        SCF
-        RET
-
-CCP_MSPMORE:                            ; skip spaces after keyword
-        LD      A,(DE)
-        CP      ' '
-        JR      Z,CCP_MSKIP
-        EX      DE,HL
-        SCF
-        RET
-
-CCP_MYES:                               ; report keyword match
-        EX      DE,HL
-        SCF
-        RET
-
-CCP_MNO:                                ; report keyword mismatch
-        POP     BC
-CCP_MRETNO:                             ; return keyword mismatch
+        LD      A,B
         OR      A
+        JR      Z,CCP_MCALL
+        LD      A,(DE)
+        CP      ' '
+        JR      NZ,CCP_MSKIP
+CCP_MCALL:
+        LD      A,(HL)
+        INC     HL
+        LD      H,(HL)
+        LD      L,A
+        EX      DE,HL
+        CALL    CCP_PSKIP
+        CALL    CCP_MINVOKE
+        SCF
         RET
+CCP_MINVOKE:
+        PUSH    DE
+        RET
+CCP_MMISS:
+        INC     HL
+        DEC     C
+        JR      NZ,CCP_MMISS
+CCP_MSKIP:
+        INC     HL
+        INC     HL
+        JR      CCP_MNEXT
+
+CCP_MONITORS:
+        DB      3,'GET'
+        DW      CCP_GET
+        DB      4,'JUMP'
+        DW      CCP_JUMP
+        DB      4,'PEEK'
+        DW      CCP_PEEK
+        DB      1,'P'
+        DW      CCP_PEEK
+        DB      4,'POKE'
+        DW      CCP_POKE
+        DB      4,'SAVE'
+        DW      CCP_SAVE
+        DB      2,'GO'
+        DW      CCP_GO
+        DB      0
 
   ; Read one hexadecimal token.  HL/B advance to its separator or the end;
   ; DE receives the sixteen-bit value.  Carry is clear for an empty or bad
@@ -1635,16 +1613,12 @@ CCP_HXLOOP:                             ; accumulate hexadecimal digits
         JR      NC,CCP_HXBAD
 
 CCP_HXDIG:                              ; convert one hexadecimal digit
-        LD      (CCP_HEXDIG),A
-        SLA     E
-        RL      D
-        SLA     E
-        RL      D
-        SLA     E
-        RL      D
-        SLA     E
-        RL      D
-        LD      A,(CCP_HEXDIG)
+        EX      DE,HL                   ; shift the accumulator, preserving A
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        EX      DE,HL
         OR      E
         LD      E,A
         INC     C
@@ -1669,17 +1643,6 @@ CCP_HXBAD:                              ; report invalid hexadecimal token
 ; -------------------------------------------------------------------------------
 ; Argument and Command-Tail Preparation
 ; -------------------------------------------------------------------------------
-
-CCP_ARGSKIP:                            ; skip spaces before argument
-        LD      A,B
-        OR      A
-        RET     Z
-        LD      A,(HL)
-        CP      ' '
-        RET     NZ
-        INC     HL
-        DEC     B
-        JR      CCP_ARGSKIP
 
   ; Make a fresh command tail and its two conventional default FCBs.  GO and
   ; JUMP deliberately do not inherit the tail left by the last transient.
@@ -1740,7 +1703,7 @@ CCP_JUMP:                               ; execute JUMP command
         CALL    CCP_HEX
         JR      NC,CCP_ADDRERR
         LD      (CCP_TADDR),DE
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         CALL    CCP_MKTAIL
         CALL    CPX_SHUTDOWN
         LD      HL,(0001H)              ; a returning image performs a normal WBOOT
@@ -1805,7 +1768,7 @@ CCP_GTWO:                               ; handle two-operand GET form
         CALL    CCP_HEX
         JP      NC,CCP_GSYNTAX
         LD      (CCP_TADDR),DE
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         LD      A,B
         OR      A
         JP      Z,CCP_GSYNTAX
@@ -1970,13 +1933,13 @@ CCP_PKFIRST:                            ; establish first PEEK page
         JP      NC,CCP_ADDRERR
         LD      (CCP_PLOW),DE
         LD      (CCP_PPAGE),DE
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         LD      A,B
         OR      A
         JR      Z,CCP_PKSHOW
         CALL    CCP_HEX
         JP      NC,CCP_ADDRERR
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         LD      A,B
         OR      A
         JP      NZ,CCP_ADDRERR
@@ -2236,7 +2199,7 @@ CCP_POKE:                               ; execute POKE command
         CALL    CCP_HEX
         JP      NC,CCP_ADDRERR
         LD      (CCP_TADDR),DE
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         LD      A,B
         OR      A
         JR      Z,CCP_POSYNTAX
@@ -2245,7 +2208,7 @@ CCP_POKE:                               ; execute POKE command
         LD      (CCP_PLEN),A
 
 CCP_PONEXT:                             ; parse next POKE byte
-        CALL    CCP_ARGSKIP
+        CALL    CCP_PSKIP
         LD      A,B
         OR      A
         JR      Z,CCP_POCHECK
@@ -2255,18 +2218,16 @@ CCP_PONEXT:                             ; parse next POKE byte
         PUSH    DE
         CALL    CCP_HEX
         JR      NC,CCP_POFAIL           ; invalid token did not consume the input
-        LD      A,E
-        LD      (CCP_HEXDIG),A
         LD      A,D
         OR      A
         JR      NZ,CCP_POFAIL
+        LD      A,E
+        POP     DE
+        LD      (DE),A
+        INC     DE
         LD      A,(CCP_PLEN)
         INC     A
         LD      (CCP_PLEN),A
-        POP     DE
-        LD      A,(CCP_HEXDIG)
-        LD      (DE),A
-        INC     DE
         JR      CCP_PONEXT
 
 CCP_POFAIL:                             ; reject invalid POKE command
@@ -2942,18 +2903,6 @@ CCP_UPNEXT:                             ; advance uppercase scan
         OR      A
         RET
 
-CCP_EQUAL:                              ; compare command text
-        LD      A,(DE)
-        CP      (HL)
-        RET     NZ
-        INC     DE
-        INC     HL
-        DJNZ    CCP_EQUAL
-        RET
-
-  ; First transient loader: a command containing one bare 1..8-character name
-  ; selects NAME.COM. Arguments and explicit extensions are later milestones.
-
 ; ================================================================================
 ; =                           Transient Program Loader                           =
 ; =                                                                              =
@@ -3520,16 +3469,10 @@ PFDONE:                                 ; finish FCB parse
 ; -------------------------------------------------------------------------------
 
 CCP_PROMPT:                             ; prompt prefix string
+CCP_NEWLINE:
         DB      13,10,'$'
 CCP_UNKNOWN:                            ; unknown-command message
         DB      10,'?','$'
-CCP_KGET:      DB      'GET'            ; GET command keyword
-CCP_KJUMP:     DB      'JUMP'           ; JUMP command keyword
-CCP_KPEEK:     DB      'PEEK'           ; PEEK command keyword
-CCP_KP:        DB      'P'              ; PEEK abbreviation keyword
-CCP_KPOKE:     DB      'POKE'           ; POKE command keyword
-CCP_KGO:       DB      'GO'             ; GO command keyword
-CCP_KSAVE:     DB      'SAVE'           ; SAVE command keyword
 CCP_EMPTY:     DB      13,10,'EMPTY PROGRAM',13,10,'$'
 CCP_NODRV:     DB      13,10,'DRIVE UNAVAILABLE',13,10,'$'
 CCP_COM:                                ; .COM extension text
@@ -3582,7 +3525,6 @@ CLDPTR:                                 ; transient load pointer
 CCP_TADDR:     DW      0100H            ; monitor target address
 CCP_APTR:      DW      0                ; argument pointer
 CCP_ALEN:      DB      0                ; argument length
-CCP_HEXDIG:    DB      0                ; hexadecimal parser digit count
 CCP_GRECS:     DW      0                ; GET record count
 CCP_GDMA:      DW      0100H            ; GET DMA address
 CCP_PLOW:      DW      0                ; PEEK lower bound
@@ -3628,8 +3570,6 @@ CCP_CPXNEW     EQU     004BH             ; prospective head from the reloader
 CPX_CUR:                                ; current CPX descriptor pointer
         DW      0
 
-CCP_NEWLINE:                            ; shared CR/LF string
-        DB      13,10,'$'
 
   ; Command execution owns its stack inside the reconstructible CCP allocation.
 
@@ -3744,7 +3684,6 @@ V_FOUND: DB 0
 V_OLEN: DB 0
 V_DELETE: DB 0
 V_VLEN: DB 0
-V_PRINTLEN: DB 0
 V_KEY:
         REPT 8
         DB 0
