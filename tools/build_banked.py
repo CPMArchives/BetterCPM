@@ -172,7 +172,14 @@ def memory_text(report):
 
 
 class Builder:
-    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False):
+    def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False,
+                 data_format=FORMAT):
+        if data_format not in install_banked.PROFILES:
+            raise ValueError('unsupported data format')
+        self.has_fdf = data_format == install_banked.FDF_FORMAT
+        if self.has_fdf and not separate_mapper:
+            raise ValueError('MMF055 requires a separate mapper')
+        self.mapper_profile = f"        DB 'BCBI',1,{install_banked.PROFILES[data_format]},ABI"
         if separate_mapper and not recovery:
             raise ValueError('separate mapper requires recovery')
         self.separate_mapper = separate_mapper
@@ -184,7 +191,7 @@ class Builder:
         self.work = work
         self.assembler = assembler
         self.runtime = json.loads((self.inputs / 'pds/mcl-runtime.json').read_text())
-        self.format = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', FORMAT)
+        self.format = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', data_format)
         self.module = model.layouts(workspace)[0]['NDR']
         self.disk = bytearray(install_banked.SIZE)
         self.map = {}
@@ -256,7 +263,7 @@ class Builder:
         units[1], units[data_unit] = units[data_unit], units[1]
         for drive, unit in enumerate(units):
             binding = self.format.binding(unit)
-            if len(binding) != 64 or binding[19] & 15 or binding[52]:
+            if len(binding) != 64 or bool(binding[19] & 15 or binding[52]) != self.has_fdf:
                 raise ValueError('unsupported disk binding')
             address = tables + 80 * drive
             header = struct.pack('<8H', 0, 0, 0, 0, g['DIRBUF'], address+17,
@@ -359,6 +366,24 @@ class Builder:
                 linked[driver] = self.mapper(links, bs)
         return ub, linked, bs
 
+    def fdf_service(self, tables, reader):
+        """Load the shared FDF mapping routines in the unused half of the BIOS buffer."""
+        base, length = install_banked.FDF_BASE, install_banked.FDF_LENGTH
+        if (base, base + length) != (0xc00, 0xe00) or self.format.sector_bytes != 256:
+            raise ValueError('FDF would overlap sector staging')
+        src = (SRC / 'rsx/fdf.mac').read_text()
+        includes = {'fdf-map.inc': section(src, 'FD_BAD:', 'FD_SUPER:'),
+                    'fdf-size.inc': section(src, 'FD_GETSIZE:', '        .DEPHASE')}
+        code, _ = self.assemble('fdf', base, includes=includes, FDFBASE=base, LY_TAB=tables)
+        slot = code.ljust(length, b'\0')
+        self.place('fdf-space', base, base+length, bytes(length))
+        self.store('fdf', install_banked.FDF_RECORD*128, slot, length)
+        self.map['fdf'].update(address=base, code_bytes=len(code))
+        self.component('fdf-check', 0x580, 0x600, CHECKBASE=0x580, FDFBASE=base,
+                       FDFPOS=position(install_banked.FDF_RECORD), FDFLEN=length, FDFCRC=crc(slot),
+                       BINDING=self.map['common']['address']+tables-COMMON+96,
+                       **select(reader, 'READ CRC16'))
+
     def terminal(self, bios, reader, split):
         """Link the existing host ANSI personality to the private raw BIOS entry."""
         raw_entry = LAYOUT['LY_BIOS'] + 69
@@ -392,6 +417,12 @@ class Builder:
         if mapper.count('        DB ZB_MAP_BYTES') != 1 or mapper.count('        DB 8,80,2,0,0,0') != 1:
             raise ValueError('review raw mapper geometry')
         slots = self.format.raw_record_map()
+        if self.has_fdf:
+            # Bank 0 CALL 5 enters the CCP's private BDOS. Never re-enter
+            # that dispatcher from within a filesystem BIOS transfer.
+            if mapper.count('        CALL 5\n') != 1:
+                raise ValueError('FDF mapper entry changed')
+            mapper = mapper.replace('        CALL 5\n', f'        CALL {install_banked.FDF_BASE}\n')
         mapper = mapper.replace('        DB ZB_MAP_BYTES', directives(slots))
         mapper = mapper.replace('        DB 8,80,2,0,0,0',
                                 f'        DB 5,{self.format.cylinders},{self.format.sides},0,0,0')
@@ -516,7 +547,7 @@ class Builder:
             validate = '        CALL WARMKIT+3'
             lost = '        JP NDRFAIL+3'
             self.log_code, self.log = self.assemble('startup-log', LOG_BASE, LOGBASE=LOG_BASE,
-                                                   SEPMAP=int(self.separate_mapper),
+                                                   SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
                                                    LGDATA=LOG_DATA, **select(links, 'PUT WINDOW'))
             if g['BOOTSP'] > LOG_BASE or LOG_DATA + self.log['LGMAX'] + 4 > split:
                 raise ValueError('startup log outside private workspace')
@@ -552,6 +583,7 @@ class Builder:
                               'ccp-crc.inc': '        JP CCPFAIL'}
                 links['CCPFAIL'] = retry['CCPFAIL']
             self.component('install', cold, NDR_FAIL if self.recovery else 0x5900,
+                           includes={'mapper-profile.inc': self.mapper_profile},
                            INSTALLBASE=cold, ABI=abi, MAPID=install_id,
                            RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
                            **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
@@ -605,6 +637,7 @@ class Builder:
             'input.inc': section(platform, 'PL_CONST:', 'PL_CONOT:'),
             'check-install.inc': section(cold, '        XOR A', '        ; All four slots'),
             'match.inc': section(cold, 'MATCH:', '        END'),
+            'mapper-profile.inc': self.mapper_profile,
             'map.inc': directives(tag),
             'command-record.inc': (system / 'command-record.inc').read_text(),
             'sum.inc': section((system / 'pds-directory.inc').read_text(), 'PW_SUM256:'),
@@ -627,8 +660,10 @@ class Builder:
             spans.update(MAPPOS=position(start//128), MAPBASE=part['address'], MAPLEN=size,
                          MAPCRC=crc(self.disk[start:start+size]), MAPINFO=mapper['Z_INFO'],
                          MAPPHYS=mapper['Z_PHYSICAL'], MAPTABLE=tables)
+        if self.has_fdf:
+            spans['FDFCHECK'] = self.map['fdf-check']['address']
         code, _ = self.assemble('recovery', base, includes=shared, RECBASE=base, STAGE=0x100,
-                                SEPMAP=int(self.separate_mapper),
+                                SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
                                 RECORDPOS=position(install_banked.OFFSET // 128),
                                 BCSTPOS=position(STARTUP), LY_SYS=install_banked.BASE,
                                 ABI=abi, SKIPCMD=SKIP_CMD, PAUSE=0, HASANSI=int(self.monitor),
@@ -679,7 +714,7 @@ LGOTHER: CALL    ISMEM
         source = source.replace('        CSEG\n', '        ASEG\n').replace(
             '        .PHASE  0103H', '        ORG 0103H').replace('        .DEPHASE', '')
         code, labels = self.assemble('stat', 0x103, source,
-            SEPMAP=int(self.separate_mapper),
+            SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
             includes={'common/duselect.inc': (SRC / 'utilities/common/duselect.inc').read_text()},
             BMGATE=gates['GATE'], BMWARM=gates['BIOS']+3, SPLIT=report['split'])
         if labels['START'] != 0x103 or 'LGOTHER' not in labels or 'LGREAD' not in labels:
@@ -733,6 +768,8 @@ LGOTHER: CALL    ISMEM
         g = self.gates(template_unit)
         self.catalogue(g, abi)
         ub, linked, bios = self.storage(g, drivers)
+        if self.has_fdf:
+            self.fdf_service(g['TABLES'], linked['reader'])
         query, symbols = self.assemble('memquery', 0x540, SPLIT=split, **select(g, 'GET WINDOW'))
         if symbols['MAPID'] != 0x540 + len(query) - 16 or query[-16:] != bytes(16):
             raise ValueError('map ID placeholder')
@@ -743,7 +780,7 @@ LGOTHER: CALL    ISMEM
         end = install_banked.OFFSET if installable else len(self.disk)
         tag = sha256(b'BCPM console map v1\0' + self.disk[128:end]).digest()[:16]
         if installable:
-            self.store('installation', end, install_banked.record(tag, abi, routes['B']), 128)
+            self.store('installation', end, install_banked.record(tag, abi, routes['B'], self.format.name), 128)
         self.place('map-id', symbols['MAPID'], 0x600, tag)
         if self.recovery:
             first = self.recovery_loader(abi, tag, linked['mapper'], g['TABLES'])
@@ -771,7 +808,7 @@ LGOTHER: CALL    ISMEM
         if self.separate_mapper:
             profile['recovery']['separate_mapper'] = True
         return dict(**profile, storage=dict(raw_boot=dict(driver='reader', unit=0),
-                                 drives={'B': dict(driver='mapper', unit=actual, format=FORMAT)}),
+                                 drives={'B': dict(driver='mapper', unit=actual, format=self.format.name)}),
                     symbols=symbols, split=split, abi=abi, common=COMMON, bound=g['BOUND'], entry_guard=guard,
                     map_id=tag.hex(), components=self.map, sources=self.sources,
                     assembler_sha256=sha256(self.assembler.read_bytes()).hexdigest(),
@@ -779,7 +816,7 @@ LGOTHER: CALL    ISMEM
 
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
-              installable=False, recovery=None, separate_mapper=False):
+              installable=False, recovery=None, separate_mapper=False, data_format=FORMAT):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if recovery is not None and recovery not in RECOVERY_VARIANTS:
         raise ValueError('unknown recovery profile')
@@ -794,7 +831,8 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 dest.mkdir(parents=True)
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
-                                      monitor=recovery == 'ansi', separate_mapper=separate_mapper)
+                                      monitor=recovery == 'ansi', separate_mapper=separate_mapper,
+                                      data_format=data_format)
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
                                            bindings=bindings, drivers=drivers,
                                            installable=installable or recovery is not None)
@@ -822,15 +860,20 @@ def main():
     parser.add_argument('--recovery', choices=RECOVERY_VARIANTS,
                         help='include the raw recovery console and matching STAT (implies --installable)')
     parser.add_argument('--separate-mapper', action='store_true',
-                        help='load the fixed CCS mapper from its own raw records (requires --recovery)')
+                        help='load the mapper from its own raw records (requires --recovery)')
+    parser.add_argument('--data-format', choices=('MMF017', install_banked.FDF_FORMAT), default='MMF017',
+                        help='B: format, CCS by default. MMF055 requires --separate-mapper')
     args = parser.parse_args()
     if args.separate_mapper and not args.recovery:
         parser.error('--separate-mapper requires --recovery')
+    if args.data_format == install_banked.FDF_FORMAT and not args.separate_mapper:
+        parser.error('MMF055 requires --separate-mapper')
     if not args.assembler:
         parser.error('z80asm required')
+    fmt = FORMAT if args.data_format == 'MMF017' else args.data_format
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output,
               bindings=(('B', 'mapper', args.data_unit),), installable=args.installable, recovery=args.recovery,
-              separate_mapper=args.separate_mapper)
+              separate_mapper=args.separate_mapper, data_format=fmt)
 
 
 if __name__ == '__main__':

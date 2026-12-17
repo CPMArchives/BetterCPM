@@ -1,0 +1,12 @@
+; Private bank 0 service for the installed mapper. Accept Function 183
+; query and mapping only. Configuration and legacy RSX chaining are absent.
+        ASEG
+        ORG FDFBASE
+        LD A,C
+        CP 183
+        JP NZ,FD_BAD
+        JP FD_SERVICE
+FD_SUPER:
+        INCLUDE fdf-map.inc
+        INCLUDE fdf-size.inc
+        END

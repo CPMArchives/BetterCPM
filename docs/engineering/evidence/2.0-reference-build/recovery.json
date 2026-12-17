@@ -1,8 +1,8 @@
 {
   "sources": {
     "src/banked/startup-log.mac": "58dd21a103b7c6cc577592fd56cd1018089dea6cd2a5025f05aa83151ab775d3",
-    "src/banked/startup-events.inc": "13d5bb1f45d1ef370cfd086696228875428da78ff1954f3f71808a4dcc1122a1",
-    "src/banked/startup-report.inc": "4e0a4a8fdfe0a388838cc46617ec0ba00eba154f4968a902b65c1fc4bdeb5d12",
+    "src/banked/startup-events.inc": "2020bceb27a9936522ffaf13b56eb5eb853c07b1531d5a88107bfc4634bf74f2",
+    "src/banked/startup-report.inc": "c7e86d372f0876532424c3ff679a3b358c08e1a1232fc0dc6072837c580e3d01",
     "src/banked/info.mac": "e904f8da5d0ff028aaa80319a4fc272d585faa08af00e6d292822645b2127732",
     "src/banked/stat-log.inc": "89e7592084d8c92ddedb2cacaf4a776d2bf8e6b9c695d974ac4f3773706094a6",
     "src/banked/logtest.mac": "48dd902b730a8b1581e91ddf89a61205031b318149c4eb58abbb7c855b0c3b4a",
@@ -18,8 +18,8 @@
     "src/banked/ccp.mac": "b7a5c1dea58aa46c5c21b0ffe3af3700fc06e3fbb21a77519bd363caf58d21b8",
     "src/banked/recovery-key.inc": "464b80de435f18c082d1f862a40334a200cacab190aa1b37d64c0ff07dc1a298",
     "src/banked/recovery-boot.mac": "b19fa4f07ab25f2d2e851ca1de080f3fdcc3e1c8141ac8607616109042716710",
-    "src/banked/recovery.mac": "3995479ef08b1ec7ee12658b126e005accd0a1e61656e1adbefa5846ed57b5ad",
-    "src/banked/install.mac": "0907b72dfb6f91b2daa64426ac34003ee9532681915f66bb09aa3bd4efc19e26",
+    "src/banked/recovery.mac": "03f6cf133d54f6a26348db432376002d0fe240aa9d7623d84cdcbbb7b67afc0b",
+    "src/banked/install.mac": "cdd38eff2c7c4510809346a3fe45c441b54487cf4e89183e5c4b6a76552dd310",
     "src/banked/recovery-return.mac": "ed234d849f547614621582944799c9232e6fec99b44db12745fb625fe62e9c9f",
     "src/banked/launch.mac": "d76003d4441d1595462d9f440e93b070527eac5c706d2c34d2f3a0e0a9a3fbd7",
     "src/banked/console.mac": "2b253d239475570dca4238227c3652605a55e1ad559c47c5ce0f7dca76739e9d",
@@ -35,8 +35,8 @@
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "c2962dd76e2d623df09d542c26c38c6d9e3c3581fd90dbf4a59c5a87462b0081",
-    "tools/install_banked.py": "4502fcc94b5b481a9f0702bf23598685d8df225ba9de3026a4fa81e1c65c036a"
+    "tools/build_banked.py": "2f7b3b562970148bc48b69ac73c139f2cf46c0078eaae1e60b9142ebc2d71ea7",
+    "tools/install_banked.py": "112cf638f11aecff0b732195f9ccd8887d5c1b9bab6113d1051883d810e3e030"
   },
   "profiles": {
     "abi1/8000": {
@@ -54,7 +54,7 @@
       "utilities": {
         "stat_sha256": "2b3d0aac7140906baacaea7ac4c576351e7c90cc514ab81586b6d3aa23ed38cd",
         "data_sha256": "8cdf4864ed9733ce22059f26f0291a66f6bc196f169363f810c2dcb7ec34e0e7",
-        "map_sha256": "9661c4ee2983116929cf7a96b2ff46e33ed6ce92e6c1f0ab5307c0fcfe78b063"
+        "map_sha256": "7ecf7f9c019faee90e78c26e59b9c1211696dede1211d577a4dfd3d7a15676e2"
       },
       "monitor": {
         "image": "4cd08ce5f941e3086498eaa091f8ef702a3e8c5bf803f79383183fa32d410683",
@@ -71,7 +71,7 @@
         "utilities": {
           "stat_sha256": "c33feb3ece6de99f71fd77779d67f8ad0f05314e7aa413380004893e2a711790",
           "data_sha256": "dec4d777eed57213787baf13f69fb50745dc95a55a2d153536cdd3fa1d679d47",
-          "map_sha256": "e57154c964bfdb443f4961bddbb871999c3dffd67382848cb016b213787af86d"
+          "map_sha256": "be27a14fbae0f56602b5d9436a342289efed6406840ed5bc5a9ee96a8e246471"
         }
       },
       "warm_bytes": 111,
@@ -153,7 +153,7 @@
       "utilities": {
         "stat_sha256": "06f4fbbe5cccb5ef35007297b08a6e81b597f56996fb9a07722433843558410c",
         "data_sha256": "2394d5afc8b8dc8ba002b553a4ae445a9309e73ba2f26b58ad3272b52bca3d33",
-        "map_sha256": "d6d84fdcba223571d85e19b2a08b50697f56654d89f15afcf373a23f560489c7"
+        "map_sha256": "ed2723a78514b197839d1badedec4f5ab90512b60d936c038f5a320cebe38ddc"
       },
       "monitor": {
         "image": "162fa556b34db75635e7295f4d0ae72b73b5f0c79d1889da98db6139e7c12c58",
@@ -170,7 +170,7 @@
         "utilities": {
           "stat_sha256": "7040a98f30b4811b31b0329b6b1d499c2e398f7f8d4fa02f41fa9f58cea858d0",
           "data_sha256": "a7071b4340ef5b33735bd4693d6940027e9ae7e95bcbb0c06e077e8b5fde18ac",
-          "map_sha256": "9960451746e4de1737b57a311eefa2abe486ac52f38c712a2d269cc1329ebdfd"
+          "map_sha256": "7bf1b80f097cefca4038ad8c0edcc9c0504f3735f6d2181851ebc9b7a3ca7d51"
         }
       },
       "warm_bytes": 111,
@@ -252,7 +252,7 @@
       "utilities": {
         "stat_sha256": "97b1a3223e11e72499059e8c552370f37a9342ac4bcc432d0d42884c6a031feb",
         "data_sha256": "c6f001063a8fb9f535fdb75fc1435edb37c4228aef7a865ad6aab8cb99c3e852",
-        "map_sha256": "6d228ad4102baccf1ff434bc221564dae0bedfb5bacdfbc43b614f7092a2df27"
+        "map_sha256": "c0d04e19fd4ebd717e26a59881b32d93f14f0733159b5ff410674669a98c0abd"
       },
       "monitor": {
         "image": "69a503b5d7c8d1221abf81f19b617da8a9e307d6b4b0da43a040bbb5ea00979e",
@@ -269,7 +269,7 @@
         "utilities": {
           "stat_sha256": "896b6675155f64df31bc60e652eb9aa29c9b18f6084a6f45b2d98d68e8176e1d",
           "data_sha256": "67f509d18f0ec0cb8af658d1629e599099c873da8c9f064f6e9117ba027710d7",
-          "map_sha256": "234303426c4d90328168bf590d4350756156b132c26c61660dfcc03b78f4ff70"
+          "map_sha256": "82f8e04a2eba9d5097d5da171c35b488c5e91573547df21e2731764289847020"
         }
       },
       "warm_bytes": 111,
@@ -351,7 +351,7 @@
       "utilities": {
         "stat_sha256": "9a29e808a963075a44ea534d9cc9afa85d3b697b489811d5f49a35fd9554c362",
         "data_sha256": "beee78db64fd8f3edb0365573affdada848ef69062a89dacd8130a21e736a67b",
-        "map_sha256": "3522d61e0e759f6260cecdae31fba30d8551b923ade5821a150885500cae3b53"
+        "map_sha256": "3382ab7b5d2a827accf0d88ed30e654473903b8c03de5aefecf1fc00514f593e"
       },
       "monitor": {
         "image": "c1822ff7812b2ac661eba61d28479007ef9e0cb9bb6be435051bf9e2a9a3601a",
@@ -368,7 +368,7 @@
         "utilities": {
           "stat_sha256": "f25385e5542a6e57b3d68c4753950c9052983e080c0ae3ddafce7fa0de4b63e9",
           "data_sha256": "25b0b1fe5e87189882fc7fc2cce2ed26e65d987dd918da08919af3a60e5f304a",
-          "map_sha256": "51eb98b332a90b81b1e9891729f10c655fa7f097192143c9254a5f6edf20d2a3"
+          "map_sha256": "3dcd3e478fa8a677cbd33fbad77eba721cda7319fb23461c79a896e581bb93ec"
         }
       },
       "warm_bytes": 111,

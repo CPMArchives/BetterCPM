@@ -61,5 +61,5 @@ MATCH:  LD A,(DE)
         DJNZ MATCH
         RET
 EXPECTED:
-        DB 'BCBI',1,1,ABI          ; version, built-in CCS mapper, required NDR ABI
+        INCLUDE mapper-profile.inc
         END

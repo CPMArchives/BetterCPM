@@ -8,6 +8,18 @@ import build_banked as build
 
 
 class DriveBindings(unittest.TestCase):
+    def test_fdf_profile(self):
+        installer = build.install_banked
+        tag = bytes(16)
+        self.assertEqual(installer.record(tag, 2, 1)[5], 1)
+        self.assertEqual(installer.record(tag, 2, 1, installer.FDF_FORMAT)[5], 2)
+        with self.assertRaisesRegex(ValueError, 'unsupported mapper'):
+            installer.record(tag, 2, 1, 'unknown')
+        with self.assertRaisesRegex(ValueError, 'requires a separate mapper'):
+            build.Builder(None, None, None, recovery=True, data_format=installer.FDF_FORMAT)
+        with self.assertRaisesRegex(ValueError, 'unsupported data format'):
+            build.Builder(None, None, None, data_format='unknown')
+
     def test_orders_and_units(self):
         for order in (build.DRIVERS, build.DRIVERS[::-1]):
             for unit in (1, 2, 3):

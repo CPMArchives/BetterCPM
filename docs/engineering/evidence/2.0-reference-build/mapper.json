@@ -1,12 +1,12 @@
 {
   "sources": {
-    "tools/build_banked.py": "c2962dd76e2d623df09d542c26c38c6d9e3c3581fd90dbf4a59c5a87462b0081",
-    "tools/install_banked.py": "4502fcc94b5b481a9f0702bf23598685d8df225ba9de3026a4fa81e1c65c036a",
-    "tools/check_banked_mapper.py": "08910047eb5ad9da2ad1e6ef573d99144a711db15cbde39d0f54291e87fc0509",
+    "tools/build_banked.py": "2f7b3b562970148bc48b69ac73c139f2cf46c0078eaae1e60b9142ebc2d71ea7",
+    "tools/install_banked.py": "112cf638f11aecff0b732195f9ccd8887d5c1b9bab6113d1051883d810e3e030",
+    "tools/check_banked_mapper.py": "989b587b7cb5bc67d6d3d7dc1c9fdd934f18e840f5a35298b5a70fd5aaf7daee",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
-    "src/banked/recovery.mac": "3995479ef08b1ec7ee12658b126e005accd0a1e61656e1adbefa5846ed57b5ad",
-    "src/banked/startup-events.inc": "13d5bb1f45d1ef370cfd086696228875428da78ff1954f3f71808a4dcc1122a1",
-    "src/banked/startup-report.inc": "4e0a4a8fdfe0a388838cc46617ec0ba00eba154f4968a902b65c1fc4bdeb5d12",
+    "src/banked/recovery.mac": "03f6cf133d54f6a26348db432376002d0fe240aa9d7623d84cdcbbb7b67afc0b",
+    "src/banked/startup-events.inc": "2020bceb27a9936522ffaf13b56eb5eb853c07b1531d5a88107bfc4634bf74f2",
+    "src/banked/startup-report.inc": "c7e86d372f0876532424c3ff679a3b358c08e1a1232fc0dc6072837c580e3d01",
     "src/platform/z80pack/disk.mac": "c751430280fdc9a83054f574c0da5c316254a4d6466e5536eba3b30519ad5d59"
   },
   "profiles": {
