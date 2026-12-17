@@ -1,4 +1,4 @@
-"""Test HELLO damage and retry with an unrelated A0 file in cache slot 00."""
+"""Test HELLO damage and retry with occupied A0 cache names. Default to slot 00."""
 from __future__ import annotations
 
 import argparse
@@ -12,28 +12,33 @@ import struct
 import cache_payload as payload
 from cache_payload import A_DISK, ccp, chain, direct, hooked, matrix, remove, sha, submit, tables
 
-NAME = "$$RSX00.RSC"
-# The slot byte is 00 and only the last signature byte differs from BCPMRSC1.
-USER_FILE = b"USER00\0DAT" + b"BCPMRSC0" + bytes(range(18, 256))
+# Match the slot byte and all but the last byte of the cache signature.
+USER_FILES = {i: f"USER{i:02d}".encode() + bytes([i]) + b"DATBCPMRSC0" + bytes(n ^ i for n in range(18, 256))
+              for i in range(5)}
 START = ccp.START + payload.lines([("RSX LOAD TEST", "test"), *payload.BEFORE[1:]]) + payload.DAMAGE
 NATIVE = START + payload.lines(payload.REJECT) + payload.REPAIR + payload.lines(payload.RETRY) + payload.STOP
 JOB = (START + payload.lines(payload.ACTIVE) + hooked.MANUAL + payload.lines(payload.RELEASE)
        + payload.REPAIR + payload.lines(payload.CLEANUP) + payload.STOP)
 
 
-def prepare(g, disks, ids, files, baseline):
+def user_files(occupied):
+    return {f"$$RSX{i:02d}.RSC": USER_FILES[i] for i in occupied}
+
+
+def prepare(g, disks, ids, files, baseline, occupied):
     program = payload.prepare(g, disks, ids, files)
     disk = disks / A_DISK
     if sha(disk) != baseline["initial"]:
         raise AssertionError("wrong clean A image")
-    tables.put(disk, NAME, USER_FILE)
-    if tables.readback(disk, NAME) != USER_FILE:
-        raise AssertionError("wrong starting user file")
+    for name, data in user_files(occupied).items():
+        tables.put(disk, name, data)
+        if tables.readback(disk, name) != data:
+            raise AssertionError(f"wrong starting user file {name}")
     shutil.copyfile(disk, disks.parent / "configured.dsk")
     return program
 
 
-def check_allocation(g, work):
+def check_allocation(g, work, slots=(1, 2)):
     """Derive both descriptors, all cache records and each retirement independently."""
     if g.dsm >= 256 or g.block_bytes < 768:
         raise ValueError("expected focused 332 KiB disk")
@@ -50,8 +55,10 @@ def check_allocation(g, work):
             entries[bytes(new[1:12])] = (p, new[16])
     positions = []
     for drive, (name, size, stage) in enumerate((("TEST", 256, "test"), ("HELLO", 1024, "both"))):
-        slot = drive + 1
+        slot = slots[drive]
         filename = f"$$RSX{slot:02d} RSC".encode()
+        if filename not in entries:
+            raise AssertionError(f"missing expected slot {slot} for {name}")
         pos, block = entries[filename]
         if block in used or block > g.dsm:
             raise AssertionError("cache overlaps another file")
@@ -81,12 +88,15 @@ def check_allocation(g, work):
         ("hello", "hello.dsk"), ("bare", "disks/" + A_DISK), ("damaged", "damaged.dsk"))}
 
 
-def exercise(image, observer, base, work, profile, control, *, files=None, native=None):
+def exercise(image, observer, base, work, profile, control, *, occupied=(0,), files=None, native=None):
     ids, lengths, old, _ = profile
     gap = 64 if old & 255 == 0x46 else 0
+    slots = [i for i in range(5) if i not in occupied][:2]
+    if len(slots) != 2:
+        raise ValueError("need two free cache names")
     baseline = control["disks"]
     g, _, report = tables.session(image, observer, work, base, "LAST42" if files else "APPEND",
-                                  lambda g, disks: prepare(g, disks, ids, files, baseline),
+                                  lambda g, disks: prepare(g, disks, ids, files, baseline, occupied),
                                   {A_DISK, remove.B_DISK}, JOB if files else NATIVE, install_drive="b")
     initial_b = report["initial"][remove.B_DISK]
     row = dict(transcript_sha256=report["transcript_sha256"], stack_free=report["stack_free"])
@@ -99,9 +109,9 @@ def exercise(image, observer, base, work, profile, control, *, files=None, nativ
             raise AssertionError("wrong TEST cache before submission")
     else:
         row["trace_sha256"] = payload.check_native(work, old-gap)
-        disks = check_allocation(g, work)
+        disks = check_allocation(g, work, slots)
         disks.update(remove.check_deletion(g, work, initial_b))
-        row["damage"] = payload.check_damage(g, work, slot=2)
+        row["damage"] = payload.check_damage(g, work, slot=slots[1])
         for key in ("carrier_offset", "stored_crc", "damaged_crc"):
             if row["damage"][key] != control["damage"][key]:
                 raise AssertionError(f"changed HELLO payload at {key}")
@@ -109,12 +119,13 @@ def exercise(image, observer, base, work, profile, control, *, files=None, nativ
             or any(row[k] != control[k] for k in ("trace_sha256", "stack_free"))
             or report["initial"][A_DISK] != disks["initial"]):
         raise AssertionError("occupied slot changed execution or B media")
-    if tables.readback(work / "disks" / A_DISK, NAME) != USER_FILE:
-        raise AssertionError("user file changed")
+    for name, data in user_files(occupied).items():
+        if tables.readback(work / "disks" / A_DISK, name) != data:
+            raise AssertionError(f"user file {name} changed")
     return dict(row, disks=disks)
 
 
-def main(prototype, output, baseline):
+def main(prototype, output, baseline, *, occupied=(0,), workers=4):
     image, observer, base, reference = direct.inputs(prototype)
     prior = json.loads(baseline.read_text())
     files = {k: (prototype / "pair/observed" / k).read_bytes() for k in ("XSUB.COM", "SUBMIT.COM", "IN42.COM")}
@@ -133,22 +144,27 @@ def main(prototype, output, baseline):
             label = "".join(map(str, profile[0]))
             work = output / family / label
             options = {} if family == "native" else dict(files=files, native=runs["native"][label])
-            result = exercise(image, observer, base, work, profile, prior[family][label], **options)
+            result = exercise(image, observer, base, work, profile, prior[family][label], occupied=occupied, **options)
             if sha(work / "REJECT.COM") != prior["probe_sha256"][family]:
                 raise AssertionError("changed direct caller")
             print(family, label, "PASS", flush=True)
             return label, result
 
         selected = [p for p in profiles if family == "native" or p[2] & 255 in (6, 0x46)]
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
             runs[family] = dict(pool.map(run, selected))
         if set(runs[family]) != set(prior[family]) or len(runs[family]) != (32 if family == "native" else 16):
             raise AssertionError("incomplete PDS matrix")
     sources = [Path(__file__), Path(payload.__file__), baseline, *helpers]
     record = dict(inputs={p.name: sha(p) for p in sources}, system_disk_sha256=base["source_disks"][A_DISK],
                   observer_sha256=sha(observer), probe_sha256=prior["probe_sha256"],
-                  user_file_sha256=tables.digest(USER_FILE), **runs)
+                  **runs)
+    if occupied == (0,):
+        record["user_file_sha256"] = tables.digest(USER_FILES[0])
+    else:
+        record["user_files"] = {name: tables.digest(data) for name, data in user_files(occupied).items()}
     (output / "cache-occupied.json").write_text(json.dumps(record, indent=2) + "\n")
+    return record
 
 
 if __name__ == "__main__":

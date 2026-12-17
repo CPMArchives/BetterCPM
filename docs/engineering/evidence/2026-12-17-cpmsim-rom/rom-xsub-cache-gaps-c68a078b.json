@@ -1,0 +1,285 @@
+{
+  "inputs": {
+    "cache_occupied.py": "597eb48d85858ed0353de7318a6d798fdc88c697d5434299977a4caa1599465a",
+    "cache_payload.py": "880bab34f05c41d38328463043c5090bdfe8e513aa7c3235ab83b7d6159c07ac",
+    "rom-xsub-payload-c68a078b.json": "42e99eb538ee8b5230beaeac3d921cc8ebfcd172123d21ad842c3fde9b014277",
+    "cache_return.mac": "2f6e79fe3e54801ec5f5f99b1837e1a021e72fdb197b58c410ddf18cf9307e71",
+    "rom-xsub-restore-lifecycle.json": "b37805df5247ebf9088400d87504b8b66f69769da74b21d76fa1821d40371457",
+    "rom-xsub-cache-return.json": "f8cb8407f4ace37fbc3de891bda00bcb1cf4b6fb60f01368b7f535481c567e56",
+    "cache_return.py": "15ec9e64169e1837e04f481073b0b7ca71fabbdadf4f380b7c54f5c9e2246ca1",
+    "cache_xsub.py": "f74d986a3fa6c267a01003b31a6bfe65460a10639fb26ba81d33b603b11cfa6c",
+    "chain.py": "3de3a615329b954bd2652df58b50be458a7a24b44dec992252c0348bb706ba75",
+    "chain_control.py": "96aaf00d75781ccdc0836884690daeada2b72347f7691d6631c053097335843e",
+    "chain_remove.py": "a49f470b7eef6d7c734626b5fb10e72516a11f26d39300fcd80ed5de038529a5",
+    "matrix.py": "f142dcfa1fea725b0be27670f69a19aa23664439bc16b1c80b87400066898392",
+    "ownership.py": "beba25e7e4a1a8280ef4d8294527dbf63e595d98f368be0de7f41057b59427e0",
+    "qualify.py": "28f5716d0e3733d7ec4e6a5deaa6c98c1d7ce5090120fa1e63850de5e801bada",
+    "cache_gaps.py": "8a6c17686be8464026b1a5662e93e640a2bb47e85ff221daca2e995eb4031691"
+  },
+  "system_disk_sha256": "afc822a04023989051d5005bc17545a3714dd1653c4d45130550686880888abe",
+  "observer_sha256": "99b120ea042534f7d928110bb1b91a0d2a6d1946288b9d5f0ce19366654228a9",
+  "probe_sha256": {
+    "native": "ef8773aef5905a78cca4dd79132c0d9bcbaad6200b38bb15f9bb076f139408f1",
+    "xsub": "b5ec49754d359354ff3caa48d4c0c284a32737d589da7d64c7c77c61cf388375"
+  },
+  "layouts": {
+    "02": {
+      "test_slot": 1,
+      "hello_slot": 3,
+      "user_files": {
+        "$$RSX00.RSC": "965db4455f19b79fb688ed25b0ba6cbba787ca4f6ff2a0ead9394ba489c1c97c",
+        "$$RSX02.RSC": "e1617837c02568c19e88d0e44bea4cad04f34ce76efe2c65640dfe71489582a0"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 640,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "0655449d9684593d7b8ea9ddd5547d4f2e81e7da170dc2116b0b7e5e369e2a61"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 352,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "a90a7540ae57fe1c51489146442effd4cf511d67d2f8344ebc22b86e3c40e907"
+      },
+      "damage": {
+        "raw_offset": 198323,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "134": {
+      "test_slot": 0,
+      "hello_slot": 2,
+      "user_files": {
+        "$$RSX01.RSC": "60a4bad6e40f4cfc59c7280f59a9d3210c9738cc1e31d1be0984c8e32ec4720b",
+        "$$RSX03.RSC": "d64ada09924a1779638a98fb865d8f9f31b5022e375d9d607fbbff6819070c27",
+        "$$RSX04.RSC": "1b2d60e2f4e4c277fcb75ae10277aa09f31811eac7b4c025a668c91cd6f7a158"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "229475990621270b9d4e8b8b144912deedefc51d96a94d289c50a9f03a9569f6"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "c6b7471c34c7b8e7098990a37e5d23ed2c42243bc43c9446161581911291b0de"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "124": {
+      "test_slot": 0,
+      "hello_slot": 3,
+      "user_files": {
+        "$$RSX01.RSC": "60a4bad6e40f4cfc59c7280f59a9d3210c9738cc1e31d1be0984c8e32ec4720b",
+        "$$RSX02.RSC": "e1617837c02568c19e88d0e44bea4cad04f34ce76efe2c65640dfe71489582a0",
+        "$$RSX04.RSC": "1b2d60e2f4e4c277fcb75ae10277aa09f31811eac7b4c025a668c91cd6f7a158"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "dc74c859327818d77988d7bb885aed5ca4dd988d0b904c640baf56837ddc9ccb"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "abd0d8e80734594f42f3714bda74ce66e6f4c0244479ffb2c3c45cb2d21d8128"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "123": {
+      "test_slot": 0,
+      "hello_slot": 4,
+      "user_files": {
+        "$$RSX01.RSC": "60a4bad6e40f4cfc59c7280f59a9d3210c9738cc1e31d1be0984c8e32ec4720b",
+        "$$RSX02.RSC": "e1617837c02568c19e88d0e44bea4cad04f34ce76efe2c65640dfe71489582a0",
+        "$$RSX03.RSC": "d64ada09924a1779638a98fb865d8f9f31b5022e375d9d607fbbff6819070c27"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "6bfa13ee72dabf6e2eb823b59d07a740e8676e3af2ac4477880270123760c8bd"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "0ddc66ed2797728dacca9616852ee14608135df4e9100ea6f2080a57f79c0762"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "024": {
+      "test_slot": 1,
+      "hello_slot": 3,
+      "user_files": {
+        "$$RSX00.RSC": "965db4455f19b79fb688ed25b0ba6cbba787ca4f6ff2a0ead9394ba489c1c97c",
+        "$$RSX02.RSC": "e1617837c02568c19e88d0e44bea4cad04f34ce76efe2c65640dfe71489582a0",
+        "$$RSX04.RSC": "1b2d60e2f4e4c277fcb75ae10277aa09f31811eac7b4c025a668c91cd6f7a158"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "3969e86a9733a1e9475a948269d3c6bb08cd0affcd5ad88c5f3dc920b9630343"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "1b47bbad9a72783420e3d443062f5452b7e94e598a9d1af628251b442f936600"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "023": {
+      "test_slot": 1,
+      "hello_slot": 4,
+      "user_files": {
+        "$$RSX00.RSC": "965db4455f19b79fb688ed25b0ba6cbba787ca4f6ff2a0ead9394ba489c1c97c",
+        "$$RSX02.RSC": "e1617837c02568c19e88d0e44bea4cad04f34ce76efe2c65640dfe71489582a0",
+        "$$RSX03.RSC": "d64ada09924a1779638a98fb865d8f9f31b5022e375d9d607fbbff6819070c27"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "0e39af95122cbd3ffbf0d942e87156eb00730bb938073e5302d2f23995c44637"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "a260b22b91a82ce790df9b5a439189b4f0ee6211f020be38f850807e26b7da26"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    },
+    "013": {
+      "test_slot": 2,
+      "hello_slot": 4,
+      "user_files": {
+        "$$RSX00.RSC": "965db4455f19b79fb688ed25b0ba6cbba787ca4f6ff2a0ead9394ba489c1c97c",
+        "$$RSX01.RSC": "60a4bad6e40f4cfc59c7280f59a9d3210c9738cc1e31d1be0984c8e32ec4720b",
+        "$$RSX03.RSC": "d64ada09924a1779638a98fb865d8f9f31b5022e375d9d607fbbff6819070c27"
+      },
+      "native": {
+        "passed": 32,
+        "snapshots": 320,
+        "user_file_checks": 960,
+        "stack_free": {
+          "loader": 44,
+          "system": 20,
+          "bdos": 12
+        },
+        "stable_sha256": "1957c772ebf35e7f73fecc0b3b2f5ecef443322d0859db886662ec326c9254b5"
+      },
+      "xsub": {
+        "passed": 16,
+        "snapshots": 176,
+        "user_file_checks": 528,
+        "stack_free": {
+          "loader": 44,
+          "system": 12,
+          "bdos": 12
+        },
+        "stable_sha256": "70aaa1f64546e0449b2c8b08c6d620253fe99efc9bc30f7bc84908f2341d4ee3"
+      },
+      "damage": {
+        "raw_offset": 201907,
+        "carrier_offset": 563,
+        "stored_crc": 27687,
+        "damaged_crc": 64808
+      }
+    }
+  }
+}
