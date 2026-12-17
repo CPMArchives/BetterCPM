@@ -11,6 +11,8 @@ from types import SimpleNamespace
 
 import build_banked_modules as modules
 import check_banked_modules as guest
+import check_banked_packages as packages
+import check_banked_monitor_switch as monitor
 import check_banked_integration as test
 from check_banked_calls import check, digest
 
@@ -77,33 +79,64 @@ def audit(work, args, image, simulator, fault, name, service, files):
     check((root/'diskdefs').read_bytes() == (guest.SDK/'diskdefs').read_bytes(), 'SDK disk format drift')
     info = report['rsx']
     watch = [info[n] for n in ('directory', 'OPENED', 'GRANT', 'XGRANT')]
-    if fault >= 5:
+    if fault in (5, 6):
         watch[0] = info['precommit']
+    elif fault == 7:
+        slot = report['components']['ansi']
+        start = slot['offset']
+        data = (root/'disks/drivea.dsk').read_bytes()[start:start+slot['size']]
+        desc = bytes([84, 67, 2, 8, 24, 80, 15, 2])
+        check(data.count(desc) == 1, 'ambiguous TCAP descriptor')
+        watch[0] = slot['address']+data.index(desc)
     elif fault > 2:
         # Damage the idle neighbour while the first provider has just run.
         watch[0] += info['stride']
     watch.append(info['kind'])
     (root/'rsx-watch.cfg').write_text(str(fault)+' '+' '.join(f'{n:x}' for n in watch))
     ansi = report['recovery']['variant'] == 'ansi'
-    if fault >= 5:
+    if fault in (5, 6):
         session = Rollback(ansi, name)
     elif fault:
-        session = Fault(ansi, fault > 2)
+        session = Fault(ansi, fault in (3, 4))
     else:
         session = guest.Scenario('hot', ansi, name, service)
     _, trace, _, _ = test.console.run_console(root, SimpleNamespace(simulator=simulator),
                                           report['split'], 'watch', scenario=session)
     events = (root/'rsx-watch.log').read_text().splitlines()
-    if fault >= 5:
+    if fault in (5, 6):
         address = '334c' if fault == 5 else '3380'
         check(events == ['call 324c', 'candidate '+address, 'call 324c', 'call 334c'],
               f'candidate consumed a slot or lost the previous binding: {events}')
     elif fault:
         target = watch[0] if fault & 1 else (0x324c if fault == 2 else 0x334c)
-        check(events == ['call 324c', f'fault {target:04x}', 'dispatch closed'], f'fault trace {events}')
+        expected = ['call 324c', f'fault {target:04x}', 'dispatch closed']
+        if fault == 7:
+            expected.append('raw recovery')
+        check(events == expected, f'fault trace {events}')
     else:
         check('call 324c' in events and 'call 334c' in events, 'replacement did not move')
     return dict(trace=trace, events=events)
+
+
+def measure_changes(args, image, plain, observer, carriers):
+    report = json.loads((image/'map.json').read_text())
+    results = {}
+    for mode in ('monitor', 'group', 'capacity'):
+        traces = []
+        for simulator in (plain, observer):
+            runtime = SimpleNamespace(**vars(args), simulator=simulator)
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                if mode == 'monitor':
+                    session = monitor.trial(root, image, runtime)
+                else:
+                    session = packages.trial(root, image, carriers, mode, runtime)
+                traces.append(session['trace'])
+                if simulator == observer:
+                    results[mode] = test.measure(root, report)
+                    results[mode]['trace'] = session['trace']
+        check(traces[0] == traces[1], mode+' observer changed console')
+    return results
 
 
 def run(work, args, image, plain, observer, diagnostic):
@@ -132,6 +165,8 @@ def run(work, args, image, plain, observer, diagnostic):
     files['OTHER.RSX'] = (sdk/'other.rsx').read_bytes()
     for mode in (1, 2, 3, 4):
         result['fault'+str(mode)] = audit(work, args, installed, diagnostic, mode, name, service, files)
+    if report['recovery']['variant'] == 'ansi':
+        result['tcap_fault'] = audit(work, args, installed, diagnostic, 7, name, service, files)
     fixture = (test.FIXTURES/'banked-rollback.mac').read_text().replace('TICK', service)
     code, labels = guest.assemble(work, args.assembler, 'rollback', fixture, 256)
     check(labels['IMAGE'] == len(code)+256, 'rollback carrier placement')
@@ -155,15 +190,18 @@ if __name__ == '__main__':
         root = Path(tmp)
         plain, observer, meta = test.simulators(root, args.source)
         diagnostic = instrument(root, root/'z80pack')
+        carriers = packages.fixtures(root, args)
         for path in sorted(args.images.glob('*/abi*/*/map.json'), reverse=True):
             key = str(path.parent.relative_to(args.images))
             print('Replaying '+key, file=sys.stderr)
             with tempfile.TemporaryDirectory() as trial:
-                results[key]=run(Path(trial), args, path.parent, plain, observer, diagnostic)
+                results[key] = run(Path(trial), args, path.parent, plain, observer, diagnostic)
+            results[key]['changes'] = measure_changes(args, path.parent, plain, observer, carriers)
     check(set(results) == guest.expected_profiles(), 'missing profiles')
     inputs = [Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
               test.FIXTURES/'banked-rsx-observer.h', test.FIXTURES/'banked-retire.mac',
-              test.FIXTURES/'banked-rollback.mac',
+              test.FIXTURES/'banked-rollback.mac', test.FIXTURES/'banked-monitor.mac',
+              Path(monitor.__file__), Path(packages.__file__), guest.SDK/'crc.mac', guest.SDK/'crc-client.mac',
               guest.SDK/'diskdefs', guest.SDK/'leaf.py', guest.SDK/'counter.mac', guest.SDK/'client.mac']
     sources = {str(file.resolve().relative_to(guest.ROOT)): digest(file.read_bytes()) for file in inputs}
     print(json.dumps(dict(profiles=results, simulators=meta, sources=sources), indent=2, sort_keys=True))

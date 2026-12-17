@@ -1,0 +1,386 @@
+{
+  "ansi/abi1/8000": {
+    "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+    "checks": [
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "PROMPT $B$D$U>",
+        ""
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ],
+      [
+        "PROMPT",
+        ""
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "9c559523e5e280c2779d9b7e1aa7368354b4c3a188861ffdcae0ca0f05a6b51c"
+  },
+  "ansi/abi1/C000": {
+    "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+    "checks": [
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "PROMPT $B$D$U>",
+        ""
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ],
+      [
+        "PROMPT",
+        ""
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "9c559523e5e280c2779d9b7e1aa7368354b4c3a188861ffdcae0ca0f05a6b51c"
+  },
+  "ansi/abi2/8000": {
+    "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+    "checks": [
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "PROMPT $B$D$U>",
+        ""
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ],
+      [
+        "PROMPT",
+        ""
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "9c559523e5e280c2779d9b7e1aa7368354b4c3a188861ffdcae0ca0f05a6b51c"
+  },
+  "ansi/abi2/C000": {
+    "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+    "checks": [
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "PROMPT $B$D$U>",
+        ""
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "MONITOR ANSI",
+        "ANSI console, TCAP 2.0"
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ],
+      [
+        "PROMPT",
+        ""
+      ],
+      [
+        "MONITOR BASIC",
+        "Basic console"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "9c559523e5e280c2779d9b7e1aa7368354b4c3a188861ffdcae0ca0f05a6b51c"
+  },
+  "basic/abi1/8000": {
+    "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+    "checks": [
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "5c6b357d422d04b5b8b9e65b7fd482b7430f9418b182ec9e9ac04d67712263f4"
+  },
+  "basic/abi1/C000": {
+    "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+    "checks": [
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "5c6b357d422d04b5b8b9e65b7fd482b7430f9418b182ec9e9ac04d67712263f4"
+  },
+  "basic/abi2/8000": {
+    "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+    "checks": [
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "5c6b357d422d04b5b8b9e65b7fd482b7430f9418b182ec9e9ac04d67712263f4"
+  },
+  "basic/abi2/C000": {
+    "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+    "checks": [
+      [
+        "MONITOR ANSI",
+        "Monitor request rejected"
+      ],
+      [
+        "OWNER",
+        "Ownership checked"
+      ],
+      [
+        "MONITOR",
+        "Basic console"
+      ],
+      [
+        "DIR C0:",
+        ""
+      ],
+      [
+        "BIG",
+        "62 KiB COM passed"
+      ]
+    ],
+    "trace": "5c6b357d422d04b5b8b9e65b7fd482b7430f9418b182ec9e9ac04d67712263f4"
+  }
+}

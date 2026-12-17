@@ -1,0 +1,53 @@
+; Bank 0. DE -> record count followed by 128-byte records. Validate each
+; span through GET. No caller-visible staging handle survives a BDOS call.
+        ASEG
+        ORG 06D98H
+        LD A,D
+        OR A
+        JP Z,REFUSE
+        EX DE,HL
+        PUSH BC
+        PUSH HL
+        LD C,1
+        CALL GET
+        OR A
+        POP HL
+        POP BC
+        JP NZ,REFUSE
+        INC HL
+        LD A,(WINDOW)
+        CP 30
+        JP NC,REFUSE
+        CP 2
+        JP C,REFUSE
+        LD C,A
+        LD E,0
+NEXT:   PUSH BC
+        PUSH HL
+        PUSH DE
+        LD C,128
+        CALL GET
+        OR A
+        POP DE
+        JR NZ,FAILED
+        PUSH DE
+        LD A,17
+        CALL ROUTEX
+        POP DE
+FAILED: POP HL
+        POP BC
+        JP NZ,REFUSE
+        INC E
+        LD A,E
+        CP C
+        JR Z,FINISH
+        LD DE,128
+        ADD HL,DE
+        LD E,A
+        JR NEXT
+FINISH: LD A,B
+        ADD A,9
+        CALL ROUTEX
+        JP NZ,REFUSE
+        JP RELINK
+        END

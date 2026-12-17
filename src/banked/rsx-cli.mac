@@ -9,7 +9,7 @@ FCB     EQU 05CH
         LD HL,082H
         LD A,(HL)
         CP '/'
-        JR NZ,OPEN
+        JP NZ,OPEN
         INC HL
         LD A,(HL)
         CP 'U'
@@ -52,7 +52,7 @@ MATCH:  LD A,(DE)
         INC HL
         DJNZ MATCH
 REMOVE: LD B,1
-        JR APPLY
+        JP APPLY
 OPEN:   LD B,0
         LD A,(080H)
         LD E,A
@@ -72,29 +72,45 @@ MODE:   LD A,B
         LD C,15
         CALL FILE
         CP 4
-        JR NC,FAIL
-        LD DE,IMAGE
+        JP NC,FAIL
+        LD HL,IMAGE
+NEXT:   PUSH HL
+        EX DE,HL
         LD C,26
         CALL 5
         LD C,20
         CALL FILE
+        POP HL
+        CP 1
+        JR Z,FINISH
         OR A
         JR NZ,CLOSEBAD
-        LD DE,TAIL
-        LD C,26
-        CALL 5
-        LD C,20
-        CALL FILE
-        CP 1
-        JR NZ,CLOSEBAD
-        LD C,16
+        LD DE,128
+        ADD HL,DE
+        LD A,(RECORDS)
+        INC A
+        CP 30
+        JR NC,CLOSEBAD
+        LD (RECORDS),A
+        JR NEXT
+FINISH: LD C,16
         CALL FILE
         CP 4
         JR NC,FAIL
+        LD A,(RECORDS)
+        OR A
+        JR Z,FAIL
+        DEC A
         LD A,(ACTION)
         LD B,A
+        JR Z,APPLY
+        SRL A
+        ADD A,9
+        LD B,A
+        LD DE,RECORDS
+        JR SEND
 APPLY:  LD DE,IMAGE
-        LD C,0F0H
+SEND:   LD C,0F0H
         CALL 5
         OR A
         JR NZ,FAIL
@@ -172,6 +188,6 @@ ACTION: DB 0
 GOOD:   DB 'RSX updated',13,10,'$'
 BAD:    DB 'RSX rejected',13,10,'$'
 USAGE:  DB 'RSX /L, RSX NAME.RSX [R] or RSX /U [ID]',13,10,'$'
-IMAGE:  DS 128,0
-TAIL:   DS 128,0
+RECORDS: DB 0
+IMAGE   EQU $    ; TPA scratch for 29 records and one excess-record probe
         END

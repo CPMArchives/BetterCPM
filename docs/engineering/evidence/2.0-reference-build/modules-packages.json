@@ -1,0 +1,1689 @@
+{
+  "files": {
+    "AA.RSX": "ff54fe9638bde3f3976a8e9b9a115f679b1739b4d27030d5944ef7b40f4e7123",
+    "AB.RSX": "7868b7e8e7f3ad169739ad74131219bf780ffc433abb761f3478721f729f2fda",
+    "AC.RSX": "4717bd8eb5d26035618758ed0fd442f0b7cbc455615f3b8893c55baf073bf34b",
+    "AD.RSX": "ef5365b8f6423bf8d8590301ee42088a47129e277f80a5a8bd4a9b17cb866243",
+    "AE.RSX": "1684a159e447eb70c42c1a71ae83492921c0512ae50080c2fed1b876dc2072ad",
+    "AF.RSX": "562e477d7b717a314c5e9954b49eff874dc58ac0cdf877a1f46f55016bcea6c1",
+    "BACK.RSG": "4462ff4978aa14aa6d5f9e77902114827922b06a4d5f40023492be1c439211cc",
+    "BADCRC.RSX": "0488f3b0265968ad5d8d8ec9cc73c1eae203de97090d072d47f91b0ede341436",
+    "BADFIX.RSX": "ded13d87330bc9a91ba4bcb41d47586796b72750ed1dc7007a1f3bb1b6471347",
+    "CHANGE.RSG": "adf7ba37c024bd316e7d0b20b248530640aed80aaea7e3c3d06a385e165eee7f",
+    "CHECK.RSX": "53d425f13c7e099247adde853a9c17b79fdc1b92f1cdcf80d05bf37fe297560e",
+    "COUNT.COM": "a83d9d64247b68be9c62febf1d0ebf57a4a3606e642f29fec221492edb6db215",
+    "COUNTER.RSX": "7f230a8e1dbb8e2d9d519a25fc532e9e3461d87451941c0e82ef8fa954e01437",
+    "CRC.COM": "b28033ea43cfe7563b221c209e57fdc850b52f22d01ecd0ddbf67c7baf15a9bb",
+    "CRC.RSG": "8c25c95667ad7d4c1b6cb571497ef65b15bb779a54c41ff16d1b489070be11fe",
+    "EDGE.RSX": "bee8d72cbc7ab6d9c306b8e9e8abf3e81cc36b8c3535ea9953a71fa493f7c416",
+    "EXTRA.RSG": "8b2a51f3a18fbb53f1498d94c3b3db48558142baade6754cd1800d28f35470ff",
+    "FAIL.RSG": "7d6634d0b3af1f3a471fa9b8c6a95cc74d902b26137b907d54094aca5cc3cb51",
+    "FULL.RSG": "7a1e7cc167f3aba685490e3ec334ffeda7af170c4f9412c710ace15ce242c8b3",
+    "HEADER.RSG": "77d0e64d41680f50b6dacd4cc5604bdf67d887244ae743dcfab3436db538e3f2",
+    "LINKED.RSX": "8a084463da35ed50941c6c35ebe38ded5caf097c5c7c1c5e3e7d00022c2a791e",
+    "LONG.RSX": "2045ac51412de69ab0f2a2489789c8a27c4de7f821c1bddc18e1f33c43b120f0",
+    "PAIR.RSG": "63d5894df3e680884c49e115dcfd9e49f3f835dca1a47a5443edae89a9c67c1f",
+    "RANGE.RSX": "ebf2160cb50069945e944c427b23467d58e2e7b374be6c68a16c134c6a55bfe7",
+    "RETRY.COM": "79664aa65fd674ebf6c459eccd5a8401f54d0a54bbfe91af65dabd0ec4cafc11",
+    "SHORT.RSX": "3e88bb0262c65e27b2c8471367f58ebb82b95d181c242ac3fdf3f250b068d93c",
+    "TRUNC.RSG": "013f3f6ca12501e0e11d28956e5db510648ee9a527fee42e93cac5fece5982e8"
+  },
+  "profiles": {
+    "ansi/abi1/8000": {
+      "capacity": {
+        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "0066bdd302f7515e63350f6aa05839da4a8a9dbad8e3ace148d204eadacc2fd2"
+      },
+      "group": {
+        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "dc3dd3098eeefd2fa9dc95b51cd43755d70f0a9aacf005daa19f31ff0614728e"
+      },
+      "large": {
+        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      }
+    },
+    "ansi/abi1/C000": {
+      "capacity": {
+        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "0066bdd302f7515e63350f6aa05839da4a8a9dbad8e3ace148d204eadacc2fd2"
+      },
+      "group": {
+        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "dc3dd3098eeefd2fa9dc95b51cd43755d70f0a9aacf005daa19f31ff0614728e"
+      },
+      "large": {
+        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      }
+    },
+    "ansi/abi2/8000": {
+      "capacity": {
+        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "2d62c373495f8033bed5e105cd4625170940193698090cfc2517dd9326ea3756"
+      },
+      "group": {
+        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "fe957f0190863153bc6ebedd9bab718d074223b1c14007b2e0896c38a40f65dc"
+      },
+      "large": {
+        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      }
+    },
+    "ansi/abi2/C000": {
+      "capacity": {
+        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "2d62c373495f8033bed5e105cd4625170940193698090cfc2517dd9326ea3756"
+      },
+      "group": {
+        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "fe957f0190863153bc6ebedd9bab718d074223b1c14007b2e0896c38a40f65dc"
+      },
+      "large": {
+        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      }
+    },
+    "basic/abi1/8000": {
+      "capacity": {
+        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "27e17d5305ba364226fbe1a7e5eb14258450cbf3bde248f6ad6953e1515d415c"
+      },
+      "group": {
+        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "e1b678da6769af96e37a82c7d31eda7bbb3f63d15e92abfb1bf85d5b05ef4287"
+      },
+      "large": {
+        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      }
+    },
+    "basic/abi1/C000": {
+      "capacity": {
+        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "27e17d5305ba364226fbe1a7e5eb14258450cbf3bde248f6ad6953e1515d415c"
+      },
+      "group": {
+        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "e1b678da6769af96e37a82c7d31eda7bbb3f63d15e92abfb1bf85d5b05ef4287"
+      },
+      "large": {
+        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      }
+    },
+    "basic/abi2/8000": {
+      "capacity": {
+        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "c51c1afb0610d2973ada35e805e8d549d8c3ce7c82032c721a2f9e5e7244167b"
+      },
+      "group": {
+        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "f3136b1dd353e26b3f2c0cdd20d6b86b904f231610e8017db13e93621f347277"
+      },
+      "large": {
+        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      }
+    },
+    "basic/abi2/C000": {
+      "capacity": {
+        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "checks": [
+          [
+            "RSX EXTRA.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FULL.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "AA  ",
+            "AF  ",
+            "TICK 1.0"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "c51c1afb0610d2973ada35e805e8d549d8c3ce7c82032c721a2f9e5e7244167b"
+      },
+      "group": {
+        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "checks": [
+          [
+            "RSX TRUNC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX HEADER.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX CRC.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX BACK.RSG",
+            "RSX rejected"
+          ],
+          [
+            "RSX FAIL.RSG",
+            "RSX rejected"
+          ],
+          [
+            "COUNT",
+            "Service unavailable"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX PAIR.RSG",
+            "RSX updated"
+          ],
+          [
+            "RSX /L",
+            "TICK 1.0",
+            "HASH 1.0"
+          ],
+          [
+            "RETRY",
+            "Old grant and state intact"
+          ],
+          [
+            "RSX CHANGE.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "RSX PAIR.RSG R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "03 counter"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX rejected"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 21,
+        "trace": "f3136b1dd353e26b3f2c0cdd20d6b86b904f231610e8017db13e93621f347277"
+      },
+      "large": {
+        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "checks": [
+          [
+            "RSX SHORT.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LONG.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX RANGE.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADFIX.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX BADCRC.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX LINKED.RSX",
+            "RSX rejected"
+          ],
+          [
+            "RSX CHECK.RSX",
+            "RSX updated"
+          ],
+          [
+            "CRC 123456789",
+            "F4 CRC-8"
+          ],
+          [
+            "RSX EDGE.RSX",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "01 counter"
+          ],
+          [
+            "RSX EDGE.RSX R",
+            "RSX updated"
+          ],
+          [
+            "COUNT",
+            "02 counter"
+          ],
+          [
+            "RSX /U HASH",
+            "RSX updated"
+          ],
+          [
+            "CRC 123",
+            "Service unavailable"
+          ],
+          [
+            "RSX /U",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 19,
+        "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      }
+    }
+  }
+}

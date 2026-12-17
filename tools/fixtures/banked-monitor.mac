@@ -1,0 +1,31 @@
+; Neither an unowned staging address nor a non-CRT assignment may
+; take over the console. Restore page zero before any output.
+        ASEG
+        ORG 0100H
+        LD BC,00DF0H
+        LD DE,0BFFFH
+        CALL 5
+        CP 255
+        JR NZ,FIRST
+        LD A,(3)
+        PUSH AF
+        XOR A
+        LD (3),A
+        LD BC,00CF0H
+        CALL 5
+        LD L,A
+        POP AF
+        LD (3),A
+        INC L
+        JR NZ,FAIL
+        LD DE,OK
+        JR SAY
+FIRST:  LD DE,SCRATCH
+        JR SAY
+FAIL:   LD DE,BAD
+SAY:    LD C,9
+        JP 5
+OK:     DB 'Ownership checked',13,10,'$'
+SCRATCH: DB 'Scratch error',13,10,'$'
+BAD:    DB 'Ownership error',13,10,'$'
+        END

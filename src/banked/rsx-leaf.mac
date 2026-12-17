@@ -6,7 +6,11 @@
         ORG 01000H
 STRIDE  EQU 264
 FIRST   EQU 032H
+        CP 17
+        JP Z,CHUNK
         LD (OP),A
+        XOR A
+        LD (NITEMS),A
         PUSH BC
         PUSH DE
         CALL VERIFY
@@ -18,14 +22,16 @@ FIRST   EQU 032H
         JR NZ,NORMAL
         XOR A
         RET
-NORMAL: CP 5
+NORMAL: CP 18
+        JP NC,PACKAGE
+        CP 5
         JP Z,PROJECT
         CP 6
-        JP Z,LOAD
+        JP Z,SINGLE
         CP 7
-        JP Z,LOAD
+        JP Z,SINGLE
         CP 9
-        JP Z,LOAD
+        JP Z,SINGLE
 ; B is the ordinal selected by the public gate or the last lookup.
 ; An unqualified management request requires exactly one active leaf.
         LD A,B
@@ -41,7 +47,7 @@ ONLY:   LD A,(IX+0)
         OR A
         JP NZ,ERROR
         LD A,(IX+0)
-        SUB FIRST-1
+        CALL ORDINAL
         LD C,A
 SKIP:   CALL ADVANCE
         DJNZ ONLY
@@ -79,8 +85,10 @@ SELECTED:
         OR A
         JP Z,ERROR
         CALL BUFFER
-        LD D,(IX+0)
-        LD E,128
+        EX DE,HL
+        LD A,(IX+0)
+        CALL STATEPTR
+        EX DE,HL
         LD BC,128
         LDIR
         LD (IX+3),0
@@ -210,7 +218,7 @@ PLOOP:  PUSH BC
         LD A,(HL)
         LD (IY+17),A
         LD A,(IX+0)
-        SUB FIRST-1
+        CALL ORDINAL
         LD B,A
         LD HL,GATE0
         LD DE,7
@@ -253,6 +261,8 @@ REMOVE: CALL IDLE
 
 ; Name and service ID must each be unique across all live carriers.
 ; A replacement must match both and preserve the original recipe.
+        INCLUDE rsx-package.inc
+
 LOAD:   LD A,(SERIAL)
         CP 7
         JP NC,ERROR
@@ -260,27 +270,27 @@ LOAD:   LD A,(SERIAL)
         JP NZ,ERROR
         XOR A
         LD (EXCLUDE),A
-        LD HL,WINDOW
+        LD HL,IMAGE
         CALL IMPORTS
         JP NZ,ERROR
         LD HL,0
         LD (OLD),HL
         CALL SCAN
-        JR Z,ADMIT
+        JP Z,ADMIT
 COLLIDE:
         LD A,(IX+0)
         OR A
-        JR Z,CONTINUE
+        JP Z,CONTINUE
         PUSH BC
         LD H,A
         LD L,8
-        LD DE,WINDOW+8
+        LD DE,IMAGE+8
         LD B,8
         CALL MATCH
         JR Z,SAMENAME
         LD H,(IX+0)
         LD L,66
-        LD DE,WINDOW+66
+        LD DE,IMAGE+66
         LD B,4
         CALL MATCH
         POP BC
@@ -293,20 +303,47 @@ SAMENAME:
         JP NZ,ERROR
         CALL IDLE
         JP NZ,ERROR
+        ; Do not replace a member twice in the same transaction.
+        LD A,(IX+0)
+        CALL ORDINAL
+        LD C,A
+        LD A,(NITEMS)
+        LD D,A
+        LD A,(SERIAL)
+        SUB D
+        CP C
+        JP C,ERROR
         PUSH IX
         POP HL
         LD (OLD),HL
-        LD DE,8
-        ADD HL,DE
-        LD DE,WINDOW
-        PUSH BC
-        LD B,128
-        CALL MATCH
-        POP BC
+        ; Compare all bytes at the old relocation, including any tail.
+        LD A,(IX+0)
+        LD C,A
+        LD A,(FILELEN+1)
+        OR A
+        LD A,C
+        JR Z,COMPACT
+        CP WIDE
+        JP C,ERROR
+        JR SAME
+COMPACT: CP WIDE
+        JP NC,ERROR
+SAME:   CALL RELOC
+        LD H,(IX+0)
+        LD L,0
+        LD DE,IMAGE
+        LD BC,(FILELEN)
+        CALL EQUAL
         JP NZ,ERROR
+        ; Verified identity implies no further ID collisions.
+        LD A,(SERIAL)
+        INC A
+        CALL LOCATE
+        JR ADMIT
 CONTINUE:
         CALL ADVANCE
-        DJNZ COLLIDE
+        DEC B
+        JP NZ,COLLIDE
 ADMIT:  LD HL,(OLD)
         LD A,H
         OR L
@@ -322,42 +359,37 @@ STAGE:  PUSH IX
         LD (HL),0
         LD BC,STRIDE-1
         LDIR
-        LD A,(SERIAL)
-        ADD A,FIRST
+        CALL NEWPAGE
         LD (IX+0),A
-        ; Keep the unrelocated identity in the unpublished record.
+        ; Keep the original prefix in the unpublished record.
         PUSH IX
         POP HL
         LD DE,8
         ADD HL,DE
         EX DE,HL
-        LD HL,WINDOW
+        LD HL,(FIXPTR)
+        LD BC,(RELATIVE)
+        LD (HL),C
+        INC HL
+        LD (HL),B
+        LD HL,IMAGE
         LD BC,128
         LDIR
         LD A,(ENTRYOFF)
         LD (IX+5),A
-        LD L,A
-        LD H,0
-        LD DE,(WINDOW+64)
-        ADD HL,DE
-        LD DE,WINDOW
-        ADD HL,DE
-        ADD A,(HL)
-        LD (HL),A
-        INC HL
         LD A,(IX+0)
-        LD (HL),A
-        LD D,A
+        CALL RELOC
+        LD D,(IX+0)
         LD E,0
-        LD HL,WINDOW
-        LD BC,128
+        LD HL,IMAGE
+        LD BC,(FILELEN)
         LDIR
         LD HL,(OLD)
         LD A,H
         OR L
         JR Z,ZERO
-        LD H,(HL)
-        LD L,128
+        LD A,(HL)
+        CALL STATEPTR
         LD BC,128
         LDIR
         JR PRECOMMIT
@@ -371,9 +403,9 @@ FILL:   LD (DE),A
 PRECOMMIT:
         LD H,(IX+0)
         LD L,0
-        LD DE,WINDOW
-        LD B,128
-        CALL MATCH
+        LD DE,IMAGE
+        LD BC,(FILELEN)
+        CALL EQUAL
         JP NZ,ERROR
         LD DE,(OLD)
         LD A,D
@@ -381,8 +413,8 @@ PRECOMMIT:
         LD B,128
         JR Z,EMPTYDATA
         LD A,(DE)
-        LD D,A
-        LD E,128
+        EX DE,HL
+        CALL STATEPTR
         CALL MATCH
         JP NZ,ERROR
         JR CONFIRMED
@@ -406,10 +438,10 @@ ACTIVATE:
         INC (HL)
         JP COMMIT
 
-; Strict one-record profile. All fixed fields are checked, including
+; Two exact-length profiles. All fixed fields are checked, including
 ; reserved bytes, export count, entry, stack, target binding and flags.
 CHECKFILE:
-        LD HL,WINDOW
+        LD HL,IMAGE
         LD DE,MAGIC
         LD B,6
         CALL MATCH
@@ -431,7 +463,7 @@ POLICY: CP (HL)
         RET NZ
         ; Every eight-byte import trades eight bytes of payload. The
         ; expected high bytes in FIXED remain zero for both word fields.
-        LD A,(WINDOW+50)
+        LD A,(IMAGE+50)
         CP 6
         JP NC,ERROR
         LD (WANTCOUNT),A
@@ -440,66 +472,72 @@ POLICY: CP (HL)
         ADD A,A
         ADD A,76
         LD (ENTRYOFF),A
-        LD C,A
-        LD A,128
-        SUB C
-        LD (WANTSIZE),A
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,(FILELEN)
+        OR A
+        SBC HL,DE
+        LD (WANTSIZE),HL
+        POP HL
         LD DE,FIXED
         LD B,46
         CALL MATCH
         RET NZ
-        LD HL,WINDOW+66
+        LD HL,IMAGE+66
         LD B,4
         CALL NAME
         RET NZ
         LD A,(HL)
         OR A
         JP Z,ERROR
-        LD HL,(WINDOW+72)
+        LD HL,(IMAGE+72)
         LD A,H
         OR L
         RET NZ
-        LD HL,WINDOW+66
+        LD HL,IMAGE+66
         LD DE,NDRID
         LD B,4
         CALL MATCH
         JP Z,ERROR
-        LD HL,WINDOW+8
+        LD HL,IMAGE+8
         LD DE,NDRID
         LD B,8
         CALL MATCH
         JP Z,ERROR
-        LD HL,(WINDOW+64)
-        LD A,H
+        LD DE,(IMAGE+64)
+        LD HL,(WANTSIZE)
+        DEC HL
         OR A
-        RET NZ
-        LD A,(WANTSIZE)
-        DEC A
-        CP L
+        SBC HL,DE
         JP C,ERROR
         JP Z,ERROR
         LD A,(ENTRYOFF)
-        ADD A,L
+        LD H,IMAGE/256
         LD L,A
-        LD DE,WINDOW
         ADD HL,DE
-        LD A,(ENTRYOFF)
-        ADD A,(HL)
-        JP C,ERROR
+        LD (FIXPTR),HL
+        LD E,(HL)
         INC HL
-        LD A,(HL)
+        LD D,(HL)
+        LD (RELATIVE),DE
+        LD HL,(WANTSIZE)
+        LD BC,128
+        ADD HL,BC
         OR A
-        RET NZ
-        LD HL,(WINDOW+62)
+        SBC HL,DE
+        JP C,ERROR
+        JP Z,ERROR
+        LD HL,(IMAGE+62)
         PUSH HL
         LD HL,0
-        LD (WINDOW+62),HL
-        LD DE,WINDOW
-        LD BC,128
+        LD (IMAGE+62),HL
+        LD DE,IMAGE
+        LD BC,(FILELEN)
         LD HL,0FFFFH
         CALL CRC16
         POP DE
-        LD (WINDOW+62),DE
+        LD (IMAGE+62),DE
         OR A
         SBC HL,DE
         RET
@@ -531,9 +569,12 @@ MATCH:  LD A,(DE)
         DJNZ MATCH
         RET
 MAGIC:  DB 'BRSX',4,64
-FIXED:  DB 'BCPM-CPMSIM-LF01'
-WANTSIZE: DW 52,256,0,0FFFFH,0FFFFH,1,0,0,1
-WANTCOUNT: DW 0,64,0,0,0,128
+FIXED:  DB 'BCPM-CPMSIM-LF0'
+BINDING: DB '1'
+WANTSIZE: DW 52
+ALLOCATION: DW 256,0,0FFFFH,0FFFFH,1,0,0,1
+WANTCOUNT: DW 0,64,0,0,0
+FILELEN: DW 128
 NDRID:  DB 'NDR     '
 
         INCLUDE rsx-imports.inc
@@ -553,8 +594,18 @@ VERIFY: LD A,(SERIAL)
 VLOOP:  LD A,(IX+0)
         OR A
         JR Z,VNEXT
-        CP C
-        RET NZ
+        CP WIDE
+        JR C,VCHECK
+        LD A,C
+        SUB FIRST
+        LD D,A
+        ADD A,A
+        ADD A,D
+        ADD A,WIDE
+        CP (IX+0)
+        JR VRESULT
+VCHECK: CP C
+VRESULT: RET NZ
         PUSH BC
         CALL PAGECRC
         LD E,(IX+6)
@@ -572,7 +623,10 @@ PAGECRC:
         LD D,A
         LD E,0
         LD BC,128
-        LD HL,0FFFFH
+        CP WIDE
+        JR C,PCALC
+        LD BC,512
+PCALC:  LD HL,0FFFFH
         JP CRC16
 SEAL:   CALL SUM
         LD (CHECKSUM),HL

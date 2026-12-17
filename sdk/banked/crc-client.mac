@@ -1,0 +1,63 @@
+; CRC 123456789 prints F4. Skip the first separator in the CP/M tail.
+        ASEG
+        ORG 0100H
+        LD C,182
+        LD DE,REQUEST
+        CALL 5
+        OR A
+        JR NZ,MISS
+        LD (ENTER+1),HL
+        LD HL,081H
+        LD A,(080H)
+        LD B,A
+        OR A
+        JR Z,RESULT
+        LD A,(HL)
+        CP ' '
+        JR NZ,START
+        INC HL
+        DEC B
+        JR Z,RESULT
+START:  XOR A
+BYTE:   XOR (HL)
+        LD E,A
+        PUSH BC
+        PUSH HL
+        CALL ENTER
+        LD A,L
+        POP HL
+        POP BC
+        JR NZ,FAIL
+        INC HL
+        DJNZ BYTE
+RESULT: PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+        CALL DIGIT
+        LD DE,OK
+        JR PRINT
+ENTER:  JP 0
+DIGIT:  AND 15
+        CP 10
+        JR C,DECIMAL
+        ADD A,7
+DECIMAL:
+        ADD A,'0'
+        LD E,A
+        LD C,2
+        JP 5
+MISS:   LD DE,ABSENT
+        JR PRINT
+FAIL:   LD DE,ERROR
+PRINT:  LD C,9
+        JP 5
+REQUEST: DB 1,20,0,0,'HASH',1,0
+        DS 10,0
+ABSENT: DB 'Service unavailable',13,10,'$'
+ERROR:  DB 'Service refused',13,10,'$'
+OK:     DB ' CRC-8',13,10,'$'
+        END
