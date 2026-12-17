@@ -21,11 +21,11 @@
     "src/banked/recovery.mac": "ab129e6a38c4c65e49dd48559d19cc63931e765e92b82810a5e53e4ce8cee8c0",
     "src/banked/install.mac": "cfb4b2d8c0f961106c571f64fad1de3e5099efaf8f61865519fac418454bb2e6",
     "src/banked/recovery-return.mac": "ed234d849f547614621582944799c9232e6fec99b44db12745fb625fe62e9c9f",
-    "src/banked/launch.mac": "d76003d4441d1595462d9f440e93b070527eac5c706d2c34d2f3a0e0a9a3fbd7",
+    "src/banked/launch.mac": "e65f452363334bf89de9e40e104d505aa80fe3268eab39cbb9ce9bcc01ba5142",
     "src/banked/console.mac": "48a325c4c1eedd34adeb7174877201925010c4beaf28dd7a7024696584c05cd3",
     "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
-    "src/banked/recovery-warm.mac": "e500e0dc74663056608d5652bcb6c1469667f714e63099feda3e3df8510b6a44",
-    "src/banked/system.mac": "1205df59c2e35715c9095c46f7f074326b66a5dfa4f512520b28a6e23acdac11",
+    "src/banked/recovery-warm.mac": "33fc406115bd178d05eac6e91a054907171d756bd654c11b9aa7037a274be4a1",
+    "src/banked/system.mac": "39fde2ae91cd57284a7db8c16fb2da7b96dd04835498728e88c4996fa4c1f34a",
     "src/banked/mmu-init.inc": "4a7d4219a8332286e90afac4f7b7e640a684a36bc8f80e05a4affcf45e8ba4a9",
     "src/banked/mmu-retry.inc": "b6744d921b8f5153a6f2f3b7d3c8d4c9c5e0c1121af353996d04900dc5d88627",
     "src/banked/reader.inc": "ab4623a234f9e1c5474a178b141fc1680f976c874dae7cba122e5a9a82c4323c",
@@ -35,7 +35,7 @@
     "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269",
     "tools/check_banked_installation.py": "f0720437d06e3600e05b6d847223ef0bbabcada661d3ac1521ed4e8a2d68305b",
-    "tools/build_banked.py": "74761b4a50a0cc4016b3607fe6f2bc37522daa82d450628dc546a28b9f64cc85",
+    "tools/build_banked.py": "17e0e744e76c78e4b9f86f793beedc7e15df17fe0f9974cf1f6c18e0c4e5f280",
     "tools/install_banked.py": "ccc79022458d482ca7eb63654b5d73f76f2ef4b829c1fbf806bdb8d9a98618b3"
   },
   "profiles": {

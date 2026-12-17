@@ -1,0 +1,71 @@
+; A contains the vector number. C, BC and DE are the caller's arguments.
+        ASEG
+        ORG 04260H
+PUBLICBIOS:
+        SUB 2
+        CP 15
+        JR NC,MISSING
+        ADD A,A
+        LD HL,VECTORS
+        ADD A,L
+        LD L,A
+        LD A,(HL)
+        INC HL
+        LD H,(HL)
+        LD L,A
+        JP (HL)
+VECTORS:
+        DW LY_BIOS+6,LY_BIOS+9,LY_BIOS+12,LY_BIOS+15,LY_BIOS+18,LY_BIOS+21
+        DW HOME,SELECT,TRACK,SECTOR,DMA,RAWREAD,RAWWRITE,LY_BIOS+45,TRANSLATE
+HOME:   LD BC,0
+TRACK:  LD (RAWTRACK),BC
+        RET
+SECTOR: LD (RAWSECTOR),BC
+        RET
+DMA:    LD (RAWDMA),BC
+        RET
+TRANSLATE:
+        LD H,B
+        LD L,C
+        LD A,D
+        OR E
+        RET Z
+        ADD HL,DE
+        JR C,MISSING
+        LD C,1
+        CALL GET
+        OR A
+        JR NZ,MISSING
+        LD HL,WINDOW
+        LD L,(HL)
+        LD H,0
+        RET
+MISSING:
+        LD HL,0
+        LD A,255
+        RET
+
+; One borrowed DPH for the selected CCS drive. No bank 0 pointer escapes.
+SELECT: LD A,C
+        CALL ROUTE
+        LD (RAWDRIVE),A
+        JR NZ,MISSING
+        LD HL,LY_TAB+17
+        LD DE,80
+        OR A
+        JR Z,PROJECT
+STEP:   ADD HL,DE
+        DEC A
+        JR NZ,STEP
+PROJECT:
+        LD DE,DPVIEW
+        LD BC,15
+        LDIR
+        LD HL,HEADER
+        LD DE,BV
+        LD BC,16
+        LDIR
+        LD HL,BV
+        RET
+HEADER: DW 0,0,0,0,DIRBUF,DPVIEW,BV+16,ALVIEW
+        END

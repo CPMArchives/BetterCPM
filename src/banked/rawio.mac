@@ -1,0 +1,71 @@
+; Direct BIOS transactions have their own drive, track, sector and caller
+; DMA. Borrow the mapper registers only while the synchronous call runs.
+        ASEG
+        ORG 04130H
+RAWREAD:
+        XOR A
+        JR RAWIO
+RAWWRITE:
+        LD A,1
+RAWIO:  LD (STORE),A
+        LD A,(RAWDRIVE)
+        CP 16
+        JR NC,ERROR
+        LD DE,(RAWDMA)
+        LD HL,GATE-128
+        OR A
+        SBC HL,DE
+        JR C,ERROR
+        LD A,(STORE)
+        OR A
+        JR Z,READY
+        EX DE,HL
+        LD C,128
+        CALL GET
+        OR A
+        JR NZ,ERROR
+READY:  CALL SWAP
+        LD A,(STORE)
+        OR A
+        JR Z,FETCH
+        CALL BIOWRITE
+        JR DONE
+FETCH:  CALL BIOREAD
+DONE:   PUSH AF
+        CALL SWAP
+        POP AF
+        OR A
+        JR NZ,ERROR
+        LD A,(STORE)
+        OR A
+        JR Z,SEND
+        XOR A
+        LD (DIRBANK),A
+        LD (UBS_COK),A
+        RET
+SEND:   LD HL,(RAWDMA)
+        LD C,128
+        JP PUT
+ERROR:  LD A,1
+        RET
+
+SWAP:   LD HL,RAWDRIVE
+        LD DE,BIO_DRIVE
+        LD B,8
+NEXT:   LD C,(HL)
+        LD A,(DE)
+        LD (HL),A
+        LD A,C
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ NEXT
+        RET
+RAWDRIVE: DB 255
+RAWTRACK: DW 0
+RAWSECTOR: DW 0
+        DW WINDOW
+        DB 0
+RAWDMA: DW 0080H
+STORE:  DB 0
+        END

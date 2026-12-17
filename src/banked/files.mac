@@ -212,7 +212,13 @@ SETDMA: LD HL,GATE-128
         JR RESULT
 INVALID:
         LD A,0FFH
+; @mapped@
+; Returning applications may test Z immediately after a random write.
+RESULT: OR A
+        LD L,A
+; @legacy@
 RESULT: LD L,A
+; @end-map@
         LD H,0
         LD B,0
         RET

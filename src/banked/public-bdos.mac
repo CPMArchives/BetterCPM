@@ -1,0 +1,92 @@
+; Bank-aware versions of CP/M services which refer to page zero or DMA.
+        ASEG
+        ORG 01350H
+; Mirror direct IOBYTE pokes before character calls. Do not overwrite
+; WINDOW in the middle of a file operation, or discard caller arguments.
+SYNCIO: LD A,(VECTOR)
+        CP 255
+        JR NZ,BIOSIO
+        LD A,C
+        CP 12
+        JR C,SYNC
+        LD A,255
+        RET
+BIOSIO: CP 15
+        JR Z,SYNC
+        CP 8
+        RET NC
+SYNC:   PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,3
+        LD C,1
+        CALL GET
+        LD A,(WINDOW)
+        LD (3),A
+        POP BC
+        POP DE
+        POP HL
+        LD A,(VECTOR)
+        RET
+PUBIO:  LD HL,3
+        LD A,C
+        CP 7
+        JP Z,UB_ENTRY
+        LD C,1
+        LD A,E
+        LD (3),A
+        LD (WINDOW),A
+        CALL PUT
+RESULT: LD L,A
+        LD H,0
+        LD B,H
+        RET
+
+; Function 13 must not leave the core's DMA pointing into bank 0 page
+; zero. Reset all login and protection bits, then select A (or boot B).
+PUBRESET:
+        CALL RESETDMA
+        LD DE,0FFFFH
+        LD C,37
+        CALL UB_ENTRY
+        LD E,DEFAULT
+        LD C,14
+        CALL UB_ENTRY
+        PUSH AF
+        CALL PUBINIT
+        POP AF
+        JR RESULT
+; The bootstrap and a later public BOOT share the common cold vector.
+; Once an application has run, page zero belongs to the CCP. Restore
+; the checked bootstrap sector before re-entering the cold reader.
+PUBCOLD:
+        LD A,(LIVE)
+        OR A
+        JP Z,INSTALL
+        LD E,0
+        JP WARMKIT+6
+LIVE:   DB 0
+PUBINIT:
+        LD A,1
+        LD (LIVE),A
+        LD A,(UB_DRIVE)
+        LD (RAWDRIVE),A
+        LD HL,(USERDMA)
+        LD (RAWDMA),HL
+        RET
+PUBDMA: CALL FSBDOS
+        OR A
+        RET NZ
+        LD DE,(USERDMA)
+        LD (RAWDMA),DE
+        RET
+; Unsupported CP/M selectors return zero. Keep the explicit negative
+; response for the unimplemented BetterCP/M configuration extension.
+PUBTAIL:
+        CP 41
+        JP C,FSBDOS
+        CP 181
+        JP Z,FSBDOS
+        LD C,38
+        JP UB_ENTRY
+        END

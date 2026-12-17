@@ -298,6 +298,11 @@ class Builder:
         source = ''.join(f'{k} EQU {v}\n' for k, v in links.items()) + source
         for _ in range(2):  # first.mac includes reader.inc which includes crc.inc
             source = re.sub(r'^ +INCLUDE (\S+) *$', include, source, flags=re.M)
+        # Keep the pre-map comparison builds byte-for-byte reproducible.
+        source = re.sub(r'^; @mapped@\n(.*?)^; @legacy@\n(.*?)^; @end-map@\n',
+                        lambda m: m[1 if self.drive_map else 2], source, flags=re.M | re.S)
+        if re.search(r'^; @(mapped|legacy|end-map)@', source, re.M):
+            raise ValueError('incomplete mapped source block')
         source = drive_source(source, self.native)
         if '; @mcl-runtime-fixups@' in source:
             source = source.replace('; @mcl-runtime-fixups@',
@@ -688,7 +693,7 @@ class Builder:
         mmu = (BANK / 'mmu-init.inc').read_text().rstrip()
         reject = '        JP NZ,FAIL'
         validate = '        CALL VALIDATE'
-        dispatch_tail = '        JP FSBDOS'
+        dispatch_tail = '        JP PUBTAIL' if self.drive_map else '        JP FSBDOS'
         lost = "        LD A,'X'\n        JP FINISH"
         if self.recovery:
             if not install_id:
@@ -706,6 +711,22 @@ class Builder:
         if self.native:
             links.update(DPVIEW=g['DPVIEW'], ROUTECHECK=bios['ROUTE'],
                          DRIVEMASK=sum(1 << LETTERS.index(letter) for letter in self.volumes))
+        if self.drive_map:
+            # No additional common bytes. Keep BIOS state distinct from BDOS.
+            raw = self.component('rawio', 0x4130, 0x4200, **select(g, 'WINDOW GET PUT GATE'),
+                                 **select(bios, 'BIO_DRIVE BIOREAD BIOWRITE'),
+                                 **select(ub, 'DIRBANK UBS_COK'))
+            public = self.component('public-bios', 0x4260, 0x4300,
+                                    **select(raw, 'RAWDRIVE RAWTRACK RAWSECTOR RAWDMA RAWREAD RAWWRITE'),
+                                    **select(g, 'BV DIRBUF ALVIEW DPVIEW GET WINDOW'),
+                                    LY_TAB=self.tables, **select(bios, 'ROUTE'), LY_BIOS=LAYOUT['LY_BIOS'])
+            adapter = self.component('public-bdos', 0x1350, 0x1400,
+                                     **select(ub, 'UB_ENTRY RESETDMA USERDMA UB_DRIVE FSBDOS'),
+                                     **select(raw, 'RAWDMA RAWDRIVE'),
+                                     INSTALL=0x5800, WARMKIT=WARM_KIT, **select(g, 'GET PUT WINDOW VECTOR'),
+                                     DEFAULT=0 if 'A' in self.volumes else 1)
+            links.update(select(public, 'PUBLICBIOS'))
+            links.update(select(adapter, 'PUBRESET PUBIO PUBINIT PUBDMA PUBTAIL SYNCIO'))
         k = self.component('system', 0x100, 0x540,
                            includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject,
                                      'warm-validate.inc': validate, 'invalid-live.inc': lost,
@@ -739,6 +760,8 @@ class Builder:
                            INSTALLBASE=cold, ABI=abi, MAPID=install_id,
                            RECORDPOS=position(install_banked.OFFSET // 128), TABLES=g['TABLES'],
                            **select(links, 'STAGE READ CRC16'), **select(k, 'START FINISH'))
+        if self.drive_map:
+            cold = adapter['PUBCOLD']
         for dest, target in [('DOCOLD', cold), ('DOWARM', k['RESTART']), ('OSDISP', k['DISPATCH'])]:
             self.place(dest, g[dest], g[dest]+3, jump(target))
         state_end = SKIP_CMD if self.recovery else 0x1180
@@ -900,6 +923,10 @@ LGOTHER: CALL    ISMEM
         files = {'0:SUBMIT.COM': submit, '0:EXIT.COM': self.assemble('exit', 0x100)[0],
                  '0:INFO.COM': info,
                  '31:STARTUP.SUB': b'B0:INFO\r\n'.ljust(128, b'\x1a')}
+        if self.drive_map:
+            import build_rcp_transients as rcp
+            base, symbols = self.assemble('dir', rcp.ORIGIN, rcp.dir_source(drive_map=self.drive_map))
+            files['0:DIR.COM'] = rcp.transient(base, symbols['BC_DIR'], symbols['UV_CHECK'], symbols['UV_TDIR'])
         if stat is not None:
             files['31:STAT.COM'] = stat
         self.write_diskdefs()
