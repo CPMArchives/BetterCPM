@@ -1,7 +1,7 @@
 ; Bank 2. Each successful admission consumes one fresh ordinal, page and
 ; public gate until cold boot. Retiring a page never retargets a stale gate.
 ; IX addresses a private record: page, references, pending callback, DMA,
-; argument, reserved, code CRC, original carrier and deferred 128-byte copy.
+; argument, entry offset, code CRC, original carrier and deferred 128-byte copy.
         ASEG
         ORG 01000H
 STRIDE  EQU 264
@@ -120,7 +120,7 @@ DELIVER:
         CALL SEAL
         LD E,(IX+4)
 INVOKE: LD H,(IX+0)
-        LD L,76
+        LD L,(IX+5)
         LD D,0
         CALL ENTER
         PUSH HL
@@ -202,6 +202,13 @@ PLOOP:  PUSH BC
         EX DE,HL
         LD BC,6
         LDIR
+        INC L
+        INC L
+        LD A,(HL)
+        LD (IY+16),A
+        INC L
+        LD A,(HL)
+        LD (IY+17),A
         LD A,(IX+0)
         SUB FIRST-1
         LD B,A
@@ -235,6 +242,12 @@ IDLE:   LD A,(IX+1)
         RET
 REMOVE: CALL IDLE
         JP NZ,ERROR
+        ; Verify the proposed registry without mutating its current owner.
+        LD A,(IX+0)
+        PUSH IX
+        CALL GRAPH
+        POP IX
+        JP NZ,ERROR
         LD (IX+0),0
         JP COMMIT
 
@@ -244,6 +257,11 @@ LOAD:   LD A,(SERIAL)
         CP 7
         JP NC,ERROR
         CALL CHECKFILE
+        JP NZ,ERROR
+        XOR A
+        LD (EXCLUDE),A
+        LD HL,WINDOW
+        CALL IMPORTS
         JP NZ,ERROR
         LD HL,0
         LD (OLD),HL
@@ -307,6 +325,28 @@ STAGE:  PUSH IX
         LD A,(SERIAL)
         ADD A,FIRST
         LD (IX+0),A
+        ; Keep the unrelocated identity in the unpublished record.
+        PUSH IX
+        POP HL
+        LD DE,8
+        ADD HL,DE
+        EX DE,HL
+        LD HL,WINDOW
+        LD BC,128
+        LDIR
+        LD A,(ENTRYOFF)
+        LD (IX+5),A
+        LD L,A
+        LD H,0
+        LD DE,(WINDOW+64)
+        ADD HL,DE
+        LD DE,WINDOW
+        ADD HL,DE
+        ADD A,(HL)
+        LD (HL),A
+        INC HL
+        LD A,(IX+0)
+        LD (HL),A
         LD D,A
         LD E,0
         LD HL,WINDOW
@@ -320,33 +360,42 @@ STAGE:  PUSH IX
         LD L,128
         LD BC,128
         LDIR
-        JR FIXUP
+        JR PRECOMMIT
 ZERO:   XOR A
         LD B,128
 FILL:   LD (DE),A
         INC E
         DJNZ FILL
-FIXUP:  LD A,(WINDOW+64)
-        ADD A,76
-        LD L,A
+; Only the private candidate has changed. Check both halves before
+; retiring anything. SERIAL still excludes this record from the live CRC.
+PRECOMMIT:
         LD H,(IX+0)
-        LD A,(HL)
-        ADD A,76
-        LD (HL),A
-        INC L
-        LD (HL),H
-        LD A,H
+        LD L,0
+        LD DE,WINDOW
+        LD B,128
+        CALL MATCH
+        JP NZ,ERROR
+        LD DE,(OLD)
+        LD A,D
+        OR E
+        LD B,128
+        JR Z,EMPTYDATA
+        LD A,(DE)
+        LD D,A
+        LD E,128
+        CALL MATCH
+        JP NZ,ERROR
+        JR CONFIRMED
+EMPTYDATA:
+        OR (HL)
+        INC HL
+        DJNZ EMPTYDATA
+        JP NZ,ERROR
+CONFIRMED:
+        LD A,(IX+0)
         CALL PAGECRC
         LD (IX+6),L
         LD (IX+7),H
-        PUSH IX
-        POP HL
-        LD DE,8
-        ADD HL,DE
-        EX DE,HL
-        LD HL,WINDOW
-        LD BC,128
-        LDIR
         LD HL,(OLD)
         LD A,H
         OR L
@@ -380,6 +429,21 @@ POLICY: CP (HL)
         LD B,8
         CALL NAME
         RET NZ
+        ; Every eight-byte import trades eight bytes of payload. The
+        ; expected high bytes in FIXED remain zero for both word fields.
+        LD A,(WINDOW+50)
+        CP 6
+        JP NC,ERROR
+        LD (WANTCOUNT),A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,76
+        LD (ENTRYOFF),A
+        LD C,A
+        LD A,128
+        SUB C
+        LD (WANTSIZE),A
         LD DE,FIXED
         LD B,46
         CALL MATCH
@@ -392,10 +456,6 @@ POLICY: CP (HL)
         OR A
         JP Z,ERROR
         LD HL,(WINDOW+72)
-        LD A,H
-        OR L
-        RET NZ
-        LD HL,(WINDOW+74)
         LD A,H
         OR L
         RET NZ
@@ -413,14 +473,19 @@ POLICY: CP (HL)
         LD A,H
         OR A
         RET NZ
-        LD A,L
-        CP 51
-        JP NC,ERROR
-        LD DE,WINDOW+76
+        LD A,(WANTSIZE)
+        DEC A
+        CP L
+        JP C,ERROR
+        JP Z,ERROR
+        LD A,(ENTRYOFF)
+        ADD A,L
+        LD L,A
+        LD DE,WINDOW
         ADD HL,DE
-        LD A,(HL)
-        CP 180
-        JP NC,ERROR
+        LD A,(ENTRYOFF)
+        ADD A,(HL)
+        JP C,ERROR
         INC HL
         LD A,(HL)
         OR A
@@ -467,8 +532,11 @@ MATCH:  LD A,(DE)
         RET
 MAGIC:  DB 'BRSX',4,64
 FIXED:  DB 'BCPM-CPMSIM-LF01'
-        DW 52,256,0,0FFFFH,0FFFFH,1,0,0,1,0,64,0,0,0,128
+WANTSIZE: DW 52,256,0,0FFFFH,0FFFFH,1,0,0,1
+WANTCOUNT: DW 0,64,0,0,0,128
 NDRID:  DB 'NDR     '
+
+        INCLUDE rsx-imports.inc
 
 ; Bound the checksum span before following any private routing fields.
 VERIFY: LD A,(SERIAL)
@@ -499,7 +567,7 @@ VNEXT:  CALL ADVANCE
         INC C
         DJNZ VLOOP
         XOR A
-        RET
+        JP GRAPH
 PAGECRC:
         LD D,A
         LD E,0

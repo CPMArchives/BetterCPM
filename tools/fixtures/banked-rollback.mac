@@ -1,0 +1,43 @@
+; Try a preserving replacement in the same transient as a lookup.
+; The test emulator changes the staged page just before readback.
+; The old gate and private byte must still work without a new lookup.
+        ASEG
+        ORG 0100H
+        LD C,182
+        LD DE,REQUEST
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD (OLD+1),HL
+        LD E,1
+        CALL OLD
+        OR A
+        JR NZ,FAIL
+        LD A,L
+        CP 1
+        JR NZ,FAIL
+        LD B,2
+        LD C,0F0H
+        LD DE,IMAGE
+        CALL 5
+        CP 255
+        JR NZ,FAIL
+        LD E,1
+        CALL OLD
+        OR A
+        JR NZ,FAIL
+        LD A,L
+        CP 2
+        JR NZ,FAIL
+        LD DE,OK
+        JR PRINT
+OLD:    JP 0
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        JP 5
+REQUEST: DB 1,20,0,0,'TICK',1,0
+        DS 10,0
+OK:     DB 'Old grant and state intact',13,10,'$'
+BAD:    DB 'Rollback failed',13,10,'$'
+IMAGE:
+        END

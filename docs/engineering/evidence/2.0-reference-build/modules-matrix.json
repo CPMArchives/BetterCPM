@@ -1,14 +1,14 @@
 {
   "profiles": {
     "ansi/abi1/8000": {
-      "automatic": "892a5eceb3738d6ff5428b5fe731513b6f7bb7ef5cf9d20cd51f0143121e35d9",
+      "automatic": "a509da4846a300b7f51196a4c283d81062fc2073c05dc8f9f90e185b6b2a6016",
       "below_proxy": -31,
-      "boot": "f0d3c606401726931c632c8327d4255e12058c79f9000f1a20b9216c55b13518",
-      "data": "03cababcbf6b6ffe6250ca6c1802980f9d21440bd1a54e32d90de881dfed0278",
+      "boot": "a1b01eff6c5bbff6c43c07732452b9d8ad0b7628cdf4acee3762a3803df631bf",
+      "data": "b3117eb747ee1fb2cdf176801af184bfc3130970bcece517290c077c7f69204a",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
@@ -24,7 +24,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
@@ -111,7 +111,7 @@
           }
         }
       },
-      "map_sha256": "326e1f1de175b64ee92f0a95cbf05e7799ef6cd0149256e52a0f84abb17e7fb9",
+      "map_sha256": "c22b931219759355a0cd4bdae03ca97a2e4fccf713837907508715ed39f4e1ba",
       "placement": {
         "events": [
           "call 324c",
@@ -121,7 +121,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "75b8a2dfaa3eb77bd8ee510f3f46b9cf34d03e84a1530f9b52ac820680e82078"
+        "trace": "4b879280f1cd13f40448fa75a3e00227f0c8fba76c5b471e67ccc0e54a82711e"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "fad84fa0631eb3dda94aceaf03df07efb4536c3771b0568029ec1f1641aa1907"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "fad84fa0631eb3dda94aceaf03df07efb4536c3771b0568029ec1f1641aa1907"
       },
       "tpa": 63488,
       "traces": {
@@ -136,14 +154,14 @@
       }
     },
     "ansi/abi1/C000": {
-      "automatic": "2caffe56abc4029be71cffcc87b09b5b236c32c332adbc3c5d984a83e4978ba5",
+      "automatic": "1cc450cb6aa5839c39b00199fd0cc5eebf0c4ce04d37c3166d28a292a4bfbc9e",
       "below_proxy": -31,
-      "boot": "cd0e0793b77f8d704bf5f83d172535949d2a2b6812bc7f23069a39a53f84d942",
-      "data": "82ec8757636ce0cdd28ffa61f7b4b8dab3d45a2cb136b5bf3601ca1d6e735b3c",
+      "boot": "2a12d21c53026819874d09765ec70a728b2bb4a2ff6ba106f1f25d252a13183b",
+      "data": "d591186dd87a8cd98030bb7158a685a32aba3278e7ea596d9fee42bea84ea2db",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
@@ -159,7 +177,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
@@ -246,7 +264,7 @@
           }
         }
       },
-      "map_sha256": "18de8d5f382d5d5abc25fd546b9a7807b11705f51da268f8cf9ff9db927541db",
+      "map_sha256": "6803158b2bd408348e29214e00fc0bc73d75c2c4a111e6f7d89ee2e6a1dbce39",
       "placement": {
         "events": [
           "call 324c",
@@ -256,7 +274,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "fab9483680e1412a4d9e68408cb5e4c9a47dd8829a49cd11b480cf1c7db7d382"
+        "trace": "025c01db34a8ec54714118c282a33b8d5593483f934fa0cb530e4436e7064a6f"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "1c2aed1cd593995d7bd5fbb4d1687d85a36f9f9a299f438187c93e41631cdafe"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "1c2aed1cd593995d7bd5fbb4d1687d85a36f9f9a299f438187c93e41631cdafe"
       },
       "tpa": 63488,
       "traces": {
@@ -271,14 +307,14 @@
       }
     },
     "ansi/abi2/8000": {
-      "automatic": "88315d4e9b2be90d3b6658603feddee83591977cd3226a6805808bc79b3eaeeb",
+      "automatic": "d5214d0350148a8394a8e99199209f6757aab687a5a2ccd11a97183d35001966",
       "below_proxy": 225,
-      "boot": "ef25adbf428b9de6f64376ec7ccb5e8e8c337d0b40fdfad602e4dba406b17d07",
-      "data": "b8582d2462feaddff2f22259742407f414610c1355e79f2ca977c5c35a867f26",
+      "boot": "72b5ab4c62c6f3457f4c4d7ba113eef8a43780151ed136bfd0201b2fa089a767",
+      "data": "1f7bc75f2aa863b277c5fed8626ee2d5d029383f732019de2990ffe27446f04a",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
@@ -294,7 +330,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
@@ -381,7 +417,7 @@
           }
         }
       },
-      "map_sha256": "e126cc5f717ec929d63f8fe01fa735bc8acccff072a6a68eedd2041cb8ceb382",
+      "map_sha256": "82d664c91a6e5c2620e8bb44c69be49432f4e270b825b3e99f47a2c230e84444",
       "placement": {
         "events": [
           "call 324c",
@@ -391,7 +427,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "cb63a0c03c5a8c90e13496dfd232905b1e9b5dad0016ee54cdfd53870fa9f058"
+        "trace": "45ee37058033f6d3926fd21f1766045932fad7d56d46dc4d0983f6b495deb0e9"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "fdbc9aa2b3c644383d8c8a706519d0eeb5c10bde7143805da334a4cd38d20503"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "fdbc9aa2b3c644383d8c8a706519d0eeb5c10bde7143805da334a4cd38d20503"
       },
       "tpa": 63488,
       "traces": {
@@ -406,14 +460,14 @@
       }
     },
     "ansi/abi2/C000": {
-      "automatic": "68db5e019da5de9f416740665de2b3686850491ef4d72bbd7b81798ae836e854",
+      "automatic": "e0d0576ba1a0a1d187571d32b94ae4a528f468da784507588613d6b3731e9d16",
       "below_proxy": 225,
-      "boot": "a984fceab351252f42920c217860a66a6e79631bbfd8f28156a1a7a1bc553dc0",
-      "data": "67ba4ba5e47c7a1a867bc891933cb387e5753e8195b4d54308b68e7e6cdc2200",
+      "boot": "f7e2faadcc536f7a20288bc5a88a172168552fdad5d34565bec62b9ace80cad5",
+      "data": "d92802279809dde8af292abe254a63fced826a74d9401f797eb48e6e62688bed",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "f34f9e9c8cd625ca630e418058c3f82b4bfdd18f5b4725a05de3d03251d7cfa4"
@@ -429,7 +483,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "3a8658fb2778e0a9bdf5b3ade114def78866b02a0f49f512158402de1c7bdd4c"
@@ -516,7 +570,7 @@
           }
         }
       },
-      "map_sha256": "6f874e3bc08d8c5b71159af431c92d7b2ae4ad90437bc9b099db871b75c034de",
+      "map_sha256": "5461ebe21c089d1fc84b0a730285a66bd15d2aed05f1a46be8b30fe7b48b5ed7",
       "placement": {
         "events": [
           "call 324c",
@@ -526,7 +580,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "89e29a99dea9c1d2ba1844f64f1c3e0e327fdd4873fc6495a98b741c1fde3bc8"
+        "trace": "3eafd2818cf5a40736d559a7b72508aba3dd80f919765e8ee03694825242171a"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "cd642d1537ce501e2f1716178f46fa7e881f72cb67eb77ac1fb5fa887fa7c79d"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "cd642d1537ce501e2f1716178f46fa7e881f72cb67eb77ac1fb5fa887fa7c79d"
       },
       "tpa": 63488,
       "traces": {
@@ -541,14 +613,14 @@
       }
     },
     "basic/abi1/8000": {
-      "automatic": "64eccc2a23d20ce614d5adfae2a58f6343970a0137d7624d9e3a811d61c93601",
+      "automatic": "08b0e7ccd76f00e93128836f12614de7c2b9e00a0cd44e41edf223b6f9b5002d",
       "below_proxy": -31,
-      "boot": "a7d1afe04752bf0e27bf56b60cdab05dfc0f94d494a8e061d2e876b7d228ace6",
-      "data": "98728f3b3c55f75920a244db2409734fa936e554af05cb2057a1383954b2a744",
+      "boot": "1330a28d9bea425bd44d32de6977676ce0c1bb8e3c7fc65835f345796b800238",
+      "data": "1bd455ba4e7671b69b481633e379f4aede26afd06b4a1af248968d98c1fb16fd",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
@@ -564,7 +636,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
@@ -651,7 +723,7 @@
           }
         }
       },
-      "map_sha256": "fca5f6da35884f9085fe27f57a6a95f247fc714a460c7dedd829f131fa77a6f7",
+      "map_sha256": "a828f75a3262bf76727899237fbd9d81df993f69fec26bedbf8c5b3e51dcad1e",
       "placement": {
         "events": [
           "call 324c",
@@ -661,7 +733,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "a4ac29c77207903815a3e6145ea5b6d386a8a258089ebe498831452907c73212"
+        "trace": "4f3a0ca869487c9538fd3695f608ccd771c553672e3594d5cddb5c8395a9ee7a"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "13b7e660381afa084344378656b07ce3e9beaa46d989e33ebbf08219789534f9"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "13b7e660381afa084344378656b07ce3e9beaa46d989e33ebbf08219789534f9"
       },
       "tpa": 63488,
       "traces": {
@@ -674,14 +764,14 @@
       }
     },
     "basic/abi1/C000": {
-      "automatic": "fb50f0909bbb8d604b1901f9fd422741373694f91f85111bb062ee74ea888b68",
+      "automatic": "357445cbf0f80163cf34eb9bd342f03f542addc882bbd5d084c8d70785cb01b8",
       "below_proxy": -31,
-      "boot": "0f86a458f18a92a1ef0df227d7108fb3506abb8a462be101ebffdf4ff188cbe1",
-      "data": "cc37cdcb42ee1f6c28cc7fe487ca43001973049ae57517c143827771e67ca8c0",
+      "boot": "c17275291ac4e774f924f93a8b56fa3c57b97b4e4d7a328bc87e6b2d0cb72d40",
+      "data": "3316de9ad03691cbf7d5c56b6dd33586e76b4b385efc098dbbf37aa2199fe1eb",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
@@ -697,7 +787,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
@@ -784,7 +874,7 @@
           }
         }
       },
-      "map_sha256": "086169310fa3fcafe6f767be7aec662c3e6621dacf5606d084aa6df34f62bd07",
+      "map_sha256": "4c453c5d91970ffa65c04d72004cd4f6968faaaffc3b5fad582559d2bcb4e3f9",
       "placement": {
         "events": [
           "call 324c",
@@ -794,7 +884,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "9be05f39f4cc5db0243012a5db6cc540f4a8227f1a63a44c682a21b9099ca479"
+        "trace": "2e794d4ac8d06b0aeb98158500a22aa4b785a1e1469985936fcd428a1fa4ee82"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "9fd67af68dd9d2786b3cd02c2422b86efa61847bf4e37110ec67323dab319960"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "9fd67af68dd9d2786b3cd02c2422b86efa61847bf4e37110ec67323dab319960"
       },
       "tpa": 63488,
       "traces": {
@@ -807,14 +915,14 @@
       }
     },
     "basic/abi2/8000": {
-      "automatic": "aaaa2f6741eab0892684038b3fb72f6ee23947654769ec51640bd8c24a0cdc51",
+      "automatic": "099975e48e3305f841fc6968f7938c6cd1af7b39745cf8ef322550e81d65dbe7",
       "below_proxy": 225,
-      "boot": "b9506aca28c070e29243bea3dbf8141e2289010987cd734ffcdeed3ec33dfb81",
-      "data": "e45bc832a866a5878711d460bc16f3523b9cc3eb3145347e97dcd7e7b150dfb9",
+      "boot": "939f51f3261a9509c3f516a19a32560dff5f9a6ae4b6544645cb338e84c43825",
+      "data": "88dcd3f9bae5f83baaa45890aa519bfefcf9310e10c963c962af187f03c59c9a",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
@@ -830,7 +938,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
@@ -917,7 +1025,7 @@
           }
         }
       },
-      "map_sha256": "271bfc508c2d728404bdd1b7f6a5dc668d2a9d65f996e3224557dd893391de2a",
+      "map_sha256": "55d1e35cdccaaec1725c1ebf6f86de22a1d030330c4930dcfe46f0029d3a8956",
       "placement": {
         "events": [
           "call 324c",
@@ -927,7 +1035,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "2ff5013775e36c66fc8ce8b0b0f216c24663110c0d2540e1a70f9e76dca20d89"
+        "trace": "ac07076ddc833c92eb54c87c0c7ac8f6d8b97bf3beebacf8fdee8af2abbfcec7"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "75c1952246dfea65faff745ebed1e53e951d5a9e51685e3877efe30d08d28107"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "75c1952246dfea65faff745ebed1e53e951d5a9e51685e3877efe30d08d28107"
       },
       "tpa": 63488,
       "traces": {
@@ -940,14 +1066,14 @@
       }
     },
     "basic/abi2/C000": {
-      "automatic": "163f1bb55cd7a13eb149f515c45dbf1321f44ba94e5f9a9d5d6ec945dc1ae472",
+      "automatic": "80d808dd1cc9ea2e2be9d699048c5b045b0c700d00bab1fb5bf984cf87fa41ca",
       "below_proxy": 225,
-      "boot": "ac0ea4e7c84efddea49f5e9c7349a4f5f75fe298f611bf6580ca160966f1a1d2",
-      "data": "4af5e38e96761d58140cc9ea7eb8adf45181e876e1ba8a13343ea1dcfa3713bb",
+      "boot": "f2ebc8f6705ddbe04c47a4ab26cccf3ba5000b8d4d6d4951db3933258c4f0c8e",
+      "data": "cfe7c6b53767b08302148429690c71a78840ef45daeb2598c9a8208ad12391f4",
       "fault1": {
         "events": [
           "call 324c",
-          "fault 145c",
+          "fault 1591",
           "dispatch closed"
         ],
         "trace": "8f8cd4dd6c5c5e49b3390bf1499b1954e67d524a2fadf8188ea62254d4b5c8b2"
@@ -963,7 +1089,7 @@
       "fault3": {
         "events": [
           "call 324c",
-          "fault 1564",
+          "fault 1699",
           "dispatch closed"
         ],
         "trace": "618486322cada2693ec2c07858bee5b2a13d2e9afd107e1a35b407a261e91147"
@@ -1050,7 +1176,7 @@
           }
         }
       },
-      "map_sha256": "decf5054899c23d5499ed552dff1b48a2b8ec1adae5932174b7a85182d771612",
+      "map_sha256": "14f8aaf386f2bc715cd57def84cea50f18e717048fddddc8188c3b47c8743136",
       "placement": {
         "events": [
           "call 324c",
@@ -1060,7 +1186,25 @@
           "call 334c",
           "call 344c"
         ],
-        "trace": "789fa21f5d817fee5c3c25e074bb606e77dd58e958ccba315173bf4a4ccf672e"
+        "trace": "01982fa0c3dcb43ce1b6875fdd08018133aeb7c29c228548ef83d56ce0dc3d8f"
+      },
+      "rollback5": {
+        "events": [
+          "call 324c",
+          "candidate 334c",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "3b0ca7a95143996f7d9b561da047a4105fac67e54f6f9dde1c9c507d2fac009c"
+      },
+      "rollback6": {
+        "events": [
+          "call 324c",
+          "candidate 3380",
+          "call 324c",
+          "call 334c"
+        ],
+        "trace": "3b0ca7a95143996f7d9b561da047a4105fac67e54f6f9dde1c9c507d2fac009c"
       },
       "tpa": 63488,
       "traces": {
@@ -1081,12 +1225,13 @@
     "sdk/banked/client.mac": "a0b61bb16347c04985963412a3f3db6845b1c8ab7e5ad3e3df7faaf92f4e3b47",
     "sdk/banked/counter.mac": "1d9932a143326b052d87754f6b2abc6342b4925b94be305ae1d19f2a93757555",
     "sdk/banked/diskdefs": "649c116989ee63d2bca39d7876a6abdd963d9cec862828776b8d5400034c40c9",
-    "sdk/banked/leaf.py": "96133ba6f398d197a42fda7850c47468f4d132f98f7a1bd36cd0baa62378883f",
-    "tools/build_banked_modules.py": "09aba0fc636e2c38b6373c3da25804c186507a7f7eb435442290bf196395185d",
+    "sdk/banked/leaf.py": "20054a11c5a2742c4b4cbe533736c59258d806f047f9c7ce599d6b8c386ec0b4",
+    "tools/build_banked_modules.py": "1d2db6f2e6749c5443832c7ab44473479887825ac939ea8282325e0f08676fa8",
     "tools/check_banked_integration.py": "582c1149addd59ca6ab862b0daf28d4f46b62d756fd7657899cbfe5472c75f12",
-    "tools/check_banked_module_matrix.py": "51b4aad5a0ad84629551c994b9c12ae6bee8823aa157ac7321780cf4a264335a",
+    "tools/check_banked_module_matrix.py": "d2c7acf80216f78d1a88714e9af0ffd1bc8c7af5170bc47f7b7bf223b8fa3943",
     "tools/check_banked_modules.py": "c2622f66a8e300e8a5e1dcf08da472a0082cc3f4dab95e5f0b29e97908eca3e7",
     "tools/fixtures/banked-retire.mac": "c7db99b058372841754ccd4b5e864c7fd8562ce072f693de10f6bcd57242fb28",
-    "tools/fixtures/banked-rsx-observer.h": "adccb85cb00c5688854e469fd8dc12959c0deec9ba797e0ac5619b963e3dca74"
+    "tools/fixtures/banked-rollback.mac": "31c7028319f325c767d3685e2995e603a27f135aba30443b598bb815aaff4ed7",
+    "tools/fixtures/banked-rsx-observer.h": "fc82861633c03e2386032bee3642cfa3d5b679c28a1da135c3803b911b709c02"
   }
 }

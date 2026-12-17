@@ -15,25 +15,55 @@ def field(name, width):
     return name.ljust(width).encode('ascii')
 
 
-def package(name, service, code, fixup, cold=False, major=1, minor=0):
-    if not 0 < len(code) <= 52 or not 0 <= fixup <= len(code)-2:
+def requirement(spec):
+    match = re.fullmatch(r'([A-Z]{1,4})=([0-9]+)\.([0-9]+)(?:/(0[xX][0-9A-Fa-f]+|[0-9]+))?', spec)
+    if not match:
+        raise argparse.ArgumentTypeError('expected ID=major.minor[/mask]')
+    key, major, minor, mask = match.groups()
+    return key, int(major), int(minor), int(mask or '0', 16 if mask and mask.lower().startswith('0x') else 10)
+
+
+def package(name, service, code, fixup, cold=False, major=1, minor=0, caps=0, imports=()):
+    size = 52 - 8*len(imports)
+    if len(imports) > 5 or not 0 < len(code) <= size or not 0 <= fixup <= len(code)-2:
         raise ValueError('payload size or static fixup outside code')
-    if int.from_bytes(code[fixup:fixup+2], 'little') >= 180 or not 1 <= major <= 255:
+    if int.from_bytes(code[fixup:fixup+2], 'little') >= size + 128:
         raise ValueError('relative target outside allocation or invalid version')
+    seen = {service}
+    requirements = bytearray()
+    for key, level, minimum, bits in imports:
+        if key in seen:
+            raise ValueError('duplicate or self import')
+        if cold and key != 'NDR':
+            raise ValueError('only NDR is available at cold admission')
+        seen.add(key)
+        if not 1 <= level <= 255 or not 0 <= minimum <= 255 or not 0 <= bits <= 65535:
+            raise ValueError('import version or mask out of range')
+        ident = b'NDR ' if key == 'NDR' else field(key, 4)
+        requirements.extend(struct.pack('<4sBBH', ident, level, minimum, bits))
+    if not 1 <= major <= 255 or not 0 <= minor <= 255 or not 0 <= caps <= 65535:
+        raise ValueError('export version or mask out of range')
     head = struct.pack('<4s4B8s16s16H', b'BRSX', 4, 64, 3 if cold else 1, 0,
-                       field(name, 8), b'BCPM-CPMSIM-LF01', 52, 256, 0, 65535, 65535,
-                       1, 0, 0, 1, 0, 64, 0, 0, 0, 128, 0)
-    body = struct.pack('<H4sBBHH', fixup, field(service, 4), major, minor, 0, 0)
-    data = bytearray(head + body + code.ljust(52, b'\0'))
+                       field(name, 8), b'BCPM-CPMSIM-LF01', size, 256, 0, 65535, 65535,
+                       1, 0, 0, 1, len(imports), 64, 0, 0, 0, 128, 0)
+    body = struct.pack('<H4sBBHH', fixup, field(service, 4), major, minor, 0, caps)
+    data = bytearray(head + body + requirements + code.ljust(size, b'\0'))
     struct.pack_into('<H', data, 62, crc_hqx(data, 65535))
     return data
 
 
 def install(image, manifest, module):
-    if len(module) != 128 or module != package(module[8:16].decode().rstrip(),
-            module[66:70].decode().rstrip(), module[76:], int.from_bytes(module[64:66], 'little'),
-            True, module[70], module[71]):
+    if len(module) != 128 or module[50] > 5:
         raise ValueError('invalid cold-only module')
+    start = 76 + module[50]*8
+    imports = [(key.decode().rstrip(), level, minimum, mask)
+               for key, level, minimum, mask in struct.iter_unpack('<4sBBH', module[76:start])]
+    if module != package(module[8:16].decode().rstrip(), module[66:70].decode().rstrip(),
+                         module[start:], int.from_bytes(module[64:66], 'little'), True,
+                         module[70], module[71], int.from_bytes(module[74:76], 'little'), imports):
+        raise ValueError('invalid cold-only module')
+    if imports and imports[0][1:] != (manifest['abi'], 0, 0):
+        raise ValueError('cold import incompatible with NDR')
     if (len(image) != 256256 or sha256(image).hexdigest() != manifest['boot_sha256']
             or manifest['rsx']['cold_record'] != 349 or any(image[349*128:350*128])):
         raise ValueError('expected an original Stage 6 boot image with an empty module slot')
@@ -52,6 +82,8 @@ if __name__ == '__main__':
     build.add_argument('--cold', action='store_true')
     build.add_argument('--major', type=int, default=1)
     build.add_argument('--minor', type=int, default=0)
+    build.add_argument('--caps', type=lambda value: int(value, 0), default=0)
+    build.add_argument('--require', type=requirement, action='append', default=[], metavar='ID=M.m[/mask]')
     cold = command.add_parser('install')
     cold.add_argument('image', type=Path)
     cold.add_argument('manifest', type=Path)
@@ -60,7 +92,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.action == 'pack':
         data = package(args.name, args.service, args.binary.read_bytes(), args.fixup,
-                       args.cold, args.major, args.minor)
+                       args.cold, args.major, args.minor, args.caps, args.require)
     else:
         data = install(args.image.read_bytes(), json.loads(args.manifest.read_text()), args.module.read_bytes())
     with args.output.open('xb') as out:

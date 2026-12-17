@@ -146,7 +146,8 @@ class Builder(integration.Builder):
         if any(g['S'+str(i)] != g['S0'] + 7*i for i in range(8)):
             raise ValueError('public slot spacing changed')
         image, labels = self.assemble('rsx-leaf', 0x1000, WINDOW=g['WINDOW'],
-                                      INITIAL=base.crc(bytes(1)), PROJ=PROJECTION, GATE0=g['S0'])
+                                      INITIAL=base.crc(bytes(1)), PROJ=PROJECTION, GATE0=g['S0'],
+                                      NDRABI=abi)
         if (labels['SLOTS'] != 0x1000+len(image) or labels['LIMIT'] > 0x2000 or
                 len(image) > 1536 or PROJECTION+152 > base.LOG_BASE):
             raise ValueError('resident leaf layout')
@@ -154,7 +155,7 @@ class Builder(integration.Builder):
         self.place('leaf-tail', 0x2d00, 0x3000, image[768:])
         self.leaf = dict(directory=labels['SLOTS'], resident=len(image),
                          limit=labels['LIMIT'], stride=labels['STRIDE'], slots=7,
-                         projection=PROJECTION, cold_record=COLD_RECORD,
+                         projection=PROJECTION, precommit=labels['PRECOMMIT'], cold_record=COLD_RECORD,
                          kind=g['KIND'], catalogue=['NDR'], exports=['NDR '])
 
     def data_disk(self, *, stat=None):
