@@ -1,0 +1,9 @@
+[
+  {
+    "work": "Historical documentation, evidence, fixtures and nested sources",
+    "packages": [
+      "documentation"
+    ],
+    "notice": "Keep work-specific credits, provenance, permissions and applicable texts with third-party quotations, illustrations, reference disks, software and scans. See Supporting-Reference/LICENSING.md for the component index and Licenses/third_party/ for the individual records. The project manual license applies only to original BetterCP/M manual content. Review selected artifacts and nested archives before publication. Candidate inclusion alone establishes no new redistribution grant."
+  }
+]
