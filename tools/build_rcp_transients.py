@@ -202,7 +202,7 @@ CT_NAMEMSG: DB 13,10,'INVALID DESTINATION NAME',13,10,'$'
     return text.replace(marker, scope + state + usage + "\n" + help_check + query + marker, 1)
 
 
-def dir_source() -> str:
+def dir_source(*, drive_map=None) -> str:
     """Self-contained DIR selectors with transient-only collection/reporting."""
     text = SOURCE.read_text(encoding="ascii")
     text = text.replace("CPXBASE         EQU     08000H",
@@ -224,6 +224,25 @@ def dir_source() -> str:
     start, end = text.index('RD_SEARCH:\n'), text.index('BC_DBAD:\n')
     text = text[:start] + (ROOT / 'src/utilities/dir-report.inc').read_text(
         encoding='ascii') + '\n' + text[end:]
+    if drive_map is not None:
+        # Four bytes of DU_MAP per drive, one bit per user. Validate the
+        # complete selection before changing either drive or user.
+        start = text.index('        ; Both supported platform bindings')
+        end = text.index('        LD A,(DW_MODE)', start)
+        checks = []
+        for index, letter in enumerate('ABCDEFGHIJKLMNOP'):
+            if letter not in drive_map:
+                checks.append(f"""        LD HL,DU_MAP+{4*index}
+        LD A,(HL)
+        INC HL
+        OR (HL)
+        INC HL
+        OR (HL)
+        INC HL
+        OR (HL)
+        JP NZ,BC_BDERR
+""")
+        text = text[:start] + ''.join(checks) + text[end:]
     metrics = (ROOT / 'src/utilities/common/dirmetrics.inc').read_text(encoding='ascii')
     options = (ROOT / 'src/utilities/dir-options.inc').read_text(encoding='ascii')
     whereis = (ROOT / 'src/utilities/dir-whereis.inc').read_text(encoding='ascii')

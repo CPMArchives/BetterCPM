@@ -3,24 +3,29 @@
         ASEG
         ORG 0100H
         LD SP,04000H
-        LD DE,09000H
+        LD DE,SPLIT-64
         LD C,26
         CALL 5
         LD DE,0FFFFH
         CALL RESET
         CALL MASKS
-; The public gateway has no DPH or mapper descriptor projection yet.
-; Neither request may hand out a private address.
+; The public DPH follows the map. Function 181 remains private.
         LD HL,(1)
-        LD DE,24                   ; BIOS + 3 -> SELDSK at BIOS + 27
+        LD DE,24
         ADD HL,DE
         LD (SELDSK+1),HL
         LD BC,15
         LD E,0
 SELDSK: CALL 0
-        LD A,H
+        LD A,(TABLE+15)
+        OR A
+        JR Z,HOLE
+        CALL VISIBLE
+        JR DISCOVER
+HOLE:   LD A,H
         OR L
         JP NZ,BAD
+DISCOVER:
         LD B,0
         CALL DENIED
         LD B,3
@@ -185,13 +190,13 @@ FETCH:  LD DE,FCB
         CP 4
         JP NC,BAD
         XOR A
-        LD (09000H),A
+        LD (SPLIT-64),A
         LD DE,FCB
         LD C,20
         CALL 5
         OR A
         JR NZ,BAD
-        LD HL,09000H
+        LD HL,SPLIT-64
         LD A,(STEP)
         LD B,128
 VERIFY: CP (HL)

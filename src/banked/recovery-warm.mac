@@ -55,5 +55,11 @@ RESTORE:
         XOR A
         OUT (17),A
         POP DE
+; @mapped@
+        LD A,E
+        OR A
+        JP Z,0                    ; deliberate BIOS BOOT, no failure event
+; @legacy@
+; @end-map@
         JP REPORT
         END

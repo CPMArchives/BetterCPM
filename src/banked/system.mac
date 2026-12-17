@@ -250,10 +250,40 @@ DISPATCH:
         LD A,(OPENED)
         OR A
         JP Z,REFUSE
+; @mapped@
+        CALL SYNCIO
+; @legacy@
         LD A,(VECTOR)
+; @end-map@
         CP 128
         JP Z,DIRECT
         CP 255
+; @mapped@
+        JP NZ,PUBLICBIOS
+        LD A,C
+        OR A
+        JP Z,XS_ZERO
+        CP 177
+        JP Z,XS_MANAGER
+        CP 9
+        JP Z,04C0CH
+        CP 10
+        JP Z,04C18H
+        CP 7
+        JP Z,PUBIO
+        CP 8
+        JP Z,PUBIO
+        CP 13
+        JP Z,PUBRESET
+        CP 15
+        JP C,UB_ENTRY
+        CP 26
+        JP Z,PUBDMA
+        CP 38
+        JP Z,UB_ENTRY
+        CP 39
+        JP Z,UB_ENTRY
+; @legacy@
         JP NZ,REFUSE
         LD A,C
         OR A
@@ -276,6 +306,7 @@ DISPATCH:
 ; @reference@
         JP Z,SELECTB
 ; @end-drives@
+; @end-map@
 ; Private polling trial. A cooperating transient signals a failed command
 ; before returning normally. Use the existing cancellation latch, never
 ; touch disk state from the caller's BDOS context.

@@ -4,8 +4,8 @@
     "tools/cpmsim_banked_switch.h": "62e9ab3ff66b3c1e021099287822c8463364b6564a956ed3da86623752363ad7",
     "tools/fixtures/banked-switch.mac": "c2389475639f9d67be690279673fcd5856c1bf79af046f05f6222e9fa93b8098",
     "tools/build_cpmsim_stack_trace.py": "0601cf265caa7677ed451d12de41179586a45bebb5e12c11d5e9daa9b06b732c",
-    "docs/engineering/evidence/2.0-reference-build/native.json": "53bff94b837a5be30e321d214925b265306d9f681f470c3a3a41b0df068e528c",
-    "tools/build_banked.py": "74761b4a50a0cc4016b3607fe6f2bc37522daa82d450628dc546a28b9f64cc85",
+    "docs/engineering/evidence/2.0-reference-build/native.json": "480568fab62927c673201c32d4e2710db9edc8d6332fbb1ec6b7683fb4c593a6",
+    "tools/build_banked.py": "17e0e744e76c78e4b9f86f793beedc7e15df17fe0f9974cf1f6c18e0c4e5f280",
     "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
     "tools/check_banked_recovery_console.py": "5c334d6ab1e675d2340a8aa4dcbe76c011831cb6545f9c91a566a2ea9f4b6269"
   },

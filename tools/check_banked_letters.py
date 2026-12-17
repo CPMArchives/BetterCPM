@@ -41,7 +41,20 @@ class Session:
         check(b'Checks passed' in exchange(b'V', menu), 'raw verification failed')
         exchange(b'M', prompt())
         line(b'stat mem', b'5000-55FF   1536  Bank 0 drive tables')
+        exchange(b'public\r', row(b'LCP?'))
+        reply = exchange(b'K', prompt())
+        check(row(b'Public calls passed') in reply, f'public: {reply[-320:]!r}')
         line(b'letters', b'Drive map passed')
+        if not self.ansi:
+            line(b'dir p:', b'LETTER' if 'P' in self.letters else b'INVALID DRIVE')
+            line(b'dir b0:', b'DIR')
+            if 'P' in self.letters:
+                exchange(b'p:\r', prompt(b'P31'))
+                line(b'dir', b'LETTER', b'P31')
+                exchange(b'b31:\r', prompt())
+        exchange(b'cold\r', recovery.HINT)
+        exchange(b'R', menu)
+        exchange(b'M', prompt())
         if 'P' in self.letters:
             updated = b'Named directories updated (not saved).'
             line(b'ndr tools p0:', updated)
@@ -57,7 +70,7 @@ class Session:
         exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
 
 
-def seed(builder, image, letter, letters, demo):
+def seed(builder, image, letter, letters, demo, split, bios):
     """Seed one CCS slice separately. Locate its sole allowed changed record."""
     work = builder.work
     disk = work / 'slice.dsk'
@@ -73,8 +86,12 @@ def seed(builder, image, letter, letters, demo):
     if letter == 'B':
         table = bytes(ord(c) if c in letters else 0 for c in LETTERS)
         probe, _ = builder.assemble('letters', 0x100, FIXTURE.read_text(),
-                                    includes={'letters.inc': build.directives(table)})
+                                    SPLIT=split, includes={'letters.inc': build.directives(table)})
         put('31:letters.com', probe)
+        public = FIXTURE.with_name('banked-public.mac').read_text()
+        put('31:public.com', builder.assemble('public', 0x100, public, BIOS=bios, SPLIT=split,
+                                              DEFAULT=0 if 'A' in letters else 1)[0])
+        put('31:cold.com', build.jump(bios))
         for name in ('big.com', 'path.com', 'ndr.com'):
             copy(demo, '0:'+name, name)
             copy(disk, name, '0:'+name)
@@ -88,7 +105,12 @@ def seed(builder, image, letter, letters, demo):
     put('31:letter.dat', payload)
     before = disk.read_bytes()
     check(before.count(payload) == 1 and len(before) == len(image), 'marker layout')
-    return before, before.replace(payload, marker*2)
+    after = before.replace(payload, marker*2)
+    if letter == 'B':
+        # The first 256-byte physical sector is outside the filesystem.
+        before = bytes(range(128)) + before[128:]
+        after = before[:128] + bytes(range(255, 127, -1)) + after[256:]
+    return before, after
 
 
 def trial(args, work, variant, letters, abi, split):
@@ -124,7 +146,8 @@ def trial(args, work, variant, letters, abi, split):
         check(drive['unit'] == unit and drive['first_track'] == (80 if base else 0), 'wrong slice')
         image = (source / name).read_bytes()[base:base+size]
         check(len(image) == size and digest(image) == drive['sha256'], 'volume hash')
-        before, after = seed(builder, image, letter, letters, args.demo / tail / 'driveb.dsk')
+        before, after = seed(builder, image, letter, letters, args.demo / tail / 'driveb.dsk',
+                             split, report['symbols']['gates']['BIOS'])
         with (disks / name).open('r+b') as stream:
             stream.seek(base)
             stream.write(before)
@@ -158,6 +181,9 @@ def main():
                         profiles[key] = trial(args, Path(folder), variant, letters, abi, split)
     sources = {name: digest((ROOT / name).read_bytes()) for name in (
         'tools/build_banked.py', 'tools/check_banked_letters.py', 'tools/fixtures/banked-letters.mac',
+        'tools/fixtures/banked-public.mac', 'tools/build_rcp_transients.py',
+        'src/banked/public-bdos.mac', 'src/banked/public-bios.mac', 'src/banked/rawio.mac',
+        'src/banked/files.mac', 'src/banked/system.mac', 'src/banked/launch.mac', 'src/banked/recovery-warm.mac',
         'tools/check_banked_native.py', 'src/banked/ccs-slice.inc', 'src/banked/drive-mask.inc',
         'src/platform/z80pack/disk.mac', 'src/bdos/unified.mac', 'src/banked/bios.mac')}
     print(json.dumps(dict(sources=sources, profiles=profiles), indent=2))

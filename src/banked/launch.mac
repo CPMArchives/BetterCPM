@@ -178,6 +178,12 @@ COMTRANSFER:
         JP NZ,FAIL
         LD A,(4)
         LD (VECTORS+4),A
+; @mapped@
+        CALL PUBINIT
+        LD A,(3)
+        LD (VECTORS+3),A
+; @legacy@
+; @end-map@
         LD HL,VECTORS
         LD DE,0
         LD BC,8
