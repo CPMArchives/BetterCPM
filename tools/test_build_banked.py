@@ -8,6 +8,24 @@ import build_banked as build
 
 
 class DriveBindings(unittest.TestCase):
+    def test_fixed_ccs_maps(self):
+        self.assertEqual(build.ccs_routes('PFDB'), {'B': 1, 'D': 3, 'F': 5, 'P': 15})
+        full = build.ccs_routes('ABCDEFGHIJKLMNOP')
+        self.assertEqual(len(full), 16)
+        self.assertEqual(full['A'], full['P'])
+        self.assertEqual(set(full.values()), set(range(1, 16)))
+        for letters in ('', 'AP', 'BB', 'BQQ', 'BQ', 'Bp', 'B:', 'B0', 123):
+            with self.subTest(letters=letters), self.assertRaisesRegex(ValueError, 'drive map'):
+                build.ccs_routes(letters)
+
+    def test_fixed_ccs_conflicts(self):
+        for opts in (dict(native='MMI008'), dict(separate_mapper=False),
+                     dict(data_format='MMF055'), dict(recovery=False)):
+            options = dict(recovery=True, separate_mapper=True, drive_map='ABP')
+            options.update(opts)
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                build.Builder(None, None, None, **options)
+
     def test_native_options(self):
         for opts in (dict(native='b-only'), dict(native='unknown', separate_mapper=True),
                      dict(native='MMI008', separate_mapper=True, data_format='MMF055')):

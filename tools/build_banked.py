@@ -51,6 +51,45 @@ LETTERS = 'ABCDEFGHIJKLMNOP'
 SLOTS = 0x4510
 CHECKSUMS = SLOTS + 2*80
 SELECTORS = CHECKSUMS + 2*32
+FULL_SLOTS = 0x5000
+FULL_CHECKSUMS = FULL_SLOTS + 16*80
+
+
+def ccs_routes(letters):
+    """Fixed Stage 5C slices. Unit zero always belongs to the raw reader."""
+    if not isinstance(letters, str) or 'B' not in letters or len(set(letters)) != len(letters) or any(
+            letter not in LETTERS for letter in letters):
+        raise ValueError('drive map needs B and unique letters A through P')
+    # Logical A occupies the second CCS slice on unit 15, beyond P.
+    return {letter: (index or 15) for index, letter in enumerate(LETTERS) if letter in letters}
+
+
+def wide_descriptor(source):
+    original = "DB 'BDCF',5,4,4,64"
+    if source.count(original) != 1:
+        raise ValueError('unexpected mapper descriptor')
+    return source.replace(original, "DB 'BDCF',5,16,16,64")
+
+
+def wide_mapper(source):
+    """Widen only the slot bounds, leaving the sector-size and command checks alone."""
+    for branch in ('JR NC,Z_NODISK', 'JP NC,Z_BADIX', 'JR NC,Z_REQBAD'):
+        test = '        CP 4\n        ' + branch
+        # The geometry decoder also rejects size codes >= 4.
+        if branch == 'JP NC,Z_BADIX':
+            test = '        LD A,(BIO_DRIVE)\n' + test
+        if source.count(test) != 1:
+            raise ValueError('mapper slot check drift')
+        source = source.replace(test, test.replace('CP 4', 'CP 16'))
+    # A missing slot has a zero binding. Never let it address the raw boot unit.
+    unit = '        LD (ZP_DRIVE),A'
+    if source.count(unit) != 1:
+        raise ValueError('mapper unit assignment drift')
+    source = source.replace(unit, '        OR A\n        JP Z,Z_BADIX\n' + unit)
+    store = '        LD (ZP_TRACK),A'
+    if source.count(store) != 1:
+        raise ValueError('mapper track conversion drift')
+    return wide_descriptor(source.replace(store, (BANK / 'ccs-slice.inc').read_text().rstrip()))
 
 
 def resolve_units(drivers, bindings):
@@ -195,12 +234,23 @@ def memory_text(report):
         body += row(base, parts[key]['size'], title)
     if 'native' in parts:
         body += row(parts['native']['address'], parts['native']['size'], 'Bank 0 drive tables')
+    if 'selectors' in parts:
+        body += row(parts['selectors']['address'], parts['selectors']['size'], 'Bank 0 drive selectors')
     return header.encode(), body.encode()
 
 
 class Builder:
     def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False,
-                 data_format=FORMAT, native=None):
+                 data_format=FORMAT, native=None, drive_map=None):
+        if drive_map is not None:
+            if native is not None:
+                raise ValueError('cannot combine fixed drive map with native pair')
+            ccs_routes(drive_map)
+            native = 'b-only'
+        self.drive_map = drive_map
+        self.tables = FULL_SLOTS if drive_map else SLOTS
+        self.primary, self.second, self.pool = ((0x4510, 0x4550, 0x4590) if drive_map else
+                                                (0x5000, 0x5280, 0x5500))
         if native is not None and (native not in NATIVE_PROFILES or not separate_mapper or data_format != FORMAT):
             raise ValueError('native trial requires the separate CCS mapper and a supported C: choice')
         if data_format not in install_banked.PROFILES:
@@ -223,6 +273,10 @@ class Builder:
         self.format = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', data_format)
         self.native = native
         self.volumes = {'B': self.format}
+        if drive_map:
+            if (self.format.raw_tracks, self.format.cks) != (80, 16):
+                raise ValueError('fixed CCS slice geometry changed')
+            self.volumes = dict.fromkeys(ccs_routes(drive_map), self.format)
         if native and native != 'b-only':
             self.volumes['C'] = fdf_format.select_fdf(ROOT / 'metadata/DISK.FDF', native)
         self.module = model.layouts(workspace)[0]['NDR']
@@ -288,25 +342,32 @@ class Builder:
 
     def private_drives(self, g):
         """Bank 0 owns the DPHs, bindings, checksums and logical-to-slot map."""
-        if SELECTORS >> 8 != (SELECTORS + 15) >> 8 or len(self.volumes) > 2:
+        if SELECTORS >> 8 != (SELECTORS + 15) >> 8 or (not self.drive_map and len(self.volumes) > 2):
             raise ValueError('invalid private selector layout')
-        records = bytearray(SELECTORS-SLOTS)
+        checksums, stride = (FULL_CHECKSUMS, 16) if self.drive_map else (CHECKSUMS, 32)
+        records = bytearray(0x5600-FULL_SLOTS if self.drive_map else SELECTORS-SLOTS)
         index = bytearray([255]*16)
         for slot, (letter, fmt) in enumerate(self.volumes.items()):
-            if fmt.cks > 32 or fmt.dsm >= 1024 or fmt.sector_bytes > 512:
+            if self.drive_map:
+                slot = LETTERS.index(letter)
+            if fmt.cks > stride or fmt.dsm >= 1024 or fmt.sector_bytes > 512:
                 raise ValueError('unsupported native geometry')
             binding = fmt.binding(self.routes[letter])
             if len(binding) != 64 or bool(binding[19] & 15 or binding[52]) != (fmt.name == 'MMF055'):
                 raise ValueError('unexpected native FDF dependency')
             index[LETTERS.index(letter)] = slot
             offset = slot*80
-            header = struct.pack('<8H', 0, 0, 0, 0, g['DIRBUF'], SLOTS+offset+17,
-                                 CHECKSUMS+slot*32, g['ALVIEW'])
+            header = struct.pack('<8H', 0, 0, 0, 0, g['DIRBUF'], self.tables+offset+17,
+                                 checksums+slot*stride, g['ALVIEW'])
             records[offset:offset+80] = header + binding
-        self.place('native', SLOTS, 0x4600, records + index)
+        if self.drive_map:
+            self.place('selectors', SELECTORS, 0x4600, index)
+            self.place('native', FULL_SLOTS, 0x5600, records)
+        else:
+            self.place('native', SLOTS, 0x4600, records + index)
 
     def gates(self, data_unit):
-        links = {'SLOTS': SLOTS} if self.native else {}
+        links = {'SLOTS': self.tables} if self.native else {}
         data, g = self.assemble('gates', 0x4000, TIMER=0, NDRSPACE=0, **links)
         self.place('os', 0x4000, 0x4300, data[:g['OSEND']-0x4000])
         self.place('provider', 0x3400, 0x3500, data[g['PROVBASE']-0x4000:g['PROVEND']-0x4000])
@@ -359,20 +420,20 @@ class Builder:
         exports = m.pack()[64+2*len(m.static):m.metadata]
         record = struct.pack('<H8sH', 12+len(packet)+len(exports), b'NDR     ', len(packet))
         record += packet + exports
-        pool = struct.pack('<HH', 16, 0x5504) + record
-        self.place('pool', 0x5500, 0x5600, pool)
-        for gen, (base, address) in enumerate(((0x3000, 0x5000), (0x6000-m.span, 0x5280)), 1):
+        pool = struct.pack('<HH', 16, self.pool+4) + record
+        self.place('pool', self.pool, SELECTORS if self.drive_map else 0x5600, pool)
+        for gen, (base, address) in enumerate(((0x3000, self.primary), (0x6000-m.span, self.second)), 1):
             root = bytearray(model.directory({'NDR': model.stage(m, base)}, gen, ()))
-            struct.pack_into('<HHH', root, 16+26, 0x5504, len(record), crc(record))
+            struct.pack_into('<HHH', root, 16+26, self.pool+4, len(record), crc(record))
             model.put(root, 14, 0)
             model.put(root, 14, crc(root))
-            self.place(f'directory{gen}', address, address+0x280, root)
+            self.place(f'directory{gen}', address, self.second if gen == 1 else self.pool, root)
         self.store('ndr', NDR_RECORD*128, raw, 512)
         # Preserve the negative replacement candidate in the recovery profile.
         raw[158] ^= 1
         self.store('bad-candidate', (NDR_RECORD+4)*128, raw, 512)
-        self.component('manager', 0x4300, SLOTS if self.native else 0x4600, PRIMARY=0x5000, SECOND=0x5280,
-                       DIRLEN=len(root), POOL=0x5500, SLOTS=0x5500, POOLSIZE=len(pool),
+        self.component('manager', 0x4300, SLOTS if self.native else 0x4600, PRIMARY=self.primary, SECOND=self.second,
+                       DIRLEN=len(root), POOL=self.pool, SLOTS=self.pool, POOLSIZE=len(pool),
                        POOLCRC=crc(pool), NSLOTS=1, PLAN=0x6300, STAGE=0x1c00,
                        **select(g, 'STATE WINDOW TRIAL XTOP MOVEBYTES LEAF'))
         sha, labels = self.assemble('sha256', 0x6500)
@@ -390,6 +451,14 @@ class Builder:
 
     def storage(self, g, drivers):
         bdos = (SRC / 'bdos/unified.mac').read_text()
+        if self.drive_map:
+            # The unbanked core assumes a four-drive build. Change only its
+            # two drive bounds and byte selection for login/protection bits.
+            bdos, count = re.subn(r'^        CP +4 +; [^\n]*A-D$', '        CP      16', bdos, flags=re.M)
+            if count != 2:
+                raise ValueError('BDOS drive check drift')
+            mask = section(bdos, 'UA_MASK:', '  ; U04 --')
+            bdos = bdos.replace(mask, (BANK / 'drive-mask.inc').read_text() + '\n')
         shared = {'vectors.inc': section(bdos, 'UB_BASE ', '        CSEG'),
                   'core.inc': section(bdos, 'UB_ENTRY:', 'UB_PUBLISH:'),
                   'make.inc': section(bdos, 'UB_MAKE:', 'UB_RREAD:'),
@@ -416,6 +485,8 @@ class Builder:
         links = dict(LY_BIOS=0x600, LY_DISK=0x800, LY_TAB=g['TABLES'], LY_BUF=0xc00,
                      LY_TPA=COMMON, LY_CFG=0xc00, STOPIO=ub['STOPIO'])
         native = dict(SELECTORS=SELECTORS, SLOTCOUNT=len(self.volumes), DIRBANK=ub['DIRBANK']) if self.native else {}
+        if self.drive_map:
+            native['SLOTCOUNT'] = 16
         bs = self.component('bios', 0x600, 0x800, includes=shared, PL_IMSAI=0,
                             BP_CHECKED=1, CMDFLAGS=0x1895, **links, **native)
         if self.native and bs['ROUTE'] != LAYOUT['LY_BIOS'] + 75:
@@ -487,8 +558,10 @@ class Builder:
                 raise ValueError('FDF mapper entry changed')
             mapper = mapper.replace('        CALL 5\n', f'        CALL {install_banked.FDF_BASE}\n')
         mapper = mapper.replace('        DB ZB_MAP_BYTES', directives(slots))
+        if self.drive_map:
+            mapper = wide_mapper(mapper)
         if self.native:
-            physical = bytearray(4*6)
+            physical = bytearray((16 if self.drive_map else 4)*6)
             for letter, fmt in self.volumes.items():
                 unit = self.routes[letter]
                 physical[6*unit:6*unit+6] = bytes((5, fmt.cylinders, fmt.sides, 0, 0, 0))
@@ -601,7 +674,7 @@ class Builder:
         guard = g['BOUND'] + (256 if abi == 1 else 0)
         if guard + 32 > 0x10000:
             raise ValueError('application entry stack exceeds common memory')
-        links = dict(STAGE=0x1c00, MANAGE=0x4300, PRIMARY=0x5000, SECOND=0x5280,
+        links = dict(STAGE=0x1c00, MANAGE=0x4300, PRIMARY=self.primary, SECOND=self.second,
                      GOODDISK=position(NDR_RECORD), RECORDS=0x1100, COMCRC=0x1102, BADDISK=0x1104,
                      DAMAGE=0x1106, PROFILE=0x1107, PROVCOUNT=4, STAT=0x300c, RR_ENTRY=0x1400,
                      HEAD=0x1884, GATELEN=g['BOUND']-COMMON, DIRLEN=self.map['directory1']['size'],
@@ -741,7 +814,8 @@ class Builder:
                          MAPPHYS=mapper['Z_PHYSICAL'], MAPTABLE=tables)
         if self.has_fdf:
             spans['FDFCHECK'] = self.map['fdf-check']['address']
-        code, _ = self.assemble('recovery', base, includes=shared, RECBASE=base, STAGE=0x100,
+        source = wide_descriptor((BANK / 'recovery.mac').read_text()) if self.drive_map else None
+        code, _ = self.assemble('recovery', base, source=source, includes=shared, RECBASE=base, STAGE=0x100,
                                 RECSTACK=RECOVERY_STACK,
                                 SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
                                 RECORDPOS=position(install_banked.OFFSET // 128),
@@ -840,7 +914,11 @@ LGOTHER: CALL    ISMEM
     def build(self, abi, split, startup, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS, installable=False):
         if abi not in (1, 2) or split not in (0x8000, 0xc000):
             raise ValueError('unsupported cpmsim profile')
-        if self.native:
+        if self.drive_map:
+            if not installable or bindings != DEFAULT_BINDINGS or drivers != DRIVERS:
+                raise ValueError('fixed CCS map requires its own installed routes')
+            routes = ccs_routes(self.drive_map)
+        elif self.native:
             routes = resolve_units(drivers, bindings)
             if routes != {letter: LETTERS.index(letter) for letter in self.volumes} or not installable:
                 raise ValueError('native trial requires fixed B: and optional C: on matching units')
@@ -879,10 +957,12 @@ LGOTHER: CALL    ISMEM
             raise ValueError('mapper drive table reference changed')
         if self.native:
             raw = self.map['native']['offset']
+            selectors = self.map['selectors']['offset'] if self.drive_map else raw+SELECTORS-SLOTS
             for letter, unit in routes.items():
-                slot = self.disk[raw+SELECTORS-SLOTS+LETTERS.index(letter)]
+                slot = self.disk[selectors+LETTERS.index(letter)]
                 start = raw+80*slot+16
-                if slot >= len(routes) or self.disk[start:start+64] != self.volumes[letter].binding(unit):
+                if slot >= (16 if self.drive_map else len(routes)) or (
+                        self.disk[start:start+64] != self.volumes[letter].binding(unit)):
                     raise ValueError('private route mismatch: ' + letter)
             actual = routes['B']
         else:
@@ -910,7 +990,8 @@ LGOTHER: CALL    ISMEM
 
 
 def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, drivers=DRIVERS,
-              installable=False, recovery=None, separate_mapper=False, data_format=FORMAT, native=None):
+              installable=False, recovery=None, separate_mapper=False, data_format=FORMAT, native=None,
+              drive_map=None):
     """Publish complete sets only. Leave existing disks and users' work alone."""
     if recovery is not None and recovery not in RECOVERY_VARIANTS:
         raise ValueError('unknown recovery profile')
@@ -926,7 +1007,7 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                 with tempfile.TemporaryDirectory() as tmp:
                     builder = Builder(workspace, Path(tmp), assembler, recovery=recovery is not None,
                                       monitor=recovery == 'ansi', separate_mapper=separate_mapper,
-                                      data_format=data_format, native=native)
+                                      data_format=data_format, native=native, drive_map=drive_map)
                     report = builder.build(abi, split, 'B0:SUBMIT STARTUP',
                                            bindings=bindings, drivers=drivers,
                                            installable=installable or recovery is not None)
@@ -937,7 +1018,20 @@ def build_set(workspace, assembler, output, *, bindings=DEFAULT_BINDINGS, driver
                     report['data_sha256'] = sha256(data).hexdigest()
                     unit = report['storage']['drives']['B']['unit']
                     (dest / f'drive{"abcd"[unit]}.dsk').write_bytes(data)
-                    if 'C' in builder.volumes:
+                    if drive_map:
+                        sizes = {}
+                        for letter, drive in report['storage']['drives'].items():
+                            fmt = builder.volumes[letter]
+                            drive['first_track'] = fmt.raw_tracks if letter == 'A' else 0
+                            contents = data if letter == 'B' else b'\xe5' * fmt.image_bytes
+                            drive['sha256'] = sha256(contents).hexdigest()
+                            if letter != 'B':
+                                end = (drive['first_track'] + fmt.raw_tracks) * fmt.raw_track_bytes
+                                unit = drive['unit']
+                                sizes[unit] = max(sizes.get(unit, 0), end)
+                        for unit, size in sizes.items():
+                            (dest / f'drive{LETTERS[unit].lower()}.dsk').write_bytes(b'\xe5' * size)
+                    elif 'C' in builder.volumes:
                         blank = b'\xe5' * builder.volumes['C'].image_bytes
                         (dest / 'drivec.dsk').write_bytes(blank)
                         report['storage']['drives']['C']['sha256'] = sha256(blank).hexdigest()
@@ -963,7 +1057,15 @@ def main():
                         help='B: format, CCS by default. MMF055 requires --separate-mapper')
     parser.add_argument('--native', choices=NATIVE_PROFILES,
                         help='private drive tables with CCS on B: and optional C: format')
+    parser.add_argument('--drive-map', help='fixed CCS trial, e.g. B, BDFP or ABCDEFGHIJKLMNOP')
     args = parser.parse_args()
+    if args.drive_map is not None:
+        if args.native or not args.separate_mapper or args.data_unit != 1 or args.data_format != 'MMF017':
+            parser.error('--drive-map requires --separate-mapper and default B: without --native')
+        try:
+            ccs_routes(args.drive_map)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.native and (not args.separate_mapper or args.data_unit != 1 or args.data_format != 'MMF017'):
         parser.error('--native requires --separate-mapper and the default B: format and unit')
     if args.separate_mapper and not args.recovery:
@@ -977,7 +1079,8 @@ def main():
     if args.native and args.native != 'b-only':
         bindings.append(('C', 'mapper', 2))
     build_set(args.workspace.resolve(), args.assembler.resolve(), args.output, native=args.native,
-              bindings=bindings, installable=args.installable, recovery=args.recovery,
+              bindings=DEFAULT_BINDINGS if args.drive_map else bindings, drive_map=args.drive_map,
+              installable=args.installable, recovery=args.recovery,
               separate_mapper=args.separate_mapper, data_format=fmt)
 
 
