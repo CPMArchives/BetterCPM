@@ -6,6 +6,8 @@ and fresh-package installation remain explicit acceptance gates.
 """
 import argparse
 import hashlib
+import io
+import tarfile
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -184,6 +186,22 @@ def package_license_files(tracked, package_id, version="1.0"):
             b'texts, provenance and corresponding-source companions with each download.',
             b'texts and provenance with each download. Matching corresponding source is available in the separate Source download from the same release.')
     return files
+
+
+def documentation_sources(commit, version):
+    """Read the selected edition from one Git revision, including its notices."""
+    from release_documentation import selection_mapping
+    folder = 'packaging/'+version+'/'
+    selected = folder+'documentation-selection.json'
+    selection = json.loads(git('show', commit+':'+selected))
+    mapping = selection_mapping(selection)
+    names = {src for dest, src in mapping.items()
+             if dest not in ('README.md', 'Provenance/selection.json',
+                             'Provenance/SOFTWARE-PACKAGES.json')}
+    names.update((selected, folder+'README-Documentation.md', folder+'third-party-notices.json',
+                  'metadata/release-package.json'))
+    with tarfile.open(fileobj=io.BytesIO(git('archive', commit, '--', *sorted(names)))) as archive:
+        return {name: archive.extractfile(name).read() for name in names}
 
 
 def documentation_members(tracked, commit, version):
