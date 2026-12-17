@@ -12,7 +12,7 @@ from version_metadata import (CPX_INCLUDE, INCLUDE, RSX_INCLUDE, render,
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "metadata/subsystem-versions.tsv"
 EXPECTED = {
-    "BetterCP/M": ("-", "1.0", "completed baseline"),
+    "BetterCP/M": ("-", "1.4", "release candidate"),
     "CCP": ("2.0", "2.0", "completed"),
     "CPX": ("2.0", "2.0", "completed"),
     "BDOS": ("1.2", "1.10", "completed"),
@@ -62,16 +62,17 @@ def main() -> None:
     require(RSX_INCLUDE.read_text(encoding="ascii") == render_manager("RSX", "RS_VERSION"),
             "src/utilities/rsxvers.inc is stale")
     package = json.loads((ROOT / 'metadata/release-package.json').read_text())
-    require(package['version'] == '1.0' and package['status'] == 'in-progress',
+    require(package['version'] == '1.4' and package['status'] == 'Standard 1.4 release candidate',
             'release-package target/completion must remain distinct from core OS version')
     banner = f"BetterCP/M {rows['BetterCP/M']['implementation_version']}"
     # The visible system banner is owned by the resident command package; the
     # compact core CCP contains no user-facing sign-on text.
     for relative in ("src/cpx/rcp.mac",):
         text = (ROOT / relative).read_text(encoding="ascii")
-        require(banner in text, f"{relative} does not expose {banner}")
+        from utility_versions import expand_versions
+        require(banner + ' candidate' in expand_versions(text), f"{relative} does not expose {banner}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    require(banner in readme, f"README does not identify {banner}")
+    require("BetterCP/M (Standard) 1.4" in readme, f"README does not identify {banner}")
     print(banner + "; " + "; ".join(
         f"{name} impl {rows[name]['implementation_version']}/API {rows[name]['interface_version']}"
         for name in ("CCP", "BDOS", "CPX", "RSX", "BIOS")))

@@ -4,6 +4,9 @@ P12CHECK:
         CP 0C3H
         JR NZ,P12BAD
         LD HL,(1)
+        IF P12HOOK EQ 1
+        CALL SM_WARM
+        ENDIF
         LD DE,LY_BIOS+3
         OR A
         SBC HL,DE

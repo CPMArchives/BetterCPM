@@ -1,12 +1,8 @@
 {
   "schema": 1,
   "name": "BetterCP/M release package",
-  "version": "1.3",
-  "status": "qualified 1.3 release; published",
-  "notes": "Published from the maintainer-approved frozen source. The eight ZIP payloads and reviewed SHA-256 values are unchanged; final download filenames omit -candidate. Embedded candidate labels are historical build records. Repository status updates do not rebuild or retag the release.",
-  "accepted_commit": "51e1092d01b2a23e6244faaa877a8c5c8d6eb388",
-  "tag": "v1.3",
-  "release_url": "https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3",
-  "published_at": "2026-11-21T15:13:14Z",
-  "publication_record": "docs/releases/evidence/1.3-publication/publication.json"
+  "version": "1.4",
+  "status": "Standard 1.4 release candidate",
+  "notes": "Feature freeze for non-banked Standard. Platform qualification and packaging pending.",
+  "previous_publication": "docs/releases/evidence/1.3-publication/publication.json"
 }

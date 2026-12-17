@@ -2392,7 +2392,7 @@ SM_LIVE:
         LD      BC,LY_SYS-1
         LD      DE,MPDS
         CALL    MAPLINE
-        IF SM_DUAL*PL_XSUB EQ 1
+        IF SM_DUAL*PL_XSUB+PL_XRAM EQ 1
         LD      HL,(ECB+8)
         LD      BC,(PM_LOW)
         LD      A,H
@@ -2408,6 +2408,7 @@ SM_NATIVE:
 SM_GATE:
         LD      BC,(ECB+8)
         DEC     BC
+        IF PL_XSUB EQ 1
         LD      A,C
         CP      048H
         JR      NZ,SM_NO_GAP
@@ -2418,14 +2419,20 @@ SM_GATE:
         LD      BC,(ECB+8)
         LD      C,8
 SM_NO_GAP:
+        ENDIF
         LD      H,B
         LD      L,C
         DEC     HL
         DEC     HL
         LD      DE,MGATE
         CALL    MAPLINE
+        IF PL_XRAM EQ 1
+        LD      A,(0001H)
+        CP      02FH
+        ELSE
         LD      A,(0054H)
         DEC     A
+        ENDIF
         JR      NZ,SM_COMMAND
         LD      HL,(ECB+16)
         LD      BC,(0056H)
@@ -2515,6 +2522,72 @@ MRTPA: LD      HL,(ECB+12)              ; mrtpa
         CALL    PRINT
         JP      FINISH
 
+        IF PL_XRAM EQ 1
+; Only STAT MEM accepts an indirect WBOOT. Check the public hook before
+; P12CHECK compares the saved BIOS entry and all 16 identity bytes.
+SM_WARM:
+        LD A,L
+        CP 02FH
+        RET NZ
+        LD A,H
+        CP 040H
+        JP C,P12BAD
+        CP LY_SYS/256
+        JP NC,P12BAD
+        LD A,(0054H)
+        DEC A
+        JP NZ,P12BAD
+        LD DE,(0052H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        EX DE,HL
+        LD L,6
+        LD DE,(0006H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        LD HL,(0050H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        EX DE,HL
+        LD A,(HL)
+        CP 0C3H
+        JP NZ,P12BAD
+        LD L,9
+        LD DE,SM_SIG
+        LD B,4
+SM_MATCH:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,P12BAD
+        INC DE
+        INC HL
+        DJNZ SM_MATCH
+        LD L,02AH
+        LD A,(HL)
+        CP 0C3H
+        JP NZ,P12BAD
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        PUSH HL
+        LD HL,(0056H)
+        OR A
+        SBC HL,DE
+        POP HL
+        JP NZ,P12BAD
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        RET
+SM_SIG: DB      'xsub'
+SM_XMSG: DB     'DRI XSUB reservation','$'
+        ENDIF
         IF SM_DUAL EQ 1
         IF PL_XSUB EQ 1
 ; Paired cpmsim D506h profile. Recognize the pinned DRI layout only when
@@ -3073,6 +3146,7 @@ SUMMARY:                                ; dynamic summaries above the COM image
         .DEPHASE
         IF BP_CHECKED EQ 1
 P12CONFIG EQU 0
+P12HOOK EQU PL_XRAM
         INCLUDE private-utility.inc
         ENDIF
         END     START

@@ -13,9 +13,24 @@
 PW_CSECTS:
 ; @command-sector-table@
 
-        IF PL_XSUB EQ 1
+        IF PL_DRIX EQ 1
         IF $-PW_BASE NE 34
         .ERROR XSUB worker entry moved
+        ENDIF
+        IF PL_XRAM EQ 1
+; Share the transient worker budget with the tightly packed BCM2 CCP.
+PG_REBOUND:
+        LD A,(0054H)
+        OR A
+        RET Z
+        LD HL,(0050H)
+        LD (0006H),HL
+        LD L,02FH                      ; validated WBOOT on the same page
+        LD (0001H),HL
+        RET
+        IF $-PW_BASE NE 51
+        .ERROR checked XSUB entry moved
+        ENDIF
         ENDIF
 ; DRI XSUB expects xx06. Lend it a jump in its own forthcoming reservation
 ; only for the six-record installer, with no intervening public hook.
@@ -33,7 +48,13 @@ PG_TEST:
         INC DE
         DJNZ PG_TEST
         LD HL,(0006H)
+        IF PL_XRAM EQ 1
+; Checked RSX overlays keep all native boundaries, including xx46.
+        LD A,L
+        CP 6
+        ELSE
         BIT 7,L
+        ENDIF
         RET Z
         LD DE,(LY_SYS+090H)
         OR A
@@ -52,7 +73,7 @@ PG_TEST:
         INCLUDE command-record.inc
 
 PW_ENTER:
-        IF PL_IMSAI+PL_XSUB EQ 1
+        IF PL_IMSAI+PL_DRIX EQ 1
         CALL LG_CAPTURE
         ENDIF
         LD A,(LY_SYS+095H)
@@ -197,7 +218,7 @@ PW_UNLATCH:
         LD HL,LY_SYS+095H
         RES 2,(HL)
 PW_DONE:
-        IF PL_IMSAI+PL_XSUB EQ 1
+        IF PL_IMSAI+PL_DRIX EQ 1
         CALL LG_BOUND
         ENDIF
         XOR A
@@ -480,8 +501,8 @@ MC_SOURCE:
 ; Foreign CP/M resident hooks live below the ordinary gateway. Reconstruct the
 ; CCP below that reservation until the hook restores the original warm vector.
 ; 0050h..0057h are private reserved page-zero bytes, below the default FCB.
-        IF PL_IMSAI+PL_XSUB EQ 1
-        IF PL_XSUB EQ 1
+        IF PL_IMSAI+PL_DRIX EQ 1
+        IF PL_DRIX EQ 1
 LG_CAPTURE:
 ; Rebuild scratch on every pass. Only the live native owner sets the
 ; unhooked ceiling, including the WBOOT where XSUB has released itself.
@@ -494,11 +515,13 @@ LG_CAPTURE:
         DEC DE
         DEC DE
         DEC DE
+        IF PL_XSUB EQ 1
         LD A,E
         CP 046H
         JR NZ,AL_WARM
         LD E,6
 AL_WARM:
+        ENDIF
         LD (LY_SYS+090H),DE
 ; Recognize the pinned DRI pair from its two public targets and its
 ; own saved gateway. On release WBOOT changes before BDOS is restored.

@@ -1,5 +1,7 @@
 # BetterCP/M
 
+**BetterCP/M (Standard) 1.4 is in development on `1.x`.** See the [feature freeze and build instructions](docs/releases/1.4-SCOPE-AND-ACCEPTANCE.md) for the non-banked candidate. The published downloads below remain at 1.3.
+
 **BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).
 
 BetterCP/M is a compact, maintainable CP/M-compatible operating system for Z80-class computers. Download the System package for your platform from the [published v1.3 release](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3), then follow the [quick start](#quick-start) below. Matching Utilities, complete Source and the four-manual Documentation collection are separate downloads. See the [documentation index](docs/README.md).

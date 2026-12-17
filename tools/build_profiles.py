@@ -53,7 +53,7 @@ PROFILES = {
     'cpmsim-legacy-checked': BuildProfile('cpmsim-legacy-checked', 'z80pack',
                                        0, 0xF400, 0xC00),
     'cpmsim-fullram': BuildProfile('cpmsim-fullram', 'z80pack',
-                                 0xC00, 0x10000, 0),
+                                 0xC00, 0x10000, 0, gateway_bias=5),
 }
 
 
@@ -91,12 +91,17 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         raise ValueError('canonical RAM ceiling changed; reassess supported profiles')
     selected = {name: value + (profile.delta if name in RELOCATED else 0)
                 for name, value in base.items()}
-    if profile.gateway_bias:
+    # HELP enumerates every profile even in the pre-shifted D506h tree.
+    # Apply only the missing bias when generating its layout table.
+    bias = profile.gateway_bias
+    if bias and base['LY_TPA'] == 0xD506:
+        bias -= 5
+    if bias:
         # A DRI-compatible xx06 gateway retains exactly 448 whole COM records.
         # Seven bytes reclaimed in the common four-drive bit-vector helper
         # permit this five-byte shift without moving disk/BIOS/table regions.
         for name in ('LY_TPA', 'LY_HIST', 'LY_RSX', 'LY_SYS', 'LY_BDOS'):
-            selected[name] += profile.gateway_bias
+            selected[name] += bias
     if profile.target == 'kaypro':
         # Two shared-geometry drives and a protected 512-byte sector buffer.
         selected['LY_BIOS'] -= 256
@@ -133,6 +138,11 @@ def profile_inputs(profile: BuildProfile, source: Path) -> tuple:
         if not 0 <= value <= maximum:
             raise ValueError(f'{name} is outside its address/count range')
     layout = EQUATE.sub(lambda m: f'{m[1]}{m[2]}0{selected[m[1]]:04X}H', original)
+    if profile.name == 'cpmsim-fullram':
+        if selected['LY_TPA'] != 0xE106 or layout.count('PL_XRAM         EQU     0') != 1:
+            raise ValueError('cpmsim requires an E106h gateway and DRI XSUB worker')
+        layout = layout.replace('PL_XSUB         EQU     1', 'PL_XSUB         EQU     0')
+        layout = layout.replace('PL_XRAM         EQU     0', 'PL_XRAM         EQU     1')
     if profile.target == 'trs80m2':
         layout = layout.replace('PL_M2           EQU     0', 'PL_M2           EQU     1')
     if profile.target == 'imsai':

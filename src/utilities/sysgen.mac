@@ -1182,6 +1182,7 @@ REQ:    DS 80                           ; configuration API request
 ; @monitor-console@
         IF BP_CHECKED EQ 1
 P12CONFIG EQU 0
+P12HOOK EQU 0
         INCLUDE private-utility.inc
         ENDIF
         END
