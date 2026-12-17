@@ -255,15 +255,15 @@ SAY:    LD A,(HL)
         JR SAY
 
 ; Count touched stack bytes in hex. Guard the lowest eight bytes.
-STACK:  LD HL,RECBASE-64
-        LD B,64
+STACK:  LD HL,RECBASE-RECSTACK
+        LD B,RECSTACK
 SCAN:   LD A,(HL)
         CP 05AH
         JR NZ,USED
         INC HL
         DJNZ SCAN
 USED:   LD A,B
-        CP 57
+        CP RECSTACK-7
         JP NC,FAIL
         LD A,(ACTION)
         OR A

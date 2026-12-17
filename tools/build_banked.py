@@ -33,13 +33,14 @@ CORE_END = 0x6e00
 NDR_RECORD = (CORE_END - 128) // 128
 CCP_RECORD = NDR_RECORD + 8
 CCP_COUNT = 68
-RECOVERY_BASE = 0x7000
+RECOVERY_STACK = 64
+RECOVERY_BASE = CORE_END + 128  # One record for the raw stack and a 64-byte gap.
 RECOVERY_RECORD = CCP_RECORD + CCP_COUNT
 RECOVERY_VARIANTS = ('basic', 'ansi')
 LOG_BASE = 0x7500  # Above the boot stack and disposable recovery dialogue.
 LOG_DATA = 0x7f00  # Private history survives a reload of the checked code.
-MON_RECORD = RECOVERY_RECORD + 16
 MON_BASE = 0x7800
+MON_RECORD = RECOVERY_RECORD + (MON_BASE - RECOVERY_BASE) // 128
 STARTUP = (install_banked.SIZE - startup_record.RECORD_SIZE) // 128
 LAYOUT = dict(LY_BDOS=0x6000, LY_BIOS=0x600, LY_SYS=0x1800, LY_EXT=0x6d8f)
 DRIVERS = ('mapper', 'reader')
@@ -134,6 +135,16 @@ def absolute(source, address):
 def directives(data):
     return '\n'.join('        DB ' + ','.join(map(str, data[i:i+16]))
                      for i in range(0, len(data), 16))
+
+
+def recovery_payload(dialogue, log):
+    """Pack the disposable dialogue and resident log into one raw read."""
+    if RECOVERY_BASE + len(dialogue) > LOG_BASE:
+        raise ValueError('dialogue overlaps startup log')
+    if LOG_BASE + len(log) > MON_BASE:
+        raise ValueError('startup log overlaps monitor')
+    payload = dialogue.ljust(LOG_BASE - RECOVERY_BASE, b'\0') + log
+    return payload + bytes(-len(payload) % 128)
 
 
 def memory_text(report):
@@ -551,8 +562,6 @@ class Builder:
                                                    LGDATA=LOG_DATA, **select(links, 'PUT WINDOW'))
             if g['BOOTSP'] > LOG_BASE or LOG_DATA + self.log['LGMAX'] + 4 > split:
                 raise ValueError('startup log outside private workspace')
-            if LOG_BASE + len(self.log_code) > MON_BASE:
-                raise ValueError('startup log overlaps monitor')
             dispatch_tail = f"        CP 0F6H\n        JP Z,{self.log['LGQUERY']}\n" + dispatch_tail
         k = self.component('system', 0x100, 0x540,
                            includes={'mmu-setup.inc': mmu, 'reject-ndr.inc': reject,
@@ -628,7 +637,7 @@ class Builder:
     def recovery_loader(self, abi, tag, mapper, tables):
         """Seal the dialogue after the core, providers and installation ID are final."""
         base = RECOVERY_BASE
-        first = dict(RECBASE=base, RECPOS=position(RECOVERY_RECORD))
+        first = dict(RECBASE=base, RECSTACK=RECOVERY_STACK, RECPOS=position(RECOVERY_RECORD))
         _, symbols = self.assemble('recovery-boot', 0, RECLEN=128, RECCRC=0, **first)
         cold = (BANK / 'install.mac').read_text()
         platform = (PLATFORM / 'biosplat.inc').read_text()
@@ -650,7 +659,7 @@ class Builder:
                 if (part['offset'], part['capacity']) != (record*128, count*128):
                     raise ValueError('unexpected recovery span: ' + name)
                 spans[name.upper() + 'POS'] = position(record)
-            if not 0 < count < 256 or 0x100 + count*128 > base-64:
+            if not 0 < count < 256 or 0x100 + count*128 > base-RECOVERY_STACK:
                 raise ValueError('recovery staging overflow: ' + name)
             spans[name.upper() + 'COUNT'] = count
             spans[name.upper() + 'CRC'] = crc(self.disk[record*128:(record+count)*128])
@@ -663,16 +672,14 @@ class Builder:
         if self.has_fdf:
             spans['FDFCHECK'] = self.map['fdf-check']['address']
         code, _ = self.assemble('recovery', base, includes=shared, RECBASE=base, STAGE=0x100,
+                                RECSTACK=RECOVERY_STACK,
                                 SEPMAP=int(self.separate_mapper), HASFDF=int(self.has_fdf),
                                 RECORDPOS=position(install_banked.OFFSET // 128),
                                 BCSTPOS=position(STARTUP), LY_SYS=install_banked.BASE,
                                 ABI=abi, SKIPCMD=SKIP_CMD, PAUSE=0, HASANSI=int(self.monitor),
                                 SKIPMON=SKIP_MON, **select(symbols, 'READ CRC16 FAIL RELOAD'),
                                 **select(self.log, 'LGINIT LGSHOW LGADD'), **spans)
-        if base + len(code) > LOG_BASE:
-            raise ValueError('dialogue overlaps startup log')
-        payload = code.ljust(LOG_BASE-base, b'\0') + self.log_code
-        padded = payload + bytes(-len(payload) % 128)
+        padded = recovery_payload(code, self.log_code)
         start = RECOVERY_RECORD * 128
         end = start + len(padded)
         if base + len(padded) > MON_BASE or end > min(MON_RECORD * 128, install_banked.OFFSET):
@@ -683,6 +690,7 @@ class Builder:
             raise ValueError('occupied recovery records')
         self.store('recovery', start, padded, (MON_RECORD-RECOVERY_RECORD)*128)
         self.map['recovery'].update(address=base, dialogue_bytes=len(code), log_address=LOG_BASE,
+                                    dialogue_free=LOG_BASE-base-len(code), stack_base=base-RECOVERY_STACK,
                                     log_bytes=len(self.log_code), log_data_address=LOG_DATA)
         loader, final = self.assemble('recovery-boot', 0, RECLEN=len(padded), RECCRC=crc(padded), **first)
         if final['RELOAD'] != RELOAD or any(symbols[k] != final[k] for k in ('READ', 'CRC16', 'FAIL')):

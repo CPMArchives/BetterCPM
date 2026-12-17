@@ -65,6 +65,22 @@ class DriveBindings(unittest.TestCase):
 
 
 class Placement(unittest.TestCase):
+    def test_recovery_boundaries(self):
+        dialogue = b'D' * (build.LOG_BASE - build.RECOVERY_BASE)
+        log = b'L' * (build.MON_BASE - build.LOG_BASE)
+        self.assertGreaterEqual(build.RECOVERY_BASE - build.RECOVERY_STACK, build.CORE_END)
+        self.assertEqual(build.recovery_payload(dialogue, log), dialogue + log)
+        self.assertEqual(build.recovery_payload(dialogue[:-1], log[:-1]),
+                         dialogue[:-1] + b'\0' + log[:-1] + b'\0')
+        self.assertEqual(build.RECOVERY_RECORD + (len(dialogue) + len(log)) // 128,
+                         build.MON_RECORD)
+        self.assertLessEqual(build.MON_RECORD + (build.LOG_DATA - build.MON_BASE) // 128,
+                             build.install_banked.MAPPER_RECORD)
+        with self.assertRaisesRegex(ValueError, 'dialogue overlaps'):
+            build.recovery_payload(dialogue + b'!', log)
+        with self.assertRaisesRegex(ValueError, 'log overlaps'):
+            build.recovery_payload(dialogue, log + b'!')
+
     def setUp(self):
         # Test the placement rules without requiring the checked carrier workspace.
         self.builder = build.Builder.__new__(build.Builder)

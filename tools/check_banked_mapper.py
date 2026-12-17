@@ -80,6 +80,13 @@ class Fixture(build.Builder):
         self.fault = fault
 
     def assemble(self, name, *args, **kwargs):
+        if name == 'recovery' and self.fault == 'fdf-full':
+            # Force the actual error string up against the first log instruction.
+            code, _ = super().assemble(name, *args, **kwargs)
+            gap = build.LOG_BASE - build.RECOVERY_BASE - len(code)
+            source = (build.BANK / 'recovery.mac').read_text()
+            check(source.count('FDFERR:') == 1 and gap >= 0, 'unexpected FDF dialogue')
+            kwargs['source'] = source.replace('FDFERR:', build.directives(bytes([0xa5])*gap) + '\nFDFERR:')
         if name == 'fdf-check' and self.fault == 'fdf-read':
             kwargs['FDFPOS'] = build.position(installer.SIZE//128)
         if name == 'fdf' and self.fault == 'fdf-query':
@@ -249,7 +256,7 @@ def qualify(args, work, variant, abi, split):
         mismatch = bytearray(boot)
         mismatch[installer.OFFSET:installer.OFFSET+128] = installer.record(bytes.fromhex(report['map_id']), abi, 1)
         run('ccs-record', mismatch, lambda _: Refused(ansi, b'Installation'))
-        faults.extend(['fdf-read', 'fdf-query', 'fdf-trace'])
+        faults.extend(['fdf-read', 'fdf-query', 'fdf-trace', 'fdf-full'])
         media = transfer_limits(args, work, demo, data)
         details.update(fdf=parts['fdf']['sha256'], submitted=digest(after_submit(data)), limits=digest(media))
     else:
@@ -260,6 +267,15 @@ def qualify(args, work, variant, abi, split):
                           separate_mapper=True, fault=fault, data_format=fmt)
         trial = fixture.build(abi, split, 'B0:SUBMIT STARTUP', installable=True)
         check(fixture.disk[START:END] == boot[START:END], 'fault fixture changed mapper')
+        if fault == 'fdf-full':
+            raw = trial['components']['recovery']
+            end = raw['offset'] + raw['dialogue_bytes']
+            check(raw['dialogue_free'] == 0 and fixture.disk[:end].endswith(b'Required FDF\0'),
+                  'FDF error does not reach log boundary')
+            full = installer.select(bytes(fixture.disk), trial, 3, 'B0:INFO')
+            run(fault, full, lambda path: Repair(path, full, ansi, fdf=True), data)
+            check(traces[fault] == traces['fdf-repair'], 'full dialogue changed recovery')
+            continue
         if fault == 'fdf-trace':
             run(fault, installer.select(bytes(fixture.disk), trial, 3), lambda _: Submit(ansi, True),
                 data, after_submit(data))
@@ -267,7 +283,8 @@ def qualify(args, work, variant, abi, split):
         reason = b'Required FDF' if fault.startswith('fdf-') else b'Mapper'
         run(fault, bytes(fixture.disk), lambda _: Refused(ansi, reason))
     return dict(boot=digest(boot), mapper=digest(boot[START:END]), data=digest(data),
-                dialogue=parts['recovery']['dialogue_bytes'], log=parts['recovery']['log_bytes'],
+                dialogue=parts['recovery']['dialogue_bytes'], free=parts['recovery']['dialogue_free'],
+                log=parts['recovery']['log_bytes'],
                 traces=traces, **details)
 
 
@@ -298,7 +315,7 @@ def main():
                     profiles[key] = qualify(args, work, variant, abi, split)
     sources = {name: digest((build.ROOT / name).read_bytes()) for name in (
         'tools/build_banked.py', 'tools/install_banked.py', 'tools/check_banked_mapper.py',
-        'tools/check_banked_recovery_console.py', 'src/banked/recovery.mac',
+        'tools/check_banked_recovery_console.py', 'src/banked/recovery-boot.mac', 'src/banked/recovery.mac',
         'src/banked/startup-events.inc', 'src/banked/startup-report.inc', 'src/platform/z80pack/disk.mac')}
     if args.fdf:
         for name in ('src/banked/fdf.mac', 'src/banked/fdf-check.mac', 'src/rsx/fdf.mac',
