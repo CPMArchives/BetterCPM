@@ -1,0 +1,23 @@
+{
+  "status": "PASS_FOCUSED_INSTALL",
+  "source_commit": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "target": "trs80gp",
+  "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+  "scope": "one package install, entire populated filesystem preservation, independent cold boot, identity/memory/ordinary COM",
+  "emulator_sha256": "8f967e640927af1fb9de3a178bbf0bc4d687124780405885a6daa33a3fee1d9f",
+  "filesystem_unchanged": true,
+  "populated_filesystem_sha256": "cfde9f28c939c2888e2abf7995f2d4348d78f28c34e580fd8540ed6b2b8363a8",
+  "installed_protected_sha256": "66d82d912fc2350812e79868892f5a950fcc5591c69c9549684330451ef4d87a",
+  "installed_raw_sha256": "cee6502b02c4ae386ecbcaa621d6655ae5dda841cc36a6c876d7df80b5f44be5",
+  "source_master_unchanged": true,
+  "protected_normalization": [
+    [
+      7018,
+      224,
+      160
+    ]
+  ],
+  "maximum_com": 54272,
+  "cold_boot_identity_and_ordinary_com": "PASS",
+  "maintainer_release_acceptance": "PENDING"
+}

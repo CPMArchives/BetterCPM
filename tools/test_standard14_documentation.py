@@ -41,6 +41,16 @@ class Candidate(unittest.TestCase):
                 'RELEASE-NOTES-1.4.md', '1.4-PLATFORM-QUALIFICATION.md')])
             self.assertIn(docs.NOTES, files)
             self.assertIn(docs.PLATFORMS, files)
+            platforms = json.loads(files[docs.PLATFORMS])
+            self.assertEqual(platforms['pending'], [])
+            self.assertEqual(result['desktop_pending_at_recording'], platforms['pending'])
+            folder = docs.PLATFORMS.rsplit('/', 1)[0]
+            for target in ('trs80gp', 'trs80m2'):
+                row = platforms['platforms'][target]
+                for job in ('smoke', 'install'):
+                    receipt = files[f'{folder}/{target}/desktop-{job}/result.json']
+                    self.assertEqual(docs.sha(receipt), row['desktop_receipts'][job])
+                    self.assertEqual(json.loads(receipt)['system_sha256'], row['system_sha256'])
             self.assertFalse(any(n.lower().endswith(('.com','.dmk','.imd','.dsk','.img')) for n in files))
 
     def test_reject_earlier_edition(self):

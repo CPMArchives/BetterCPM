@@ -1,6 +1,19 @@
 # BetterCP/M Source Build and Reconstruction Guide
 
-This is the build entry point supporting all four manuals. It covers 1.1 reconstruction, native development and documentation builds, and preserves separate instructions for the locked 1.0 and 1.0.1 Source downloads. Original prose is CC BY 4.0; original reusable code examples are GPL-2.0-or-later. See [licensing](LICENSING.md).
+This is the build entry point supporting all four manuals. It covers the Standard 1.4 candidate, native development and historical reconstruction procedures for 1.0 through 1.1. Original prose is CC BY 4.0; original reusable code examples are GPL-2.0-or-later. See [licensing](LICENSING.md).
+
+## Standard 1.4 candidate
+
+Use the [platform instructions](releases/1.4-PLATFORM-QUALIFICATION.md#reproduction)
+for two matching System builds, then [build and verify the Utilities sets](releases/1.4-UTILITIES-QUALIFICATION.md#reproduce).
+Keep each platform's BATCHIO.RSX with its own System. To repeat the
+[TRS-80 desktop checks](releases/1.4-PLATFORM-QUALIFICATION.md#reproduce-the-two-trs-80-runs-on-macos),
+run the launcher from a macOS session with LaunchServices access.
+
+To build the four-manual candidate from the current commit, run
+`python3 -B tools/build_standard14_documentation.py --output build/docs-14`
+in a checkout with a fresh output directory. The [release notes](releases/RELEASE-NOTES-1.4.md)
+describe the scope. Version 1.3 remains the published release.
 
 ## 1.1 source and reconstruction
 

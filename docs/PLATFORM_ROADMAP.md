@@ -1,7 +1,7 @@
 # Platform roadmap
 
 See the [Standard 1.4 qualification record](releases/1.4-PLATFORM-QUALIFICATION.md)
-for candidate results and pending TRS-80 checks as of 17 December 2026.
+for the nine emulator configurations that passed on 17 December 2026.
 
 Status reviewed: 29 November 2026. [BetterCP/M 1.3 is published](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.3);
 [maintained platforms](platform/SUPPORT-1.3.md) and the

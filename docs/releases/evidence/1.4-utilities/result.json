@@ -1,0 +1,80 @@
+{
+  "scope": "Standard 1.4 engineering Utilities archives and focused guest checks",
+  "source": "4ccb9326895ae44305c760a952d6b625670f8bef",
+  "cpmsim_sha256": "dd0901d2fabb7dbd62d916496c75bf63ab9361c84b435256dee4dfce2c3a761e",
+  "inventory_sha256": "c7116e364676fe199eaacff935f89c72cb936f09399f04939adee4cf83ddf7a8",
+  "archives": {
+    "common": "6dec515872ade99d642abcc335b3c4c32f383ea7be52e3f31ebbd7404a5c6838",
+    "model2": "eeda85d5232175bf3ffec4ad6a37d67aad0b24fc2f64bbbf8c1fc5713a6d8b93"
+  },
+  "shared_companions": 24,
+  "platforms": {
+    "cpmsim": {
+      "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
+      "primary": {
+        "image": "BetterCPM-Utilities-z80pack-332K.dsk",
+        "image_sha256": "efc9c3bd37cd6207f34b50188d910eb025941719e62e12e8b9c19d1a34089f1e",
+        "files": 26,
+        "free_blocks": 1
+      },
+      "companion": {
+        "image": "BetterCPM-NOAH-z80pack-332K.dsk",
+        "image_sha256": "1260bcef154b534c75a4a66f68b9a28032df80df710638c6ca62221450fc3874",
+        "files": 11,
+        "free_blocks": 98
+      },
+      "execution": "cpmsim",
+      "transcript_sha256": "a4500571ebdea3d9df7b9c59d3a2f3b467b94ed1a73c3dc7256c7a1c63a89853",
+      "submitted_input": "PASS",
+      "recovered_com_bytes": 57344,
+      "noah_create_and_crc": "PASS",
+      "compare_version": "PASS",
+      "utilities_unchanged": true,
+      "help_var_from_companion": "PASS"
+    },
+    "trs80gp": {
+      "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
+      "primary": {
+        "image": "BetterCPM-Utilities-trs80gp-80T-DS-800K.dmk",
+        "image_sha256": "a21cf2e2f3ca598ab1137792f3745b1e03553d5e7211e16dde4aa981d341ceec",
+        "files": 26,
+        "free_blocks": 234
+      },
+      "companion": {
+        "image": "BetterCPM-NOAH-trs80gp-80T-DS-800K.dmk",
+        "image_sha256": "1a29197db7f580ebad58f2dae379f8e63d8a56c7c07daeb4bb2d72ebf707fbef",
+        "files": 10,
+        "free_blocks": 354
+      },
+      "execution": "Z80 with simulated sector and console I/O",
+      "transcript_sha256": "4f229a0d9225a1e6560b7f457d9e022fc0ffbde4433ab8fd94ece25c88866916",
+      "submitted_input": "PASS",
+      "recovered_com_bytes": 54272,
+      "noah_create_and_crc": "PASS",
+      "compare_version": "PASS",
+      "utilities_unchanged": true
+    },
+    "trs80m2": {
+      "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
+      "primary": {
+        "image": "BetterCPM-Utilities-trs80m2-77T-SS-584K.imd",
+        "image_sha256": "4c7da425fb11949eeea82f016e063057e338b1883d13c2c3ed016a92116cda85",
+        "files": 27,
+        "free_blocks": 124
+      },
+      "companion": {
+        "image": "BetterCPM-NOAH-trs80m2-77T-SS-584K.imd",
+        "image_sha256": "33010b8eb45849e0d61a49a15cf8f925b1c45262d58f8731183f9a1336aff8c0",
+        "files": 10,
+        "free_blocks": 246
+      },
+      "execution": "Z80 with simulated sector and console I/O",
+      "transcript_sha256": "f5138084b513920af140d272aa544c6ad80cd1ce5c99d0c685b10529fd7a864b",
+      "submitted_input": "PASS",
+      "recovered_com_bytes": 57344,
+      "noah_create_and_crc": "PASS",
+      "compare_version": "PASS",
+      "utilities_unchanged": true
+    }
+  }
+}

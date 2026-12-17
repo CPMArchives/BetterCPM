@@ -10,10 +10,7 @@
     "test_kaypro_disks.py": "27b0def8a9ab21f45555cf5cb2fe16cb10b73273f00be59053e80dd4e9640522"
   },
   "reproducible_systems": 9,
-  "pending": [
-    "trs80gp",
-    "trs80m2"
-  ],
+  "pending": [],
   "platforms": {
     "cpmsim": {
       "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
@@ -54,7 +51,7 @@
       "companions": {
         "SYSTEM.SYS": "49f27cd45e824409eca0130e0543c89bbd20dfd617293fc66cb608e33e5b1921"
       },
-      "status": "DESKTOP_PENDING",
+      "status": "PASS",
       "z80": {
         "target": "trs80gp",
         "system_sha256": "6e4dd29ad9fc14ed8ca7510feaece09ee95578ce595e2e63c5f2395f04559088",
@@ -85,11 +82,12 @@
         "status": "PASS"
       },
       "trs80gp": {
-        "smoke": "BLOCKED_LAUNCHSERVICES_1100",
-        "install": "NOT_RUN"
+        "smoke": "PASS",
+        "install": "PASS"
       },
       "desktop_receipts": {
-        "smoke": "a01a51c9be83c606a8fb0e34733e6bcc8c204bd45c414557fbc8fa38142d952c"
+        "smoke": "ed67e230ac66893b5d9cf56ef4197cdce849c28b82b7e7bbd5418814d032e758",
+        "install": "44b61831a4f9cb23ff5a03354c591dc2586406768de304e450dd464c7f17475f"
       }
     },
     "trs80m2": {
@@ -97,7 +95,7 @@
       "companions": {
         "SYSTEM.SYS": "c7f78be7279d41504a925595c003d657abefa5f11456a07d5bb2aa78b255c389"
       },
-      "status": "DESKTOP_PENDING",
+      "status": "PASS",
       "z80": {
         "target": "trs80m2",
         "system_sha256": "aee2cdf2d9a9db6c45debad1c86410b85e36ec081f5a6a3b700f33806872f4da",
@@ -128,11 +126,12 @@
         "status": "PASS"
       },
       "trs80gp": {
-        "smoke": "BLOCKED_LAUNCHSERVICES_1100",
-        "install": "NOT_RUN"
+        "smoke": "PASS",
+        "install": "PASS"
       },
       "desktop_receipts": {
-        "smoke": "1b76abe003ecef87df04102239691b19cf577db2ca8010c211e71e94a9c83b9d"
+        "smoke": "ad685f8556ebbaae5c516238b01bad6cd1d294d7d4a6a8c07e53de0b2b73ddb8",
+        "install": "6d46a7a91e50cc0448cd516f3e72e9aa0d9fb7913464120a9ec9b9a47647bbf6"
       }
     },
     "altair": {
