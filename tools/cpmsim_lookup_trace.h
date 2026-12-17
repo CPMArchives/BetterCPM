@@ -71,9 +71,14 @@ static void observe_lookup(void)
         if (length > 127) { fprintf(stderr, "Invalid tail length\n"); exit(87); }
         fprintf(log, "entry %c %u %04X ", 'A' + getmem(DRIVE), getmem(USERNO),
                 (unsigned)getmem(DMA) | ((unsigned)getmem(DMA + 1) << 8));
-        lookup_bytes(log, 0x5c, 12);
+#ifdef FULL_FCB
+        const unsigned prefix = 16;
+#else
+        const unsigned prefix = 12;
+#endif
+        lookup_bytes(log, 0x5c, prefix);
         fputc(' ', log);
-        lookup_bytes(log, 0x6c, 12);
+        lookup_bytes(log, 0x6c, prefix);
         fputc(' ', log);
         lookup_bytes(log, 0x80, length + 2);
         fputc('\n', log);

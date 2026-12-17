@@ -79,6 +79,8 @@ PL_ALTAIR       EQU     0
 PL_CROM         EQU     0
 PL_IMSAI        EQU     0
 PL_XSUB         EQU     0               ; paired cpmsim DRI-compatible profile
+PL_LOCAL        EQU     0               ; paired cpmsim current drive/user only
+PATHDEF         EQU     2-PL_LOCAL      ; active entries in the default search table
 PL_WBW          EQU     0
 PL_KP           EQU     0
 

@@ -12,7 +12,7 @@ from build_cpmsim_compat import PAIRS, ROOT
 import run_validation_rom_ret as ret
 import run_validation_rom_path as search
 from run_validation_rom_ret import character, lookup, returning, retry, sha, tables
-from system_layout import PAIRED_XSUB
+from system_layout import CURRENT_ONLY, PAIRED_XSUB
 
 FIXTURES = ROOT / "tests/fixtures/conformance/rom-xsub"
 sys.path.insert(0, str(FIXTURES))
@@ -56,7 +56,8 @@ def configurations(image, monitor, traced, files, output):
 
 def extend(history, output, prior, key):
     source = history / key / "cards.tsv"
-    return character.extend(source, prior, output / key, CARD, owner="CCPTEST.COM", previous="-")
+    target = "baseline-a0" if CURRENT_ONLY and key == "default" else key
+    return character.extend(source, prior, output / target, CARD, owner="CCPTEST.COM", previous="-")
 
 
 def run(original, suite, output):
@@ -90,6 +91,8 @@ def run(original, suite, output):
     path_checks.mkdir()
     path_fields = lookup.layout(images["332-focused"], listing)
     path_fields["LIVE_PATH"] = fields["LIVE_PATH"]
+    if CURRENT_ONLY:
+        path_fields["FULL_FCB"] = 1
     path_observer = lookup.observer(original, path_checks, path_fields)
     test = (suite / lookup.TEST).read_bytes()
     module = (build / "cpx/RCP.CPX").read_bytes()
@@ -106,6 +109,12 @@ def run(original, suite, output):
         row = qualify.check(image, monitor, traced, files, output / label, direct=True)
         row["lookup"] = policy
         row["recovery"] = recovery.check(image, monitor, traced, files, output / label / "recovery", direct=True)
+        if CURRENT_ONLY:
+            geometry = (16, 64) if label == "332-focused" else (32, 320)
+            row["media"] = {
+                case: ret.media.run_case(image, monitor, before, output / label / "media" / case, case, geometry)
+                for case in ret.media.CASES if case != "outside" or geometry[0] == 32
+            }
         if retry.inputs(image, monitor) != before:
             raise AssertionError(f"media changed for {label}")
         return label, dict(qualify.metrics(image), **row)
@@ -125,8 +134,13 @@ def run(original, suite, output):
                   helpers={m.__name__: sha(Path(m.__file__)) for m in
                            (submit, ret, search, matrix, alignment, ownership, recovery, qualify)},
                   layout=fields, termination=repeated["runs"], runs=runs, profiles=profiles)
-    (output / "rom-xsub.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(default["required"], combined["required"], flush=True)
+    name = "rom-xsub.json"
+    if CURRENT_ONLY:
+        import rom_current_only
+        rom_current_only.complete(suite, output, report, RECORD.with_name(name), images, original, monitor)
+        name = "rom-current-only.json"
+    (output / name).write_text(json.dumps(report, indent=2) + "\n")
+    print(name, report["default"]["required"], flush=True)
 
 
 if __name__ == "__main__":

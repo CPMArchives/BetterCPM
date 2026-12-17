@@ -1,9 +1,10 @@
 # BetterCP/M (Standard) 1.x protected CP/M 2.2 returning tests
 
-[Phase 3](#dri-xsub-on-the-paired-compatibility-build) brings the
-D506h compatibility build to **428 of 430** required cases with the
-default A0 fallback and **430 of 430** across the two PATH settings.
-These are cumulative results for the default persistent-data settings.
+[Phase 4](#current-only-command-lookup-at-boot) reaches **430 of 430**
+required cases cumulatively with the opt-in current-only boot setting
+on the paired D506h build. The [Phase 3](#dri-xsub-on-the-paired-compatibility-build)
+build retains A0 fallback and its **428 of 430** default result.
+These results use the default persistent-data configuration.
 
 On 14 December 2026 the [ROM runner](../../tools/run_validation_rom.py)
 completed 11 groups on each of the three development images from
@@ -3815,9 +3816,105 @@ python3 -B "$OUT/source/tools/run_validation_rom_xsub.py" \
   --suite "$SUITE" --output "$OUT/recheck"
 ```
 
+## Current-only command lookup at boot
+
+On 17 December 2026 the paired D506h build passed the two remaining
+lookup checks, 0493 and 0494, before any successful PATH edit. This
+[Phase 4 record](evidence/2026-12-17-cpmsim-rom/rom-current-only.json)
+covers the 332 KiB focused, 692 KiB focused and 692 KiB development sets
+with HISTORY 192, MCL and VAR off.
+
+| D506h boot policy | Returning | Controlled | Cumulative baseline |
+| --- | ---: | ---: | ---: |
+| Current drive/user, then A0 | 273 | 155 | 428 / 430 |
+| Current drive/user only | 273 | 157 | 430 / 430 |
+
+The [runner](../../tools/run_validation_rom_xsub.py) repeated all 11
+returning groups on each protected disk set, the three termination paths,
+command lookup, DRI XSUB, recovery, media changes and device tests.
+The total includes controlled observations from earlier campaigns.
+It does not represent a fresh run of every controlled case. The
+[accounting check](../../tools/rom_current_only.py) reconstructs the
+Phase 3 ledgers, advances only 0493 and 0494 from the A0 control, then
+checks all 627 rows against the earlier combined ledger. No profile
+observations enter the baseline count.
+
+### Using the two settings
+
+The ordinary D501h build and the D506h builder without an option
+retain A0 fallback. With `--current-only`, an unqualified COM command
+searches just the current drive and user. On B0, use `A:PATH` to
+display the policy on A0. From A0, `PATH /A A0` adds fallback,
+`PATH /D A0` removes it and `PATH /DEFAULT` restores the build's boot
+policy. Explicit drive selection keeps the caller's user number.
+
+The CCP and PATH.COM use one assembly constant for the active length
+of the default list. The live count remains zero until an explicit
+edit. Keep each disk set's PATH.COM with its CCP. The two D506h policies
+share a memory layout, so the address check alone cannot distinguish
+their utilities. A cross-layout utility still refuses the edit.
+
+The [lookup tests](../../tools/run_validation_rom_path.py) ran on
+protected ROM with and without observation and on paired RAM. The
+observer checked each Open, the command's entry context and the live
+list before the next prompt. An A0-only command missed at B0, A1 and
+B1. Enabling A0 found it at all three prompts. After `PATH /DEFAULT`
+the B0 miss returned. Explicit C-drive lookups stayed on C.
+
+On every paired set, comparing the two builds found one changed
+byte in the CCP and three in PATH.COM, each changing 02h to 01h.
+The ROM image and boot HEX were identical. The default bare COM
+limit stayed at 54,272 bytes. The 32 configuration checks again found
+16 working combinations with original DRI XSUB, with all 64 bare
+and test-RSX capacity boundaries preserved. The regular D501h 332 KiB
+control reproduced its previous CCP, PATH.COM, ROM and both boot disks
+byte for byte.
+
+### Profile observations
+
+The pinned registry maps 28 additional requirements to selectable
+profiles. Eight have direct checks here. These observations describe
+this cpmsim configuration, including its declared lifecycle policy.
+
+| Profile | Cases | Observation |
+| --- | --- | --- |
+| DRI-CCP-ECO | 0012, 0506 | One command with B:ALPHA.TXT and C:BETA.COM verified both 16-byte FCB prefixes at 005Ch and 006Ch, plus the counted tail. |
+| DRI-CCP | 0478 | The editor accepted 127 characters. An extra Y left the displayed line, dispatched command and delivered tail unchanged. |
+| DECLARED-CCP | 0508 | At that limit, Z delivered a 126-byte tail and C:NAME delivered 121 bytes, including the leading space. |
+| CCP-LIFECYCLE | 0512 | From B0 the guest selected C7. RET, Function 0 and JP 0000h all led back to B0. DRI RET can leave the changed user active. |
+| REMOVABLE-MEDIA | 0389 | The [directory checksum tests](#logged-media-replacement) repeated on ROM and RAM, including rejection, reset, last checked record, unchanged and equal-checksum controls. The 692 KiB sets also exercised a change outside the checked range. |
+| IOBYTE-DEVICE | 0446 | The [device probe](../../tests/fixtures/conformance/rom-iofields.mac) exercised all 256 assignments with DMA at 0080h and 4000h, checking physical streams and port events. |
+| BIOS-LIST | 0472 | For each assignment the guest called BIOS LISTST. TTY, CRT and cpmsim's always-ready LPT returned FFh. The unassigned route returned 00h. |
+
+The other 20 profile cases are outside this result. Ten concern
+console and line editing (0069–0071, 0103–0104, 0125–0129), six concern
+interactive errors (0154, 0246, 0283, 0314, 0354, 0385) and four require
+exact diagnostic or resident-command presentation (0387, 0411, 0490,
+0580). For example, the observed unknown command prints a question
+mark without repeating the token, which differs from 0490.
+
+### Reproduce Phase 4
+
+Use the [Phase 3 prerequisites](#reproduce-phase-3) and a fresh output
+directory. The builder stages both variants of the system and utility
+for the selected policy in its own source tree.
+
+```sh
+python3 -B tools/build_cpmsim_compat.py --current-only \
+  --simulator "$GUARD/z80pack/cpmsim/cpmsim" \
+  --suite "$SUITE" --output "$OUT"
+```
+
+Under `$OUT/results`, compare `baseline-a0/cards.tsv` with
+`default/cards.tsv`. The latter should match `cards.tsv` byte for byte.
+The device, media, lookup and profile evidence is in
+`rom-current-only.json`. For a fresh A0 control omit `--current-only`
+and choose another output directory.
+
 ## Next evidence
 
-A single-policy result still depends on the decision about A0
-fallback. Broader XSUB support needs a placement that retains the
-existing maximum COM size for the 16 remaining owner configurations.
-Banked needs its own assessment of resident memory and gateway ownership.
+Broader XSUB support needs a placement that preserves the existing
+maximum COM size for the 16 remaining owner configurations. The
+remaining profile tests depend on which DRI fidelity contracts the
+project elects to adopt. Banked needs its own assessment of resident
+memory and gateway ownership.

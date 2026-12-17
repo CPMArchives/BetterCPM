@@ -47,7 +47,7 @@ def relocate_metadata(root):
             writer.writerows(rows)
 
 
-def stage(root):
+def stage(root, *, current_only=False):
     # All child assemblers, differential relocation builds and tests must
     # see one layout. Never edit the source checkout or reuse its build/.
     root.mkdir(parents=True)
@@ -61,6 +61,11 @@ def stage(root):
     switch = "PL_XSUB         EQU     0"
     if text.count(switch) != 1 or base["LY_TPA"] != 0xD501 or not SHIFT <= base.keys():
         raise ValueError("expected the canonical Standard layout")
+    local = "PL_LOCAL        EQU     0"
+    if text.count(local) != 1:
+        raise ValueError("expected Standard current DU plus A0 fallback")
+    if current_only:
+        text = text.replace(local, local[:-1]+"1")
     text = EQUATE.sub(lambda m: m[1]+m[2]+"0"+move(m[3])+"H" if m[1] in SHIFT else m[0], text)
     path.write_text(text.replace(switch, switch[:-1]+"1"), encoding="ascii")
     relocate_metadata(root)
@@ -73,9 +78,9 @@ def stage(root):
         path.write_text(text)
 
 
-def build(output, simulator, suite=None):
+def build(output, simulator, suite=None, *, current_only=False):
     root = output / "source"
-    stage(root)
+    stage(root, current_only=current_only)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PYTHONPATH", "BETTERCPM_", "BCPM_"))}
     env["PYTHONPATH"] = str(root / "tools")
     env["GIT_CEILING_DIRECTORIES"] = str(output)
@@ -117,8 +122,11 @@ binary = observer(original, work, 'static void noop(void) {}', 'noop')
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current-only", action="store_true",
+                        help="search only the current drive/user on boot and PATH /DEFAULT")
     parser.add_argument("--suite", type=Path, help="also qualify XSUB and rebuild the cumulative ledgers")
     for option in ("output", "simulator"):
         parser.add_argument("--"+option, type=Path, required=True)
     args = parser.parse_args()
-    build(args.output.resolve(), args.simulator.resolve(), args.suite.resolve() if args.suite else None)
+    build(args.output.resolve(), args.simulator.resolve(), args.suite.resolve() if args.suite else None,
+          current_only=args.current_only)

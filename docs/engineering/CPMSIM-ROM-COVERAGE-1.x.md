@@ -1,8 +1,9 @@
 # cpmsim protected ROM coverage on 1.x
 
-The [D506h compatibility build](CPMSIM-ROM-RETURNING-1.x.md#dri-xsub-on-the-paired-compatibility-build)
-covers **428 of 430** required cases by default and **430 of 430**
-across two PATH settings with default persistent-data sizes.
+The [current-only boot option](CPMSIM-ROM-RETURNING-1.x.md#current-only-command-lookup-at-boot)
+on the D506h compatibility build reaches **430 of 430** required cases
+cumulatively with default persistent-data sizes. With A0 fallback the
+default result remains **428 of 430**.
 
 **Audit of `c9431da8` on 14 December 2026.** The integrated execute-in-place
 (XIP) tests passed. The audit found that a different HEX file could receive
@@ -483,6 +484,12 @@ passed with the default settings on all three disk sets and in 16 of the
 retained capacity. The default lookup policy leaves 0493 and 0494 open.
 The combined ledger uses their repeated `PATH $$` results. Earlier
 controlled evidence remains cumulative.
+
+[Phase 4](CPMSIM-ROM-RETURNING-1.x.md#current-only-command-lookup-at-boot)
+repeated 0493 and 0494 before the first successful PATH edit on all
+three paired sets. The [evidence](evidence/2026-12-17-cpmsim-rom/rom-current-only.json)
+also covers eight separate profile cases. The regular Standard
+build retains A0 fallback.
 
 ## Reproduction
 

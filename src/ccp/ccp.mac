@@ -3057,7 +3057,7 @@ CCP_LOPEN:
         RET
 CCP_LDEF:
         LD      HL,CCP_DEFP
-        LD      B,2
+        LD      B,PATHDEF
 CCP_LENT:
         LD      D,(HL)                  ; drive 1..16, zero = current drive
         INC     HL
