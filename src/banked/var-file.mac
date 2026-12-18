@@ -1,12 +1,16 @@
 ; Default Banked CCP file operations. Reloaded and checked on every call.
 ; B=0 for cold load, otherwise HL/B is the upper-case slash option and tail.
+; C=80h for ALIAS and zero for VAR on explicit requests.
 ; Carry returns a BDOS 9 diagnostic in DE. Never interpret input as commands.
         ASEG
         ORG VBASE
+V_ALIASES EQU 1
 BDOS    EQU 5
         LD A,B
         OR A
         JR Z,DEFAULT
+        BIT 7,C
+        JP NZ,ALOPTION
         LD DE,HELP
         CALL MATCH
         JP Z,SHOW
@@ -107,6 +111,7 @@ SHOW:   LD A,B
         OR A
         JP NZ,SYNTAX
         LD DE,USAGE
+DISPLAY:
         LD C,9
         CALL BDOS
         OR A
@@ -120,6 +125,65 @@ ERASE:  LD A,B
         LD (HL),A
         LDIR
         RET
+
+ALOPTION:
+        LD DE,HELP
+        CALL MATCH
+        JR NZ,ALCLEAR
+        LD A,B
+        OR A
+        JP NZ,ALBAD
+        LD DE,ALUSAGE
+        JR DISPLAY
+ALCLEAR:
+        LD DE,CLEAR
+        CALL MATCH
+        JP NZ,ALBAD
+        LD A,B
+        OR A
+        JP NZ,ALBAD
+        ; Compact just the unmarked records into zeroed private scratch.
+        ; The CCP has already validated LIVE.
+        LD HL,TABLE
+        LD DE,TABLE+1
+        LD BC,255
+        LD (HL),A
+        LDIR
+        LD HL,(LIVE)
+        LD DE,LIVE+2
+        ADD HL,DE
+        LD (STOP),HL
+        EX DE,HL
+        LD DE,TABLE+2
+ALNEXT: PUSH DE
+        LD DE,(STOP)
+        OR A
+        SBC HL,DE
+        JR Z,ALDONE
+        ADD HL,DE
+        LD B,(HL)
+        INC HL
+        LD A,(HL)
+        DEC HL
+        LD C,A
+        AND 127
+        ADD A,B
+        ADD A,2
+        LD B,0
+        BIT 7,C
+        LD C,A
+        POP DE
+        JR NZ,ALDROP
+        LDIR
+        JR ALNEXT
+ALDROP: ADD HL,BC
+        JR ALNEXT
+ALDONE: POP HL
+        LD DE,TABLE+2
+        OR A
+        SBC HL,DE
+        LD (TABLE),HL
+        JP PUBLISH
 
 ; One [drive[user]:]basename[.VAR] only. No paths or wildcard operations.
 PARSE:  PUSH HL
@@ -257,7 +321,7 @@ EXISTS: LD DE,BUF
         JP NZ,INVALID
         LD HL,BUF
         LD DE,MAGIC
-        LD B,5
+        LD B,4
 HEADER: LD A,(DE)
         CP (HL)
         JP NZ,INVALID
@@ -271,6 +335,10 @@ HEADER: LD A,(DE)
         JP NZ,INVALID
         CALL VALIDATE
         JP C,INVALID
+        CALL VERSION
+        LD HL,BUF+4
+        CP (HL)
+        JP NZ,INVALID
         LD A,(MODE)
         CP 1
         JR NZ,IMPORT
@@ -354,6 +422,28 @@ SKIP:   LD HL,(CURRENT)
 TOOBIG: SCF
         RET
 
+; Canonical v1 for plain data. Only marked tables are v2. Walk after
+; validation, so v1 cannot smuggle a mark and unknown versions are refused.
+VERSION:
+        LD HL,(TABLE)
+        LD DE,TABLE+2
+        ADD HL,DE
+        LD (STOP),HL
+        EX DE,HL
+VNEXT:  LD DE,(STOP)
+        OR A
+        SBC HL,DE
+        LD A,1
+        RET Z
+        ADD HL,DE
+        INC HL
+        BIT 7,(HL)
+        DEC HL
+        LD A,2
+        RET NZ
+        CALL V_ADVANCE
+        JR VNEXT
+
 ; Write and close a new file before retiring the previous snapshot.
 ; Never reuse scratch names left by an interrupted save.
 WRITE:  LD A,(TARGET)
@@ -378,6 +468,8 @@ WRITE:  LD A,(TARGET)
         LD DE,TABLE
         LD BC,256
         LDIR
+        CALL VERSION
+        LD (BUF+4),A
         CALL CHECKSUM
         LD (BUF+382),HL
         LD HL,TEMP
@@ -512,6 +604,17 @@ MERGE:  DB '/MERGE',0
 CLEAR:  DB '/CLEAR',0
 HELP:   DB '/HELP',0
 SUFFIX: DB '.VAR',0
+ALBAD:  LD DE,ALERROR
+        SCF
+        RET
+ALERROR: DB 'ALIAS invalid. Try ALIAS /HELP.',13,10,'$'
+ALUSAGE: DB 'ALIAS [name]         List aliases or show one',13,10
+        DB 'ALIAS name=command   Define a command shortcut',13,10
+        DB 'ALIAS D=DIR          Then try D *.TXT or ECHO %D%',13,10
+        DB 'ALIAS /D name        Delete one alias',13,10
+        DB 'ALIAS /CLEAR         Remove aliases, keep ordinary variables',13,10
+        DB 'ALIAS /HELP          Show this help',13,10
+        DB 'Use VAR /SAVE and VAR /LOAD to save and restore both.',13,10,'$'
 SYNTAX: LD DE,INVALIDCMD
         SCF
         RET
@@ -546,6 +649,7 @@ USAGE:  DB 'VAR [name]           List all or show one',13,10
         DB 'VAR /SAVE [file]     Save all variables',13,10
         DB 'VAR /LOAD [file]     Replace all variables',13,10
         DB 'VAR /MERGE [file]    Add or update. File values win.',13,10
+        DB 'ALIAS /HELP          Command shortcuts share this table',13,10
         DB 'VAR /HELP            Show this help',13,10
         DB 'Default B0:SYSTEM.VAR loads before STARTUP.SUB at normal cold boot.',13,10
         DB 'VAR /SAVE WORK.VAR   Use current drive and user or qualify with B0:',13,10,'$'

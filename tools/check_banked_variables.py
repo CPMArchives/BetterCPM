@@ -18,6 +18,13 @@ def sealed(body):
     return body + crc_hqx(body, 0xffff).to_bytes(2, 'little')
 
 
+def environment(*records, version=2):
+    table = b''.join(bytes((len(k), len(v) | (128 if alias else 0))) + k + v
+                     for k, v, alias in records)
+    return sealed((b'BVAR' + bytes([version])).ljust(126, b'\0') +
+                  len(table).to_bytes(2, 'little') + table.ljust(254, b'\0'))
+
+
 def snapshot(key, value):
     record = bytes([len(key), len(value)]) + key + value
     return sealed(b'BVAR\x01'.ljust(126, b'\0') + len(record).to_bytes(2, 'little') + record.ljust(254, b'\0'))
@@ -76,6 +83,79 @@ class Session:
             cmd(b'var tag', b'VAR undefined.')
             cmd(b'var /load')
             cmd(b'var tag', b'TAG=Two words')
+        elif self.case == 'aliases':
+            cmd(b'alias /help', b'ALIAS /D', b'ALIAS /CLEAR', b'ALIAS /HELP')
+            cmd(b'alias D=DIR')
+            cmd(b'var spec=B0:DIR.COM')
+            cmd(b'd %spec%', b'DIR      COM')
+            cmd(b'echo %D%', b'DIR')
+            tagged = row(b'DIR> _ ') + row(b'DIR> ') if self.ansi else test.commands.prompt(b'DIR> ')
+            x(b'prompt $[D]>\r', tagged)
+            x(b'prompt\r', prompt)
+            cmd(b'alias say=ECHO File')
+            cmd(b'rem %MISSING%;SaY "A B"', b'B31> File "A B"')
+            cmd(b'alias /d spec', b'VAR undefined.')
+            cmd(b'alias longer=ECHO '+b'a'*60)
+            cmd(b'longer '+b'b'*70, b'VAR expansion exceeds 127.')
+            cmd(b'alias /d longer')
+            cmd(b'alias hi=echo %%D%%')
+            cmd(b'hi', b'%D%')
+            cmd(b'alias /d hi')
+            cmd(b'var', b'ALIAS SAY=ECHO File', b'SPEC=B0:DIR.COM')
+            check(row(b'SPEC=') not in cmd(b'alias', b'D=DIR', b'SAY=ECHO File'), 'data listed as alias')
+            cmd(b'alias /save', b'ALIAS invalid')
+            cmd(b'alias /clear x', b'ALIAS invalid')
+            cmd(b'var /save')
+            cmd(b'alias /clear')
+            cmd(b'alias d', b'VAR undefined.')
+            cmd(b'var spec', b'SPEC=B0:DIR.COM')
+            cmd(b'alias /help', b'ALIAS /HELP')
+            cmd(b'var /load')
+            cmd(b'big', test.commands.BIG)
+            cmd(b'd %spec%', b'DIR      COM')
+            cmd(b'var /merge plain')
+            cmd(b'alias d', b'VAR undefined.')
+            cmd(b'var d', b'D=DATA')
+            cmd(b'alias say', b'SAY=ECHO File')
+            cmd(b'var /merge')
+            cmd(b'alias d', b'D=DIR')
+            cmd(b'var /save')
+            x(b'cold\r', test.recovery.HINT)
+            x(b'\r', prompt)
+            cmd(b'say %D%', b'File DIR')
+            cmd(b'alias /d say')
+            cmd(b'alias say', b'VAR undefined.')
+            cmd(b'var d=Local')
+            cmd(b'alias d', b'VAR undefined.')
+            cmd(b'var d', b'D=Local')
+        elif self.case == 'aliasboot':
+            check(row(b'READY Lab') in start, 'cold alias unavailable to SUBMIT')
+            cmd(b'say %TAG%', b'READY Lab')
+            x(b'cold\r', test.recovery.HINT)
+            x(b'R', test.recovery.ANSI_MENU if self.ansi else test.recovery.MENU)
+            x(b'M', prompt)
+            cmd(b'alias say', b'VAR undefined.')
+        elif self.case == 'boundaries':
+            cmd(b'alias d=DIR')
+            cmd(b'var a='+b'x'*50)
+            cmd(b'var b=12345')
+            for n in (60, 61, 62):
+                # D's tagged length lands at offsets 127, 128 and 129.
+                cmd(b'var c='+b'x'*n)
+                reply = cmd(b'env', b'B=12345', b'D=DIR')
+                check(row(b'Session unavailable') not in reply, 'leaked alias marker')
+            cmd(b'var /clear')
+            cmd(b'alias name=Hello')
+            cmd(b'alias name=   ', b'VAR invalid.')
+            cmd(b'alias name=rEm test', b'VAR invalid.')
+            cmd(b'alias name', b'NAME=Hello')
+            for key in b'ALIAS VAR ECHO REM GET JUMP PEEK P POKE SAVE GO'.split():
+                cmd(b'alias '+key+b'=X', b'VAR invalid.')
+            for name in (b'oldmark', b'reserved', b'empty', b'novalue', b'remark', b'future'):
+                cmd(b'var /load '+name, b'VAR file invalid.')
+                cmd(b'var /merge '+name, b'VAR file invalid.')
+                cmd(b'var /save '+name, b'VAR file invalid.')
+            cmd(b'alias name', b'NAME=Hello')
         elif self.case == 'startup':
             check(row(b'BOOT-Before') in start, 'ECHO did not see the cold variable')
             cmd(b'var copy', b'COPY=Before')
@@ -125,7 +205,19 @@ def run(work, args, image, case):
 
     good = snapshot(b'TAG', b'Before')
     boot = work/'disks/drivea.dsk'
-    if case == 'startup':
+    if case == 'aliases':
+        put('31:PLAIN.VAR', snapshot(b'D', b'DATA'))
+    elif case == 'aliasboot':
+        put('0:SYSTEM.VAR', environment((b'SAY', b'ECHO READY', True), (b'TAG', b'Lab', False)))
+        subprocess.run(['cpmrm', '-f', 'banked', disk, '31:startup.sub'], cwd=work, check=True)
+        put('31:STARTUP.SUB', b'REM %MISSING%\r\nSAY %TAG%\r\n\x1a')
+    elif case == 'boundaries':
+        for name, key, value, version in (
+            ('OLDMARK', b'D', b'DIR', 1), ('RESERVED', b'ALIAS', b'DIR', 2),
+            ('EMPTY', b'D', b'', 2), ('NOVALUE', b'D', b'   ', 2),
+            ('REMARK', b'D', b'rEm test', 2), ('FUTURE', b'D', b'DIR', 3)):
+            put('31:'+name+'.VAR', environment((key, value, True), version=version))
+    elif case == 'startup':
         put('0:SYSTEM.VAR', good)
         subprocess.run(['cpmrm', '-f', 'banked', disk, '31:startup.sub'], cwd=work, check=True)
         put('31:STARTUP.SUB', b'REM %MISSING%\r\nECHO Boot-%TAG%\r\nVAR COPY=%TAG%\r\nVAR TAG=After\r\n\x1a')
@@ -146,6 +238,11 @@ def run(work, args, image, case):
     scenario = Session(case, report['recovery']['variant'] == 'ansi')
     steps, trace, _, _ = test.console.run_console(work, args, report['split'], case, scenario=scenario)
     check(boot.read_bytes() == before, 'changed boot image')
+    if case == 'aliases':
+        copy('0:SYSTEM.VAR', 'saved')
+        expected = environment((b'D', b'DIR', True), (b'SAY', b'ECHO File', True),
+                               (b'SPEC', b'B0:DIR.COM', False))
+        check((work/'saved').read_bytes() == expected, 'v2 saved alias bytes')
     if case == 'roundtrip':
         for name, value in [('0:SYSTEM.VAR', b'Two words'), ('31:WORK.VAR', b'Lab')]:
             copy(name, 'saved')
@@ -165,7 +262,7 @@ if __name__ == '__main__':
     results = {}
     for key in sorted(guest.expected_profiles(), reverse=True):
         results[key] = {}
-        for case in ('roundtrip', 'startup', 'errors', 'helper'):
+        for case in ('aliases', 'aliasboot', 'boundaries', 'roundtrip', 'startup', 'errors', 'helper'):
             with tempfile.TemporaryDirectory() as tmp:
                 results[key][case] = run(Path(tmp), args, args.images/key, case)
     print(json.dumps(results, indent=2, sort_keys=True))

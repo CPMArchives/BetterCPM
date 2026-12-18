@@ -9,11 +9,14 @@ V_BOOT: LD A,(SKIPCMD)
         JP V_ERROR
 
 V_SPECIAL:
-        LD HL,CCP_DATA+3
-        LD A,(CCP_COUNT)
-        SUB 3
-        LD B,A
-        CALL CCP_PSKIP
+        ; Switch parser consumed the slash in RAW. Restore it in the
+        ; folded copy without assuming the length of the command name.
+        LD DE,CCP_DATA-CCP_RAW
+        ADD HL,DE
+        DEC HL
+        INC B
+        LD A,(V_KIND)
+        LD C,A
         CALL V_FETCH
         JP C,VA_ERROR
         SCF

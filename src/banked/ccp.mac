@@ -1,6 +1,7 @@
 ; Resident CCP on raw A. The configured data and submission drive is B.
         INCLUDE layout.inc
         INCLUDE editor-layout.inc
+V_ALIASES EQU 1
 STARTBUF EQU 01C00H
 STARTFLAG EQU LY_SYS+095H
         ASEG

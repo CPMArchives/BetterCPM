@@ -20,6 +20,7 @@
 ;     originally ended below C000H. BB00H is now only the link origin; WBOOT
 ;     relocates this image beneath CPXs and the live compatibility gateway.
 
+V_ALIASES EQU 0                         ; legacy 13-sector carrier
 CCPBASE         EQU     0BB00H
   ; Reconstructed command code must remain independent of the resident-core
   ; placement. System initialization publishes the active BDOS entry at page 0.
@@ -1537,35 +1538,24 @@ CCP_KECHO:     DB      'ECHO'
   ; Keep a whole-word match (including the P alias) and hand the routine
   ; the first non-space argument in HL and its remaining length in B.
 CCP_CORE:
-        LD      HL,CCP_MONITORS
+        LD      DE,CCP_MONITORS
 CCP_MNEXT:
-        LD      A,(HL)
+        LD      A,(DE)
         OR      A
         RET     Z                       ; end of table, carry clear
-        INC     HL
-        LD      C,A
-        LD      A,(CCP_COUNT)
-        LD      B,A
-        LD      DE,CCP_DATA
-CCP_MLOOP:
-        LD      A,B
-        OR      A
-        JR      Z,CCP_MMISS
-        LD      A,(DE)
-        CP      (HL)
-        JR      NZ,CCP_MMISS
         INC     DE
-        INC     HL
-        DEC     B
-        DEC     C
-        JR      NZ,CCP_MLOOP
-        LD      A,B
-        OR      A
+        LD      C,A
+        CALL    CCP_WORD                ; DE/C now span any unmatched keyword tail
         JR      Z,CCP_MCALL
-        LD      A,(DE)
-        CP      ' '
-        JR      NZ,CCP_MSKIP
+        EX      DE,HL
+        LD      B,0
+        ADD     HL,BC
+        INC     HL
+        INC     HL
+        EX      DE,HL
+        JR      CCP_MNEXT
 CCP_MCALL:
+        EX      DE,HL
         LD      A,(HL)
         INC     HL
         LD      H,(HL)
@@ -1578,14 +1568,6 @@ CCP_MCALL:
 CCP_MINVOKE:
         PUSH    DE
         RET
-CCP_MMISS:
-        INC     HL
-        DEC     C
-        JR      NZ,CCP_MMISS
-CCP_MSKIP:
-        INC     HL
-        INC     HL
-        JR      CCP_MNEXT
 
 CCP_MONITORS:
         DB      3,'GET'

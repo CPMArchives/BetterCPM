@@ -1,5 +1,7 @@
 ; Optional command variables. All code/cache/scratch follows reconstructed CCP
 ; lifetime; only the bounded owner table survives ordinary COM execution.
+; Bit 7 of the stored value length marks an alias. Values remain 0..127
+; bytes. Validate bounds before inspecting any text, including imported data.
 V_INIT:
         LD HL,LY_PD2
         LD DE,V_HEAD
@@ -70,8 +72,12 @@ VR_RECORD:
         LD B,A
         INC HL
         LD A,(HL)
+        IF V_ALIASES EQ 1
+        AND 127
+        ELSE
         CP 128
         JP NC,V_CORRUPT
+        ENDIF
         INC HL
         LD (V_NAME),HL
         ADD A,B
@@ -99,13 +105,17 @@ VR_CANON:
         INC HL
         DJNZ VR_CANON
         LD HL,(V_CUR)
-        INC HL
-        LD B,(HL)
-        INC HL
-        LD A,(V_KLEN)
-        LD E,A
-        LD D,0
-        ADD HL,DE
+        CALL V_TEXT
+        IF V_ALIASES EQ 1
+        JR Z,VR_PLAIN
+        PUSH HL
+        PUSH BC
+        CALL V_ALIASOK
+        POP BC
+        POP HL
+        JP C,V_CORRUPT
+VR_PLAIN:
+        ENDIF
         LD A,B
         OR A
         JR Z,VR_ORDER
@@ -257,12 +267,8 @@ VC_RETURN:
         POP HL
         RET
 V_ADVANCE:
-        LD A,(HL)
-        INC HL
-        ADD A,(HL)
-        INC HL
-        LD E,A
-        LD D,0
+        CALL V_TEXT
+        LD E,B
         ADD HL,DE
         RET
 V_FIND:
@@ -288,6 +294,49 @@ VF_SAVE:
         LD (V_SLOT),HL
         OR A
         RET
+; HL points to a record. Return HL/B = body and NZ for an alias.
+V_TEXT:
+        LD E,(HL)
+        LD D,0
+        INC HL
+        LD A,(HL)
+        INC HL
+        ADD HL,DE
+        LD C,A
+        AND 127
+        LD B,A
+        BIT 7,C
+        RET
+
+        IF V_ALIASES EQ 1
+; Validate a marked V_KEY and HL/B value for both edits and imports.
+; Reserved names use the same record comparator as the variable table.
+V_ALIASOK:
+        CALL CCP_PSKIP
+        SCF
+        RET Z
+        LD DE,CCP_KREM
+        LD C,3
+        LD A,B
+        CALL CCP_MATCH
+        SCF
+        RET Z                           ; only a literal REM can suppress expansion
+        LD HL,V_RESERVED
+VAL_NEXT:
+        LD A,(HL)
+        OR A
+        RET Z
+        CALL V_CMPKEY
+        SCF
+        RET Z
+        CALL V_ADVANCE
+        JR VAL_NEXT
+V_RESERVED:
+        DB 3,0,'VAR',5,0,'ALIAS',4,0,'ECHO',3,0,'REM'
+        DB 3,0,'GET',4,0,'JUMP',4,0,'PEEK',1,0,'P'
+        DB 4,0,'POKE',4,0,'SAVE',2,0,'GO',0
+
+        ENDIF
 ; Expand selected raw text once; do not publish a partial command on failure.
 V_EXPAND:
         CALL V_READY
@@ -303,6 +352,44 @@ V_EXPAND:
         LD HL,CCP_DATA
         LD A,(CCP_COUNT)
         LD B,A
+        IF V_ALIASES EQ 1
+        ; Only the original first word is eligible. Reuse percent insertion
+        ; and resume at the untouched tail. A miss restarts on the raw line.
+        CALL CCP_PSKIP
+        PUSH HL
+        LD C,0
+AL_SCAN:
+        LD A,B
+        OR A
+        JR Z,AL_WORD
+        LD A,(HL)
+        CP ' '
+        JR Z,AL_WORD
+        INC HL
+        INC C
+        DEC B
+        JR AL_SCAN
+AL_WORD:
+        POP DE
+        PUSH HL
+        PUSH BC
+        EX DE,HL
+        LD B,C
+        CALL V_IDENT
+        JR C,AL_MISS
+        CALL V_FIND
+        JR Z,AL_MISS
+        CALL V_TEXT
+        JR Z,AL_MISS
+        CALL CCP_PSKIP                 ; leading spaces are not part of the first word
+        JR VE_INSERT
+AL_MISS:
+        POP BC
+        POP HL
+        LD HL,CCP_DATA
+        LD A,(CCP_COUNT)
+        LD B,A
+        ENDIF
 VE_NEXT:
         LD A,B
         OR A
@@ -353,13 +440,7 @@ VE_LOOKUP:
         JR C,VE_BADPOP
         CALL V_FIND
         JR Z,VE_UNDEF
-        LD A,(HL)
-        INC HL
-        LD B,(HL)
-        INC HL
-        LD E,A
-        LD D,0
-        ADD HL,DE
+        CALL V_TEXT
         LD A,B
         OR A
         JR Z,VE_RESTORE
@@ -421,20 +502,38 @@ VP_FULL:
         JP V_ERROR
 ; Called after UPPER preserves the original spelling in CCP_RAW.
 V_KVAR: DB 'VAR'
+        IF V_ALIASES EQ 1
+V_KALIAS: DB 'ALIAS'
+V_KIND: DB 0                         ; 0 = VAR, 80h = ALIAS
+        ENDIF
 V_COMMAND:
         LD DE,V_KVAR
         LD C,3
         CALL CCP_WORD
+        IF V_ALIASES EQ 1
+        LD A,0
         JR Z,VA_MATCH
-        OR A                            ; unhandled, clear carry
+        LD DE,V_KALIAS
+        LD C,5
+        CALL CCP_WORD
+        LD A,128
+        ENDIF
+        JR Z,VA_MATCH
+        OR A
         RET
 VA_MATCH:
-        LD HL,(V_CAP)
-        LD A,H
-        OR L
+        IF V_ALIASES EQ 1
+        LD (V_KIND),A
+        LD DE,CCP_RAW-CCP_DATA          ; preserve spelling after either keyword
+        ADD HL,DE
+        ELSE
+        LD HL,CCP_RAW+3
+        ENDIF
+        LD DE,(V_CAP)
+        LD A,D
+        OR E
         LD DE,V_MOFF
         JP Z,VA_ERROR
-        LD HL,CCP_RAW+3
         CALL CCP_PSKIP
         JP Z,VA_LIST
         XOR A
@@ -496,6 +595,10 @@ VA_QUERY:
         CALL V_FIND
         LD DE,V_MUNDEF
         JP Z,VA_ERROR
+        IF V_ALIASES EQ 1
+        CALL V_VISIBLE
+        JP Z,VA_ERROR
+        ENDIF
         LD A,(V_DELETE)
         OR A
         JR NZ,VA_EDIT
@@ -511,6 +614,19 @@ VA_SET:
         LD (V_VALUE),HL
         LD A,B
         LD (V_VLEN),A
+        IF V_ALIASES EQ 1
+        LD A,(V_KIND)
+        OR A
+        JR Z,VS_PLAIN
+        PUSH HL
+        PUSH BC
+        CALL V_ALIASOK
+        POP BC
+        POP HL
+        JP C,VA_INVALID
+VS_PLAIN:
+        ENDIF
+        LD A,B
         OR A
         JR Z,VS_OK
 VS_CHAR:
@@ -526,7 +642,8 @@ VS_OK:
 VA_EDIT:
         LD HL,V_EDIT
         LD DE,V_EDIT+1
-        LD BC,511
+        LD BC,(V_CAP)
+        DEC BC
         LD (HL),0
         LDIR
         LD HL,(V_SLOT)
@@ -581,7 +698,13 @@ VA_SIZE:
         INC DE
         LD C,A
         LD B,0
+        IF V_ALIASES EQ 1
+        LD HL,V_VLEN
+        LD A,(V_KIND)
+        OR (HL)
+        ELSE
         LD A,(V_VLEN)
+        ENDIF
         LD (DE),A
         INC DE
         LD HL,V_KEY
@@ -625,10 +748,39 @@ VL_DONE:
         RET
 ; Use the same counted output as the editor and ECHO. A dollar sign
 ; in a value is ordinary data. BDOS can destroy both BC and HL.
+        IF V_ALIASES EQ 1
+V_VISIBLE:
+        ; Ordinary VAR sees everything. ALIAS only sees marked records.
+        LD A,(V_KIND)
+        XOR 128
+        INC HL
+        OR (HL)
+        DEC HL
+        AND 128
+        RET
+        ENDIF
 V_PRINT:
+        IF V_ALIASES EQ 1
+        CALL V_VISIBLE
+        RET Z
+        LD A,(V_KIND)
+        INC HL
+        XOR (HL)
+        DEC HL
+        AND 128
+        JR Z,VL_DATA
+        PUSH HL
+        LD DE,V_TAG
+        LD C,9
+        CALL BDOS
+        POP HL
+VL_DATA:
+        ENDIF
         LD B,(HL)
         INC HL
-        LD C,(HL)
+        LD A,(HL)
+        AND 127
+        LD C,A
         INC HL
         PUSH BC
         CALL CCP_EDTEXT
@@ -657,6 +809,9 @@ V_ERROR:
         CALL BDOS
         SCF
         RET
+        IF V_ALIASES EQ 1
+V_TAG: DB 'ALIAS $'
+        ENDIF
 V_MINVALID: DB 'VAR invalid.',13,10,'$'
 V_MUNDEF: DB 'VAR undefined.',13,10,'$'
 V_MOVER: DB 'VAR expansion exceeds 127.',13,10,'$'

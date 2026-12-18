@@ -96,12 +96,12 @@ in [test_ccp.py](../../tools/test_ccp.py).
 The [variable tests](../../tools/check_banked_variables.py) exercise ECHO
 during cold startup, after an NDR load, with a variable in command position
 and with multiple commands on BASIC and ANSI. The default Stage 6 CCP
-occupies 8,470 bytes in its 8,704-byte slot. The CRC uses another two
-bytes, leaving 232 bytes. The application still has 63,488 bytes.
+occupies 8,694 bytes in its 8,704-byte slot. The CRC uses another two
+bytes, leaving 8 bytes. The application still has 63,488 bytes.
 
 | Default Stage 6 command source | Availability |
 | --- | --- |
-| CCP | VAR, REM and ECHO |
+| CCP | VAR, [ALIAS](2.0-STAGE-6.md#command-aliases-in-the-default-banked-ccp), REM and ECHO |
 | CCP monitor | GET, JUMP, PEEK (P), POKE, SAVE and GO dispatch to the shared handlers |
 | CPX | PROMPT |
 | B0 transient | DIR.COM |
