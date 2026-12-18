@@ -194,6 +194,7 @@ class Builder(integration.Builder):
             raise ValueError('resident leaf layout')
         self.place('leaf-engine', 0x2000, 0x2800, image)
         self.leaf = dict(directory=labels['SLOTS'], resident=len(image),
+                         timing=base.select(labels, 'GATE0 VERIFY SUM PAGECRC GRAPH'),
                          limit=labels['LIMIT'], stride=labels['STRIDE'], slots=7,
                          projection=PROJECTION, precommit=labels['PRECOMMIT'], cold_record=COLD_RECORD,
                          kind=g['KIND'], catalogue=['NDR'], exports=['NDR '])

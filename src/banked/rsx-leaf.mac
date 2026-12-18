@@ -6,6 +6,8 @@
         ORG 01000H
 STRIDE  EQU 264
 FIRST   EQU 032H
+        CP 4
+        JP Z,DIRECT
         CP 17
         JP Z,CHUNK
         LD (OP),A
@@ -65,8 +67,6 @@ SELECTED:
         OR A
         JP Z,ERROR
         LD A,(OP)
-        CP 4
-        JP Z,INVOKE
         CP 8
         JP Z,REMOVE
         CP 10
@@ -139,6 +139,69 @@ INVOKE: LD H,(IX+0)
         RET
 ENTER:  JP (HL)
 COMMIT: CALL SEAL
+        XOR A
+        RET
+
+; Only an ordinary gate call arrives here. Bank 0 already checked the
+; grant. Management, callback delivery and warm return retain VERIFY.
+; B = ordinal, E = input. No scan, publication or directory mutation.
+DIRECT: LD A,(SERIAL)
+        CP 8
+        JP NC,BROKEN
+        CP B
+        JP C,ERROR
+        LD A,B
+        OR A
+        JP Z,ERROR
+        ; (ordinal - 1) * 264 = index * 256 + index * 8.
+        DEC A
+        LD B,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        LD C,A
+        LD IX,SLOTS
+        ADD IX,BC
+        LD C,B
+        LD A,(IX+0)
+        OR A
+        JP Z,ERROR
+        ; Each ordinal has two possible base pages. Select the exact
+        ; one recorded by the original carrier size (offsets 60-61).
+        LD A,(IX+69)
+        OR A
+        JR NZ,D_WIDE
+        LD A,(IX+68)
+        CP 128
+        JP NZ,BROKEN
+        LD A,C
+        ADD A,FIRST
+        JR PAGEOK
+D_WIDE: CP 2
+        JP NZ,BROKEN
+        LD A,(IX+68)
+        OR A
+        JP NZ,BROKEN
+        LD A,C
+        ADD A,A
+        ADD A,C
+        ADD A,WIDE
+PAGEOK: CP (IX+0)
+        JP NZ,BROKEN
+        LD H,A
+        ; Entry must follow the fixed header and the saved imports.
+        LD A,(IX+58)
+        CP 6
+        JP NC,BROKEN
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,76
+        CP (IX+5)
+        JP NZ,BROKEN
+        LD L,A
+        LD D,0
+        CALL ENTER
         XOR A
         RET
 
@@ -650,8 +713,8 @@ ERROR:  LD A,255
         OR A
         RET
 ; Same CRC-16/1021 and register contract as crc.inc, using one byte
-; per iteration. Every dispatch verifies the directory and every live
-; carrier twice. Keep this faster loop private to the Bank 2 engine.
+; per iteration. Management and warm validation check the directory and
+; live carriers. Ordinary calls only check the selected binding.
 ; x = high XOR input, folded once with x >> 4. The new CRC is
 ; (low << 8) XOR (x << 12) XOR (x << 5) XOR x, truncated to 16 bits.
 CRC16:  PUSH BC
