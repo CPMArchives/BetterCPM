@@ -73,8 +73,10 @@ def main():
             texts=[screen(path) for path in sorted(out.glob('trs80-text-*.bin'))]
             for index,text in enumerate(texts):(out/f'screen-{index}.txt').write_text(text)
         text='\n'.join(texts)
-        expected=[VERSION,'candidate','Active H/M/V bytes: 192 0 0','WORK',
+        expected=[VERSION,'Active H/M/V bytes: 192 0 0','WORK',
                   'Enable variables','STAT 1.0','54272 bytes' if target=='trs80gp' else '57344 bytes']
+        if VERSION != '1.4.1':
+            expected.append('candidate')
         if args.help_delta and target!='z80pack':
             expected=[p for p in expected if p not in ('Active H/M/V bytes: 192 0 0','WORK')]
             result['scope']='HELP delta: final-media boot/identity, default memory, HELP VAR and ordinary COM; other unchanged inputs require separate hash-matched smoke evidence'

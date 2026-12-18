@@ -16,6 +16,7 @@ import pds_layout
 from run_validation_rom_submit import INV, ccp, commands, returning, tables
 from run_validation_returning import sha
 from startup_record import build as startup
+from platform_release import HEADING
 from test_z80pack_sysgen_install import session
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +105,7 @@ def qualify(image, simulator, suite, output):
         limit = plan['unloaded_com'] - cost
         limits = [limit, page-256, limit] + ([plan['unloaded_com']] if loaded else [])
         if (results != [(b'07', b'BATCH42'), (b'06', b'MANUAL')] or data.count(b'NO FILE') != 1
-                or b'BetterCP/M 1.4 - cpmsim' not in data or reservation not in data
+                or (HEADING+' - cpmsim').encode('ascii') not in data or reservation not in data
                 or sizes != limits or b'PATH: $$: | A0: | C0:' not in data
                 or b'MARK LAST42 DU B/00 TAIL[ FIRST]' not in data
                 or b'Xsub Already Present' in data or sha(scratch) != sha(disks/scratch.name)):

@@ -1,0 +1,309 @@
+; MODE 0 is the hands-on trial. MODE 1 leaves the file for a separate
+; MODE 2 reader. Each diagnostic prints full FCBs for host comparison.
+        ASEG
+        ORG 0100H
+        LD SP,07000H
+        LD DE,BUFFER
+        LD C,26
+        CALL 5
+        CALL INIT
+        IF MODE NE 2
+        LD C,35
+        CALL FILE
+        CP 0FFH
+        LD DE,EXISTS
+        JP NZ,FINISH
+        CALL INIT
+        LD C,22
+        CALL DIRECTORY
+        LD HL,2
+        CALL FILLBLOCK
+; Fill the last record of each 2 KiB block. The second write into
+; block zero must leave record 2 intact. Allocate a second physical
+; directory entry with record 256.
+        LD HL,15
+MORE:   CALL FILLBLOCK
+        LD HL,(POS)
+        LD DE,16
+        ADD HL,DE
+        LD A,H
+        OR A
+        JR Z,MORE
+        LD HL,256
+        CALL FILLBLOCK
+        LD HL,129
+        CALL OVER
+        IF BACKWARD EQ 1
+        LD HL,127
+        CALL OVER
+        ENDIF
+        LD HL,128
+        CALL OVER
+        LD C,16
+        CALL DIRECTORY
+        ENDIF
+        IF MODE NE 1
+        CALL INIT
+        LD C,35
+        CALL SUCCESS
+        LD HL,(BLOCK+33)
+        LD DE,257
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(BLOCK+35)
+        OR A
+        JP NZ,FAIL
+        CALL INIT
+        LD C,15
+        CALL DIRECTORY
+        LD HL,256
+        CALL READONE
+        LD HL,257
+        CALL SETPOS
+        LD A,0CCH
+        CALL FILL
+        LD C,33
+        CALL FILE
+        CP 1
+        JP NZ,FAIL
+        LD A,0CCH
+        CALL VERIFY
+        LD A,1
+        LD (BLOCK+35),A
+        LD HL,BLOCK
+        LD DE,SAVED
+        LD BC,36
+        LDIR
+        LD C,33
+        CALL RANGE
+        LD C,34
+        CALL RANGE
+        LD C,40
+        CALL RANGE
+; Seek backwards, testing every byte of every record.
+        LD HL,256
+BACK:   CALL READONE
+        LD HL,(POS)
+        LD A,H
+        OR L
+        DEC HL
+        JR NZ,BACK
+        LD C,16
+        CALL DIRECTORY
+        ENDIF
+        IF MODE EQ 0
+        CALL INIT
+        LD C,19
+        CALL DIRECTORY
+        ENDIF
+        LD DE,PASS
+FINISH: LD C,9
+        CALL 5
+        JP 0
+FAIL:   LD DE,ERROR
+        JR FINISH
+INIT:   LD HL,NAME
+        LD DE,BLOCK
+        LD BC,36
+        LDIR
+        LD A,0C3H
+        LD (BLOCK-1),A
+        LD (BLOCK+36),A
+        LD (BUFFER-1),A
+        LD (BUFFER+128),A
+        RET
+RANGE:  CALL FILE
+        CP 6
+        JR NZ,FAIL
+        LD HL,BLOCK
+        LD DE,SAVED
+        LD B,36
+SAME:   LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ SAME
+        LD A,0CCH
+        JP VERIFY
+FILLBLOCK:
+        LD C,40
+        JR WRITE
+OVER:   LD C,34
+WRITE:  PUSH BC
+        CALL SETPOS
+        CALL VALUE
+        CALL FILL
+        POP BC
+        CALL SUCCESS
+        JR CHECKPOS
+READONE:
+        CALL SETPOS
+        LD A,0CCH
+        CALL FILL
+        LD C,33
+        CALL SUCCESS
+        CALL VALUE
+        CALL VERIFY
+CHECKPOS:
+        LD HL,(POS)
+        LD A,L
+        AND 127
+        LD B,A
+        LD A,(BLOCK+32)
+        CP B
+        JP NZ,FAIL
+        LD HL,0FFFFH
+        LD (BLOCK+33),HL
+        LD A,H
+        LD (BLOCK+35),A
+        LD C,36
+        CALL SUCCESS
+        LD HL,(BLOCK+33)
+        LD DE,(POS)
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(BLOCK+35)
+        OR A
+        JP NZ,FAIL
+        RET
+SETPOS: LD (POS),HL
+        LD (BLOCK+33),HL
+        XOR A
+        LD (BLOCK+35),A
+        RET
+VALUE:  LD HL,(POS)
+        LD A,H
+        OR A
+        LD A,0D4H
+        RET NZ
+        LD A,L
+        CP 2
+        LD A,0A5H
+        RET Z
+        IF BACKWARD EQ 1
+        LD A,L
+        CP 127
+        LD A,05AH
+        RET Z
+        ENDIF
+        LD A,L
+        CP 128
+        LD A,06BH
+        RET Z
+        LD A,L
+        CP 129
+        LD A,07CH
+        RET Z
+        LD A,L
+        AND 15
+        CP 15
+        LD A,L
+        RET Z
+        XOR A
+        RET
+FILL:   LD HL,BUFFER
+        LD B,128
+PUT:    LD (HL),A
+        INC HL
+        DJNZ PUT
+        RET
+VERIFY: LD HL,BUFFER
+        LD B,128
+GET:    CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DJNZ GET
+        RET
+DIRECTORY:
+        CALL FILE
+        CP 4
+        JP NC,FAIL
+        RET
+SUCCESS:
+        CALL FILE
+        OR A
+        JP NZ,FAIL
+        RET
+FILE:   LD (FUNC),BC
+        LD DE,BLOCK
+        CALL 5
+        CP L
+        JP NZ,FAIL
+        PUSH AF
+        LD A,H
+        OR B
+        JP NZ,FAIL
+        LD A,(BLOCK-1)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,(BLOCK+36)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,(BUFFER-1)
+        CP 0C3H
+        JP NZ,FAIL
+        LD A,(BUFFER+128)
+        CP 0C3H
+        JP NZ,FAIL
+        IF MODE NE 0
+; Sample read positions on both sides of each extent boundary.
+        LD HL,(POS)
+        LD A,L
+        CP 4
+        JR C,TRACE
+        ADD A,2
+        AND 127
+        CP 5
+        JR NC,SKIP
+TRACE:  POP AF
+        PUSH AF
+        CALL HEX
+        LD A,(FUNC)
+        CALL HEX
+        LD HL,BLOCK
+        LD B,36
+DUMP:   LD A,(HL)
+        PUSH BC
+        PUSH HL
+        CALL HEX
+        POP HL
+        POP BC
+        INC HL
+        DJNZ DUMP
+        LD DE,EOL
+        LD C,9
+        CALL 5
+SKIP:
+        ENDIF
+        POP AF
+        RET
+        IF MODE NE 0
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP AF
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,OUTCH
+        ADD A,7
+OUTCH:  LD E,A
+        LD C,2
+        JP 5
+EOL:    DB 13,10,'$'
+        ENDIF
+PASS:   DB 'Random I/O passed',13,10,'$'
+ERROR:  DB 'Random I/O failed',13,10,'$'
+EXISTS: DB 'RNDTEST.DAT exists, skipped',13,10,'$'
+NAME:   DB 0,'RNDTEST DAT'
+        DS 24,0
+SAVED:  DS 36,0
+POS:    DW 0
+FUNC:   DW 0
+        END

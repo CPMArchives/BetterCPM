@@ -29,7 +29,7 @@ def main():
                     cpu.mem[entry:entry + 32] = directory
                     cpu.ix = fcb
                     cpu.setword(state['UB_ITFCB'], fcb)
-                    cpu.setword(state['UB_OPENENT'], entry)
+                    cpu.hl = entry  # UB_OPENCORE returns the matched entry in HL
                     cpu.mem[state['UB_ITRET']] = 2
                     # Isolate activation after a successful directory lookup.
                     cpu.mem[state['UB_OPENCORE']:state['UB_OPENCORE'] + 2] = bytes((0xaf, 0xc9))

@@ -1,0 +1,601 @@
+{
+  "revision": "81fcc62d9cb38b133567e9ddc9a74ac65e816b8c",
+  "tree": "4094fb7de0ed6c104d81005fff5f020c5220f562",
+  "platforms": {
+    "cpmsim": {
+      "system_sha256": "cdfd13bfc7987592afc533d94f8ee07e4806623630c533e4783256835a5c1d46",
+      "reconstruction": "PASS",
+      "companions": {
+        "SYSTEM.SYS": "c57b95dc81c6e5943cc2ddffcb043cb1dd5a1168f79b3bd77052a3df1f8dc48e"
+      },
+      "install": {
+        "status": "PASS_FOCUSED_INSTALL",
+        "source_commit": "cd1fd0529a30d61cdd648af6f18e46548ad397db",
+        "target": "z80pack",
+        "system_sha256": "cdfd13bfc7987592afc533d94f8ee07e4806623630c533e4783256835a5c1d46",
+        "scope": "one package install, entire populated filesystem preservation, independent cold boot, identity/memory/ordinary COM",
+        "filesystem_unchanged": true,
+        "populated_filesystem_sha256": "c14ac1735bb06ce95d744cb85b8f00c2c7dc3304b19d67ed786cd830d5aa1ded",
+        "installed_protected_sha256": "0f967b52e03a32296645f6b7026603f84f2ef3ab40adfc3a6bd52c582ff506d4",
+        "installed_raw_sha256": "32372ac4446a3171c4524869868a21796fbd0aa8f6d9d37b3feef9e4caf961c6",
+        "source_master_unchanged": true,
+        "protected_normalization": [
+          [
+            4947,
+            36,
+            72
+          ],
+          [
+            4960,
+            6,
+            3
+          ],
+          [
+            4965,
+            192,
+            160
+          ]
+        ],
+        "maximum_com": 57344,
+        "cold_boot_identity_and_ordinary_com": "PASS",
+        "maintainer_release_acceptance": "PENDING"
+      },
+      "utilities": {
+        "execution": "cpmsim",
+        "transcript_sha256": "eb62c9ae2248086b4d33f92fc075eaad14da1faf46ae741f6afeae79146c6a17",
+        "submitted_input": "PASS",
+        "recovered_com_bytes": 57344,
+        "noah_create_and_crc": "PASS",
+        "compare_version": "PASS",
+        "utilities_unchanged": true,
+        "help_var_from_companion": "PASS"
+      },
+      "utility_images": {
+        "BetterCPM-NOAH-z80pack-332K.dsk": "1260bcef154b534c75a4a66f68b9a28032df80df710638c6ca62221450fc3874",
+        "BetterCPM-Utilities-z80pack-332K.dsk": "7893d58b35328cca7b2ee6efe0d221a43ad92615294afe364e9596267c6b1bb3"
+      }
+    },
+    "trs80gp": {
+      "system_sha256": "8574ccc68704db6ecad297302fb50b46a7416e03f03a0d6703189ad9137e70e0",
+      "reconstruction": "PASS",
+      "companions": {
+        "SYSTEM.SYS": "a58f9b87d15c115c026e93a473b2ec576db6f085c5271e77aaad94b5ed2564c5"
+      },
+      "install": {
+        "target": "trs80gp",
+        "system_sha256": "8574ccc68704db6ecad297302fb50b46a7416e03f03a0d6703189ad9137e70e0",
+        "scope": "Z80 execution with simulated physical sector transfers and BIOS console",
+        "install": {
+          "read": 3048,
+          "write": 183,
+          "transcript_sha256": "3091d3630b30b2aef729b86c9a6480ae8da843054f7a8ad19e50bf9e44cc4bef"
+        },
+        "com_bytes": 54272,
+        "filesystem_unchanged": true,
+        "checks": [
+          "SYSGEN",
+          "installed cold boot",
+          "VER",
+          "STAT MEM",
+          "CONFIG F",
+          "NDR/PATH",
+          "RSX unload",
+          "HELP VAR"
+        ],
+        "installed_protected_sha256": "91445d348563609151a3ca0db3c4e4c2a9d0d9d95ea64cb0b0dc5e4dce72fabc",
+        "cold": {
+          "read": 7144,
+          "write": 37,
+          "transcript_sha256": "51648299baccbdeabf4e156e55d56c13376b1ca971305d3c3b36bdba9772e1c8"
+        },
+        "status": "PASS"
+      },
+      "utilities": {
+        "execution": "Z80 with simulated sector and console I/O",
+        "transcript_sha256": "1d5c87f601a91a2bf6b3d691733d7ef4db283816859e521fa40e04c55e70955d",
+        "submitted_input": "PASS",
+        "recovered_com_bytes": 54272,
+        "noah_create_and_crc": "PASS",
+        "compare_version": "PASS",
+        "utilities_unchanged": true
+      },
+      "utility_images": {
+        "BetterCPM-NOAH-trs80gp-80T-DS-800K.dmk": "1a29197db7f580ebad58f2dae379f8e63d8a56c7c07daeb4bb2d72ebf707fbef",
+        "BetterCPM-Utilities-trs80gp-80T-DS-800K.dmk": "a21cf2e2f3ca598ab1137792f3745b1e03553d5e7211e16dde4aa981d341ceec"
+      }
+    },
+    "trs80m2": {
+      "system_sha256": "e5b914d3970ff09f02677479477bab5376b8459b1ccfff07ceb3bbd77e66ebd1",
+      "reconstruction": "PASS",
+      "companions": {
+        "SYSTEM.SYS": "deed88b931f44a187ba95c45b73590c9110b74c1d0d5550408edee5d2e6fb718"
+      },
+      "install": {
+        "target": "trs80m2",
+        "system_sha256": "e5b914d3970ff09f02677479477bab5376b8459b1ccfff07ceb3bbd77e66ebd1",
+        "scope": "Z80 execution with simulated physical sector transfers and BIOS console",
+        "install": {
+          "read": 1421,
+          "write": 160,
+          "transcript_sha256": "8a33d0503fb376d6164b11c8338f217331e767196cd5799615f7437b1e9e1c0f"
+        },
+        "com_bytes": 57344,
+        "filesystem_unchanged": true,
+        "checks": [
+          "SYSGEN",
+          "installed cold boot",
+          "VER",
+          "STAT MEM",
+          "CONFIG F",
+          "NDR/PATH",
+          "RSX unload",
+          "HELP VAR"
+        ],
+        "installed_protected_sha256": "5aa362ee596908d6c6fad0859da83de9fd2770fc22b722e6d460317ac48808f5",
+        "cold": {
+          "read": 4799,
+          "write": 14,
+          "transcript_sha256": "12379b5d1fd6676e3bd20cf0e6958a9acec41cbcb6f8366dd9d30f5b8cf372c6"
+        },
+        "status": "PASS"
+      },
+      "utilities": {
+        "execution": "Z80 with simulated sector and console I/O",
+        "transcript_sha256": "4a16b6f10228401fc5ab9e2fe65d1acd3fe6dfb82e719332626b6f7ad59569e6",
+        "submitted_input": "PASS",
+        "recovered_com_bytes": 57344,
+        "noah_create_and_crc": "PASS",
+        "compare_version": "PASS",
+        "utilities_unchanged": true
+      },
+      "utility_images": {
+        "BetterCPM-NOAH-trs80m2-77T-SS-584K.imd": "33010b8eb45849e0d61a49a15cf8f925b1c45262d58f8731183f9a1336aff8c0",
+        "BetterCPM-Utilities-trs80m2-77T-SS-584K.imd": "7b6322ac417b63140abe503633bf34181ebbbdd4f2733eed100d2c88372002d8"
+      }
+    },
+    "altair": {
+      "system_sha256": "3414287465041ed37149a77d0ee19a0b477dee9e69256ccca069a7677863a184",
+      "reconstruction": "PASS"
+    },
+    "cromemco": {
+      "system_sha256": "1c5a7366811369e3cd24d3c679ac595e385f8b1ca492229c77e23784d267eff6",
+      "reconstruction": "PASS"
+    },
+    "imsai": {
+      "system_sha256": "cd808377e15fba8200d169e47343fa56915c204ec328d762e7bb88fee51a11b7",
+      "reconstruction": "PASS"
+    },
+    "romwbw": {
+      "system_sha256": "8e0df5613f6fb3599812270399774d52b8e7a5d3eea2f2f54a7f2e8fedd5fd3c",
+      "reconstruction": "PASS"
+    },
+    "kaypro-ii": {
+      "system_sha256": "5dcd58bcb7a1b47194ebbc1632e37381ff8e33c092830ffd51150f06dc1f0a2f",
+      "reconstruction": "PASS"
+    },
+    "kaypro-iv": {
+      "system_sha256": "033d5b270cc0a516e7e56dab9a42462c01972135afa8b4a39efe3769017125c8",
+      "reconstruction": "PASS"
+    }
+  },
+  "controls": {
+    "v1.4": {
+      "system_sha256": "c443fbde6a0ed60c649f38229539eaea4190c7f7887bc2480fef7724c3f83659",
+      "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "geometry": {
+        "name": "California Computer Systems (40T, DS, DD, 332K)",
+        "spt": 36,
+        "bsh": 4,
+        "blm": 15,
+        "exm": 1,
+        "dsm": 165,
+        "drm": 63,
+        "al0": 128,
+        "al1": 0,
+        "cks": 16,
+        "off": 6,
+        "physical_sectors": 18,
+        "size_code": 1,
+        "cylinders": 40,
+        "flags": 192,
+        "sector_ids": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          3,
+          7,
+          11,
+          15,
+          2,
+          6,
+          10,
+          14,
+          18,
+          4,
+          8,
+          12,
+          16
+        ],
+        "boot_psectors": null,
+        "boot_secsize": null,
+        "boot_encoding": null,
+        "boot_sector_ids": null
+      },
+      "client_sha256": "8f7549df9b0cbe2340a58d0606172bfb41c728bc85fd4a501dab4dfffb1e5b0d",
+      "backward": {
+        "entries": [
+          "00524e4454455354204441540100000102030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 1,
+          "255": 1,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": 255,
+        "verified_records": 1,
+        "initial_sha256": "acf8873d1bca567256eb4a4c78ef83f827b46e287c686947ca126984bfea3a23",
+        "written_sha256": "992aa3c3681a20b24b6456a6d90ec37f9720f7d5ecbd80574202e628b63e1115",
+        "write_log_sha256": "71083f5151abbf99d87b698e15d059473e2df6b82c2d32e099371f75925b9103",
+        "cold_log_sha256": "6bb578b67d38b35f45175627a6499812903d1de433c3a5de44e9d33b9c4ecabb"
+      },
+      "normal": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "255f53c1e8c51ff7b7bfa4204adc188f120557713df5ac62de7b4f099120500e",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "be989ecfecb41c0030373c9d90588d86ee45db2470535f228619735e01c599a1",
+        "written_sha256": "0b321d5178a50a6f5bbe57e854881c94b462adc55c0bb497d77b6f4331c077da",
+        "write_log_sha256": "7c61682be779af04f9430a0f7023416c6139bee83669143d515ad8d6e138e935",
+        "cold_log_sha256": "791071874ad6544ef20c1416cccedc68a1b604ebed8256973126bd7178188d56"
+      }
+    },
+    "development": {
+      "system_sha256": "fd9c2b91c23e00230134f19027a550098557d64df903df43d09ef4dd815f8e63",
+      "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "geometry": {
+        "name": "California Computer Systems (40T, DS, DD, 332K)",
+        "spt": 36,
+        "bsh": 4,
+        "blm": 15,
+        "exm": 1,
+        "dsm": 165,
+        "drm": 63,
+        "al0": 128,
+        "al1": 0,
+        "cks": 16,
+        "off": 6,
+        "physical_sectors": 18,
+        "size_code": 1,
+        "cylinders": 40,
+        "flags": 192,
+        "sector_ids": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          3,
+          7,
+          11,
+          15,
+          2,
+          6,
+          10,
+          14,
+          18,
+          4,
+          8,
+          12,
+          16
+        ],
+        "boot_psectors": null,
+        "boot_secsize": null,
+        "boot_encoding": null,
+        "boot_sector_ids": null
+      },
+      "client_sha256": "8f7549df9b0cbe2340a58d0606172bfb41c728bc85fd4a501dab4dfffb1e5b0d",
+      "backward": {
+        "entries": [
+          "00524e4454455354204441540100000102030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 1,
+          "255": 1,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": 255,
+        "verified_records": 1,
+        "initial_sha256": "acf8873d1bca567256eb4a4c78ef83f827b46e287c686947ca126984bfea3a23",
+        "written_sha256": "992aa3c3681a20b24b6456a6d90ec37f9720f7d5ecbd80574202e628b63e1115",
+        "write_log_sha256": "71083f5151abbf99d87b698e15d059473e2df6b82c2d32e099371f75925b9103",
+        "cold_log_sha256": "93b8aef6a8a7df4dd2565a8d72ca801b03d04e82e6b9d5622bf07d5bf7072676"
+      },
+      "normal": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "255f53c1e8c51ff7b7bfa4204adc188f120557713df5ac62de7b4f099120500e",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "be989ecfecb41c0030373c9d90588d86ee45db2470535f228619735e01c599a1",
+        "written_sha256": "0b321d5178a50a6f5bbe57e854881c94b462adc55c0bb497d77b6f4331c077da",
+        "write_log_sha256": "3288cdb336e51e03395280c4239e02c0b9d862fc8a8d727dc32a636b6fa71b34",
+        "cold_log_sha256": "791071874ad6544ef20c1416cccedc68a1b604ebed8256973126bd7178188d56"
+      }
+    },
+    "1.4.1": {
+      "system_sha256": "cdfd13bfc7987592afc533d94f8ee07e4806623630c533e4783256835a5c1d46",
+      "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "geometry": {
+        "name": "California Computer Systems (40T, DS, DD, 332K)",
+        "spt": 36,
+        "bsh": 4,
+        "blm": 15,
+        "exm": 1,
+        "dsm": 165,
+        "drm": 63,
+        "al0": 128,
+        "al1": 0,
+        "cks": 16,
+        "off": 6,
+        "physical_sectors": 18,
+        "size_code": 1,
+        "cylinders": 40,
+        "flags": 192,
+        "sector_ids": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          3,
+          7,
+          11,
+          15,
+          2,
+          6,
+          10,
+          14,
+          18,
+          4,
+          8,
+          12,
+          16
+        ],
+        "boot_psectors": null,
+        "boot_secsize": null,
+        "boot_encoding": null,
+        "boot_sector_ids": null
+      },
+      "client_sha256": "8f7549df9b0cbe2340a58d0606172bfb41c728bc85fd4a501dab4dfffb1e5b0d",
+      "backward": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "acf8873d1bca567256eb4a4c78ef83f827b46e287c686947ca126984bfea3a23",
+        "written_sha256": "2390f40c1667d89c1a77e02cf02c0f09c5c12353288b3a6890da9f48faae8cfb",
+        "write_log_sha256": "359abe9cc5e3f20cb526cabc70cffdfa1d8adf9230c67d3d84d3572084d03cf7",
+        "cold_log_sha256": "691328ab8dafd51dad84ba78fe39a7a06e6c39aedd18741bfe2c101720e15c58"
+      },
+      "normal": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "255f53c1e8c51ff7b7bfa4204adc188f120557713df5ac62de7b4f099120500e",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "be989ecfecb41c0030373c9d90588d86ee45db2470535f228619735e01c599a1",
+        "written_sha256": "0b321d5178a50a6f5bbe57e854881c94b462adc55c0bb497d77b6f4331c077da",
+        "write_log_sha256": "0e864242f32b7006cc27272ea578b91c38c2f951c1824a3fe3debde8da3b76cd",
+        "cold_log_sha256": "d7870be0d1bb4a4026f660b11bcdfedecdd96e7e575d8859bfd8e827b1469187"
+      },
+      "sequential": {
+        "entries": [
+          "00524e44544553542044415401000080030405060708090a0b0c0d0e0f101112",
+          "00524e4454455354204441540200000113000000000000000000000000000000"
+        ],
+        "allocation": "030405060708090a0b0c0d0e0f10111213",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "59d8f5752957dd4948f9f15696cbcac7ab1157d3cb0268b7e637c043fdd9e107",
+        "written_sha256": "66147e1576035e93257b0dfb162de629d167360e8815626daf9db3bd1ef5c406",
+        "write_log_sha256": "937d79a44f02c9d16b5fb7aaa887d640d851f84c167d50e9d8218ea4721825b0",
+        "cold_log_sha256": "458bfb69de818db2f6625b3d2ec361c84faa11b2449e9fd652863dc09cc61bcc"
+      }
+    },
+    "forward": {
+      "system_sha256": "9bc9d611bc02da525b1ac0eb19a2483c377117b6b7634b3a6a2ba47b55e686eb",
+      "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "geometry": {
+        "name": "California Computer Systems (40T, DS, DD, 332K)",
+        "spt": 36,
+        "bsh": 4,
+        "blm": 15,
+        "exm": 1,
+        "dsm": 165,
+        "drm": 63,
+        "al0": 128,
+        "al1": 0,
+        "cks": 16,
+        "off": 6,
+        "physical_sectors": 18,
+        "size_code": 1,
+        "cylinders": 40,
+        "flags": 192,
+        "sector_ids": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          3,
+          7,
+          11,
+          15,
+          2,
+          6,
+          10,
+          14,
+          18,
+          4,
+          8,
+          12,
+          16
+        ],
+        "boot_psectors": null,
+        "boot_secsize": null,
+        "boot_encoding": null,
+        "boot_sector_ids": null
+      },
+      "client_sha256": "8f7549df9b0cbe2340a58d0606172bfb41c728bc85fd4a501dab4dfffb1e5b0d",
+      "backward": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "acf8873d1bca567256eb4a4c78ef83f827b46e287c686947ca126984bfea3a23",
+        "written_sha256": "2390f40c1667d89c1a77e02cf02c0f09c5c12353288b3a6890da9f48faae8cfb",
+        "write_log_sha256": "b1962d318ce915f97b2cde6e454ed3a61c9995870a3e55eff16c2c2af0b04964",
+        "cold_log_sha256": "e761679a203a851aedf2e7a7e8732e5c95bc4799b48af259ded7f91571a91675"
+      },
+      "normal": {
+        "entries": [
+          "00524e4454455354204441540100008002030406080a0c0e1012131415161718",
+          "00524e4454455354204441540200000119000000000000000000000000000000"
+        ],
+        "allocation": "02030406080a0c0e101213141516171819",
+        "payload_sha256": "255f53c1e8c51ff7b7bfa4204adc188f120557713df5ac62de7b4f099120500e",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "be989ecfecb41c0030373c9d90588d86ee45db2470535f228619735e01c599a1",
+        "written_sha256": "0b321d5178a50a6f5bbe57e854881c94b462adc55c0bb497d77b6f4331c077da",
+        "write_log_sha256": "7c61682be779af04f9430a0f7023416c6139bee83669143d515ad8d6e138e935",
+        "cold_log_sha256": "e761679a203a851aedf2e7a7e8732e5c95bc4799b48af259ded7f91571a91675"
+      },
+      "sequential": {
+        "entries": [
+          "00524e44544553542044415401000080030405060708090a0b0c0d0e0f101112",
+          "00524e4454455354204441540200000113000000000000000000000000000000"
+        ],
+        "allocation": "030405060708090a0b0c0d0e0f10111213",
+        "payload_sha256": "b0ecb13ba894d441bf6510dc165e37efa7e35bdeeb7ddeb4520b3e6e67bcc244",
+        "size": 257,
+        "probes": {
+          "128": 0,
+          "129": 0,
+          "255": 0,
+          "256": 0,
+          "257": 1
+        },
+        "first_reverse_eof": null,
+        "verified_records": 257,
+        "initial_sha256": "59d8f5752957dd4948f9f15696cbcac7ab1157d3cb0268b7e637c043fdd9e107",
+        "written_sha256": "66147e1576035e93257b0dfb162de629d167360e8815626daf9db3bd1ef5c406",
+        "write_log_sha256": "3fbfb3995b4264f29ae747592d6e2b8c274a1aeef252d406238b4f36720461dc",
+        "cold_log_sha256": "6a139f781de01c80fe0b0d826176d73144d0a912a79564c6b206216f82e0fc2a"
+      }
+    }
+  },
+  "limits": [
+    "No physical hardware",
+    "No desktop trs80gp run. LaunchServices returned 1100.",
+    "Additional ports are build checks only. No change to their 1.3 packages."
+  ],
+  "changed_bytes_offset_old_new": [
+    [
+      27727,
+      1,
+      128
+    ]
+  ],
+  "original_xsub_profiles": 64,
+  "status": "PASS"
+}

@@ -636,7 +636,7 @@
     },
     "subsystem:BDOS": {
       "kind": "subsystem",
-      "version": "1.10",
+      "version": "1.11",
       "placement": "System",
       "roots": [
         "src/bdos/unified.mac"
@@ -1297,9 +1297,9 @@
       "component": "BetterCP/M",
       "identity": "Core OS",
       "interface_version": "-",
-      "implementation_version": "1.4",
-      "status": "release candidate",
-      "notes": "BetterCP/M (Standard) 1.4 candidate. Non-banked CP/M 2.2 with cpmsim compatibility improvements. Platform acceptance pending."
+      "implementation_version": "1.4.1",
+      "status": "maintenance",
+      "notes": "BetterCP/M (Standard) 1.4.1. Preserve grouped extent lengths on close."
     },
     {
       "component": "CCP",
@@ -1319,7 +1319,7 @@
       "component": "BDOS",
       "identity": "Basic Disk Operating System",
       "status": "completed",
-      "notes": "Make distinguishes physical extents by EXM/S2; sequential writes eagerly prepare the next extent at CR=128 for DRI LINK; public interface unchanged",
+      "notes": "Close preserves later logical extents in the same directory entry. Public interface unchanged.",
       "component_ref": "subsystem:BDOS"
     },
     {

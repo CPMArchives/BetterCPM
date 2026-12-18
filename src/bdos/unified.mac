@@ -1113,8 +1113,7 @@ UB_ACTIVATE:                            ; activate
   ; requested EX; the entry's EX/RC describe only its last populated subextent.
         LD      B,(IX+12)
         PUSH    BC
-        LD      HL,(UB_OPENENT)
-        INC     HL
+        INC     HL                      ; successful Open returns the matched entry
         LD      DE,(UB_ITFCB)
         INC     DE
         LD      BC,31
@@ -1146,21 +1145,17 @@ UB_OPENSCAN:                            ; context already prepared by Open/Make
 UB_OPNEXT:                              ; opnext
         CALL    UB_ITER
         RET     C
-        LD      (UB_ITRET),A
-        PUSH    HL
+        PUSH    HL                      ; UB_ITFOUND already saved the slot
         LD      DE,14
         ADD     HL,DE
         LD      A,(IX+14)
-        AND     03FH
-        LD      C,A                     ; requested S2, excluding private dirty bit
-        LD      A,(HL)
-        AND     03FH
-        CP      C
+        XOR     (HL)
+        AND     03FH                    ; compare S2 without private flags
         JR      NZ,UB_OPMISS
         POP     HL
         LD      (UB_OPENENT),HL
         LD      A,(UB_ITRET)
-        OR      A                       ; successful lookup always clears carry
+        OR      A                       ; return slot with carry clear
         RET
 
 UB_OPMISS:                              ; opmiss
@@ -1179,8 +1174,7 @@ UB_OPMISS:                              ; opmiss
 UB_CLOSE:                               ; close file
 
 UB_CCORE:                               ; ccore
-        LD      (UB_ITFCB),DE
-        BIT     7,(IX+14)               ; active FCB, including internal Close
+        BIT     7,(IX+14)               ; UB_MCTX saves DE on dirty close
         JR      NZ,UB_CLCLEAN
         CALL    UB_MCTX
         JP      NZ,UB_BAD
@@ -1205,16 +1199,27 @@ UB_PUBLISH:                             ; publish FCB range without changing cal
         CALL    UB_OPENCORE
         POP     BC
         JP      C,UB_BAD
-        LD      E,C
-        LD      D,0
+  ; Open matched the physical EXM group and S2. If this logical extent
+  ; precedes the recorded one, retain the later EX/RC and publish only
+  ; the map. Compare the low five EX bits, keeping stored flags equal.
+        LD      DE,12
+        ADD     HL,DE
+        LD      A,(IX+12)
+        XOR     (HL)
+        AND     01FH
+        XOR     (HL)
+        CP      (HL)
+        JR      NC,UB_PUBSPAN
+        LD      BC,01010H
+UB_PUBSPAN:
+        LD      HL,(UB_OPENENT)
+        LD      E,C                     ; D remains zero
+        ADD     HL,DE
+        PUSH    HL
         PUSH    IX
         POP     HL
         ADD     HL,DE
-        PUSH    HL
-        LD      HL,(UB_OPENENT)
-        ADD     HL,DE
-        EX      DE,HL
-        POP     HL
+        POP     DE
         LD      C,B
         LD      B,0
         LDIR
