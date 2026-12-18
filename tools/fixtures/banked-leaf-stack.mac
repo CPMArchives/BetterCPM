@@ -1,0 +1,26 @@
+; Pack with one fixup at byte one. Use exactly 64 bytes below entry SP.
+        ASEG
+        ORG 0
+        LD HL,WORKSPACE
+        LD B,32
+SAVE:   PUSH BC
+        DJNZ SAVE
+        LD B,32
+CHECK:  POP AF
+        ADD A,B
+        CP 33
+        JR NZ,BAD
+        DJNZ CHECK
+        LD A,(HL)
+        ADD A,E
+        LD (HL),A
+        LD L,A
+        LD H,0
+        RET
+BAD:    LD HL,0FFFFH
+        DEC B
+        RET Z
+DROP:   POP AF
+        DJNZ DROP
+        RET
+        END

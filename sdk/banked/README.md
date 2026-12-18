@@ -193,7 +193,10 @@ See the [dispatch measurements and fault cases](../../docs/engineering/2.0-STAGE
 16-bit self-reference starts at byte 1 of `LD HL,52`. [leaf.py](leaf.py)
 pads this example to 52 bytes, so offset 52 identifies the first byte of
 128 bytes of zero-initialized mutable state. Use relative branches.
-Keep stack use within 64 bytes. Return with RET. Do not call BDOS, BIOS
+Keep stack use within 64 bytes below the SP received on entry. Include
+all pushes, local storage and return addresses from calls you make.
+Restore that SP before RET. The manager's own return address is already
+on the stack when you enter. Do not call BDOS, BIOS
 or another provider, change interrupt state or mapping, or retain pointers
 into a caller's memory. This is trusted native Z80 code. The loader checks
 format and integrity and cannot enforce arbitrary instruction behaviour.
