@@ -1,0 +1,106 @@
+; E is disposable MMF017 media. Exercise public BIOS vector calls
+; with the DMA buffer straddling the MMU boundary.
+        ASEG
+        ORG 0100H
+BUF     EQU SPLIT-64
+        LD SP,04000H
+        LD HL,(1)
+        LD DE,BIOS+3
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD C,4
+        LD E,0
+        CALL BIOS+27
+        LD A,H
+        OR L
+        JP Z,BAD
+        CALL BIOS+24
+        LD BC,0
+        CALL BIOS+33
+        LD BC,BUF
+        CALL BIOS+36
+        LD A,05AH
+        LD (BUF-1),A
+        LD (BUF+128),A
+        CALL FILL
+        CALL BIOS+39
+        CALL ERROR
+        LD A,05AH
+        CALL CHECK
+        CALL BIOS+39
+        OR A
+        JP NZ,BAD
+        LD A,031H
+        CALL CHECK
+        LD BC,1
+        CALL BIOS+33
+        XOR A
+LOOP:   LD (HINT),A
+        ADD A,041H
+        CALL FILL
+        ; A failed preparatory read and a rejected physical write
+        ; must both be retryable without setting the BIOS state again.
+        CALL WRITE
+        CALL ERROR
+        CALL WRITE
+        CALL ERROR
+        CALL WRITE
+        OR A
+        JP NZ,BAD
+        XOR A
+        CALL FILL
+        CALL BIOS+39
+        OR A
+        JP NZ,BAD
+        LD A,(HINT)
+        ADD A,041H
+        CALL CHECK
+        LD A,(HINT)
+        INC A
+        CP 3
+        JR NZ,LOOP
+        LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        LD DE,GOOD
+        JR SAY
+WRITE:  LD A,(HINT)
+        LD C,A
+        JP BIOS+42
+ERROR:  CP 1
+        JR NZ,BAD
+        LD A,(BUF-1)
+        CP 05AH
+        JR NZ,BAD
+        LD A,(BUF+128)
+        CP 05AH
+        RET Z
+        JR BAD
+FILL:   LD HL,BUF
+        LD B,128
+NEXT:   LD (HL),A
+        INC HL
+        DJNZ NEXT
+        RET
+CHECK:  LD HL,BUF
+        LD B,128
+VERIFY: CP (HL)
+        JR NZ,BAD
+        INC HL
+        DJNZ VERIFY
+        LD A,(BUF-1)
+        CP 05AH
+        JR NZ,BAD
+        LD A,(BUF+128)
+        CP 05AH
+        RET Z
+BAD:    LD DE,FAIL
+SAY:    LD C,9
+        CALL 5
+        JP 0
+HINT:   DB 0
+GOOD:   DB 'BIOS retry passed',13,10,'$'
+FAIL:   DB 'BIOS retry failed',13,10,'$'
+        END
