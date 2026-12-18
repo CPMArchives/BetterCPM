@@ -10,7 +10,7 @@ bdos-live-state	all	E3BF	E401	67	BDOS	boot session and individual calls	initiali
 bdos-stack	all	E402	E429	40	BDOS	one public BDOS call	fresh stack	fresh stack	stack	none	none	relocate to ROM-profile RAM
 com-read-result	all	E431	E431	1	protected COM reader	one return	clear	consume after CCP reconstruction	fixed subsystem state	none	zero	relocate to ROM-profile RAM
 numeric-path	all	E432	E43E	13	command-search policy	boot session	select default	preserve across warm boot	fixed subsystem state	none	zero	relocate to ROM-profile RAM
-extension-live-state	all	E595	E599	5	extension dispatcher	one extension or adapter call	clear	clear or overwrite before use	fixed subsystem state	none	none	relocate to ROM-profile RAM
+extension-live-state	all	E593	E597	5	extension dispatcher	one extension or adapter call	clear	clear or overwrite before use	fixed subsystem state	none	none	relocate to ROM-profile RAM
 trs80-physical-drive-profiles	trs80	E96E	E985	24	disk service	boot session	copy default physical profiles	preserve live configuration	fixed subsystem state	none	TRS-80 physical-profile defaults	relocate to ROM-profile RAM
 trs80-disk-session-state	trs80	E986	E990	11	disk service	boot session and individual transfers	initialize invalid/no-selection defaults	preserve selection; reset invalidated context	fixed subsystem state	none	TRS-80 disk session defaults	relocate to ROM-profile RAM
 z80pack-physical-drive-profiles	z80pack	E951	E968	24	disk service	boot session	copy default physical profiles	preserve live configuration	fixed subsystem state	none	z80pack physical-profile defaults	relocate to ROM-profile RAM
