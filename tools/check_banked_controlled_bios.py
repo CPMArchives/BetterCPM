@@ -16,8 +16,13 @@ class Controlled(suite.Session):
         x(b'', suite.recovery.HINT)
         x(b'R', suite.recovery.MENU)
         x(b'M', b'\r\nB31> \rB31> _ \rB31> ')
+        self.run_cases(x)
+
+    cases = (468, 469, 424, 425, 426, 427, 431, 432, 433, 449, 450, 453, 454, 456, 458)
+
+    def run_cases(self, x):
         x(b'b0:\r', suite.PROMPT)
-        for n in (468, 469, 424, 425, 426, 427, 431, 432, 433, 449, 450, 453, 454, 456, 458):
+        for n in self.cases:
             cmd = f'biostest /{n:04d}\r'.encode()
             if n in (468, 469):
                 x(cmd, b'Run controlled console/logical-device tests (Y/N)? ')

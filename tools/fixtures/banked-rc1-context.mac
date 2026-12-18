@@ -1,0 +1,143 @@
+; Diagnostic only. The harness supplies separate A and E marker records.
+        ASEG
+        ORG 0100H
+        LD SP,04000H
+        LD C,13
+        CALL 5
+        LD E,4
+        LD C,14
+        CALL 5
+        LD C,25
+        CALL 5
+        CP 4
+        JP NZ,BAD
+; Change OFF high, read it immediately, then query the same DPB again.
+        LD C,31
+        CALL 5
+        LD (VIEW),HL
+        LD DE,14
+        ADD HL,DE
+        LD A,(HL)
+        LD (OLD),A
+        XOR 1
+        LD (HL),A
+        CP (HL)
+        JP NZ,BAD
+        LD C,31
+        CALL 5
+        LD DE,(VIEW)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,14
+        ADD HL,DE
+        LD A,(OLD)
+        CP (HL)
+        LD (HL),A
+        JP NZ,BAD
+        CALL INSTALL
+; Confirm real BDOS traffic succeeds without visiting any public disk hook.
+        LD DE,FCB
+        LD C,22
+        CALL 5
+        CP 4
+        JP NC,BAD
+        LD DE,BUF
+        LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,21
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD DE,FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,BAD
+        LD A,(MASK)
+        OR A
+        JP NZ,BAD
+; Explicit track, sector and DMA, but inherit the last public drive.
+        CALL READ0
+        LD A,(BUF)
+        CP 'A'
+        JP NZ,BAD
+; Mark this interval at the simulator console so a controller observer can
+; distinguish selection from the subsequent positive-control transfer.
+        LD A,0F1H
+        OUT (1),A
+        LD C,15
+        LD E,0
+        CALL BIOS+27
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD C,4
+        LD E,0
+        CALL BIOS+27
+        LD A,H
+        OR L
+        JP Z,BAD
+        LD DE,10
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD HL,(VIEW)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,0F2H
+        OUT (1),A
+        CALL READ0
+        LD A,0F3H
+        OUT (1),A
+        LD A,(BUF)
+        CP 'E'
+        JP NZ,BAD
+; Positive control for WRITE uses the just-read E marker unchanged.
+        LD C,1
+        CALL BIOS+42
+        OR A
+        JP NZ,BAD
+        LD A,(MASK)
+        CP 127
+        JP NZ,BAD
+        CALL RESTORE
+        LD DE,GOOD
+        JR SAY
+READ0:  LD BC,0
+        CALL BIOS+30
+        LD BC,0
+        LD DE,0
+        CALL BIOS+48
+        LD B,H
+        LD C,L
+        CALL BIOS+33
+        LD BC,BUF
+        CALL BIOS+36
+        CALL BIOS+39
+        OR A
+        RET Z
+        JP BAD
+BAD:    LD SP,04000H
+        LD A,(ACTIVE)
+        OR A
+        CALL NZ,RESTORE
+        LD DE,FAIL
+SAY:    LD C,9
+        CALL 5
+        JP 0
+GOOD:   DB 'DPB refreshed, BDOS mask 00, inherited A, explicit E, direct mask 7F$'
+FAIL:   DB 'Context mismatch$'
+OLD:    DB 0
+VIEW:   DW 0
+MASK:   DB 0
+ACTIVE: DB 0
+FCB:    DB 0,'CONTEXT DAT'
+        DB 0,0,0,0,0,0,0,0,0,0,0,0
+        DB 0,0,0,0,0,0,0,0,0,0,0,0
+BUF:    DB 'Banked context probe'
+        DS 108,0
+; Harness emits reversible hooks and the END directive here.

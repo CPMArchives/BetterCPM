@@ -1,0 +1,92 @@
+{
+  "8000": {
+    "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+    "boot": "05c62d9622a88a0cc14444c85ca63c08b1ccfd5c1c398eecb342968fae74b10f",
+    "cases": {
+      "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+      "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+      "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+      "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+      "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+      "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+      "0433": "0433  F  R  Returning oracle check failed",
+      "0449": "0449  F  R  Returning oracle check failed",
+      "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+      "0453": "0453  F  R  Returning oracle check failed",
+      "0454": "0454  F  R  Returning oracle check failed",
+      "0456": "0456  F  R  Returning oracle check failed",
+      "0458": "0458  F  R  Returning oracle check failed",
+      "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+      "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+    },
+    "context": {
+      "bdos_mask": 0,
+      "control_reads": 1,
+      "direct_mask": 127,
+      "dpb": "same pointer, OFF refreshed",
+      "explicit": "E",
+      "inherited": "A",
+      "probe": "9a778b24bc07f4b69e13ad137c90921eaeee277e09b0b0094cdeb5db82fd4394",
+      "selection_commands": 0,
+      "trace": "d8fefa0eb7187fc1177ab0ccfebf885cd533e23b5fd975405dca5531a6e0cf0f"
+    },
+    "isolated_0450": "3b7b469ebb6f42cf3363d77762975d7a081f43c647f3b93c771d46e310f2b757",
+    "save": "35f1e5757e46e82ad1fef48c9a6143b0f477f3f48e00e98d1ea89f1e85ffc908",
+    "saved": "1af0aeba7b6cd953d6c3eba34b99cb17232c52f441e60f1f17146b90642d4882",
+    "trace": "ae68e5b3a729f1d3c65e4547c5581430b94fa72ba2aab20b7c8f6ad68cdb0178",
+    "unexpected_write": {
+      "after": "50013bb87313f4e97f1425327da98bc2fae3a54321279c5c90940cff5876387f",
+      "before": "a0f775a3651c77da517cc17fe1beaae503eda3e0ed1e7b13004e31911b4315cd",
+      "length": 128,
+      "logical": "A",
+      "offset": 368640,
+      "unit": 15
+    }
+  },
+  "C000": {
+    "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+    "boot": "0eb99eda17eab0be26090569184863593ece0bd097f1a48ddaf0d8b400999aaf",
+    "cases": {
+      "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+      "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+      "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+      "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+      "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+      "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+      "0433": "0433  F  R  Returning oracle check failed",
+      "0449": "0449  F  R  Returning oracle check failed",
+      "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+      "0453": "0453  F  R  Returning oracle check failed",
+      "0454": "0454  F  R  Returning oracle check failed",
+      "0456": "0456  F  R  Returning oracle check failed",
+      "0458": "0458  F  R  Returning oracle check failed",
+      "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+      "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+    },
+    "context": {
+      "bdos_mask": 0,
+      "control_reads": 1,
+      "direct_mask": 127,
+      "dpb": "same pointer, OFF refreshed",
+      "explicit": "E",
+      "inherited": "A",
+      "probe": "9a778b24bc07f4b69e13ad137c90921eaeee277e09b0b0094cdeb5db82fd4394",
+      "selection_commands": 0,
+      "trace": "d8fefa0eb7187fc1177ab0ccfebf885cd533e23b5fd975405dca5531a6e0cf0f"
+    },
+    "isolated_0450": "3b7b469ebb6f42cf3363d77762975d7a081f43c647f3b93c771d46e310f2b757",
+    "save": "35f1e5757e46e82ad1fef48c9a6143b0f477f3f48e00e98d1ea89f1e85ffc908",
+    "saved": "85993a7bb8410868672beb92f0cb65e729412ef7fed8a4a9b3ff4963a0688aff",
+    "trace": "ae68e5b3a729f1d3c65e4547c5581430b94fa72ba2aab20b7c8f6ad68cdb0178",
+    "unexpected_write": {
+      "after": "50013bb87313f4e97f1425327da98bc2fae3a54321279c5c90940cff5876387f",
+      "before": "a0f775a3651c77da517cc17fe1beaae503eda3e0ed1e7b13004e31911b4315cd",
+      "length": 128,
+      "logical": "A",
+      "offset": 368640,
+      "unit": 15
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "status": "HOLD: mixed BDOS/BIOS write reproduced on A"
+}
