@@ -4,6 +4,29 @@ from test_ccp import call, symbol, require
 from test_var import machine, command, expand
 
 
+def test_rem():
+    for capacity in (0, 1):
+        cpu, _, output = machine(capacity)
+        entry, dispatch = symbol('CCP_REM'), symbol('CCP_DISPATCH')
+        count, data = symbol('CCP_COUNT'), symbol('CCP_DATA')
+        # Stop at the next prompt, after running the real dispatch path.
+        cpu.mem[symbol('CCP_LOOP')] = 0xc9
+        remarks = (b'REM', b'rEm ', b'  rem %MISSING%', b'REM 100% done',
+                   b'REM LAB:*.TXT', b'REM '+b'X'*123)
+        others = (b'', b'  ', b'R', b'RE', b'REMARK', b'REM.COM', b'REM:',
+                  b'REM=1', b':REM', b'.REM', b'A:REM', b'REM\ttext')
+        for line in remarks + others:
+            cpu.mem[count] = len(line)
+            cpu.mem[data:data+len(line)] = line
+            call(cpu, entry)
+            require(bool(cpu.z) == (line in remarks), repr(line))
+            if line in remarks:
+                call(cpu, dispatch)
+            require(not output, repr((line, output)))
+            require(cpu.mem[count] == len(line) and
+                    bytes(cpu.mem[data:data+len(line)]) == line, repr(line))
+
+
 def test_echo():
     cpu, _, output = machine()
     command(cpu, b'VAR name=MiXeD $5')
@@ -54,6 +77,7 @@ def test_dispatch():
 
 
 if __name__ == '__main__':
+    test_rem()
     test_echo()
     test_dispatch()
-    print('PASS core ECHO, command boundaries and all monitor handlers')
+    print('PASS core REM, ECHO, command boundaries and all monitor handlers')

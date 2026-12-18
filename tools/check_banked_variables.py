@@ -84,6 +84,7 @@ class Session:
             cmd(b'var say=echo;%say% %copy%', b'B31> Before')
             cmd(b'ndr /load b0:work.ndr')
             cmd(b'echo Lab:%tag%', b'Lab:AFTER')
+            cmd(b'rEm Lab:%MISSING%;echo %tag%', b'B31> AFTER')
         elif self.case == 'helper':
             check(row(b'VAR helper unavailable.') in start, 'unchecked helper')
             cmd(b'var tag=Safe')
@@ -127,7 +128,7 @@ def run(work, args, image, case):
     if case == 'startup':
         put('0:SYSTEM.VAR', good)
         subprocess.run(['cpmrm', '-f', 'banked', disk, '31:startup.sub'], cwd=work, check=True)
-        put('31:STARTUP.SUB', b'ECHO Boot-%TAG%\r\nVAR COPY=%TAG%\r\nVAR TAG=After\r\n\x1a')
+        put('31:STARTUP.SUB', b'REM %MISSING%\r\nECHO Boot-%TAG%\r\nVAR COPY=%TAG%\r\nVAR TAG=After\r\n\x1a')
     elif case == 'helper':
         raw = bytearray(boot.read_bytes())
         raw[report['components']['var-file']['offset']+100] ^= 1
