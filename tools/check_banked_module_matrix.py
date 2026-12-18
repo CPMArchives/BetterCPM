@@ -139,6 +139,39 @@ def measure_changes(args, image, plain, observer, carriers):
     return results
 
 
+def inventory(work, report):
+    """Cross-check the build reservations with the observed physical MMU."""
+    layout = report['memory']
+    split = report['split']
+    private = layout['private_banks']
+    check([(r['bank'], r['start'], r['end']) for r in private] ==
+          [(b, 0, split) for b in range(3)], 'duplicate or missing bank reservation')
+    check([r['owner'] for r in private] == ['system', 'application', 'resident services']
+          and not layout['spare_banks'] and not layout['firmware_exclusions'], 'bank owners')
+    check([(r['start'], r['end']) for r in layout['shared']] ==
+          [(split, 0xf900), (0xf900, 65536)], 'shared RAM overlap or gap')
+    check(layout['private_bytes'] == 3*split and layout['shared_bytes'] == 65536-split
+          and layout['ram_bytes'] == 65536+2*split, 'shared RAM counted more than once')
+    check(layout['tpa_private'] == split-256 and layout['tpa_shared'] == 0xf900-split
+          and layout['tpa_private']+layout['tpa_shared'] == 63488, 'TPA changed')
+    readings = [tuple(map(int, row.split())) for row in (work/'inventory.trace').read_text().splitlines()]
+    check(len(readings) >= 2 and all(count == 1 for count, _ in readings[:-1])
+          and readings[-1] == (3, split), f'unexpected MMU allocation {readings}')
+    events = [tuple(int(x, 16) for x in row.split())
+              for row in (work/'mapping.trace').read_text().splitlines()]
+    check({bank for bank, _, _ in events} == {0, 1, 2}, 'selected bank set')
+    # Every observed entry into the service bank must return to its caller.
+    returns = 0
+    for i, (bank, pc, _) in enumerate(events):
+        if bank == 2:
+            check(0 < i < len(events)-1 and events[i-1][0] == events[i+1][0] == 0,
+                  f'service bank did not restore bank 0 near {pc:04X}')
+            returns += 1
+    launches = sum(bank == 1 and pc == 256 for bank, pc, _ in events)
+    check(launches >= 2 and returns, 'missing transient or service activity')
+    return dict(allocated=readings[-1][0], split=split, launches=launches, service_returns=returns)
+
+
 def run(work, args, image, plain, observer, diagnostic):
     report = json.loads((image/'map.json').read_text())
     sdk = work/'developer'
@@ -158,6 +191,14 @@ def run(work, args, image, plain, observer, diagnostic):
             return result
 
     result = test.qualify(work/'sessions', args, installed, plain, observer, Control)
+    result['memory'] = report['memory']
+    result['no_spare'] = {'live': inventory(work/'sessions/watched', report)}
+    for case in ('minimal', 'retry'):
+        watched = work/('watch-'+case)
+        runtime = SimpleNamespace(**dict(vars(args), transcripts=None))
+        trace = test.trial(watched, runtime, installed, observer, case)
+        check(trace == result['traces'][case], case+' observer changed console')
+        result['no_spare'][case] = inventory(watched, report)
     files = guest.test_files(work, args, sdk, name, service)
     other = 'IDLE' if service != 'IDLE' else 'REST'
     subprocess.run([sys.executable, '-B', 'leaf.py', 'pack', 'SECOND', other,
@@ -178,6 +219,7 @@ def run(work, args, image, plain, observer, diagnostic):
 
 
 if __name__ == '__main__':
+    witness = test.FIXTURES/'banked-inventory.h'
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('profile', 'source', 'images', 'demo', 'transcripts'):
         parser.add_argument('--'+name, type=Path, required=True)
@@ -188,7 +230,7 @@ if __name__ == '__main__':
     results = {}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        plain, observer, meta = test.simulators(root, args.source)
+        plain, observer, meta = test.simulators(root, args.source, witness.read_text())
         diagnostic = instrument(root, root/'z80pack')
         carriers = packages.fixtures(root, args)
         for path in sorted(args.images.glob('*/abi*/*/map.json'), reverse=True):
@@ -198,7 +240,7 @@ if __name__ == '__main__':
                 results[key] = run(Path(trial), args, path.parent, plain, observer, diagnostic)
             results[key]['changes'] = measure_changes(args, path.parent, plain, observer, carriers)
     check(set(results) == guest.expected_profiles(), 'missing profiles')
-    inputs = [Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
+    inputs = [witness, Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
               test.FIXTURES/'banked-rsx-observer.h', test.FIXTURES/'banked-retire.mac',
               test.FIXTURES/'banked-overlap.mac',
               test.FIXTURES/'banked-rollback.mac', test.FIXTURES/'banked-monitor.mac',

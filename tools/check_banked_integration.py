@@ -22,7 +22,7 @@ MARK = b'B31 Test> '
 AUX = b'LST-5E\n'*2
 
 
-def simulators(work, source):
+def simulators(work, source, extra_observer=''):
     # cpmsim's default auxout FIFO is shared by all running instances.
     # Select its file backend in a private source copy, for both CPUs.
     tree = work/'z80pack'
@@ -42,7 +42,7 @@ def simulators(work, source):
     if sys.platform == 'darwin':
         subprocess.run(['codesign', '--force', '--sign', '-', plain], check=True, capture_output=True)
     shutil.copyfile(stacks.BUILDER, work/stacks.BUILDER.name)
-    injection = (FIXTURES/'banked-observe.h').read_text()
+    injection = (FIXTURES/'banked-observe.h').read_text() + extra_observer
     hook = stacks.HEADER.read_text().replace('    bc_bank = selbnk;', '    bc_bank = selbnk;\n'+injection)
     (work/'cpmsim_stack_trace.h').write_text(hook)
     out = work/'observer'
