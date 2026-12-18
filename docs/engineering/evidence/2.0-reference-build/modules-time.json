@@ -1,0 +1,429 @@
+{
+  "crc_states": 65536,
+  "fixtures": {
+    "COUNT.COM": "a83d9d64247b68be9c62febf1d0ebf57a4a3606e642f29fec221492edb6db215",
+    "COUNTER.RSX": "7f230a8e1dbb8e2d9d519a25fc532e9e3461d87451941c0e82ef8fa954e01437",
+    "FULL.RSG": "7a1e7cc167f3aba685490e3ec334ffeda7af170c4f9412c710ace15ce242c8b3"
+  },
+  "observer": "c53b6c14b7ab61c21ef25bea6e0c7b94c51d1c1533928af930dcbea32a2cfe5b",
+  "profiles": {
+    "ansi/abi1/8000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "0ff6590e36dcb14c66cd11e0499a022fa5c89e512bbe9e72cc60ba163d77fbaf"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "567930b9fdc42d4ba368c9c61f3ad53a99885cad1dfecbf77f36e5e79f9b8d81"
+      }
+    },
+    "ansi/abi1/C000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "667cd93772771e769195b05d27afbdb486c77397a5a497b613851e483236eaf9"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "7ee9a4f503a92a71df74dab186941580d101c2483b78e71b4b245cdf59e57a21"
+      }
+    },
+    "ansi/abi2/8000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "16754a74934a38661869a5531da24194d4aef332a5fb8a9c0a2c487a343fd9d3"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "c9cc96601150a256d62a25ce6ce6b33a71eb05bf788d048aaf1d6db32b3f8b71"
+      }
+    },
+    "ansi/abi2/C000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "50a7866d563fbe2e0b2c4f9046637b94179fe4737c81a461e2c8bd5c23c959cc"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "a9886f3b99f6069bcae0427c549c4cf19b7bf1ca18461d75dd8e0e02d99a03a1",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "45704398c94cad83190a2aeb97a7bf9aaf3a956a0983c1cd19ef0019dd4534a8",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "9ae904c3df6cfe74625193600e549b62f4a901ec2429f319659ccbe7de468fb9"
+      }
+    },
+    "basic/abi1/8000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "909b27daf2ef7ed2c46c85f56205bc55812371e4863050fd0c97895061f2e17a"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "51a382736f9a82729f792a36843746477b40e99688617464566b02f5aa4486ec"
+      }
+    },
+    "basic/abi1/C000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "c987798ab5a4b3d6e13c727227ac0fc21702e3db3be00ae2a2a86e13403aa90e"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "1cc99e2cc1258c58f0cda0b85529936f6966c84f4c488d34ae2961a5dba0f230"
+      }
+    },
+    "basic/abi2/8000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "01a29f9ae6899af0422d72d19f3e0c0e1f1b37c085809c94c2a9a5208df0cdc6"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "acad2f79d5b2ff590a340a1abf16d4fe26126af6a5bab1cebac387be369178d4"
+      }
+    },
+    "basic/abi2/C000": {
+      "control": {
+        "COUNTER.RSX": {
+          "calls": [
+            432342,
+            432342
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            216032,
+            216032
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            5933104,
+            5933104
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            2965279,
+            2965279
+          ]
+        },
+        "boot": "2323afe07e71c62b8eb3e275f15a443d6e550cdab0da2e29221c64268bab4c15"
+      },
+      "current": {
+        "COUNTER.RSX": {
+          "calls": [
+            143888,
+            143888
+          ],
+          "trace": "5034c51180c69dd2e12f625adcba1ab928a578eaecb2ab4ce8a9dcef1dd395e2",
+          "warm": [
+            71805,
+            71805
+          ]
+        },
+        "FULL.RSG": {
+          "calls": [
+            1968302,
+            1968302
+          ],
+          "trace": "466d79b7492833b32cdf9ff960c8458127083a8755805a2df96209c489972fa3",
+          "warm": [
+            982878,
+            982878
+          ]
+        },
+        "boot": "97fd431789bbc482608a65bfca473f505228bf9637f455c52aeeec2970197f7a"
+      }
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "units": "Z80 T-states"
+}

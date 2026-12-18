@@ -1,0 +1,40 @@
+; For any fixed byte, H XOR byte spans all 256 values as H varies.
+; Compare the two updates for all 256 low bytes at each such value.
+        ASEG
+        ORG 0100H
+        LD SP,0F000H
+        LD IX,0
+NEXTCRC:
+        PUSH IX
+        POP HL
+        LD DE,INPUT
+        LD BC,1
+        CALL BITCRC
+        PUSH HL
+        PUSH IX
+        POP HL
+        LD DE,INPUT
+        LD BC,1
+        CALL CRC16
+        LD A,B
+        OR C
+        JR NZ,FAILED
+        PUSH HL
+        LD HL,INPUT+1
+        OR A
+        SBC HL,DE
+        POP HL
+        JR NZ,FAILED
+        POP DE
+        OR A
+        SBC HL,DE
+        JR NZ,FAILED
+        INC IX
+        PUSH IX
+        POP HL
+        LD A,H
+        OR L
+        JR NZ,NEXTCRC
+PASSED: HALT
+FAILED: HALT
+INPUT:  DB 0A5H

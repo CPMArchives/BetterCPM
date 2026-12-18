@@ -9,6 +9,7 @@
     "BACK.RSG": "4462ff4978aa14aa6d5f9e77902114827922b06a4d5f40023492be1c439211cc",
     "BADCRC.RSX": "0488f3b0265968ad5d8d8ec9cc73c1eae203de97090d072d47f91b0ede341436",
     "BADFIX.RSX": "ded13d87330bc9a91ba4bcb41d47586796b72750ed1dc7007a1f3bb1b6471347",
+    "BOTH.RSG": "20f9e7a76bfdecd59922ea086fd90c2b4f7425f6711e6befd806f67bd12b3ab6",
     "CHANGE.RSG": "adf7ba37c024bd316e7d0b20b248530640aed80aaea7e3c3d06a385e165eee7f",
     "CHECK.RSX": "53d425f13c7e099247adde853a9c17b79fdc1b92f1cdcf80d05bf37fe297560e",
     "COUNT.COM": "a83d9d64247b68be9c62febf1d0ebf57a4a3606e642f29fec221492edb6db215",
@@ -22,16 +23,18 @@
     "HEADER.RSG": "77d0e64d41680f50b6dacd4cc5604bdf67d887244ae743dcfab3436db538e3f2",
     "LINKED.RSX": "8a084463da35ed50941c6c35ebe38ded5caf097c5c7c1c5e3e7d00022c2a791e",
     "LONG.RSX": "2045ac51412de69ab0f2a2489789c8a27c4de7f821c1bddc18e1f33c43b120f0",
+    "OVERLAP.COM": "32aa152d9c64420721ab5359af11bbb6774fc68127cab98b0dfc29ae89fc7832",
     "PAIR.RSG": "63d5894df3e680884c49e115dcfd9e49f3f835dca1a47a5443edae89a9c67c1f",
     "RANGE.RSX": "ebf2160cb50069945e944c427b23467d58e2e7b374be6c68a16c134c6a55bfe7",
     "RETRY.COM": "79664aa65fd674ebf6c459eccd5a8401f54d0a54bbfe91af65dabd0ec4cafc11",
+    "SECOND.RSX": "05291c7a6cc19d18997fbde7a9c161e4a14804d40235d798f154187aacda8d3e",
     "SHORT.RSX": "3e88bb0262c65e27b2c8471367f58ebb82b95d181c242ac3fdf3f250b068d93c",
     "TRUNC.RSG": "013f3f6ca12501e0e11d28956e5db510648ee9a527fee42e93cac5fece5982e8"
   },
   "profiles": {
     "ansi/abi1/8000": {
       "capacity": {
-        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "boot": "567930b9fdc42d4ba368c9c61f3ad53a99885cad1dfecbf77f36e5e79f9b8d81",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -79,7 +82,7 @@
         "trace": "0066bdd302f7515e63350f6aa05839da4a8a9dbad8e3ace148d204eadacc2fd2"
       },
       "group": {
-        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "boot": "567930b9fdc42d4ba368c9c61f3ad53a99885cad1dfecbf77f36e5e79f9b8d81",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -162,7 +165,7 @@
         "trace": "dc3dd3098eeefd2fa9dc95b51cd43755d70f0a9aacf005daa19f31ff0614728e"
       },
       "large": {
-        "boot": "fcc35936565d19c8bd4d4217d8d7ba8606735e66826064021051d0f0dae1dc90",
+        "boot": "567930b9fdc42d4ba368c9c61f3ad53a99885cad1dfecbf77f36e5e79f9b8d81",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -234,11 +237,57 @@
         ],
         "steps": 19,
         "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      },
+      "overlap": {
+        "boot": "567930b9fdc42d4ba368c9c61f3ad53a99885cad1dfecbf77f36e5e79f9b8d81",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "ec322bd744c68d0b8884c837be29c6165dbd0f8730bfa9ab0223e81c0756cbbc"
       }
     },
     "ansi/abi1/C000": {
       "capacity": {
-        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "boot": "7ee9a4f503a92a71df74dab186941580d101c2483b78e71b4b245cdf59e57a21",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -286,7 +335,7 @@
         "trace": "0066bdd302f7515e63350f6aa05839da4a8a9dbad8e3ace148d204eadacc2fd2"
       },
       "group": {
-        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "boot": "7ee9a4f503a92a71df74dab186941580d101c2483b78e71b4b245cdf59e57a21",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -369,7 +418,7 @@
         "trace": "dc3dd3098eeefd2fa9dc95b51cd43755d70f0a9aacf005daa19f31ff0614728e"
       },
       "large": {
-        "boot": "3a178c44a366c25cc079a848a5569c87766bcd49b92a255505af383ba3fd38c4",
+        "boot": "7ee9a4f503a92a71df74dab186941580d101c2483b78e71b4b245cdf59e57a21",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -441,11 +490,57 @@
         ],
         "steps": 19,
         "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      },
+      "overlap": {
+        "boot": "7ee9a4f503a92a71df74dab186941580d101c2483b78e71b4b245cdf59e57a21",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "ec322bd744c68d0b8884c837be29c6165dbd0f8730bfa9ab0223e81c0756cbbc"
       }
     },
     "ansi/abi2/8000": {
       "capacity": {
-        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "boot": "c9cc96601150a256d62a25ce6ce6b33a71eb05bf788d048aaf1d6db32b3f8b71",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -493,7 +588,7 @@
         "trace": "2d62c373495f8033bed5e105cd4625170940193698090cfc2517dd9326ea3756"
       },
       "group": {
-        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "boot": "c9cc96601150a256d62a25ce6ce6b33a71eb05bf788d048aaf1d6db32b3f8b71",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -576,7 +671,7 @@
         "trace": "fe957f0190863153bc6ebedd9bab718d074223b1c14007b2e0896c38a40f65dc"
       },
       "large": {
-        "boot": "41fe1be3cc1deffd592d7c7f7d71a3cfe143670830eb445ff4a54dbb9832570d",
+        "boot": "c9cc96601150a256d62a25ce6ce6b33a71eb05bf788d048aaf1d6db32b3f8b71",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -648,11 +743,57 @@
         ],
         "steps": 19,
         "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      },
+      "overlap": {
+        "boot": "c9cc96601150a256d62a25ce6ce6b33a71eb05bf788d048aaf1d6db32b3f8b71",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "ec322bd744c68d0b8884c837be29c6165dbd0f8730bfa9ab0223e81c0756cbbc"
       }
     },
     "ansi/abi2/C000": {
       "capacity": {
-        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "boot": "9ae904c3df6cfe74625193600e549b62f4a901ec2429f319659ccbe7de468fb9",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -700,7 +841,7 @@
         "trace": "2d62c373495f8033bed5e105cd4625170940193698090cfc2517dd9326ea3756"
       },
       "group": {
-        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "boot": "9ae904c3df6cfe74625193600e549b62f4a901ec2429f319659ccbe7de468fb9",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -783,7 +924,7 @@
         "trace": "fe957f0190863153bc6ebedd9bab718d074223b1c14007b2e0896c38a40f65dc"
       },
       "large": {
-        "boot": "d674246070c11098b3223991b476c34d91943f414ef5335fd5090b19f1b050b4",
+        "boot": "9ae904c3df6cfe74625193600e549b62f4a901ec2429f319659ccbe7de468fb9",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -855,11 +996,57 @@
         ],
         "steps": 19,
         "trace": "14be75d0c02f5683d191ff30365404e751b60f77590aebc68f4fe717f5f971f2"
+      },
+      "overlap": {
+        "boot": "9ae904c3df6cfe74625193600e549b62f4a901ec2429f319659ccbe7de468fb9",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "ec322bd744c68d0b8884c837be29c6165dbd0f8730bfa9ab0223e81c0756cbbc"
       }
     },
     "basic/abi1/8000": {
       "capacity": {
-        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "boot": "51a382736f9a82729f792a36843746477b40e99688617464566b02f5aa4486ec",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -907,7 +1094,7 @@
         "trace": "27e17d5305ba364226fbe1a7e5eb14258450cbf3bde248f6ad6953e1515d415c"
       },
       "group": {
-        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "boot": "51a382736f9a82729f792a36843746477b40e99688617464566b02f5aa4486ec",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -990,7 +1177,7 @@
         "trace": "e1b678da6769af96e37a82c7d31eda7bbb3f63d15e92abfb1bf85d5b05ef4287"
       },
       "large": {
-        "boot": "85ed28d451b42f0ee7735b4410becec125b14ffac222e8787794330991490d8f",
+        "boot": "51a382736f9a82729f792a36843746477b40e99688617464566b02f5aa4486ec",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -1062,11 +1249,57 @@
         ],
         "steps": 19,
         "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      },
+      "overlap": {
+        "boot": "51a382736f9a82729f792a36843746477b40e99688617464566b02f5aa4486ec",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "08862efd68862ec1410d279e6df2d93021f4eaf77e6b82ac993467fa28087837"
       }
     },
     "basic/abi1/C000": {
       "capacity": {
-        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "boot": "1cc99e2cc1258c58f0cda0b85529936f6966c84f4c488d34ae2961a5dba0f230",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -1114,7 +1347,7 @@
         "trace": "27e17d5305ba364226fbe1a7e5eb14258450cbf3bde248f6ad6953e1515d415c"
       },
       "group": {
-        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "boot": "1cc99e2cc1258c58f0cda0b85529936f6966c84f4c488d34ae2961a5dba0f230",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -1197,7 +1430,7 @@
         "trace": "e1b678da6769af96e37a82c7d31eda7bbb3f63d15e92abfb1bf85d5b05ef4287"
       },
       "large": {
-        "boot": "c71a650de7933ab18b1c8e8443517e653834e87760f9f4d9acd4cf7221fe8c8c",
+        "boot": "1cc99e2cc1258c58f0cda0b85529936f6966c84f4c488d34ae2961a5dba0f230",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -1269,11 +1502,57 @@
         ],
         "steps": 19,
         "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      },
+      "overlap": {
+        "boot": "1cc99e2cc1258c58f0cda0b85529936f6966c84f4c488d34ae2961a5dba0f230",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "08862efd68862ec1410d279e6df2d93021f4eaf77e6b82ac993467fa28087837"
       }
     },
     "basic/abi2/8000": {
       "capacity": {
-        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "boot": "acad2f79d5b2ff590a340a1abf16d4fe26126af6a5bab1cebac387be369178d4",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -1321,7 +1600,7 @@
         "trace": "c51c1afb0610d2973ada35e805e8d549d8c3ce7c82032c721a2f9e5e7244167b"
       },
       "group": {
-        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "boot": "acad2f79d5b2ff590a340a1abf16d4fe26126af6a5bab1cebac387be369178d4",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -1404,7 +1683,7 @@
         "trace": "f3136b1dd353e26b3f2c0cdd20d6b86b904f231610e8017db13e93621f347277"
       },
       "large": {
-        "boot": "9bfeb0af33c64040e354d8ae70befe3cea5c3352c70e3a4eb71c205a1ab95f4e",
+        "boot": "acad2f79d5b2ff590a340a1abf16d4fe26126af6a5bab1cebac387be369178d4",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -1476,11 +1755,57 @@
         ],
         "steps": 19,
         "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      },
+      "overlap": {
+        "boot": "acad2f79d5b2ff590a340a1abf16d4fe26126af6a5bab1cebac387be369178d4",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "08862efd68862ec1410d279e6df2d93021f4eaf77e6b82ac993467fa28087837"
       }
     },
     "basic/abi2/C000": {
       "capacity": {
-        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "boot": "97fd431789bbc482608a65bfca473f505228bf9637f455c52aeeec2970197f7a",
         "checks": [
           [
             "RSX EXTRA.RSG",
@@ -1528,7 +1853,7 @@
         "trace": "c51c1afb0610d2973ada35e805e8d549d8c3ce7c82032c721a2f9e5e7244167b"
       },
       "group": {
-        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "boot": "97fd431789bbc482608a65bfca473f505228bf9637f455c52aeeec2970197f7a",
         "checks": [
           [
             "RSX TRUNC.RSG",
@@ -1611,7 +1936,7 @@
         "trace": "f3136b1dd353e26b3f2c0cdd20d6b86b904f231610e8017db13e93621f347277"
       },
       "large": {
-        "boot": "fb1aa06e2a798f2ec017c4a57b75ff4fdfb1a02ef85a008b5119389d0a8e29f3",
+        "boot": "97fd431789bbc482608a65bfca473f505228bf9637f455c52aeeec2970197f7a",
         "checks": [
           [
             "RSX SHORT.RSX",
@@ -1683,6 +2008,52 @@
         ],
         "steps": 19,
         "trace": "bd5a534ca65122f349648ae28095589bb308b8851d4d7ad50efef1bed1127802"
+      },
+      "overlap": {
+        "boot": "97fd431789bbc482608a65bfca473f505228bf9637f455c52aeeec2970197f7a",
+        "checks": [
+          [
+            "RSX BOTH.RSG",
+            "RSX updated"
+          ],
+          [
+            "OVERLAP",
+            "Held STEP retained both grants"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ],
+          [
+            "RSX BOTH.RSG R",
+            "RSX rejected"
+          ],
+          [
+            "OVERLAP FINISH",
+            "Resumed STEP and replaced both"
+          ],
+          [
+            "COUNT",
+            "04 counter"
+          ],
+          [
+            "RSX /U STEP",
+            "RSX updated"
+          ],
+          [
+            "RSX /U TICK",
+            "RSX updated"
+          ],
+          [
+            "DIR C0:"
+          ],
+          [
+            "BIG",
+            "62 KiB COM passed"
+          ]
+        ],
+        "steps": 12,
+        "trace": "08862efd68862ec1410d279e6df2d93021f4eaf77e6b82ac993467fa28087837"
       }
     }
   }

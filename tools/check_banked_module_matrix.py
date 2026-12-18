@@ -121,7 +121,7 @@ def audit(work, args, image, simulator, fault, name, service, files):
 def measure_changes(args, image, plain, observer, carriers):
     report = json.loads((image/'map.json').read_text())
     results = {}
-    for mode in ('monitor', 'group', 'capacity'):
+    for mode in ('monitor', 'group', 'capacity', 'overlap'):
         traces = []
         for simulator in (plain, observer):
             runtime = SimpleNamespace(**vars(args), simulator=simulator)
@@ -200,6 +200,7 @@ if __name__ == '__main__':
     check(set(results) == guest.expected_profiles(), 'missing profiles')
     inputs = [Path(__file__), Path(test.__file__), Path(guest.__file__), Path(modules.__file__),
               test.FIXTURES/'banked-rsx-observer.h', test.FIXTURES/'banked-retire.mac',
+              test.FIXTURES/'banked-overlap.mac',
               test.FIXTURES/'banked-rollback.mac', test.FIXTURES/'banked-monitor.mac',
               Path(monitor.__file__), Path(packages.__file__), guest.SDK/'crc.mac', guest.SDK/'crc-client.mac',
               guest.SDK/'diskdefs', guest.SDK/'leaf.py', guest.SDK/'counter.mac', guest.SDK/'client.mac']
