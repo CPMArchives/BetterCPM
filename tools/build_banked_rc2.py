@@ -30,7 +30,7 @@ def package(args):
     if host['profile'] != 'runtime' or host['upstream'] != pin:
         raise ValueError('expected pinned runtime build')
     version = '1.0' if args.stage_1_0 else 'RC2'
-    folder = 'BetterCPM-Banked-1.0' + ('' if args.stage_1_0 else '-RC2')
+    archive_root = 'BetterCPM-Banked-1.0' + ('' if args.stage_1_0 else '-RC2')
     files = {'Start.command': Path('tools/banked-rc2.command').read_bytes(),
              'README.md': Path(f'docs/releases/BANKED-{version}.md').read_bytes()}
     identity = (dict(product='BetterCP/M Banked 1.0', qualified_guest='51aade7b')
@@ -77,7 +77,7 @@ def package(args):
     files['SHA256SUMS'] = ''.join(digest(files[k])+'  '+k+'\n' for k in sorted(files)).encode()
     with ZipFile(args.output, 'x') as archive:
         for name in sorted(files):
-            entry = ZipInfo(folder+'/'+name, (2026, 12, 19, 0, 0, 0))
+            entry = ZipInfo(archive_root+'/'+name, (2026, 12, 19, 0, 0, 0))
             entry.external_attr = (0o100755 if name == 'Start.command' else 0o100644) << 16
             archive.writestr(entry, files[name], compress_type=ZIP_DEFLATED, compresslevel=9)
     print(digest(args.output.read_bytes()), args.output)
