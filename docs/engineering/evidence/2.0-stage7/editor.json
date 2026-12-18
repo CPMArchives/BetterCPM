@@ -1,0 +1,106 @@
+{
+  "inputs": {
+    "ED.COM": "adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f",
+    "LINK.COM": "82df88a9bcfb1068eb37df08df6d664711d20c73ddae66b81577dfed02642677",
+    "RMAC.COM": "c83f1cac01c5c1ca1af6c61a3fd156c8a49a46f290bd1a9f176c36946bb0435a"
+  },
+  "profiles": {
+    "ansi/abi1/8000": {
+      "boot": "a262788ab5d3f4549afb21d5f5c60af593f816f3694fe8900dd1f320988b3e27",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "c7ab15a137af18106b7d6f54ea762022ab59054b9ce2a84b7df438d3951acd8e",
+        "232f092fd839454edfaecb9c19e097578225a6bd1bf65bae2d16bbc2f6a7cb4f"
+      ]
+    },
+    "ansi/abi1/C000": {
+      "boot": "3550f1a1445567952ad823f62f11970a07dfc0b3da3633eb5a712b7b0755a861",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "c7ab15a137af18106b7d6f54ea762022ab59054b9ce2a84b7df438d3951acd8e",
+        "232f092fd839454edfaecb9c19e097578225a6bd1bf65bae2d16bbc2f6a7cb4f"
+      ]
+    },
+    "ansi/abi2/8000": {
+      "boot": "55b0fc4b2c8c803c9c7fc7915a874b5166dafacb077fbfe23c78b35e4b06a942",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "c7ab15a137af18106b7d6f54ea762022ab59054b9ce2a84b7df438d3951acd8e",
+        "232f092fd839454edfaecb9c19e097578225a6bd1bf65bae2d16bbc2f6a7cb4f"
+      ]
+    },
+    "ansi/abi2/C000": {
+      "boot": "a7d442cea09a7687c54f69c7c833f77f5ed4a45a4560266dfc00cec6c8e52890",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "c7ab15a137af18106b7d6f54ea762022ab59054b9ce2a84b7df438d3951acd8e",
+        "232f092fd839454edfaecb9c19e097578225a6bd1bf65bae2d16bbc2f6a7cb4f"
+      ]
+    },
+    "basic/abi1/8000": {
+      "boot": "094b972a028b80e2b4c5f603d91781c95d212122585d9cd160ab883f75edbaa3",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "8e31a80862fb2c67598e34223c6e3269365249c4f75b855c255dda7b73eecade",
+        "cab349af13d0e6126e2b6c919b4a7b30f75970206d0ecb8e15b04c488c03e56a"
+      ]
+    },
+    "basic/abi1/C000": {
+      "boot": "7918d34df921a42a034f2de5a798569c7bc44cedb33b51b89e5fde074ab1c696",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "8e31a80862fb2c67598e34223c6e3269365249c4f75b855c255dda7b73eecade",
+        "cab349af13d0e6126e2b6c919b4a7b30f75970206d0ecb8e15b04c488c03e56a"
+      ]
+    },
+    "basic/abi2/8000": {
+      "boot": "729c7df3d943ba3a1fd248419ba51e48caed84b7c56a73dc5f7ef1e9350658ad",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "8e31a80862fb2c67598e34223c6e3269365249c4f75b855c255dda7b73eecade",
+        "cab349af13d0e6126e2b6c919b4a7b30f75970206d0ecb8e15b04c488c03e56a"
+      ]
+    },
+    "basic/abi2/C000": {
+      "boot": "4e8602bfe0681eb899e209529c5c2102bd6b22ec96b9ba465c0410fa10395cd9",
+      "outputs": {
+        "DEMO.ASM": "352a1a1016e459a5b9c7f6683dcb013fdcf6b342d6d9c8fbf3e8511e9b4414f1",
+        "DEMO.COM": "0455f0f9c42e88e751f2998342decb31fa585f627e9e52d46f96f92a4d05492f",
+        "DEMO.REL": "dc002321526e569a4935b765ebceca596189b2c52c60f6384b87c00d456faecd"
+      },
+      "traces": [
+        "8e31a80862fb2c67598e34223c6e3269365249c4f75b855c255dda7b73eecade",
+        "cab349af13d0e6126e2b6c919b4a7b30f75970206d0ecb8e15b04c488c03e56a"
+      ]
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+}

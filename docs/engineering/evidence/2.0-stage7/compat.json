@@ -1,0 +1,418 @@
+{
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "payload": {
+    "BTBIG130.DAT": "6402e8497751e7e370fa0aa54b85fe634b8793edfdccbdf7db92fb78182b921b",
+    "BTBND128.DAT": "c5b3e79cf89d951e188141c0217dcaa8be01dec4445847655393c2c76ef2a8e3",
+    "BTCLOSE.DAT": "7c991db7b8468d263a51fc5dcf62c63d7e955a2cbd8159a8c5d01a468c939dde",
+    "BTDIR01.DAT": "847cc0ac6936862514989c95d1c11ae344ffb97f7c9df6efa218b361d3e5bd83",
+    "BTDIR02.DAT": "7234ab237b37524487eb89eda32200c387d09829804c8515e0b5de7e5ad10863",
+    "BTEMPTY.DAT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "BTMULTI.DAT": "72dbb62dea5d5918bf325d993238478eec33f6ff2be1ed37115ecf62fabb3fd1",
+    "BTONE.DAT": "a8f812e6ab159cae9f28ff3cbc35d9e894ff93913fb80ba28c49a9b60ec6168c",
+    "BTOPEN.DAT": "7a8a10f94216a0cca5473a4067e38953aa0bff97a24dbc48d7038ec26d6335df",
+    "BTPART.DAT": "ad1666d4e9fbafecdc5880efe959d1f135764bcc727913a6f01254fe73780af7",
+    "BTRO.DAT": "04e76d8601271e391f6aa4bf531979feadfa726e6c8c1248f6be2fef282f1ff5",
+    "BTUSR.DAT": "25729a9fbc15475f15ce87617059d0838cdc05d0681aeb42bc5acc188d946370",
+    "BTWILD1.DAT": "715d62d64890b81ae8f621dda3853cdcf747ebc4a8e93890c23b84f636ecf2f8",
+    "BTWILD2.DAT": "1b538d9f2d4f79554748835cfbf197083abf28d8e9c6f3fe83fe0a8e4a1bfadb"
+  },
+  "profiles": {
+    "8000": {
+      "boot": "05c62d9622a88a0cc14444c85ca63c08b1ccfd5c1c398eecb342968fae74b10f",
+      "count": 239,
+      "programs": {
+        "BDOSTEST": {
+          "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+          "trace": "7883c70d5831cf2b19edcdd9f11bda2e0c6e2cc628a92de2c71fecb72d46d982",
+          "passed": 56
+        },
+        "BIOSTEST": {
+          "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+          "trace": "306fe0dca10331fef7ee092b961495380ac04cbb2177f9a45cd5b71bd956716d",
+          "passed": 5
+        },
+        "CCPTEST": {
+          "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+          "trace": "177eaa60c19c6a4fd5d3643ab1ba9316de5b9644e057bfe98e5441f1cab9f63f",
+          "passed": 12
+        },
+        "CONSTEST": {
+          "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "trace": "e6ce23d482d79c73703c0e5394274d6beb547e12fe7ed6a4352737976e6b47b9",
+          "passed": 10
+        },
+        "CPUTEST": {
+          "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+          "trace": "f70c35ca7a9ee7ac527c25ae7ed4b6235e2440f7e141bc1714766201b78401c6",
+          "passed": 2
+        },
+        "DIRTEST": {
+          "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+          "trace": "f7768362bd803f5bf308392efb1e64a7a9769adbe6f211ec7a6cc857f39d1c04",
+          "passed": 49
+        },
+        "DISKTEST": {
+          "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+          "trace": "8dbe3be7b8168b6bc38f0afa519e408f5c3f8b8bb95f788a19a2c5a04aa23d9f",
+          "passed": 7
+        },
+        "ECOTEST": {
+          "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+          "trace": "f5572bbb5fc77ce54d7b8e7a49eb6f98b2a50b74aed2f4eeb122ebe56c4eaeed",
+          "passed": 1
+        },
+        "ENTRYTST": {
+          "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+          "trace": "32ee935ab3d8fa3955e172470b2cb4debc88d830f3b9d4f8f8f7f251b036f8d4",
+          "passed": 25
+        },
+        "ERRTEST": {
+          "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+          "trace": "22202e80ab4a53c1accc9b773e7356643598ac2369a27f239c2e5f4e68531136",
+          "passed": 5
+        },
+        "FILETEST": {
+          "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+          "trace": "668665c757179ee78e5013d444652bedbc25860ef86ed384dbc4e58f2cb6a222",
+          "passed": 28
+        },
+        "RANDTEST": {
+          "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+          "trace": "b11beae58312d1895bcc9aecd46a3069ed40ebc9025d3d0ab21c4e9d23d6e74e",
+          "passed": 39
+        }
+      }
+    },
+    "C000": {
+      "boot": "0eb99eda17eab0be26090569184863593ece0bd097f1a48ddaf0d8b400999aaf",
+      "count": 239,
+      "programs": {
+        "BDOSTEST": {
+          "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+          "trace": "7883c70d5831cf2b19edcdd9f11bda2e0c6e2cc628a92de2c71fecb72d46d982",
+          "passed": 56
+        },
+        "BIOSTEST": {
+          "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+          "trace": "306fe0dca10331fef7ee092b961495380ac04cbb2177f9a45cd5b71bd956716d",
+          "passed": 5
+        },
+        "CCPTEST": {
+          "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+          "trace": "177eaa60c19c6a4fd5d3643ab1ba9316de5b9644e057bfe98e5441f1cab9f63f",
+          "passed": 12
+        },
+        "CONSTEST": {
+          "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+          "trace": "e6ce23d482d79c73703c0e5394274d6beb547e12fe7ed6a4352737976e6b47b9",
+          "passed": 10
+        },
+        "CPUTEST": {
+          "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+          "trace": "f70c35ca7a9ee7ac527c25ae7ed4b6235e2440f7e141bc1714766201b78401c6",
+          "passed": 2
+        },
+        "DIRTEST": {
+          "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+          "trace": "f7768362bd803f5bf308392efb1e64a7a9769adbe6f211ec7a6cc857f39d1c04",
+          "passed": 49
+        },
+        "DISKTEST": {
+          "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+          "trace": "8dbe3be7b8168b6bc38f0afa519e408f5c3f8b8bb95f788a19a2c5a04aa23d9f",
+          "passed": 7
+        },
+        "ECOTEST": {
+          "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+          "trace": "f5572bbb5fc77ce54d7b8e7a49eb6f98b2a50b74aed2f4eeb122ebe56c4eaeed",
+          "passed": 1
+        },
+        "ENTRYTST": {
+          "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+          "trace": "32ee935ab3d8fa3955e172470b2cb4debc88d830f3b9d4f8f8f7f251b036f8d4",
+          "passed": 25
+        },
+        "ERRTEST": {
+          "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+          "trace": "22202e80ab4a53c1accc9b773e7356643598ac2369a27f239c2e5f4e68531136",
+          "passed": 5
+        },
+        "FILETEST": {
+          "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+          "trace": "668665c757179ee78e5013d444652bedbc25860ef86ed384dbc4e58f2cb6a222",
+          "passed": 28
+        },
+        "RANDTEST": {
+          "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+          "trace": "b11beae58312d1895bcc9aecd46a3069ed40ebc9025d3d0ab21c4e9d23d6e74e",
+          "passed": 39
+        }
+      }
+    }
+  },
+  "passed": {
+    "BDOSTEST": [
+      "0035",
+      "0036",
+      "0037",
+      "0038",
+      "0039",
+      "0040",
+      "0041",
+      "0042",
+      "0043",
+      "0132",
+      "0133",
+      "0134",
+      "0135",
+      "0136",
+      "0138",
+      "0139",
+      "0140",
+      "0141",
+      "0142",
+      "0144",
+      "0145",
+      "0146",
+      "0147",
+      "0148",
+      "0149",
+      "0150",
+      "0188",
+      "0189",
+      "0190",
+      "0191",
+      "0192",
+      "0193",
+      "0194",
+      "0195",
+      "0197",
+      "0199",
+      "0201",
+      "0203",
+      "0205",
+      "0207",
+      "0209",
+      "0211",
+      "0414",
+      "0415",
+      "0416",
+      "0418",
+      "0419",
+      "0518",
+      "0520",
+      "0521",
+      "0525",
+      "0526",
+      "0527",
+      "0528",
+      "0529",
+      "0531"
+    ],
+    "BIOSTEST": [
+      "0443",
+      "0451",
+      "0461",
+      "0463",
+      "0622"
+    ],
+    "CCPTEST": [
+      "0002",
+      "0004",
+      "0007",
+      "0010",
+      "0019",
+      "0492",
+      "0496",
+      "0497",
+      "0499",
+      "0502",
+      "0534",
+      "0538"
+    ],
+    "CONSTEST": [
+      "0052",
+      "0053",
+      "0054",
+      "0055",
+      "0056",
+      "0057",
+      "0058",
+      "0059",
+      "0060",
+      "0061"
+    ],
+    "CPUTEST": [
+      "0623",
+      "0624"
+    ],
+    "DIRTEST": [
+      "0196",
+      "0198",
+      "0200",
+      "0202",
+      "0204",
+      "0206",
+      "0208",
+      "0210",
+      "0212",
+      "0285",
+      "0286",
+      "0287",
+      "0288",
+      "0289",
+      "0290",
+      "0291",
+      "0294",
+      "0295",
+      "0298",
+      "0299",
+      "0300",
+      "0301",
+      "0302",
+      "0303",
+      "0304",
+      "0305",
+      "0306",
+      "0307",
+      "0356",
+      "0357",
+      "0358",
+      "0360",
+      "0361",
+      "0362",
+      "0363",
+      "0364",
+      "0366",
+      "0367",
+      "0542",
+      "0543",
+      "0545",
+      "0546",
+      "0559",
+      "0560",
+      "0561",
+      "0562",
+      "0563",
+      "0564",
+      "0566"
+    ],
+    "DISKTEST": [
+      "0155",
+      "0373",
+      "0374",
+      "0375",
+      "0376",
+      "0377",
+      "0378"
+    ],
+    "ECOTEST": [
+      "0513"
+    ],
+    "ENTRYTST": [
+      "0001",
+      "0003",
+      "0005",
+      "0006",
+      "0008",
+      "0009",
+      "0011",
+      "0017",
+      "0018",
+      "0023",
+      "0024",
+      "0537",
+      "0589",
+      "0598",
+      "0599",
+      "0602",
+      "0603",
+      "0605",
+      "0608",
+      "0609",
+      "0610",
+      "0613",
+      "0614",
+      "0615",
+      "0617"
+    ],
+    "ERRTEST": [
+      "0404",
+      "0406",
+      "0407",
+      "0408",
+      "0582"
+    ],
+    "FILETEST": [
+      "0165",
+      "0167",
+      "0169",
+      "0171",
+      "0173",
+      "0175",
+      "0177",
+      "0179",
+      "0219",
+      "0220",
+      "0221",
+      "0222",
+      "0223",
+      "0224",
+      "0226",
+      "0227",
+      "0228",
+      "0229",
+      "0230",
+      "0231",
+      "0232",
+      "0234",
+      "0235",
+      "0236",
+      "0237",
+      "0239",
+      "0242",
+      "0243"
+    ],
+    "RANDTEST": [
+      "0317",
+      "0318",
+      "0319",
+      "0320",
+      "0321",
+      "0322",
+      "0323",
+      "0324",
+      "0326",
+      "0327",
+      "0328",
+      "0329",
+      "0330",
+      "0331",
+      "0332",
+      "0333",
+      "0335",
+      "0336",
+      "0337",
+      "0338",
+      "0339",
+      "0340",
+      "0341",
+      "0342",
+      "0343",
+      "0344",
+      "0345",
+      "0346",
+      "0347",
+      "0348",
+      "0349",
+      "0350",
+      "0351",
+      "0550",
+      "0551",
+      "0553",
+      "0555",
+      "0556",
+      "0557"
+    ]
+  }
+}
