@@ -1,0 +1,316 @@
+; Disposable cooperative client and internal manager, private to bank 1.
+; Prefix supplies COUNT, BASE, WINDOW, STATE and EDGE (split minus 128).
+        ASEG
+        ORG 0100H
+        LD SP,04000H
+        LD HL,COMMON
+        LD DE,BASE
+        LD BC,LAST-COMMON
+        LDIR
+        LD HL,SAMPLE
+        LD B,128
+PATTERN: LD (HL),B
+        INC HL
+        DJNZ PATTERN
+        IN A,(20)
+        CP COUNT
+        JP NZ,FAIL
+        LD D,1
+        CALL RESERVE
+        IF COUNT EQ 3
+        JP NC,FAIL
+        ELSE
+        JP C,FAIL
+        LD (APP),DE
+        LD A,055H
+        CALL FILL
+        LD BC,0080H
+        CALL WRITE
+        JP C,FAIL
+        ENDIF
+        LD D,2
+        CALL RESERVE
+        IF COUNT EQ 5
+        JP C,FAIL
+        LD (DEBUG),DE
+        ELSE
+        JP NC,FAIL
+        ENDIF
+        LD D,3
+        CALL RESERVE
+        JP NC,FAIL
+; The real delivery path invokes WAIT.RSX with its own bank and stack.
+        LD B,5
+        LD C,0F0H
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD B,6
+        LD C,0F0H
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,(REQUEST)
+        CP 2
+        JP NZ,FAIL
+; Even after return, refuse a busy transfer window or a nested stack.
+        LD A,1
+        LD (BUSY),A
+        CALL POLL
+        JP Z,FAIL
+        XOR A
+        LD (BUSY),A
+        PUSH HL
+        CALL POLL
+        POP HL
+        JP Z,FAIL
+        CALL POLL
+        JP NZ,FAIL
+        LD HL,SAMPLE
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        LD DE,(DEBUG)
+        LD BC,128
+        CALL WRITE
+        IF COUNT EQ 5
+        JP C,FAIL
+; Change the live sample, then recover the saved bytes.
+        LD HL,SAMPLE+63
+        INC (HL)
+        XOR A
+        CALL FILL
+        LD BC,128
+        CALL READ
+        JP C,FAIL
+        CALL CHECKOLD
+        LD A,(SAMPLE+63)
+        CP 66
+        JP NZ,FAIL
+        ELSE
+        JP NC,FAIL
+        ENDIF
+        XOR A
+        LD (REQUEST),A
+        IF COUNT GT 3
+        LD DE,(APP)
+        LD BC,128
+        CALL READ
+        JP C,FAIL
+        LD A,055H
+        CALL COMPARE
+        LD BC,07F01H
+        CALL READ
+        JP C,FAIL
+        LD BC,07F02H
+        CALL WRITE
+        JP NC,FAIL
+        LD BC,0FF02H
+        CALL READ
+        JP NC,FAIL
+        LD BC,0
+        CALL READ
+        JP NC,FAIL
+        LD BC,129
+        CALL WRITE
+        JP NC,FAIL
+        LD D,7
+        LD BC,128
+        CALL READ
+        JP NC,FAIL
+        CALL WRITE
+        JP NC,FAIL
+        CALL FREE
+        JP NC,FAIL
+        LD DE,(APP)
+        CALL FREE
+        JP C,FAIL
+        CALL FREE
+        JP NC,FAIL
+        LD D,1
+        CALL RESERVE
+        JP C,FAIL
+        LD (NEW),DE
+        LD DE,(APP)
+        LD BC,128
+        CALL READ
+        JP NC,FAIL
+        CALL WRITE
+        JP NC,FAIL
+        CALL FREE
+        JP NC,FAIL
+        LD DE,(NEW)
+        LD BC,128
+        CALL READ
+        JP C,FAIL
+        XOR A
+        CALL COMPARE
+        CALL FREE
+        JP C,FAIL
+        ENDIF
+        IF COUNT EQ 5
+        XOR A
+        CALL FILL
+        LD DE,(DEBUG)
+        LD BC,128
+        CALL READ
+        JP C,FAIL
+        CALL CHECKOLD
+        CALL FREE
+        JP C,FAIL
+        ENDIF
+        LD DE,OK
+        JR SAY
+FAIL:   LD DE,BAD
+SAY:    LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'Reservation passed',13,10,'$'
+BAD:    DB 'Reservation failed',13,10,'$'
+APP:    DW 0
+DEBUG:  DW 0
+NEW:    DW 0
+SAMPLE: DS 128,0
+CHECKOLD:
+        LD HL,WINDOW
+        LD B,128
+OLDLOOP: LD A,(HL)
+        CP B
+        JP NZ,FAIL
+        INC HL
+        DJNZ OLDLOOP
+        RET
+FILL:   LD HL,WINDOW
+        LD B,128
+FLOOP:  LD (HL),A
+        INC HL
+        DJNZ FLOOP
+        RET
+COMPARE:
+        LD HL,WINDOW
+        LD B,128
+CLOOP:  CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DJNZ CLOOP
+        RET
+
+; D=owner, E=unique ticket. Retire the ticket space on exhaustion.
+RESERVE:
+        LD A,D
+        OR A
+        JR Z,DENY
+        LD IX,SLOTS
+SEARCH: LD A,(IX+0)
+        CP COUNT
+        JR NC,DENY
+        LD A,(IX+1)
+        OR A
+        JR Z,FOUND
+        INC IX
+        INC IX
+        INC IX
+        JR SEARCH
+FOUND:  LD A,(SERIAL)
+        INC A
+        JR Z,DENY
+        LD (SERIAL),A
+        LD E,A
+        LD (IX+1),D
+        LD (IX+2),E
+        XOR A
+        CALL FILL
+        LD BC,128
+        JP WRITE
+LOOK:   LD IX,SLOTS
+NEXT:   LD A,(IX+0)
+        CP COUNT
+        JR NC,DENY
+        LD A,D
+        OR A
+        JR Z,DENY
+        CP (IX+1)
+        JR NZ,SKIP
+        LD A,E
+        CP (IX+2)
+        RET Z
+SKIP:   INC IX
+        INC IX
+        INC IX
+        JR NEXT
+DENY:   SCF
+        RET
+FREE:   CALL LOOK
+        RET C
+        LD (IX+1),0
+        RET
+; B=offset C=length. Reject wrapping intervals before selecting a bank.
+READ:   XOR A
+        JR COPY
+WRITE:  LD A,1
+COPY:   LD (DIR),A
+        CALL LOOK
+        RET C
+        LD A,C
+        OR A
+        JR Z,DENY
+        ADD A,B
+        JR C,DENY
+        CP 129
+        JR NC,DENY
+        LD HL,EDGE
+        LD A,L
+        ADD A,B
+        LD L,A
+        PUSH DE
+        LD DE,WINDOW
+        LD A,(DIR)
+        OR A
+        JR Z,READY
+        EX DE,HL
+READY:  LD B,0
+        LD A,1
+        LD (BUSY),A
+        LD A,(IX+0)
+        CALL MOVE
+        POP DE
+        XOR A
+        LD (BUSY),A
+        IN A,(21)
+        CP 1
+        JP NZ,FAIL
+        OR A
+        RET
+DIR:    DB 0
+SERIAL: DB 0
+SLOTS:  DB 3,0,0,4,0,0,5
+
+; Relocated above the entry stack. No stack operations while mapped away.
+COMMON:
+MOVE    EQU BASE
+        OUT (21),A
+        LDIR
+        LD A,1
+        OUT (21),A
+        RET
+POLL    EQU BASE+$-COMMON
+        IN A,(21)
+        CP 1
+        RET NZ
+        LD A,(STATE)
+        OR A
+        RET NZ
+        LD A,(BUSY)
+        OR A
+        RET NZ
+        LD HL,0C002H
+        ADD HL,SP
+        LD A,H
+        OR L
+        RET
+REQUEST EQU BASE+$-COMMON
+        DB 0
+BUSY    EQU BASE+$-COMMON
+        DB 0
+LAST:
+        END
