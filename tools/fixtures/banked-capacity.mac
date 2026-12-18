@@ -1,0 +1,129 @@
+; CALLNO selects sequential, random, zero-fill random or directory exhaustion.
+; The host supplies a full disk and a disposable SPARE.DAT on TARGET.
+        ASEG
+        ORG 0100H
+        LD A,(0080H)
+        OR A
+        JP NZ,VERIFY
+        IF CALLNO NE 22
+        LD C,22
+        CALL DOFILE
+        CP 4
+        JP NC,FAIL
+        ENDIF
+        CALL ATTEMPT
+        IF CALLNO EQ 22
+        CP 0FFH
+        ELSE
+        CP 2
+        ENDIF
+        JP NZ,FAIL
+        LD DE,SPARE
+        LD C,19
+        CALL 5
+        CP 0FFH
+        JP Z,FAIL
+        ; Retain the caller FCB across the failure and free-space change.
+        CALL ATTEMPT
+        IF CALLNO EQ 22
+        CP 4
+        JP NC,FAIL
+        LD C,21
+        CALL DOFILE
+        ENDIF
+        OR A
+        JP NZ,FAIL
+        LD C,16
+        CALL DOFILE
+        CP 4
+        JP NC,FAIL
+        LD DE,GOOD
+        JR SAY
+ATTEMPT:
+        LD HL,0080H
+        LD B,128
+FILL:   LD (HL),05AH
+        INC HL
+        DJNZ FILL
+        LD C,CALLNO
+DOFILE: LD DE,RESULT
+        JP 5
+FAIL:   LD DE,BAD
+SAY:    LD C,9
+        CALL 5
+        JP 0
+; A nonempty command tail requests a read-only cold verification.
+VERIFY: LD C,15
+        CALL DOFILE
+        CP 4
+        JP NC,FAIL
+        LD C,20
+        CALL DOFILE
+        OR A
+        JP NZ,FAIL
+        LD A,05AH
+        CALL COMPARE
+        LD C,20
+        CALL DOFILE
+        CP 1
+        JP NZ,FAIL
+        IF CALLNO NE 22
+        ; Read every byte of the last filler file through the guest BDOS.
+        LD DE,LAST
+        LD C,15
+        CALL 5
+        CP 4
+        JP NC,FAIL
+NEXT:   LD DE,LAST
+        LD C,20
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD A,(LAST+32)
+        DEC A
+        SRL A
+        SRL A
+        SRL A
+        IF TARGET EQ 2
+        ADD A,228
+        ELSE
+        SRL A
+        ADD A,161
+        ENDIF
+        CALL COMPARE
+        LD A,(LAST+32)
+        IF TARGET EQ 2
+        CP 96
+        ELSE
+        CP 48
+        ENDIF
+        JR C,NEXT
+        LD DE,LAST
+        LD C,20
+        CALL 5
+        CP 1
+        JP NZ,FAIL
+        ENDIF
+        LD DE,READOK
+        JP SAY
+COMPARE: LD HL,0080H
+        LD B,128
+BYTECK: CP (HL)
+        JP NZ,FAIL
+        INC HL
+        DJNZ BYTECK
+        RET
+        IF TARGET EQ 2
+LAST:   DB TARGET,'B228    DAT'
+        ELSE
+LAST:   DB TARGET,'B161    DAT'
+        ENDIF
+        DS 24,0
+READOK: DB 'Readback passed',13,10,'$'
+RESULT: DB TARGET,'RESULT  DAT'
+        DS 24,0
+SPARE:  DB TARGET,'SPARE   DAT'
+        DS 24,0
+GOOD:   DB 'Retry passed',13,10,'$'
+BAD:    DB 'Retry failed',13,10,'$'
+        END

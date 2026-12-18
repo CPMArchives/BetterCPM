@@ -2,6 +2,7 @@
 
 **[BetterCP/M Banked 1.0](docs/engineering/2.0-ARCHITECTURE-ROADMAP.md) is in development on this branch.**
 It targets CP/M 2.2 applications on bank-switched systems. BetterCP/M Standard and BetterCP/M Banked have independent release numbers.
+See the [Banked 1.0 draft release notes](docs/releases/BANKED-1.0-RELEASE-NOTES.md) for known compatibility differences.
 
 **BetterCP/M 1.3 is released.** It adds PDS 2.0 and optional multiple command lines, system variables, and command history. See the [1.3 release notes](docs/releases/RELEASE-NOTES-1.3.md) and [focused acceptance](docs/releases/1.3-SCOPE-AND-ACCEPTANCE.md).
 

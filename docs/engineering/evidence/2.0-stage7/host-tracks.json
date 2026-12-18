@@ -1,0 +1,132 @@
+{
+  "cpmcp": "073857e735958aff4a87dd82ee99a4ed7e3b5c712d2d4603d4b9efbbc110aa28",
+  "creation": {
+    "different_bytes": 2560,
+    "sha256": "a69f1c0d1d2f3e2b86b1e4c34e6b249432800b82955438bcb02d65b94f571bc3",
+    "statuses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "tracks": [
+      76
+    ]
+  },
+  "extraction": {
+    "77": {
+      "bytes": 9216,
+      "matches": false,
+      "prefix": true,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00b228.dat (Bad parameter)"
+    },
+    "78": {
+      "bytes": 12288,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  "final_file_bytes": 12288,
+  "geometry_controls": {
+    "38x2": {
+      "bytes": 9216,
+      "matches": false,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00b228.dat (Bad parameter)"
+    },
+    "77x1": {
+      "bytes": 12288,
+      "files": 21,
+      "matches": true,
+      "rebuilt": "9fc5dae1de4abe2e959f3a7164592bd3bec735f2c32349eee47573a76c41fe3a",
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  "last_block": {
+    "72": {
+      "bytes": 1024,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    },
+    "73": {
+      "bytes": 0,
+      "matches": false,
+      "prefix": true,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00last.dat (Bad parameter)"
+    },
+    "74": {
+      "bytes": 1024,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    },
+    "75": {
+      "bytes": 0,
+      "matches": false,
+      "prefix": true,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00last.dat (Bad parameter)"
+    },
+    "76": {
+      "bytes": 1024,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    },
+    "77": {
+      "bytes": 0,
+      "matches": false,
+      "prefix": true,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00last.dat (Bad parameter)"
+    },
+    "78": {
+      "bytes": 1024,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    },
+    "79": {
+      "bytes": 0,
+      "matches": false,
+      "prefix": true,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00last.dat (Bad parameter)"
+    },
+    "80": {
+      "bytes": 1024,
+      "matches": true,
+      "prefix": true,
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  "reference": "9fc5dae1de4abe2e959f3a7164592bd3bec735f2c32349eee47573a76c41fe3a"
+}
