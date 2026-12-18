@@ -1,0 +1,414 @@
+{
+  "ansi/abi1/8000": {
+    "baseline_installed_map": "f40636f255073e14bc29a65543206fc21f0f832bc3ac8cf7e5517ccd6f5e754e",
+    "trial_installed_map": "e71d1e0b5ba4644803e39365bdce6cf829a8efdf69aee12bc3988ac56daa4cfe",
+    "trial_installed_boot": "ea1e5343eefa5e770f57b86f21e9b192325d71dc14e5d99cc301bc15b909ee57",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 481,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "ansi/abi1/C000": {
+    "baseline_installed_map": "e7b56d56b631ea90a2838fe5dab7aff8872ab9b178deb84bf14ee06cfcc92d8e",
+    "trial_installed_map": "a6b4cec5bf1677ee3a444557b88d19e76888fe869561264219ccbdeb9d071d88",
+    "trial_installed_boot": "458549f54e7552af50a008b57ac1c1e7c622cc65c6d365222f58ffa06b9787bc",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 481,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "ansi/abi2/8000": {
+    "baseline_installed_map": "8092c4f35728dd0701b4ad43f524933f12757d219fe2fbf2941c958b9b0c0b70",
+    "trial_installed_map": "24aab52abdf259d613d61c070e56fd38f77fef574d9d009498ff8067ec09d8c9",
+    "trial_installed_boot": "52fa3f90f809c3fd22b89ce198980170fb4798c9cdb8e01449bb52422e303127",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 737,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "ansi/abi2/C000": {
+    "baseline_installed_map": "7e34030b2ed66b5a2994d17013e8ac6584b63243a6bab5134dfe5cdcba3e6748",
+    "trial_installed_map": "76ce9b3d501ef22f9e1390db424974c5b1c36e2948118d0a4d0b3891df726f51",
+    "trial_installed_boot": "070a52f887784d11e5e218439e8a85a7bc26e078a5c74874b168906a2fcece20",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 737,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "basic/abi1/8000": {
+    "baseline_installed_map": "468222de592faf11b18ab0c20e60f108accbeddfceb9514403681d72c98c38b0",
+    "trial_installed_map": "1f1e5ae0272088cb4811eea9870df97b8bdf99a55a09734bd9c0fe79950d03b0",
+    "trial_installed_boot": "394055632e3678d0da22f50b1d5d48d261efa0d09e5495a6d7a7fb9b55fd488e",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 481,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "basic/abi1/C000": {
+    "baseline_installed_map": "3ef178105a97ec7b75daab7418daec67f923f2d63934fbebd0c98551b6daf7b3",
+    "trial_installed_map": "5f714c3adb8b9d9b6bdddfc85ddaf8b9b7c9e8dee2b916d3e779f7aadedbeedf",
+    "trial_installed_boot": "936b485090bfa5c711b7290216d4a1fa2260b332e2ca01d4e13f45912e53b1a8",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 481,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "basic/abi2/8000": {
+    "baseline_installed_map": "4d08557aeadcfc335ae48ca73bf6eb394f864183d672c360de56646cc989c631",
+    "trial_installed_map": "d2841e43b7849e4ed920cb958f85eacd871445ba5a04f36e35a615e1449e76d8",
+    "trial_installed_boot": "536b6284273883982a4198291163f8c3fe106d4f7035144247fa77d7d2646b70",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 737,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "basic/abi2/C000": {
+    "baseline_installed_map": "98ab36572b30a1c4d1faf0000213379eb38f1fecce885c1981342c4cabffe63f",
+    "trial_installed_map": "4a87a27d69167ddce5193cfbf9457e0391dc3f3d1113a597403b6c466f54da35",
+    "trial_installed_boot": "e8cc4737ea9a97c83927d78ccd857577458d6623720eb376d0f1ded0959eff51",
+    "changed_components": [
+      "boot",
+      "files",
+      "installation",
+      "map-id",
+      "recovery",
+      "saved-map-record"
+    ],
+    "changed_matrix_fields": [
+      "automatic",
+      "boot",
+      "data",
+      "map_sha256",
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "matching_events": [
+      "placement",
+      "rollback5",
+      "rollback6"
+    ],
+    "tpa": 63488,
+    "free": 737,
+    "identical_traces": true,
+    "files_bytes": [
+      767,
+      568
+    ],
+    "ccp": {
+      "name": "default",
+      "package_bytes": 8704,
+      "stack": 28672,
+      "top": 28848,
+      "used": 8694
+    },
+    "editor_matching_fields": [
+      "outputs",
+      "traces"
+    ],
+    "s1_matching_fields": [
+      "grouped",
+      "probe",
+      "s1"
+    ]
+  },
+  "8000": {
+    "compat_matching_fields": [
+      "count",
+      "programs"
+    ]
+  },
+  "C000": {
+    "compat_matching_fields": [
+      "count",
+      "programs"
+    ]
+  }
+}

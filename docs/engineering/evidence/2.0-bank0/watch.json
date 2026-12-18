@@ -1,0 +1,162 @@
+{
+  "ansi/abi1/8000": {
+    "baseline": {
+      "trace": "7082e6415344ccde42cebb0431057369849e8c3cc090b39046b058f8adbaf5e0",
+      "touched": 16320,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "7082e6415344ccde42cebb0431057369849e8c3cc090b39046b058f8adbaf5e0",
+      "touched": 16320,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "ansi/abi1/C000": {
+    "baseline": {
+      "trace": "fd5613f9c4b763c532f8897152b238812295a557e918c90a61bbe111e203e46c",
+      "touched": 16320,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "fd5613f9c4b763c532f8897152b238812295a557e918c90a61bbe111e203e46c",
+      "touched": 16320,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "ansi/abi2/8000": {
+    "baseline": {
+      "trace": "896496ee9e5f5aef8a2fec7c353e5bd531df786b5af9ff6ac97abfe8cfd7dc91",
+      "touched": 16321,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "896496ee9e5f5aef8a2fec7c353e5bd531df786b5af9ff6ac97abfe8cfd7dc91",
+      "touched": 16321,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "ansi/abi2/C000": {
+    "baseline": {
+      "trace": "fa9eb35b0dca9faa74249453acd86b3f49bba9df1fe8db517db3d86d0226806d",
+      "touched": 16321,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "fa9eb35b0dca9faa74249453acd86b3f49bba9df1fe8db517db3d86d0226806d",
+      "touched": 16321,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "basic/abi1/8000": {
+    "baseline": {
+      "trace": "36aec49a91a07e354e4cce84f581389bcd5714c002db948916cd6adde7f3b6c3",
+      "touched": 14796,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "36aec49a91a07e354e4cce84f581389bcd5714c002db948916cd6adde7f3b6c3",
+      "touched": 14796,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "basic/abi1/C000": {
+    "baseline": {
+      "trace": "fbcf0d05cfaa0d1c8bc780c8f7bfe52aea5ec2ac7cc8214f5dc7ee05c6fc2643",
+      "touched": 14796,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "fbcf0d05cfaa0d1c8bc780c8f7bfe52aea5ec2ac7cc8214f5dc7ee05c6fc2643",
+      "touched": 14796,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "basic/abi2/8000": {
+    "baseline": {
+      "trace": "7c685ee460ad0a6dcef2183a255563b6f74ac9949d23d64b04c5e49baefd778f",
+      "touched": 14797,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "7c685ee460ad0a6dcef2183a255563b6f74ac9949d23d64b04c5e49baefd778f",
+      "touched": 14797,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  },
+  "basic/abi2/C000": {
+    "baseline": {
+      "trace": "73c95dd2049efecefde9f05709463f1a94c135b12998005bbfd45b2c15235e26",
+      "touched": 14797,
+      "loader_page_access": [
+        "496D-4990",
+        "4B00-4B7F"
+      ]
+    },
+    "relocated": {
+      "trace": "73c95dd2049efecefde9f05709463f1a94c135b12998005bbfd45b2c15235e26",
+      "touched": 14797,
+      "loader_page_access": [
+        "496D-4990",
+        "4A00-4A20",
+        "4A24-4AA3",
+        "4B00-4B7F"
+      ]
+    }
+  }
+}
