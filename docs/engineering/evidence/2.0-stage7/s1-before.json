@@ -1,0 +1,84 @@
+{
+  "profiles": {
+    "ansi/abi1/8000": {
+      "boot": "e64ea55a54e4aad3cd1249f4c6ae6db5e905cf6840d91c46848862f711705e4e",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "ansi/abi1/C000": {
+      "boot": "c03f7480733506b68945ced200ac52896d6da3e3e94f163f7cbed13b0098ba82",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "ansi/abi2/8000": {
+      "boot": "25c43ebbe70b986c38138c47159e7471e90c77f54601d8a3320977e48a3182af",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "ansi/abi2/C000": {
+      "boot": "3c96f43d3b987bdbcc77cff1459b98f8992b4ec9c0b77537885c03600165e463",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "basic/abi1/8000": {
+      "boot": "58646e2de7505097ee88124b1ff51af87a074feca5120032b959c5b95b2f9016",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "basic/abi1/C000": {
+      "boot": "a103805429a9520ad0a5fbef07c9b6e82df7caee23f86716fa19df35e0139806",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "basic/abi2/8000": {
+      "boot": "a27e4d7f9f3a5e69b108176ad206350d4fce4afba22381a8057ebebbdd745637",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "basic/abi2/C000": {
+      "boot": "ae8729c0fca143fb1491cbeaa0b87408493b7f19467c9a722bf0e1e274684daf",
+      "grouped": "e1e1a7348cefb5194115fbd8897bb9bb0a98787a812238b3d854c2a5a9dab4cd",
+      "probe": "457ede352e044893eb8783de21899f98316f029f763ef0fc96efca3e60bfc4ed",
+      "s1": {
+        "PROBENEW": 41,
+        "PROBEOLD": 41
+      }
+    },
+    "stock": {
+      "boot": "86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2",
+      "probe": "8a3e9c65295da1107cb8afce1956a46556f35936e44be9ccdcad36006f68937d",
+      "s1": {
+        "PROBENEW": 0,
+        "PROBEOLD": 23
+      }
+    }
+  }
+}

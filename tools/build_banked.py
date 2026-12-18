@@ -536,7 +536,8 @@ class Builder:
             bdos = bdos.replace(mask, (BANK / 'drive-mask.inc').read_text() + '\n')
         shared = {'vectors.inc': section(bdos, 'UB_BASE ', '        CSEG'),
                   'core.inc': section(bdos, 'UB_ENTRY:', 'UB_PUBLISH:'),
-                  'make.inc': section(bdos, 'UB_MAKE:', 'UB_RREAD:'),
+                  'make.inc': section(bdos, 'UB_MAKE:', 'UB_NEWCLR:'),
+                  'newclr.inc': section(bdos, 'UB_NEWCLR:', 'UB_RREAD:'),
                   'write.inc': section(bdos, 'UB_RWRITE:', 'UB_STACK:'),
                   'command.inc': section(bdos, 'UB_STKTOP:', '        .DEPHASE')}
         code, ub = self.assemble('bdos', 0x4600, includes=shared, LY_LERR=0x6d81,

@@ -14,26 +14,27 @@ UB_PUBLISH:                             ; publish FCB range without changing cal
         POP     BC
         JP      C,UB_BAD
         CALL    PUBSPAN
+        PUSH    HL
         PUSH    IX
         POP     HL
         ADD     HL,DE
-        PUSH    HL
-        LD      HL,(UB_OPENENT)
-        ADD     HL,DE
-        EX      DE,HL
-        POP     HL
+        POP     DE
         LD      C,B
         LD      B,0
         LDIR
         EX      DE,HL
-        LD      DE,-18
+        LD      DE,-19
         ADD     HL,DE
+        LD      (HL),A                  ; retain directory S1 across Close
+        INC     HL
         LD      A,(HL)
         AND     03FH
         LD      (HL),A
         JP      UB_DIRWRITE
 
         INCLUDE make.inc
+        LD      (IX+13),A               ; Make starts with S1 zero, including rollover
+        INCLUDE newclr.inc
 ; A missing random extent returns status 4 without publishing a partial FCB.
 UB_RREAD:                               ; read random record
         CALL    UB_RDECODE
