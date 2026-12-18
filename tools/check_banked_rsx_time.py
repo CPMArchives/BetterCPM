@@ -17,11 +17,11 @@ test = guest.test
 hook = test.FIXTURES/'banked-rsx-time.h'
 
 
-def instrument(work, source):
+def instrument(work, source, observer=hook):
     anchor = '    bc_bank = selbnk;'
     header = test.stacks.HEADER.read_text()
     check(header.count(anchor) == 1, 'stack observer changed')
-    (work/'cpmsim_stack_trace.h').write_text(header.replace(anchor, anchor+'\n'+hook.read_text()))
+    (work/'cpmsim_stack_trace.h').write_text(header.replace(anchor, anchor+'\n'+observer.read_text()))
     builder = work/test.stacks.BUILDER.name
     shutil.copyfile(test.stacks.BUILDER, builder)
     result = subprocess.run([sys.executable, '-B', builder, source, '--output', work/'timed'],

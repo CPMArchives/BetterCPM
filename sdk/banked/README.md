@@ -179,6 +179,16 @@ capability mask at 10–11. Zero the remaining bytes. A zero status in A grants 
 Resolve again after a change or a program return. Pass one byte in E.
 The call returns A=0 and the provider's HL result. FFh means refused.
 
+You can reuse a grant for several calls in one transient while the
+registry is unchanged. Save the gate address before calling because HL
+holds the result on return. See the [two-call client](../../tools/fixtures/banked-rsx-twice.mac).
+
+Each ordinary call checks the grant, live slot, page and entry offset.
+It trusts resident code between full checks. Warm boot still checks the
+directory, code and dependency graph. Damage to a provider can affect a
+result before that check runs. Recovery cannot reverse side effects.
+See the [dispatch measurements and fault cases](../../docs/engineering/2.0-STAGE-6.md#verification-cost).
+
 [counter.mac](counter.mac) begins at relative offset zero. The one
 16-bit self-reference starts at byte 1 of `LD HL,52`. [leaf.py](leaf.py)
 pads this example to 52 bytes, so offset 52 identifies the first byte of
