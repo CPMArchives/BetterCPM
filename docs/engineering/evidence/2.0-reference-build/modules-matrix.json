@@ -409,7 +409,68 @@
           }
         }
       },
-      "map_sha256": "971a197f64a01aa0e69d0d3076c4b8a32f1bd98144d358d1ee3a3c6f5d2f84f2",
+      "map_sha256": "8b483384cb081b3a8285a77393f6ac88cca3dd1799e3e948d54a3be3c95ccc20",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 32768,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 32768,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 32768,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 98304,
+        "ram_bytes": 131072,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 32768
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 32768,
+        "spare_banks": [],
+        "tpa_private": 32512,
+        "tpa_shared": 30976
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 218,
+          "split": 32768
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 45,
+          "split": 32768
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 59,
+          "split": 32768
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -869,7 +930,68 @@
           }
         }
       },
-      "map_sha256": "136794892ae8909cc764759c5d75c7da57ae53eb5ce4ca9d9985d8849973cb0b",
+      "map_sha256": "3b94647d0f45f86757fa458ae463824e843bf20a2e9191d13d29a7268ac93a60",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 49152,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 49152,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 49152,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 147456,
+        "ram_bytes": 163840,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 49152
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 16384,
+        "spare_banks": [],
+        "tpa_private": 48896,
+        "tpa_shared": 14592
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 218,
+          "split": 49152
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 45,
+          "split": 49152
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 59,
+          "split": 49152
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -1329,7 +1451,68 @@
           }
         }
       },
-      "map_sha256": "c4ffe56d39c7e917a1776187d4b524e5fe5c7293c174a7ba038089427fde729f",
+      "map_sha256": "eee46c7d1cbeb0059d384d5c35faf26f70d6600e04ab679b0caf212417e01d64",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 32768,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 32768,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 32768,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 98304,
+        "ram_bytes": 131072,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 32768
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 32768,
+        "spare_banks": [],
+        "tpa_private": 32512,
+        "tpa_shared": 30976
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 182,
+          "split": 32768
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 37,
+          "split": 32768
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 49,
+          "split": 32768
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -1789,7 +1972,68 @@
           }
         }
       },
-      "map_sha256": "a96b1205888207dcd8e8b7ae56c87b3429296c18d3818ac30b56ef8363e5fc78",
+      "map_sha256": "bfeca91af8acf4b4be48773f53e4874907ca5853e930509ab6b170920932c415",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 49152,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 49152,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 49152,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 147456,
+        "ram_bytes": 163840,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 49152
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 16384,
+        "spare_banks": [],
+        "tpa_private": 48896,
+        "tpa_shared": 14592
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 182,
+          "split": 49152
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 37,
+          "split": 49152
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 49,
+          "split": 49152
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -2249,7 +2493,68 @@
           }
         }
       },
-      "map_sha256": "ef1246dd1cc08ef8c981a2c5c33f661436d72d785330ebf794126b9bc81055c0",
+      "map_sha256": "c96f23dfa9f27f9f558c158ce523b6fc099346d0120f0dcbaa07c6171feb0a08",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 32768,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 32768,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 32768,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 98304,
+        "ram_bytes": 131072,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 32768
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 32768,
+        "spare_banks": [],
+        "tpa_private": 32512,
+        "tpa_shared": 30976
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 218,
+          "split": 32768
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 45,
+          "split": 32768
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 59,
+          "split": 32768
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -2698,7 +3003,68 @@
           }
         }
       },
-      "map_sha256": "008f41b60f7e0a29b6c6d0e607812978343682ae61b100f37af92cfdfa5ec634",
+      "map_sha256": "433b71b884eba6d31ea34f26d847eed5a908b94714a1d4ff8ccdc745ce04cf20",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 49152,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 49152,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 49152,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 147456,
+        "ram_bytes": 163840,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 49152
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 16384,
+        "spare_banks": [],
+        "tpa_private": 48896,
+        "tpa_shared": 14592
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 218,
+          "split": 49152
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 45,
+          "split": 49152
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 59,
+          "split": 49152
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -3147,7 +3513,68 @@
           }
         }
       },
-      "map_sha256": "e0254ff77fa87b2972105def664992ce6c2910f5225f82d989b77a4e67b526ba",
+      "map_sha256": "e853cc01ef8bd31e8da62d19539830e240e7082cb655a42374e3f109689fd9f4",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 32768,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 32768,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 32768,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 98304,
+        "ram_bytes": 131072,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 32768
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 32768,
+        "spare_banks": [],
+        "tpa_private": 32512,
+        "tpa_shared": 30976
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 182,
+          "split": 32768
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 37,
+          "split": 32768
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 49,
+          "split": 32768
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -3596,7 +4023,68 @@
           }
         }
       },
-      "map_sha256": "848420840b9aa582ce3bf76dc14a1abd73f1789785dc73ea4e5afd80ef44cb78",
+      "map_sha256": "38bf8835ed648308047fd77fa5e580da55bef4790e67c915ce060f7bbbbf37d2",
+      "memory": {
+        "firmware_exclusions": [],
+        "private_banks": [
+          {
+            "bank": 0,
+            "end": 49152,
+            "owner": "system",
+            "start": 0
+          },
+          {
+            "bank": 1,
+            "end": 49152,
+            "owner": "application",
+            "start": 0
+          },
+          {
+            "bank": 2,
+            "end": 49152,
+            "owner": "resident services",
+            "start": 0
+          }
+        ],
+        "private_bytes": 147456,
+        "ram_bytes": 163840,
+        "shared": [
+          {
+            "end": 63744,
+            "owner": "application",
+            "start": 49152
+          },
+          {
+            "end": 65536,
+            "owner": "system reserve",
+            "start": 63744
+          }
+        ],
+        "shared_bytes": 16384,
+        "spare_banks": [],
+        "tpa_private": 48896,
+        "tpa_shared": 14592
+      },
+      "no_spare": {
+        "live": {
+          "allocated": 3,
+          "launches": 18,
+          "service_returns": 182,
+          "split": 49152
+        },
+        "minimal": {
+          "allocated": 3,
+          "launches": 4,
+          "service_returns": 37,
+          "split": 49152
+        },
+        "retry": {
+          "allocated": 3,
+          "launches": 5,
+          "service_returns": 49,
+          "split": 49152
+        }
+      },
       "placement": {
         "events": [
           "call 324c",
@@ -3639,7 +4127,7 @@
   },
   "simulators": {
     "cpu": "af0059f01843a4fa17e35d7caf4f680460042289f12caeb4960e2cda7403db39",
-    "observer": "4d57939c480b46bf37f4d4b6305680982b559c9b5337cad9ce83c21f26bf10c9"
+    "observer": "e7dc17972c0d50c06f0eb6016944c82a20b0bdc5e455896e40f6213609b0348e"
   },
   "sources": {
     "sdk/banked/client.mac": "a0b61bb16347c04985963412a3f3db6845b1c8ab7e5ad3e3df7faaf92f4e3b47",
@@ -3648,12 +4136,13 @@
     "sdk/banked/crc.mac": "0b1c420fb6c6a68a4e4b6f65e4e281714c8e5a803bf35687c33a4fe94d6d1a7f",
     "sdk/banked/diskdefs": "649c116989ee63d2bca39d7876a6abdd963d9cec862828776b8d5400034c40c9",
     "sdk/banked/leaf.py": "60010361e2f44053e6b063be11ba31fbd1f0a8d137ff7400d0f419d939d25ed5",
-    "tools/build_banked_modules.py": "1c8be2e2e8b565f84184efdc836a79f93fd5667506f6d7ef3abe58546f604f16",
-    "tools/check_banked_integration.py": "582c1149addd59ca6ab862b0daf28d4f46b62d756fd7657899cbfe5472c75f12",
-    "tools/check_banked_module_matrix.py": "ab9b64da21350116e9fde50b634e359b7f6acb9d4c7cead36d4080baabbbc9d5",
+    "tools/build_banked_modules.py": "193920018094e37fca410fb0c39d59901c4cf2a2729e9983e6c210fe42c7ca09",
+    "tools/check_banked_integration.py": "16baabee4521c4e463094ffe6809037aba0d395727d44f2aa3a6bcfb26d79366",
+    "tools/check_banked_module_matrix.py": "2cefde1559fca41e1b04a146bc465291b53e06caa7a3f8f0ef37d7bbaa09025d",
     "tools/check_banked_modules.py": "c2622f66a8e300e8a5e1dcf08da472a0082cc3f4dab95e5f0b29e97908eca3e7",
     "tools/check_banked_monitor_switch.py": "2955a51c570d4ab9b97051a8d71a813a58d5972d9e8a0b41e04f847df5d18be4",
     "tools/check_banked_packages.py": "9b5a929a507d97ebb608b97115017367ca40714322846339dce48346393e1e0a",
+    "tools/fixtures/banked-inventory.h": "f290cde0e7e0a0b1ee31f77d336ba9105952bfbff0f07ce7d1d318594860917d",
     "tools/fixtures/banked-monitor.mac": "bd14a15ea2f3347f6de58dec72181b04e48e12d7b290b5ed53afabe4a4fc4cca",
     "tools/fixtures/banked-overlap.mac": "17c94502b1dad8b6f2d145e755dd142a0f77b4b737679462b5b1a450ede0619c",
     "tools/fixtures/banked-retire.mac": "c7db99b058372841754ccd4b5e864c7fd8562ce072f693de10f6bcd57242fb28",

@@ -19,6 +19,28 @@ VAR_ORIGIN = 0xc000
 VAR_SECTORS = 24
 
 
+def memory_inventory(report):
+    """Fixed cpmsim reservations after MMU setup. All ends are exclusive."""
+    split = report['split']
+    top = 0x10000
+    gate = report['common']
+    if split not in (0x8000, 0xc000) or not split < gate < top:
+        raise ValueError('invalid private or shared boundary')
+    # Guest setup requests exactly three banks. A partly used private
+    # region is still owned. No firmware is mapped in this full-RAM build.
+    owners = ('system', 'application', 'resident services')
+    count = len(owners)
+    shared = top - split
+    private = count * split
+    return dict(private_banks=[dict(bank=i, owner=name, start=0, end=split)
+                               for i, name in enumerate(owners)],
+                firmware_exclusions=[], spare_banks=[], private_bytes=private,
+                shared_bytes=shared, ram_bytes=private+shared,
+                shared=[dict(owner='application', start=split, end=gate),
+                        dict(owner='system reserve', start=gate, end=top)],
+                tpa_private=split-0x100, tpa_shared=gate-split)
+
+
 def kernel():
     code = (base.BANK/'system.mac').read_text()
     # Retire the historical negative replacement fixture and watermark
@@ -212,6 +234,7 @@ class Builder(integration.Builder):
     def build(self, *args, **kwargs):
         report = super().build(*args, **kwargs)
         report['rsx'] = self.leaf
+        report['memory'] = memory_inventory(report)
         return report
 
 
