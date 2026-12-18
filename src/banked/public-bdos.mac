@@ -9,6 +9,7 @@ SYNCIO: LD A,(VECTOR)
         LD A,C
         CP 12
         JR C,SYNC
+        CALL DISKCALL
         LD A,255
         RET
 BIOSIO: CP 15
@@ -78,16 +79,7 @@ LIVE:   DB 0
 PUBINIT:
         LD A,1
         LD (LIVE),A
-; @saved@
-        LD A,(UB_DRIVE)
-        CALL ROUTE
-; @fixed@
-        LD A,(UB_DRIVE)
-; @end-saved@
-        LD (RAWDRIVE),A
-        LD HL,(USERDMA)
-        LD (RAWDMA),HL
-        RET
+        JP INVALIDATE
 PUBDMA: CALL FSBDOS
         OR A
         RET NZ

@@ -58,11 +58,14 @@ def observer(folder, simulator):
 
 
 class Probe:
+    def __init__(self, guarded):
+        self.state = b'stale rejected' if guarded else b'inherited A'
+
     def exercise(self, x):
         x(b'', suite.recovery.HINT)
         x(b'\r', PROMPT)
         answer = x(b'context\r', PROMPT)
-        check(b'DPB refreshed, BDOS mask 00, inherited A, explicit E, direct mask 7F' in answer,
+        check(b'DPB refreshed, BDOS mask 00, '+self.state+b', explicit E, direct mask 7F' in answer,
               answer[-400:])
         x(b'exit\r', b'System halted', b'System halted')
 
@@ -85,7 +88,7 @@ def probe(work, args, image, simulator):
     bios = report['symbols']['gates']['BIOS']
     fixture = ROOT/'tools/fixtures/banked-rc1-context.mac'
     binary, _ = assemble(work, args.assembler, 'context',
-                         f'BIOS EQU {bios}\n'+fixture.read_text()+hooks(), 256)
+                         f'GUARDED EQU {int(args.rc2)}\nBIOS EQU {bios}\n'+fixture.read_text()+hooks(), 256)
     (work/'context.com').write_bytes(binary)
     shutil.copyfile(ROOT/'sdk/banked/diskdefs', work/'diskdefs')
 
@@ -95,7 +98,7 @@ def probe(work, args, image, simulator):
     copy('disks/driveb.dsk', 'context.com', '31:context.com')
     before = {p: p.read_bytes() for p in disks.glob('drive?.dsk')}
     _, trace, _, _ = suite.reference.console.run_console(
-        work, argparse.Namespace(simulator=simulator), report['split'], 'probe', scenario=Probe())
+        work, argparse.Namespace(simulator=simulator), report['split'], 'probe', scenario=Probe(args.rc2))
     for path, original in before.items():
         if path.name == 'driveb.dsk':
             check_startup(original, path.read_bytes())
@@ -110,7 +113,7 @@ def probe(work, args, image, simulator):
         check((work/'selection.log').read_text().splitlines() == ['242 4 0'],
               'expected no selection I/O then one physical E read')
     return dict(probe=digest(binary), trace=trace, bdos_mask=0, direct_mask=127,
-                inherited='A', explicit='E', dpb='same pointer, OFF refreshed')
+                inherited='rejected' if args.rc2 else 'A', explicit='E', dpb='same pointer, OFF refreshed')
 
 
 class Save:
@@ -177,13 +180,14 @@ def trial(work, args, image, isolated=False):
     # Record the RC1 defect precisely, never accept arbitrary collateral writes.
     start = len(orig_p)//2
     now = disk_p.read_bytes()
-    check(now == orig_p[:start]+bytes(range(128))+orig_p[start+128:] and now != orig_p,
+    target = orig_p if args.rc2 else orig_p[:start]+bytes(range(128))+orig_p[start+128:]
+    check(now == target and (args.rc2 or now != orig_p),
           'unexpected shared A/P contents, review mixed-I/O reproduction')
     for f, before in other.items():
         check(digest(f.read_bytes()) == before, f.name+' changed')
     return dict(binary=binary, boot=digest(initial), saved=digest(expected), save=save,
                 trace=trace, cases=scenario.results,
-                unexpected_write=dict(logical='A', unit=15, offset=start, length=128,
+                unexpected_write=None if args.rc2 else dict(logical='A', unit=15, offset=start, length=128,
                                       before=digest(orig_p), after=digest(now)))
 
 
@@ -191,9 +195,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('workspace', 'suite', 'images', 'simulator'):
         parser.add_argument('--'+arg, type=Path, required=True)
+    parser.add_argument('--rc2', action='store_true', help='require stale transfers to fail and A to remain intact')
     args = parser.parse_args()
     for name, value in vars(args).items():
-        setattr(args, name, value.resolve())
+        if isinstance(value, Path):
+            setattr(args, name, value.resolve())
     args.assembler = shutil.which('z80asm')
     results = {}
     with tempfile.TemporaryDirectory() as tmp:
@@ -214,4 +220,6 @@ if __name__ == '__main__':
             results[split]['context'] = dict(baseline, selection_commands=0, control_reads=1)
     results['simulator'] = digest(args.simulator.read_bytes())
     results['status'] = 'HOLD: mixed BDOS/BIOS write reproduced on A'
+    if args.rc2:
+        results['status'] = 'Mixed transfers rejected. Independent BIOS compatibility failures remain open.'
     print(json.dumps(results, indent=2, sort_keys=True))

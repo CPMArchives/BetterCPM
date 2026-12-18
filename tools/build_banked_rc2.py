@@ -29,9 +29,9 @@ def package(args):
     pin = json.loads(Path('third_party/z80pack/upstream.json').read_text())
     if host['profile'] != 'runtime' or host['upstream'] != pin:
         raise ValueError('expected pinned runtime build')
-    files = {'Start.command': Path('tools/banked-rc1.command').read_bytes(),
-             'README.md': Path('docs/releases/BANKED-RC1.md').read_bytes()}
-    files['RC1.json'] = encode(dict(candidate='BetterCP/M Banked 1.0 RC1',
+    files = {'Start.command': Path('tools/banked-rc2.command').read_bytes(),
+             'README.md': Path('docs/releases/BANKED-RC2.md').read_bytes()}
+    files['RC2.json'] = encode(dict(candidate='BetterCP/M Banked 1.0 RC2',
         status='internal evaluation, release held', revision=git('rev-parse', 'HEAD'),
         platform='cpmsim', default='basic/abi2/8000', upstream=pin,
         patch_set_sha256=host['patch_set_sha256']))
@@ -53,6 +53,8 @@ def package(args):
                     'pds/mcl-fixups.inc', 'profile/layout.inc', 'utilities/SUBMIT.COM'):
         for path in (args.profile/'build').glob(pattern):
             files['source/profile/'+path.relative_to(args.profile).as_posix()] = path.read_bytes()
+    evidence = Path('docs/engineering/evidence/2.0-stage7/rc2/install.json')
+    qualified = json.loads(evidence.read_text())['profiles']
     for abi in ('abi1', 'abi2'):
         for split in ('8000', 'C000'):
             tail = abi+'/'+split
@@ -61,6 +63,8 @@ def package(args):
                 key = monitor+'/'+tail
                 folder = args.images/key
                 receipt = disks.inventory(folder)
+                if receipt != qualified[key]['files']:
+                    raise ValueError('disk set differs from RC2 qualification: '+key)
                 disks.verify(args.repeat/key, receipt)
                 files['manifests/'+key+'.json'] = encode(receipt)
                 for name in receipt:
@@ -68,7 +72,7 @@ def package(args):
     files['SHA256SUMS'] = ''.join(digest(files[k])+'  '+k+'\n' for k in sorted(files)).encode()
     with ZipFile(args.output, 'x') as archive:
         for name in sorted(files):
-            entry = ZipInfo('BetterCPM-Banked-1.0-RC1/'+name, (2026, 12, 19, 0, 0, 0))
+            entry = ZipInfo('BetterCPM-Banked-1.0-RC2/'+name, (2026, 12, 19, 0, 0, 0))
             entry.external_attr = (0o100755 if name == 'Start.command' else 0o100644) << 16
             archive.writestr(entry, files[name], compress_type=ZIP_DEFLATED, compresslevel=9)
     print(digest(args.output.read_bytes()), args.output)

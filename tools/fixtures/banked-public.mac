@@ -30,11 +30,11 @@ DMA     EQU SPLIT-64
         CALL 5
         CP 041H
         JP NZ,BAD
-        LD E,1
+        LD E,LISTOFF
         LD C,8
         CALL 5
         LD A,(3)
-        CP 1
+        CP LISTOFF
         JP NZ,BAD
         CALL BIOS+45
         OR A

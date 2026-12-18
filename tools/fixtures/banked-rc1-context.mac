@@ -59,9 +59,19 @@
         OR A
         JP NZ,BAD
 ; Explicit track, sector and DMA, but inherit the last public drive.
+        IF GUARDED EQ 1
+        CALL SET0
+        CALL BIOS+39
+        CP 1
+        JP NZ,BAD
+        LD C,1
+        CALL BIOS+42
+        CP 1
+        ELSE
         CALL READ0
         LD A,(BUF)
         CP 'A'
+        ENDIF
         JP NZ,BAD
 ; Mark this interval at the simulator console so a controller observer can
 ; distinguish selection from the subsequent positive-control transfer.
@@ -107,7 +117,16 @@
         CALL RESTORE
         LD DE,GOOD
         JR SAY
-READ0:  LD BC,0
+READ0:
+        IF GUARDED EQ 1
+        CALL SET0
+        CALL BIOS+39
+        OR A
+        RET Z
+        JP BAD
+SET0:
+        ENDIF
+        LD BC,0
         CALL BIOS+30
         LD BC,0
         LD DE,0
@@ -117,10 +136,14 @@ READ0:  LD BC,0
         CALL BIOS+33
         LD BC,BUF
         CALL BIOS+36
+        IF GUARDED EQ 1
+        RET
+        ELSE
         CALL BIOS+39
         OR A
         RET Z
         JP BAD
+        ENDIF
 BAD:    LD SP,04000H
         LD A,(ACTIVE)
         OR A
@@ -129,7 +152,11 @@ BAD:    LD SP,04000H
 SAY:    LD C,9
         CALL 5
         JP 0
+        IF GUARDED EQ 1
+GOOD:   DB 'DPB refreshed, BDOS mask 00, stale rejected, explicit E, direct mask 7F$'
+        ELSE
 GOOD:   DB 'DPB refreshed, BDOS mask 00, inherited A, explicit E, direct mask 7F$'
+        ENDIF
 FAIL:   DB 'Context mismatch$'
 OLD:    DB 0
 VIEW:   DW 0

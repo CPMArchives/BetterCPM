@@ -1,16 +1,16 @@
 # BetterCP/M Banked 1.0 release notes
 
-RC1 · cpmsim reference system · internal evaluation · release held
+RC2 · cpmsim reference system · internal evaluation · release held
 
-## Storage warning for RC1
+## RC2 disk safety correction
 
-Use disposable copies of **all** drives. A program selecting E through
-BDOS and then writing through the BIOS without explicitly setting up
-the direct operation overwrote the first 128 bytes of logical A in
-testing. Do not run BIOS disk diagnostics on valuable media. Selecting
-a scratch drive through BDOS alone is insufficient. Direct callers
-should select the drive through BIOS SELDSK, check the result and set
-the track, sector and DMA explicitly before transfer.
+Retire the RC1 disk sets. A program could select E through BDOS and
+then write to A through a direct BIOS call using stale settings.
+RC2 returns status 1 for a direct READ or WRITE with incomplete setup.
+No disk transfer occurs. After a BDOS disk operation, select the drive
+through BIOS SELDSK, confirm a nonzero DPH and set track, sector and
+DMA before transferring. HOME supplies track zero. Ordinary BIOS retries
+with an intact address remain supported. Use disposable media for testing.
 
 ## CP/M 2.2 compatibility
 
@@ -35,4 +35,4 @@ made through the returned pointer can disappear on the next query.
 BDOS uses private disk calls, so utilities intercepting the public BIOS
 jump table may miss disk activity. Six required BIOSTEST cases failed on
 both MMU splits. The absent-drive case passed on both splits with P unassigned. See the
-[controlled results](../engineering/2.0-STAGE-7.md#rc1-compatibility-investigation).
+[controlled results](../engineering/2.0-STAGE-7.md#rc2-storage-qualification).

@@ -30,6 +30,6 @@ python3 -B tools/check_banked_leaf_stack.py --profile "$profile" --images "$imag
 python3 -B tools/check_banked_module_matrix.py --profile "$profile" --demo "$demo" \
     --images "$images" --source "$source_tree" --transcripts "$out/logs" > "$out/matrix.json"
 for file in install s1 editor compat leaf-stack matrix; do
-    cmp "$out/$file.json" "docs/engineering/evidence/2.0-stage7/$file.json"
+    cmp "$out/$file.json" "docs/engineering/evidence/2.0-stage7/rc2/$file.json"
     echo "$file matched"
 done
