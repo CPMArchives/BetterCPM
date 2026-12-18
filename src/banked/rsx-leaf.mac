@@ -649,7 +649,47 @@ BROKEN: LD A,254
 ERROR:  LD A,255
         OR A
         RET
-        INCLUDE crc.inc
+; Same CRC-16/1021 and register contract as crc.inc, using one byte
+; per iteration. Every dispatch verifies the directory and every live
+; carrier twice. Keep this faster loop private to the Bank 2 engine.
+; x = high XOR input, folded once with x >> 4. The new CRC is
+; (low << 8) XOR (x << 12) XOR (x << 5) XOR x, truncated to 16 bits.
+CRC16:  PUSH BC
+        LD A,(DE)
+        INC DE
+        XOR H
+        LD B,A
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND 15
+        XOR B
+        LD B,A                          ; folded x
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD C,A                          ; rotate x left four
+        AND 0F0H
+        XOR L
+        LD H,A
+        LD A,C
+        RLCA                            ; rotate x left five
+        LD C,A
+        AND 01FH
+        XOR H
+        LD H,A
+        LD A,C
+        AND 0E0H
+        XOR B
+        LD L,A
+        POP BC
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,CRC16
+        RET
 OP:     DB 0
 BASE:   DW 0
 OLD:    DW 0

@@ -39,6 +39,8 @@ def fixtures(work, args):
     pack('LINKED', 'HASH', 'crc', '--large', '--require', 'TICK=1.0')
     pack('COLD', 'COLD', 'crc', '--large', '--cold', reject=True)
     pack('SMALL', 'SMAL', 'crc', reject=True)
+    pack('SECOND', 'STEP', 'tick')
+    group('BOTH', 'COUNTER', 'SECOND')
     group('PAIR', 'COUNTER', 'LINKED')
     group('BACK', 'LINKED', 'COUNTER')
     group('DUP', 'CHECK', 'LINKED', reject=True)
@@ -86,6 +88,11 @@ def fixtures(work, args):
     code = (test.FIXTURES/'banked-rollback.mac').read_text().replace('LD B,2', 'LD B,10')
     binary, _ = assemble(work, args.assembler, 'retry', code, 256)
     files['RETRY.COM'] = binary+bytes([len(changed)//128])+changed
+    source = (test.FIXTURES/'banked-overlap.mac').read_text()
+    binary, labels = assemble(work, args.assembler, 'overlap', source, 256)
+    both = files['BOTH.RSG']
+    check(labels['IMAGE'] == len(binary)+256 and len(both) == 3*128, 'overlap group placement')
+    files['OVERLAP.COM'] = binary + bytes([len(both)//128]) + both
     return files
 
 
@@ -135,6 +142,15 @@ class Session:
             line('RSX /U TICK', no)
             line('RSX /U HASH', ok)
             line('RSX /U TICK', ok)
+        elif self.mode == 'overlap':
+            line('RSX BOTH.RSG', ok)
+            line('OVERLAP', 'Held STEP retained both grants')
+            line('BIG', '62 KiB COM passed')
+            line('RSX BOTH.RSG R', no)
+            line('OVERLAP FINISH', 'Resumed STEP and replaced both')
+            line('COUNT', '04 counter')
+            line('RSX /U STEP', ok)
+            line('RSX /U TICK', ok)
         else:
             line('RSX EXTRA.RSG', no)
             line('RSX FAIL.RSG', no)
@@ -176,7 +192,7 @@ if __name__ == '__main__':
     for key in sorted(guest.expected_profiles(), reverse=True):
         print('Testing '+key, file=sys.stderr)
         results[key] = {}
-        for case in ('large', 'group', 'capacity'):
+        for case in ('large', 'group', 'capacity', 'overlap'):
             with tempfile.TemporaryDirectory() as tmp:
                 results[key][case] = trial(Path(tmp), args.images/key, files, case, args)
     print(json.dumps(dict(profiles=results, files={k: digest(v) for k, v in files.items()}),
