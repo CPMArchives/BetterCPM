@@ -1,0 +1,46 @@
+{
+  "8000": {
+    "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+    "boot": "05c62d9622a88a0cc14444c85ca63c08b1ccfd5c1c398eecb342968fae74b10f",
+    "cases": {
+      "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+      "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+      "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+      "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+      "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+      "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+      "0433": "0433  F  R  Returning oracle check failed",
+      "0449": "0449  F  R  Returning oracle check failed",
+      "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+      "0453": "0453  F  R  Returning oracle check failed",
+      "0454": "0454  F  R  Returning oracle check failed",
+      "0456": "0456  F  R  Returning oracle check failed",
+      "0458": "0458  F  R  Returning oracle check failed",
+      "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+      "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+    },
+    "trace": "98f06e0c7fa17da7d31d6e003ea619e089a47b3d7372fd0fb5e8e12b73770783"
+  },
+  "C000": {
+    "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+    "boot": "0eb99eda17eab0be26090569184863593ece0bd097f1a48ddaf0d8b400999aaf",
+    "cases": {
+      "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+      "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+      "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+      "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+      "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+      "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+      "0433": "0433  F  R  Returning oracle check failed",
+      "0449": "0449  F  R  Returning oracle check failed",
+      "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+      "0453": "0453  F  R  Returning oracle check failed",
+      "0454": "0454  F  R  Returning oracle check failed",
+      "0456": "0456  F  R  Returning oracle check failed",
+      "0458": "0458  F  R  Returning oracle check failed",
+      "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+      "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+    },
+    "trace": "98f06e0c7fa17da7d31d6e003ea619e089a47b3d7372fd0fb5e8e12b73770783"
+  }
+}
