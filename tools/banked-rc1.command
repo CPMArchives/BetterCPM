@@ -9,9 +9,10 @@ esac
 unset CFLAGS CPPFLAGS LDFLAGS MAKEFLAGS CPMSIM_ROM_START CPMSIM_STACK_TRACE
 sim="$PWD/runtime/cpmsim/cpmsim"
 if [ ! -x "$sim" ]; then
-  (cd runtime/cpmsim/srcsim && make -j4 CC=cc INFOPANEL=NO WANT_SDL=NO MODE=RELEASE DEBUG= ROM_QUALIFY=NO SIM=../pending all)
-  if [ "$(uname)" = Darwin ]; then codesign --force --sign - runtime/cpmsim/pending; fi
-  mv runtime/cpmsim/pending "$sim"
+  mkdir -p runtime/cpmsim/stage
+  (cd runtime/cpmsim/srcsim && make -j4 CC=cc INFOPANEL=NO WANT_SDL=NO MODE=RELEASE DEBUG= ROM_QUALIFY=NO SIM=../stage/cpmsim all)
+  if [ "$(uname)" = Darwin ]; then codesign --force --sign - runtime/cpmsim/stage/cpmsim; fi
+  mv runtime/cpmsim/stage/cpmsim "$sim"
 fi
 work="state/$key"
 mkdir -p "$work"
