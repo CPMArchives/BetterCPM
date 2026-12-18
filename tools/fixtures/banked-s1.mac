@@ -1,0 +1,60 @@
+; A nonzero caller S1 at Make must not become the new directory S1.
+; Dirty Close must preserve the existing directory byte on both files.
+        ASEG
+        ORG 0100H
+        LD HL,0080H
+        LD B,128
+FILL:   LD (HL),05AH
+        INC HL
+        DJNZ FILL
+        LD DE,NEW
+        LD C,22
+        CALL 5
+        CP 4
+        JR NC,FAIL
+        LD DE,NEW
+        CALL SAVE
+        LD DE,OLD
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,FAIL
+        LD DE,OLD
+        CALL SAVE
+        IF GROUPED EQ 1
+        LD DE,LONGFILE
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,FAIL
+        LD DE,LONGFILE
+        CALL SAVE
+        ENDIF
+        LD DE,GOOD
+        JR SAY
+SAVE:   PUSH DE
+        LD C,21
+        CALL 5
+        POP DE
+        OR A
+        JR NZ,FAIL
+        LD HL,13
+        ADD HL,DE
+        LD (HL),41
+        LD C,16
+        CALL 5
+        CP 4
+        RET C
+FAIL:   LD DE,BAD
+SAY:    LD C,9
+        CALL 5
+        JP 0
+NEW:    DB 0,'PROBENEWDAT',0,19
+        DS 22,0
+OLD:    DB 0,'PROBEOLDDAT'
+        DS 24,0
+LONGFILE: DB 0,'LONGFILEDAT'
+        DS 24,0
+GOOD:   DB 'Files closed',13,10,'$'
+BAD:    DB 'File operation failed',13,10,'$'
+        END

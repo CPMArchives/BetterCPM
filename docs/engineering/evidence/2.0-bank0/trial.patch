@@ -1,0 +1,11 @@
+--- a/src/banked/files.mac
++++ b/src/banked/files.mac
+@@ -329,6 +329,5 @@
+ FUNC:   DB 0
+ SPAN:   DB 0
+ CALLFCB: DW 0
+-FCB:    DS 36,0
+-DMAREC: DS 128,0
+-        DS 35,0
++FCB EQU 04A00H
++DMAREC EQU FCB+36

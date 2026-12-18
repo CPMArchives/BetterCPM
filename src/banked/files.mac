@@ -314,7 +314,13 @@ PUBSPAN:
         JR NC,PUBKEEP
         LD BC,01010H
 PUBKEEP:
+        ; Return A = directory S1, HL = destination, DE = FCB offset.
+        ; Stock ED puts its padding count in the caller's S1 at Close.
+        INC HL
+        LD A,(HL)
         LD E,C
+        LD HL,(UB_OPENENT)
+        ADD HL,DE
         RET
 NOEXT:  LD A,4
         JP UB_RETA
