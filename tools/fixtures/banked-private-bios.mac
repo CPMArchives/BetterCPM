@@ -1,0 +1,96 @@
+; Write four allocation blocks on blank E through CALL 5, reset, read and verify.
+        ASEG
+        ORG 0100H
+BUF     EQU SPLIT-64
+        LD SP,04000H
+        LD A,05AH
+        LD (BUF-1),A
+        LD (BUF+128),A
+        LD E,4
+        LD C,14
+        CALL 5
+        CALL INIT
+        LD C,22
+        CALL FILE
+        CP 4
+        JP NC,BAD
+WRITE:  LD A,(TAG)
+        LD HL,BUF
+        LD B,128
+FILL:   LD (HL),A
+        INC A
+        INC HL
+        DJNZ FILL
+        LD C,21
+        CALL FILE
+        OR A
+        JP NZ,BAD
+        CALL NEXT
+        JR NZ,WRITE
+        LD C,16
+        CALL FILE
+        CP 4
+        JP NC,BAD
+        LD DE,16
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,BAD
+        CALL INIT
+        LD C,15
+        CALL FILE
+        CP 4
+        JP NC,BAD
+READ:   LD C,20
+        CALL FILE
+        OR A
+        JP NZ,BAD
+        LD A,(TAG)
+        LD HL,BUF
+        LD B,128
+VERIFY: CP (HL)
+        JP NZ,BAD
+        INC A
+        INC HL
+        DJNZ VERIFY
+        CALL NEXT
+        JR NZ,READ
+        LD C,20
+        CALL FILE
+        CP 1
+        JP NZ,BAD
+        LD A,(BUF-1)
+        CP 05AH
+        JP NZ,BAD
+        LD A,(BUF+128)
+        CP 05AH
+        JP NZ,BAD
+        LD DE,GOOD
+        JR SAY
+NEXT:   LD HL,TAG
+        INC (HL)
+        LD A,(HL)
+        CP 65
+        RET
+INIT:   LD HL,MODEL
+        LD DE,FCB
+        LD BC,36
+        LDIR
+        LD A,1
+        LD (TAG),A
+        LD DE,BUF
+        LD C,26
+        JP 5
+FILE:   LD DE,FCB
+        JP 5
+BAD:    LD DE,FAIL
+SAY:    LD C,9
+        CALL 5
+        JP 0
+MODEL:  DB 0,'PRIVATE DAT'
+        DS 24,0
+FCB:    DS 36,0
+TAG:    DB 0
+GOOD:   DB '64 private records verified$'
+FAIL:   DB 'Private probe failed$'
+        END
