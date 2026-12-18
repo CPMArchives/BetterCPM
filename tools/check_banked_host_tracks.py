@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure cpmcp behavior on disposable raw images, independently of cpmsim."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -36,6 +37,45 @@ def extract(work, image, tracks, name, expected):
     data = out.read_bytes() if out.exists() else b''
     return dict(status=result.returncode, bytes=len(data), matches=data == expected,
                 prefix=expected.startswith(data), stderr=result.stderr.decode().strip())
+
+
+def explicit(work, image, files, raw, cylinders, heads):
+    # Scope both configuration files to this diagnostic's child processes.
+    geometry(work, 77)
+    definitions = work/'diskdefs'
+    definitions.write_text(definitions.read_text().replace('\nend\n', '\n  libdsk:format bcpm3740\nend\n'))
+    (work/'.libdskrc').write_text(f"""[bcpm3740]
+description=IBM 3740 geometry control
+sides=alt
+cylinders={cylinders}
+heads={heads}
+sectors=26
+secbase=1
+secsize=128
+""")
+    def copy(disk, src, dst):
+        return subprocess.run(['cpmcp', '-T', 'raw', '-f', 'ibm-3740', disk, src, dst],
+                              cwd=work, env=dict(os.environ, HOME=str(work)), capture_output=True)
+
+    out = work/'control.out'
+    out.unlink(missing_ok=True)
+    read = copy(image, '0:B228.DAT', out)
+    data = out.read_bytes() if out.exists() else b''
+    check(image.read_bytes() == raw, 'read changed reference')
+    result = dict(status=read.returncode, bytes=len(data), matches=data == files['B228.DAT'],
+                  stderr=read.stderr.decode().strip())
+    if (cylinders, heads) == (77, 1):
+        built = work/'explicit.dsk'
+        built.write_bytes(b'\xe5'*len(raw))
+        for name, content in files.items():
+            (work/'input').write_bytes(content)
+            status = copy(built, 'input', '0:'+name)
+            check(status.returncode == 0, status.stderr)
+        actual = built.read_bytes()
+        verify(actual, True, files)
+        check(actual == raw and result['matches'] and read.returncode == 0, 'explicit geometry mismatch')
+        result.update(rebuilt=digest(actual), files=len(files))
+    return result
 
 
 def run(work):
@@ -74,7 +114,8 @@ def run(work):
         test.write_bytes(sample)
         expected = b''.join(bytes([i])*128 for i in range(8))
         sweep[tracks] = extract(work, test, tracks, 'LAST.DAT', expected)
-    return dict(cpmcp=digest(Path(shutil.which('cpmcp')).read_bytes()), reference=digest(raw),
+    controls = {f'{c}x{h}': explicit(work, image, files, raw, c, h) for c, h in [(38, 2), (77, 1)]}
+    return dict(geometry_controls=controls, cpmcp=digest(Path(shutil.which('cpmcp')).read_bytes()), reference=digest(raw),
                 final_file_bytes=len(files['B228.DAT']), extraction=reads, last_block=sweep,
                 creation=dict(statuses=statuses, sha256=digest(actual), different_bytes=len(differences),
                               tracks=sorted({i//3328 for i in differences})))

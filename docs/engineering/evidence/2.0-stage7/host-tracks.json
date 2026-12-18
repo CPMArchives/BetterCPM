@@ -47,6 +47,22 @@
     }
   },
   "final_file_bytes": 12288,
+  "geometry_controls": {
+    "38x2": {
+      "bytes": 9216,
+      "matches": false,
+      "status": 1,
+      "stderr": "cpmcp: can not read 00b228.dat (Bad parameter)"
+    },
+    "77x1": {
+      "bytes": 12288,
+      "files": 21,
+      "matches": true,
+      "rebuilt": "9fc5dae1de4abe2e959f3a7164592bd3bec735f2c32349eee47573a76c41fe3a",
+      "status": 0,
+      "stderr": ""
+    }
+  },
   "last_block": {
     "72": {
       "bytes": 1024,
