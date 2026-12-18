@@ -111,6 +111,8 @@ CCP_LOOP:                               ; prompt for and dispatch next command
         CALL    CCP_READLN
 
 CCP_DISPATCH:                           ; dispatch acquired or cold-start command
+        CALL    CCP_REM                 ; comment text is never expanded or parsed
+        JR      Z,CCP_LOOP
         CALL V_EXPAND
         JR C,CCP_VARFAIL
         LD      A,(CCP_COUNT)
@@ -1475,18 +1477,28 @@ CCP_NAVNO:                              ; report non-navigation command
 ; Core Command Dispatch
 ; -------------------------------------------------------------------------------
 
-  ; ECHO consumes the expanded, case-preserving text before NDR can rewrite
-  ; directory names. Return Z only for an exact, unqualified command word.
-CCP_ECHO:
-        LD      A,(CCP_COUNT)
-        CP      4
-        RET     C                       ; shorter than ECHO, hence NZ
-        SUB     4
-        LD      B,A
+  ; REM returns directly to the command loop on a match. Test the raw
+  ; command so a comment can mention even an undefined %VARIABLE%.
+CCP_REM:
+        LD      DE,CCP_KREM
+        LD      C,3
         LD      HL,CCP_DATA
-        LD      DE,CCP_KECHO
-        LD      C,4
-CCP_EWORD:
+        LD      A,(CCP_COUNT)
+        LD      B,A
+        CALL    CCP_PSKIP               ; allow indented remarks
+        LD      A,B
+        JR      CCP_MATCH
+
+  ; Match DE/C against the complete first word. Return Z on success with
+  ; HL/B at the separator (or end), without modifying the command buffer.
+CCP_WORD:
+        LD      HL,CCP_DATA
+        LD      A,(CCP_COUNT)
+CCP_MATCH:
+        SUB     C
+        RET     C                       ; shorter than keyword, hence NZ
+        LD      B,A
+CCP_WLOOP:
         LD      A,(DE)
         XOR     (HL)
         AND     0DFH                    ; ignore ASCII case on keyword only
@@ -1494,13 +1506,24 @@ CCP_EWORD:
         INC     HL
         INC     DE
         DEC     C
-        JR      NZ,CCP_EWORD
+        JR      NZ,CCP_WLOOP
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      ' '
+        RET
+
+  ; ECHO consumes the expanded, case-preserving text before NDR can rewrite
+  ; directory names.
+CCP_ECHO:
+        LD      DE,CCP_KECHO
+        LD      C,4
+        CALL    CCP_WORD
+        RET     NZ
         LD      A,B
         OR      A
         JR      Z,CCP_EOL
-        LD      A,(HL)
-        CP      ' '
-        RET     NZ
         INC     HL                      ; consume exactly one separator
         DEC     B
         CALL    CCP_EDTEXT              ; counted BDOS 2 output, including '$'
@@ -1510,6 +1533,7 @@ CCP_EOL:
         CALL    BDOS
         XOR     A
         RET
+CCP_KREM:      DB      'REM'
 CCP_KECHO:     DB      'ECHO'
 
   ; Each monitor entry has a length, uppercase keyword and handler address.
