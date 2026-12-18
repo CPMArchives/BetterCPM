@@ -1,6 +1,10 @@
 # BetterCP/M Banked 1.0 release notes
 
-RC2 · cpmsim reference system · internal evaluation · release held
+cpmsim reference system · 19 December 2026
+
+The 1.0 release scope is the supplied three-bank cpmsim system on macOS.
+All eight profiles provide 63,488 bytes of TPA. Other hardware and
+Standard system disks are outside this qualification.
 
 ## RC2 disk safety correction
 
@@ -30,9 +34,19 @@ See the [stock comparison and results](../engineering/2.0-STAGE-7.md#function-13
 
 ### Public disk tables and BIOS hooks
 
-Function 31 refreshes a public copy of the disk parameter block. Edits
-made through the returned pointer can disappear on the next query.
-BDOS uses private disk calls, so utilities intercepting the public BIOS
-jump table may miss disk activity. Six required BIOSTEST cases failed on
-both MMU splits. The absent-drive case passed on both splits with P unassigned. See the
-[controlled results](../engineering/2.0-STAGE-7.md#rc2-storage-qualification).
+Treat the disk parameter block returned by Function 31 as a read-only
+snapshot. Copy the 15 bytes if you need to retain them across queries
+or drive selections. Edits through the returned pointer do not change
+disk geometry.
+
+BDOS calls the private bank 0 BIOS. A program that patches public BIOS
+jumps can miss BDOS disk operations. Do not depend on those hooks to
+monitor, filter or redirect file access. Utilities that use direct BIOS
+transfers must set up the entire transfer as described above.
+
+Six required independent BIOSTEST cases remain failed on both splits.
+0433 expects persistent edits. The other five (0449, 0453, 0454, 0456
+and 0458) use public hooks to observe disk operations. The Bank 0
+checks verified positioning, track offsets, translation, DMA and write
+types on the reference disks. The absent-drive case passed.
+See the [private BIOS qualification](../engineering/2.0-STAGE-7.md#private-bios-qualification-after-rc2).
