@@ -28,7 +28,9 @@ images and map together. Do not mix profiles or import Standard system disks.
 
 Six required independent BIOS tests failed on both splits. Programs that
 patch the public disk parameter block or hook BIOS jumps to monitor BDOS
-disk operations may behave differently. An absent-drive case remains untested.
+disk operations may behave differently. The absent-drive case
+passed in follow-up testing. Mixed BDOS and direct BIOS operations can
+write to the wrong drive. Use disposable copies of every disk.
 Function 13 returns zero even with dollar-prefixed files on A.
 See source/docs/releases/BANKED-1.0-RELEASE-NOTES.md and
 source/docs/engineering/2.0-STAGE-7.md. Some engineering references point

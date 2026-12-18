@@ -15,6 +15,8 @@ and halted with EXIT. On the extracted images with the locally compiled
 simulator, the [installation and restoration](install.json) and
 [media](rc1-media.json) reports matched exactly for all eight profiles.
 
-The [six required failures and absent-drive gap](controlled-bios.json)
-remain open on the independent test layout. See the
-[engineering assessment](../../2.0-STAGE-7.md#rc1-engineering-checks).
+The [original controlled run](controlled-bios.json) had six required
+failures and one absent-drive gap. [Follow-up testing](rc1-compat.json)
+closed the gap and identified an unintended write on A. See the
+[engineering assessment](../../2.0-STAGE-7.md#rc1-compatibility-investigation).
+The archived kit predates this warning. Use disposable media only.

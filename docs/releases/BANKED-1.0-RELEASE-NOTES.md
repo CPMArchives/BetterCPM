@@ -2,6 +2,16 @@
 
 RC1 · cpmsim reference system · internal evaluation · release held
 
+## Storage warning for RC1
+
+Use disposable copies of **all** drives. A program selecting E through
+BDOS and then writing through the BIOS without explicitly setting up
+the direct operation overwrote the first 128 bytes of logical A in
+testing. Do not run BIOS disk diagnostics on valuable media. Selecting
+a scratch drive through BDOS alone is insufficient. Direct callers
+should select the drive through BIOS SELDSK, check the result and set
+the track, sector and DMA explicitly before transfer.
+
 ## CP/M 2.2 compatibility
 
 ### BDOS Function 13 (Reset Disk System)
@@ -24,5 +34,5 @@ Function 31 refreshes a public copy of the disk parameter block. Edits
 made through the returned pointer can disappear on the next query.
 BDOS uses private disk calls, so utilities intercepting the public BIOS
 jump table may miss disk activity. Six required BIOSTEST cases failed on
-both MMU splits. The absent-drive case remains open. See the
-[controlled results](../engineering/2.0-STAGE-7.md#rc1-engineering-checks).
+both MMU splits. The absent-drive case passed on both splits with P unassigned. See the
+[controlled results](../engineering/2.0-STAGE-7.md#rc1-compatibility-investigation).
