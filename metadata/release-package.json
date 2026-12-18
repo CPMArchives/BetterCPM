@@ -1,9 +1,8 @@
 {
   "schema": 1,
   "name": "BetterCP/M release package",
-  "version": "1.4",
-  "status": "qualified 1.4 release",
-  "notes": "Non-banked Standard. Eight approved ZIPs preserve their build-time candidate labels. New builds use the qualified heading.",
-  "previous_publication": "docs/releases/evidence/1.3-publication/publication.json",
-  "publication": "docs/releases/evidence/1.4-publication/publication.json"
+  "version": "1.4.1",
+  "status": "Standard 1.4.1 maintenance",
+  "notes": "Prevents premature EOF after rewriting an earlier grouped extent. Existing disks require independent verification.",
+  "previous_publication": "docs/releases/evidence/1.4-publication/publication.json"
 }

@@ -17,7 +17,7 @@ from build_montezuma_extended_790k import LOGICAL_SECTOR_ORDER
 from build_z80pack_image import symbols
 from test_model2_release_media import decoded
 from test_model2_screen import cpu_library
-from platform_release import HEADING
+from platform_release import HEADING, VERSION
 import test_sysgen_install
 from test_usq import SHIM
 
@@ -191,7 +191,7 @@ def run(folder, staged, out, z80pack):
             log = out/(phase+'.bin')
             m = Machine(Path(temp), z80pack, staged, model2, disks, log)
             m.command(b'',b'A0>')
-            m.command(b'VER\r',(HEADING+' candidate').encode('ascii'))
+            m.command(b'VER\r',(HEADING if VERSION == '1.4.1' else HEADING+' candidate').encode('ascii'))
             if phase == 'install':
                 if not model2:
                     m.command(b'SETBSYS\r',b'B SYSTEM READY')

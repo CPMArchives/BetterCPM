@@ -285,12 +285,10 @@ AD_CALL:                                ; call unified filesystem
 
 AD_INVOKE:                              ; invoke filesystem adapter
         CALL    COREBDOS
-        LD      C,A
-        POP     HL
+        POP     HL                      ; restoring both words preserves status in A
         LD      (UB_DRIVE),HL
         POP     HL
         LD      (UB_DMA),HL
-        LD      A,C
         OR      A
         RET
 
