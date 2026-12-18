@@ -1,0 +1,64 @@
+; Read one record, close, wait for the host, reset E only and reopen.
+        ASEG
+        ORG 0100H
+        LD A,'A'
+        CALL READIT
+        LD DE,WAITMSG
+        LD C,9
+        CALL 5
+WAIT:   LD C,6
+        LD E,0FFH
+        CALL 5
+        CP 'K'
+        JR NZ,WAIT
+        LD DE,16
+        LD C,37
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD A,'B'
+        CALL READIT
+        LD C,25
+        CALL 5
+        CP 1
+        JR NZ,BAD
+        LD DE,OK
+        JR SAY
+READIT: LD (EXPECT),A
+        LD HL,MODEL
+        LD DE,FCB
+        LD BC,36
+        LDIR
+        LD C,15
+        CALL FILE
+        CP 4
+        JR NC,BAD
+        LD C,20
+        CALL FILE
+        OR A
+        JR NZ,BAD
+        LD A,(EXPECT)
+        LD B,128
+        LD HL,0080H
+NEXT:   CP (HL)
+        JR NZ,BAD
+        INC HL
+        DJNZ NEXT
+        LD C,16
+        CALL FILE
+        CP 4
+        RET C
+BAD:    LD DE,FAIL
+SAY:    LD C,9
+        CALL 5
+        JP 0
+FILE:   LD DE,FCB
+        JP 5
+EXPECT: DB 0
+MODEL:  DB 5,'MEDIA   DAT'
+        DS 24,0
+FCB:    DS 36,0
+WAITMSG: DB 'Swap now$'
+OK:     DB 13,10,'Swap passed',13,10,'$'
+FAIL:   DB 'Swap failed',13,10,'$'
+        END
