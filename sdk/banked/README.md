@@ -1,9 +1,9 @@
 # Writing a BetterCP/M Banked service
 
-Stage 6 developer preview for the cpmsim leaf profile. A leaf is a
+BetterCP/M Banked 1.0 supports the cpmsim BRSX 4 leaf profile. A leaf is a
 routine called by a client through a common entry point. It runs in
-private bank 2 and returns directly to the OS. This preview supports
-up to seven optional leaves alongside NDR. The format and limits can still change.
+private bank 2 and returns directly to the OS. This profile supports
+up to seven optional leaves alongside NDR. The contract below is frozen for Banked 1.0.
 
 ## Build outside the OS tree
 
@@ -170,7 +170,7 @@ their state. An error leaves the preceding set and slot budget intact.
 Remove consumers individually before their providers. The loader never
 chooses an installation order or loads additional files for you.
 
-## Provisional interface
+## Banked 1.0 interface
 
 [client.mac](client.mac) uses Function 182 with DE pointing to a 20-byte
 request. Bytes 0–3 are 1,20,0,0. Supply the four-byte uppercase service
