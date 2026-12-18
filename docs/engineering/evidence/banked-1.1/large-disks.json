@@ -1,0 +1,150 @@
+{
+  "formats": {
+    "32": {
+      "binding_bytes": 64,
+      "sector_bytes": 1024
+    },
+    "64": {
+      "binding_bytes": 84,
+      "sector_bytes": 512
+    }
+  },
+  "packed/8000": {
+    "bdos": "c01aea47f59946424a143f34ecf59bbc85f475fbcfed55cc348b47362d2a0b84",
+    "boot": "4019c99d55fe968dc1fc06cee71a0792dbb8bdf54e533e2ea28a90931ef02b74",
+    "bound": 64767,
+    "common": 63744,
+    "disks": {
+      "A": "fca47c591cf85ee82ffa1a848d5da25657e58cbc681c1cf1bc5f48d21cbab9ca",
+      "B": "f78aad4c4c0a9a4cc5b3285b41056139f864e1707a3b02642e91e10f22a1a8f0",
+      "C": "191270d36f14f8fda6173be2c70baa0c4957eb456d3f70c48ee60b56e4d5db2d",
+      "D": "eac9bfc27983ed09622cfb1112b91fa9599cc5a0f06882c6367b2727dd95277f",
+      "E": "a772746b555c4a003e1e7322a0fbd1d0d4df24eeeab6653d4b192599dcf12af5",
+      "F": "d6f6875d9294bd4ced41c0e90de1befd08debfb1d2c82a29c6827646108c1c3f",
+      "G": "b7a95bd4961dddc703c93b25a0b3c6c34e41719494be595a541d29a58d840323",
+      "H": "213db4c65f3d1960b51b05998de87de9cb3f2b9f8e98c6f05c75db145f985f1b",
+      "I": "eeb746d023d7c56ccb5353f61b6ace22aace17ed5581417fb4693fd0f392e4a2",
+      "J": "610b06347ffb689e9a17038c0453b4b0e05c6d2704b2ddf26d4e012ec3fede2a",
+      "K": "46d92a9aba8d55c4c7c51f8468e34773f2fff55b48631a869c7025a2110ddd3f",
+      "L": "fd641802fe735002b107c272502ae6de27cd9b70a8cade55b0edcee026275e7b",
+      "M": "2024165f25ca6d1877a0ec1100c5f87957096db86ea3242c4b286e4112579b80",
+      "N": "0a8737ea9c6ee949fc87eac5fccf674e3a533fe8edb739c85bb3b83e8e2ca4e3",
+      "O": "a9ab403a52bedb04624d37edd1583c9d6230422803559ad63d5372922c0a5ab3",
+      "P": "3f1d57b7b5393f9db732a49725625e33106a588ea672ff22010e2fca019db7bc"
+    },
+    "mapper": 608,
+    "tpa": 63488,
+    "traces": {
+      "R": "d64431210292f1091634fb65a01175785da67f3d6e2b424766e54a43b9794889",
+      "W": "453fa0c3baef503c99d8c45fe5c647a7c61f74d50f36c63fbce7a98aa89f895a"
+    }
+  },
+  "packed/C000": {
+    "bdos": "c01aea47f59946424a143f34ecf59bbc85f475fbcfed55cc348b47362d2a0b84",
+    "boot": "3fb79dbfe852873755600bf6966a758e819589b2047bc8960e0c1d70a69102be",
+    "bound": 64767,
+    "common": 63744,
+    "disks": {
+      "A": "fca47c591cf85ee82ffa1a848d5da25657e58cbc681c1cf1bc5f48d21cbab9ca",
+      "B": "f78aad4c4c0a9a4cc5b3285b41056139f864e1707a3b02642e91e10f22a1a8f0",
+      "C": "191270d36f14f8fda6173be2c70baa0c4957eb456d3f70c48ee60b56e4d5db2d",
+      "D": "eac9bfc27983ed09622cfb1112b91fa9599cc5a0f06882c6367b2727dd95277f",
+      "E": "a772746b555c4a003e1e7322a0fbd1d0d4df24eeeab6653d4b192599dcf12af5",
+      "F": "d6f6875d9294bd4ced41c0e90de1befd08debfb1d2c82a29c6827646108c1c3f",
+      "G": "b7a95bd4961dddc703c93b25a0b3c6c34e41719494be595a541d29a58d840323",
+      "H": "213db4c65f3d1960b51b05998de87de9cb3f2b9f8e98c6f05c75db145f985f1b",
+      "I": "eeb746d023d7c56ccb5353f61b6ace22aace17ed5581417fb4693fd0f392e4a2",
+      "J": "610b06347ffb689e9a17038c0453b4b0e05c6d2704b2ddf26d4e012ec3fede2a",
+      "K": "46d92a9aba8d55c4c7c51f8468e34773f2fff55b48631a869c7025a2110ddd3f",
+      "L": "fd641802fe735002b107c272502ae6de27cd9b70a8cade55b0edcee026275e7b",
+      "M": "2024165f25ca6d1877a0ec1100c5f87957096db86ea3242c4b286e4112579b80",
+      "N": "0a8737ea9c6ee949fc87eac5fccf674e3a533fe8edb739c85bb3b83e8e2ca4e3",
+      "O": "a9ab403a52bedb04624d37edd1583c9d6230422803559ad63d5372922c0a5ab3",
+      "P": "3f1d57b7b5393f9db732a49725625e33106a588ea672ff22010e2fca019db7bc"
+    },
+    "mapper": 608,
+    "tpa": 63488,
+    "traces": {
+      "R": "d64431210292f1091634fb65a01175785da67f3d6e2b424766e54a43b9794889",
+      "W": "453fa0c3baef503c99d8c45fe5c647a7c61f74d50f36c63fbce7a98aa89f895a"
+    }
+  },
+  "sparse512/8000": {
+    "bdos": "c01aea47f59946424a143f34ecf59bbc85f475fbcfed55cc348b47362d2a0b84",
+    "boot": "dc05b01f391d0ce51bad9cbd3dd26de54d21efd2e6c9407d827756a5e713f928",
+    "bound": 64767,
+    "common": 63744,
+    "disks": {
+      "A": "fca47c591cf85ee82ffa1a848d5da25657e58cbc681c1cf1bc5f48d21cbab9ca",
+      "B": "f78aad4c4c0a9a4cc5b3285b41056139f864e1707a3b02642e91e10f22a1a8f0",
+      "C": "191270d36f14f8fda6173be2c70baa0c4957eb456d3f70c48ee60b56e4d5db2d",
+      "D": "eac9bfc27983ed09622cfb1112b91fa9599cc5a0f06882c6367b2727dd95277f",
+      "E": "a772746b555c4a003e1e7322a0fbd1d0d4df24eeeab6653d4b192599dcf12af5",
+      "F": "d6f6875d9294bd4ced41c0e90de1befd08debfb1d2c82a29c6827646108c1c3f",
+      "G": "b7a95bd4961dddc703c93b25a0b3c6c34e41719494be595a541d29a58d840323",
+      "H": "213db4c65f3d1960b51b05998de87de9cb3f2b9f8e98c6f05c75db145f985f1b",
+      "I": "eeb746d023d7c56ccb5353f61b6ace22aace17ed5581417fb4693fd0f392e4a2",
+      "J": "610b06347ffb689e9a17038c0453b4b0e05c6d2704b2ddf26d4e012ec3fede2a",
+      "K": "46d92a9aba8d55c4c7c51f8468e34773f2fff55b48631a869c7025a2110ddd3f",
+      "L": "fd641802fe735002b107c272502ae6de27cd9b70a8cade55b0edcee026275e7b",
+      "M": "2024165f25ca6d1877a0ec1100c5f87957096db86ea3242c4b286e4112579b80",
+      "N": "0a8737ea9c6ee949fc87eac5fccf674e3a533fe8edb739c85bb3b83e8e2ca4e3",
+      "O": "a9ab403a52bedb04624d37edd1583c9d6230422803559ad63d5372922c0a5ab3",
+      "P": "3f1d57b7b5393f9db732a49725625e33106a588ea672ff22010e2fca019db7bc"
+    },
+    "mapper": 601,
+    "tpa": 63488,
+    "traces": {
+      "R": "d64431210292f1091634fb65a01175785da67f3d6e2b424766e54a43b9794889",
+      "W": "453fa0c3baef503c99d8c45fe5c647a7c61f74d50f36c63fbce7a98aa89f895a"
+    }
+  },
+  "sparse512/C000": {
+    "bdos": "c01aea47f59946424a143f34ecf59bbc85f475fbcfed55cc348b47362d2a0b84",
+    "boot": "7d3b5bce48a577ec7b9076d70d4458cda49bf81f5446db3784577afe1974a474",
+    "bound": 64767,
+    "common": 63744,
+    "disks": {
+      "A": "fca47c591cf85ee82ffa1a848d5da25657e58cbc681c1cf1bc5f48d21cbab9ca",
+      "B": "f78aad4c4c0a9a4cc5b3285b41056139f864e1707a3b02642e91e10f22a1a8f0",
+      "C": "191270d36f14f8fda6173be2c70baa0c4957eb456d3f70c48ee60b56e4d5db2d",
+      "D": "eac9bfc27983ed09622cfb1112b91fa9599cc5a0f06882c6367b2727dd95277f",
+      "E": "a772746b555c4a003e1e7322a0fbd1d0d4df24eeeab6653d4b192599dcf12af5",
+      "F": "d6f6875d9294bd4ced41c0e90de1befd08debfb1d2c82a29c6827646108c1c3f",
+      "G": "b7a95bd4961dddc703c93b25a0b3c6c34e41719494be595a541d29a58d840323",
+      "H": "213db4c65f3d1960b51b05998de87de9cb3f2b9f8e98c6f05c75db145f985f1b",
+      "I": "eeb746d023d7c56ccb5353f61b6ace22aace17ed5581417fb4693fd0f392e4a2",
+      "J": "610b06347ffb689e9a17038c0453b4b0e05c6d2704b2ddf26d4e012ec3fede2a",
+      "K": "46d92a9aba8d55c4c7c51f8468e34773f2fff55b48631a869c7025a2110ddd3f",
+      "L": "fd641802fe735002b107c272502ae6de27cd9b70a8cade55b0edcee026275e7b",
+      "M": "2024165f25ca6d1877a0ec1100c5f87957096db86ea3242c4b286e4112579b80",
+      "N": "0a8737ea9c6ee949fc87eac5fccf674e3a533fe8edb739c85bb3b83e8e2ca4e3",
+      "O": "a9ab403a52bedb04624d37edd1583c9d6230422803559ad63d5372922c0a5ab3",
+      "P": "3f1d57b7b5393f9db732a49725625e33106a588ea672ff22010e2fca019db7bc"
+    },
+    "mapper": 601,
+    "tpa": 63488,
+    "traces": {
+      "R": "d64431210292f1091634fb65a01175785da67f3d6e2b424766e54a43b9794889",
+      "W": "453fa0c3baef503c99d8c45fe5c647a7c61f74d50f36c63fbce7a98aa89f895a"
+    }
+  },
+  "z80pack-hd": {
+    "block": 2039,
+    "bytes": 4177920,
+    "cpmcp_status": 1,
+    "directory_index": 1023,
+    "last_record": 32639,
+    "sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+    "stderr": "cpmcp: can not read 00high.dat (Bad parameter)"
+  },
+  "z80pack-hdb": {
+    "block": 32767,
+    "bytes": 536870912,
+    "cpmcp_status": 0,
+    "directory_index": 8191,
+    "last_record": 4194303,
+    "sha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654",
+    "stderr": ""
+  }
+}
