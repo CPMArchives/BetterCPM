@@ -1,0 +1,122 @@
+{
+  "inputs": {
+    "BASCOM.COM": "9080222fce5eecdb05d03aafef23361e31f6a449b87badb43a550247fa043a22",
+    "L80.COM": "7407f61e7788660550ea0a12ba44794f9786235c0a58aafb6d6c4bc3329d2831",
+    "OBSLIB.REL": "92818a856cfeb75ceac995134e51839f528498e48b128c0b9b4a790d2543de76"
+  },
+  "profiles": {
+    "ansi/abi1/8000": {
+      "boot": "a262788ab5d3f4549afb21d5f5c60af593f816f3694fe8900dd1f320988b3e27",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "0031f2060efebdb2018b1baa1ccc2b3394923f33cc38ea5d8f3a80b949c334bc",
+        "damaged": "4b234f132111d96abc4ed334f255e9d4c7e338f2a3f1af893ff203eba4114b0d",
+        "restored": "1926e8f2c1151b4603e7ea009b108f1a01823c72a5f4ea7c4724c59aa457d385"
+      }
+    },
+    "ansi/abi1/C000": {
+      "boot": "3550f1a1445567952ad823f62f11970a07dfc0b3da3633eb5a712b7b0755a861",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "0031f2060efebdb2018b1baa1ccc2b3394923f33cc38ea5d8f3a80b949c334bc",
+        "damaged": "4b234f132111d96abc4ed334f255e9d4c7e338f2a3f1af893ff203eba4114b0d",
+        "restored": "1926e8f2c1151b4603e7ea009b108f1a01823c72a5f4ea7c4724c59aa457d385"
+      }
+    },
+    "ansi/abi2/8000": {
+      "boot": "55b0fc4b2c8c803c9c7fc7915a874b5166dafacb077fbfe23c78b35e4b06a942",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "0031f2060efebdb2018b1baa1ccc2b3394923f33cc38ea5d8f3a80b949c334bc",
+        "damaged": "4b234f132111d96abc4ed334f255e9d4c7e338f2a3f1af893ff203eba4114b0d",
+        "restored": "1926e8f2c1151b4603e7ea009b108f1a01823c72a5f4ea7c4724c59aa457d385"
+      }
+    },
+    "ansi/abi2/C000": {
+      "boot": "a7d442cea09a7687c54f69c7c833f77f5ed4a45a4560266dfc00cec6c8e52890",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "0031f2060efebdb2018b1baa1ccc2b3394923f33cc38ea5d8f3a80b949c334bc",
+        "damaged": "4b234f132111d96abc4ed334f255e9d4c7e338f2a3f1af893ff203eba4114b0d",
+        "restored": "1926e8f2c1151b4603e7ea009b108f1a01823c72a5f4ea7c4724c59aa457d385"
+      }
+    },
+    "basic/abi1/8000": {
+      "boot": "094b972a028b80e2b4c5f603d91781c95d212122585d9cd160ab883f75edbaa3",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "df98b4eb47680a1a4ca848de4f09701e6de5e0dc5353f051f5a93e5cc75473d0",
+        "damaged": "099de3d979daf8c42a677a75d6eed6457397b35ef6e3cb04e26edb859470ae9d",
+        "restored": "f8527bd6a8d944327b53cda5a23c024726d5e5e02927da791f4ea5080942819f"
+      }
+    },
+    "basic/abi1/C000": {
+      "boot": "7918d34df921a42a034f2de5a798569c7bc44cedb33b51b89e5fde074ab1c696",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "df98b4eb47680a1a4ca848de4f09701e6de5e0dc5353f051f5a93e5cc75473d0",
+        "damaged": "099de3d979daf8c42a677a75d6eed6457397b35ef6e3cb04e26edb859470ae9d",
+        "restored": "f8527bd6a8d944327b53cda5a23c024726d5e5e02927da791f4ea5080942819f"
+      }
+    },
+    "basic/abi2/8000": {
+      "boot": "729c7df3d943ba3a1fd248419ba51e48caed84b7c56a73dc5f7ef1e9350658ad",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "df98b4eb47680a1a4ca848de4f09701e6de5e0dc5353f051f5a93e5cc75473d0",
+        "damaged": "099de3d979daf8c42a677a75d6eed6457397b35ef6e3cb04e26edb859470ae9d",
+        "restored": "f8527bd6a8d944327b53cda5a23c024726d5e5e02927da791f4ea5080942819f"
+      }
+    },
+    "basic/abi2/C000": {
+      "boot": "4e8602bfe0681eb899e209529c5c2102bd6b22ec96b9ba465c0410fa10395cd9",
+      "outputs": {
+        "BOOK.COM": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+        "LEDGER.DAT": "6393a0cbc2528bb149b9abeaef78c1f5d8e1833fb9464bc6e60e4ac7a178297a",
+        "LEDGER.REL": "559f90fcf82a12b45179b1f543e9ace68e0377b051863972412d394c5b8b0080"
+      },
+      "source": "b9168749a9731bf38641751906361f9db6a8d72610689ca44848c2006233feae",
+      "traces": {
+        "build": "df98b4eb47680a1a4ca848de4f09701e6de5e0dc5353f051f5a93e5cc75473d0",
+        "damaged": "099de3d979daf8c42a677a75d6eed6457397b35ef6e3cb04e26edb859470ae9d",
+        "restored": "f8527bd6a8d944327b53cda5a23c024726d5e5e02927da791f4ea5080942819f"
+      }
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+}
