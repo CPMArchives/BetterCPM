@@ -6,7 +6,7 @@ The [maintained platforms and qualification matrix](platform/SUPPORT-1.3.md) cov
 
 ## Standard 1.5 development
 
-[Core ECHO command](engineering/CCP-ECHO.md) covers variable expansion, scripts and console output.
+[Core REM and ECHO commands](engineering/CCP-ECHO.md) cover script comments, variable expansion and console output.
 
 ## Four manuals
 

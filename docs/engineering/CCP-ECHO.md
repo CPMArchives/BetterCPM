@@ -1,6 +1,34 @@
-# ECHO in the default CCP
+# REM and ECHO in the default CCP
 
 Standard 1.5 and Banked 1.0 development · 18 December 2026
+
+## REM for script comments
+
+In the default CCP, use `REM` on its own line in a SUBMIT file.
+
+```text
+REM Define %TEXT% before the first search
+VAR TEXT=*.TXT
+REM An undefined %NAME% or a lone 100% is safe here
+ECHO Searching for %TEXT%
+```
+
+The example uses system variables. REM itself works with variables on or
+off. The CCP recognises the literal word before variable expansion and
+named-directory processing. It resumes the command loop without printing
+anything or cancelling the script. The usual display of submitted commands
+still applies. SUBMIT processes its own parameters before the CCP sees them.
+
+Bare `REM`, mixed case and leading spaces are accepted. Follow the word with
+a space or end the command there. `REMARK`, `REM.COM` and `:REM` retain normal
+command lookup. Write REM directly so the CCP can skip expansion.
+
+At the interactive prompt, multiple-command processing checks quotes and
+splits the line first when enabled. In `REM note;ECHO Ready`, ECHO still
+runs. A submitted record or a single-command prompt treats the rest of
+that line as the comment, including any semicolons.
+
+## ECHO for console output
 
 `ECHO` writes a line through the normal BDOS console output path. Bare
 `ECHO` writes one blank line. It is available before CPX dispatch, including
@@ -22,7 +50,7 @@ The first ECHO displays `B[-]:*.TXT`. The second displays
 Standard users can enable variables with CONFIG and a cold boot. The
 released Standard 1.4 CCP predates this command.
 
-## Command rules
+### ECHO command rules
 
 - Match the whole word without regard to case. Consume one separating
   space and print the remaining bytes, including extra spaces and dollar
@@ -35,6 +63,13 @@ released Standard 1.4 CCP predates this command.
   SUBMIT may already have folded its own input before the CCP reads it.
 - Explicit transient prefixes and qualified filenames retain normal lookup.
   `ECHOX` and `ECHO.COM` do not invoke this built-in.
+
+## Implementation
+
+REM, ECHO and VAR share the whole-word matcher. REM tests the original
+command, ECHO tests the expanded command and VAR uses the folded command.
+Sharing the matcher reduced the assembled cpmsim CCP by five bytes in
+each edition compared with the ECHO-only change. REM needs no workspace.
 
 ## Verification
 
@@ -49,13 +84,14 @@ python3 -B tools/test_mcl.py
 ```
 
 The [focused test](../../tools/test_ccp_echo.py) runs relocated CCP code
-with a BDOS output fixture. It checks exact text and line endings, command
+with a BDOS output fixture. It checks silent REM dispatch with variables
+enabled and disabled, exact text and line endings, command
 boundaries, a 127-byte line, and the argument passed to each monitor
 handler. The monitor test uses stand-ins so GO and JUMP cannot transfer
 control to arbitrary addresses. The real monitor and parser cases remain
 in [test_ccp.py](../../tools/test_ccp.py).
 
-The checked Standard cpmsim CCP occupies 6,621 of its 6,656 disk bytes.
+The checked Standard cpmsim CCP occupies 6,620 of its 6,656 disk bytes.
 The build keeps the existing carrier format and uses a table for monitor
 dispatch. VAR and ECHO share the editor's counted output routine. The
 default unloaded application limit remains 57,344 bytes. Enabling VAR

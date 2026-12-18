@@ -420,33 +420,13 @@ VP_FULL:
         LD DE,V_MOVER
         JP V_ERROR
 ; Called after UPPER preserves the original spelling in CCP_RAW.
+V_KVAR: DB 'VAR'
 V_COMMAND:
-        LD A,(CCP_COUNT)
-        CP 3
-        JP C,V_NOT
-        LD HL,CCP_DATA
-        LD A,(HL)
-        CP 'V'
-        JP NZ,V_NOT
-        INC HL
-        LD A,(HL)
-        CP 'A'
-        JP NZ,V_NOT
-        INC HL
-        LD A,(HL)
-        CP 'R'
-        JP NZ,V_NOT
-        LD A,(CCP_COUNT)
-        SUB 3
-        LD B,A
+        LD DE,V_KVAR
+        LD C,3
+        CALL CCP_WORD
         JR Z,VA_MATCH
-        INC HL
-        LD A,(HL)
-        CP ' '
-        JP NZ,V_NOT
-        JR VA_MATCH
-V_NOT:
-        OR A
+        OR A                            ; unhandled, clear carry
         RET
 VA_MATCH:
         LD HL,(V_CAP)
