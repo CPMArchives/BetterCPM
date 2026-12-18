@@ -49,7 +49,7 @@ MISSING:
 SELECT: LD A,C
         CALL ROUTE
         LD (RAWDRIVE),A
-        JR NZ,MISSING
+        JP NZ,BADSEL
         LD HL,LY_TAB+17
         LD DE,80
         OR A

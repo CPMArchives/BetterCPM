@@ -1,0 +1,17 @@
+{
+  "banked": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+  "book": "57f33bac0015fbe67a7480e9272e80f29f8db37b71494bc5e9a71bd930aedf3b",
+  "burst_quiet_ms": 250,
+  "observations": {
+    "basic/abi2/8000": {
+      "burst_then_retry": "W\r\nLEDGER OK",
+      "paced": "W\r\nLEDGER OK"
+    },
+    "stock": {
+      "burst_then_retry": "W\r\nLEDGER OK",
+      "paced": "W\r\nLEDGER OK"
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "stock": "86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2"
+}

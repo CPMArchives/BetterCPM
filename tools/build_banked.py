@@ -803,7 +803,7 @@ class Builder:
                                  **select(bios, 'BIO_DRIVE BIOREAD BIOWRITE'),
                                  **select(ub, 'DIRBANK UBS_COK'))
             public = self.component('public-bios', 0x4260, 0x4300,
-                                    **select(raw, 'RAWDRIVE RAWTRACK RAWSECTOR RAWDMA RAWREAD RAWWRITE'),
+                                    **select(raw, 'RAWDRIVE RAWTRACK RAWSECTOR RAWDMA RAWREAD RAWWRITE BADSEL'),
                                     **select(g, 'BV DIRBUF ALVIEW DPVIEW GET WINDOW'),
                                     LY_TAB=self.tables, **select(bios, 'ROUTE'), LY_BIOS=LAYOUT['LY_BIOS'])
             saved = {}
@@ -823,7 +823,7 @@ class Builder:
                                    **(select(saved, 'SAVEMAP') if self.saved else {}))
             adapter = self.component('public-bdos', 0x1350, 0x1400,
                                      **select(ub, 'UB_ENTRY RESETDMA USERDMA UB_DRIVE FSBDOS'),
-                                     **select(raw, 'RAWDMA RAWDRIVE'), **select(query, 'DRIVEQUERY'),
+                                     **select(raw, 'RAWDMA DISKCALL INVALIDATE'), **select(query, 'DRIVEQUERY'),
                                      INSTALL=0x5800, WARMKIT=WARM_KIT, **select(g, 'GET PUT WINDOW VECTOR'),
                                      DEFAULT=0 if 'A' in self.volumes else 1,
                                      **(dict(ROUTE=bios['ROUTE']) if self.saved else {}))

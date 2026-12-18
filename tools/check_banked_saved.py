@@ -68,7 +68,7 @@ def seed(work, args, source, report, split):
             (work / 'changed.com').write_bytes(app)
             copy(part, 'changed.com', '31:changed.com')
             copy(args.demo / f"abi{report['abi']}" / f'{split:04X}' / 'driveb.dsk', '0:big.com', 'big.com')
-            copy(part, 'big.com', '0:big.com')
+            letters.install_demo(copy, part, 'big.com', work)
         marker = bytes([65+slot])*128
         payload = marker + bytes(range(128))
         (work / 'marker').write_bytes(payload)

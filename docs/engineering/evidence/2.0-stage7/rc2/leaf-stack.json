@@ -1,0 +1,1624 @@
+{
+  "profiles": {
+    "compact/ansi/abi1/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b5b212b419ce91750270eab613cca5414a0c600d04783dfb259e9c61acae6f5b",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "compact/ansi/abi1/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "d0fdbaddbc6f676c0cc162cbcc40b11f45cc6914db14f49bbf45613295e6c6da",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "compact/ansi/abi2/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "dc41bf5ea34ea5574d1bcffbc7721967cc0ab92f97de1eb25c72fc98a3ba84b2",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "compact/ansi/abi2/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b2ed30a3dd4ec8b12599e83d1bb48747f76e60a516447bfc40d688c70c66f63c",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "compact/basic/abi1/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "93927cb39102aeec57d3432829dc498f3ee438b3a67ea4cf41a87e02a0fc56b6",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "compact/basic/abi1/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b646945daaf9a6892fa9f6e26fd19422ac0dc0c36e0a77e17b1f0e65dbe735a4",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "compact/basic/abi2/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "compact/basic/abi2/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "5c5e2cc45a0491a61826e11a84ec3512ffc6a9ee3c8db73b1d1a096ad91ced1c",
+      "calls": [
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "324C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "384C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3251",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "large/ansi/abi1/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b5b212b419ce91750270eab613cca5414a0c600d04783dfb259e9c61acae6f5b",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "large/ansi/abi1/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "d0fdbaddbc6f676c0cc162cbcc40b11f45cc6914db14f49bbf45613295e6c6da",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "large/ansi/abi2/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "dc41bf5ea34ea5574d1bcffbc7721967cc0ab92f97de1eb25c72fc98a3ba84b2",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "large/ansi/abi2/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b2ed30a3dd4ec8b12599e83d1bb48747f76e60a516447bfc40d688c70c66f63c",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "f5d745379a3260d738ee89d7287e348325ae4cf3e385bc0819b9600f26c7a3ec"
+    },
+    "large/basic/abi1/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "93927cb39102aeec57d3432829dc498f3ee438b3a67ea4cf41a87e02a0fc56b6",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "large/basic/abi1/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "b646945daaf9a6892fa9f6e26fd19422ac0dc0c36e0a77e17b1f0e65dbe735a4",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FE07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "large/basic/abi2/8000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    },
+    "large/basic/abi2/C000": {
+      "banks": [
+        0,
+        1,
+        2
+      ],
+      "boot": "5c5e2cc45a0491a61826e11a84ec3512ffc6a9ee3c8db73b1d1a096ad91ced1c",
+      "calls": [
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "394C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "118D",
+          "used": 64
+        },
+        {
+          "entry": "4B4C",
+          "overhead": 4,
+          "resume": "1114",
+          "used": 64
+        }
+      ],
+      "iff": [
+        0
+      ],
+      "launches": 15,
+      "peaks": {
+        "bdos": {
+          "bank": 0,
+          "bytes": 32,
+          "pc": "0A2D",
+          "sp": "6D5A"
+        },
+        "boot": {
+          "bank": 0,
+          "bytes": 16,
+          "pc": "44C1",
+          "sp": "73F0"
+        },
+        "ccp": {
+          "bank": 0,
+          "bytes": 20,
+          "pc": "153C",
+          "sp": "709C"
+        },
+        "cold": {
+          "bank": 0,
+          "bytes": 2,
+          "pc": "0149",
+          "sp": "00FE"
+        },
+        "entry": {
+          "bank": 1,
+          "bytes": 24,
+          "pc": "0EF8",
+          "sp": "FD07"
+        },
+        "exchange": {
+          "bank": 0,
+          "bytes": 4,
+          "pc": "406D",
+          "sp": "FC7B"
+        },
+        "fdf": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "0C2F",
+          "sp": "0D91"
+        },
+        "leaf": {
+          "bank": 2,
+          "bytes": 68,
+          "pc": "3951",
+          "sp": "73BC"
+        },
+        "os": {
+          "bank": 0,
+          "bytes": 14,
+          "pc": "40C0",
+          "sp": "6FF2"
+        },
+        "recovery": {
+          "bank": 0,
+          "bytes": 8,
+          "pc": "7E68",
+          "sp": "6E78"
+        }
+      },
+      "trace": "ff1228ab8c168c2a4797595445294efab909aba752b6b5d0bebc92cbd45d3bfb"
+    }
+  },
+  "simulators": {
+    "cpu": "af0059f01843a4fa17e35d7caf4f680460042289f12caeb4960e2cda7403db39",
+    "observer": "78d1dd2b176b454740c04ef2a2eeba7fc4de8614853bdd601362837c1de01bc0"
+  }
+}

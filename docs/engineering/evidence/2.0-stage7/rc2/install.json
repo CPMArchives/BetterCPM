@@ -1,0 +1,269 @@
+{
+  "profiles": {
+    "ansi/abi1/8000": {
+      "backup": "bec06bd02b029e7e44344868a6c4e87b5854a9fc1d8b5f7f451471152b2ff87b",
+      "clean": "442b9b623b173ffd54ff7e26244cbc90d750547b2cd6672202c217fa0fc7f228",
+      "files": {
+        "drivea.dsk": "b5b212b419ce91750270eab613cca5414a0c600d04783dfb259e9c61acae6f5b",
+        "driveb.dsk": "51d7b95ed2983028e74c6a3e5420a911f08e58ffac51d61712e6516e305ff138",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "95eca6bdad44414d1d0b5b6cacecad49f3f60900411143b91955eca78dba4d2d"
+      },
+      "incoming_boot": "93927cb39102aeec57d3432829dc498f3ee438b3a67ea4cf41a87e02a0fc56b6",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "442b9b623b173ffd54ff7e26244cbc90d750547b2cd6672202c217fa0fc7f228",
+      "saved": "dd5df3c41d3f3af262ba2e4ccae6dcb3e8fb79cd51837d93cb96b9766d44fd7c",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "ansi/abi1/C000": {
+      "backup": "e45cc2b47ba7117fd37b548f240234afd4e8913fcf63bfbc4073bb526d758f5e",
+      "clean": "05a1a62c1640a20f20d5aef4dab00eb591c1602b0bf523743cf09131cfb34daa",
+      "files": {
+        "drivea.dsk": "d0fdbaddbc6f676c0cc162cbcc40b11f45cc6914db14f49bbf45613295e6c6da",
+        "driveb.dsk": "4405ed669ce5d57f57bbd6b74270dfdaa3fb384bd11366c6e863b3a416063c70",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "b086aef82fd12c5e17d07319cd158445055bee2d877298c42bb3bf87e61290d7"
+      },
+      "incoming_boot": "b646945daaf9a6892fa9f6e26fd19422ac0dc0c36e0a77e17b1f0e65dbe735a4",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "05a1a62c1640a20f20d5aef4dab00eb591c1602b0bf523743cf09131cfb34daa",
+      "saved": "21115b7e35676700ceac5b3fcfa3b2e61ccac54054e61c9b1bdc04c0ff100744",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "ansi/abi2/8000": {
+      "backup": "6a0c3e31ac3c0b9aaf90905fcdb490ed7a254080e65f95110f2610628fa059ce",
+      "clean": "3048357f2a2c31ca544d0abf6d3092186f454faec65b6037daff7e12e9bf3bce",
+      "files": {
+        "drivea.dsk": "dc41bf5ea34ea5574d1bcffbc7721967cc0ab92f97de1eb25c72fc98a3ba84b2",
+        "driveb.dsk": "8ab06cef3efeb26d9de6ba46eaab269283dd3af27800f662ca166fc2842b5724",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "1e9620f56ce93b8aaa1c95f16dbc05c47d1e523e64e6bc1e506112a6e9ff0784"
+      },
+      "incoming_boot": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "3048357f2a2c31ca544d0abf6d3092186f454faec65b6037daff7e12e9bf3bce",
+      "saved": "64b36c59a0d7ecb61d0c6f78dd13f16d99bc70d2ddf7f08ad638358992201482",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "ansi/abi2/C000": {
+      "backup": "f8306cc2652a52b7411e29e3d9abe95fa0b3dabc1c8ba5dbb54fa46bec031528",
+      "clean": "7b5922281d812cd921c6a5353c68a9fd80359e769b2203aaa78a6d606025f782",
+      "files": {
+        "drivea.dsk": "b2ed30a3dd4ec8b12599e83d1bb48747f76e60a516447bfc40d688c70c66f63c",
+        "driveb.dsk": "18d6e9c8660ad4227bcbef9a6ec93827130a11caed95871570ccbaac21ff582d",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "ae8936eeb3c70362d8a229e8e0321fc360f0ba71775710c8df95456d5108278c"
+      },
+      "incoming_boot": "5c5e2cc45a0491a61826e11a84ec3512ffc6a9ee3c8db73b1d1a096ad91ced1c",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "7b5922281d812cd921c6a5353c68a9fd80359e769b2203aaa78a6d606025f782",
+      "saved": "6344fa1344b8e8f9ccb66fd8539cb4419f0078c4c0656d764d68a88a1ccd370a",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "basic/abi1/8000": {
+      "backup": "3b03d1d2d0e974daba55a255cf3926179574907895c01710d48fee56731e61be",
+      "clean": "7236d927c5985ec7a21a4d14b5a7e288e7a8372ba7782f8da00512a56f4ab68d",
+      "files": {
+        "drivea.dsk": "93927cb39102aeec57d3432829dc498f3ee438b3a67ea4cf41a87e02a0fc56b6",
+        "driveb.dsk": "75a913728a3e84088810e75a38cdcc7f6f154ee29a149633272d531d7e3e04fb",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "88a422fc5116134afaa712f98fe91c7bc94da2ff868a54963b441a13f23f9ea7"
+      },
+      "incoming_boot": "b5b212b419ce91750270eab613cca5414a0c600d04783dfb259e9c61acae6f5b",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "7236d927c5985ec7a21a4d14b5a7e288e7a8372ba7782f8da00512a56f4ab68d",
+      "saved": "624b40bfbb6cd38bb73523d04de94159d2731a24ce7f294eadd60f340839a2a6",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "basic/abi1/C000": {
+      "backup": "6a6ed21deb24182114501b2f7d0fd7891d71df0ab6ad6579d39f2c35e5d207dd",
+      "clean": "da61070694c423fda7fbe91e2973babbfa631e36fd740196abd86905dea95ed6",
+      "files": {
+        "drivea.dsk": "b646945daaf9a6892fa9f6e26fd19422ac0dc0c36e0a77e17b1f0e65dbe735a4",
+        "driveb.dsk": "1d3c364a593025853a8945ae221e0d5b38244043c7d7e5930e0cdd6e8c9cd432",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "898fc83156b1a2df652ec828cb1aa1eccb23fba77f890ef5a5767cd798501f61"
+      },
+      "incoming_boot": "d0fdbaddbc6f676c0cc162cbcc40b11f45cc6914db14f49bbf45613295e6c6da",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "da61070694c423fda7fbe91e2973babbfa631e36fd740196abd86905dea95ed6",
+      "saved": "ed93d5b61e1e7fa5b85869d9c8352f620dce183ce420cbb4c7ec57c23d6df935",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "basic/abi2/8000": {
+      "backup": "70258328c521e17f1875fc8c7144b856ad2f26605c4eb18ed3a13a333a88c2bb",
+      "clean": "7e63241264f8bab0afb8d9086346b43617ce2f4d7bccc5fbf6f0570d9ce169fa",
+      "files": {
+        "drivea.dsk": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+        "driveb.dsk": "416daa1615ff82909505e91757ed73b44df23f86682fc368d25356c9517e7d90",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "ea6f83278023a1412d56e96e6ad2cbf420510155cd3ad4671ee8548f275e9e65"
+      },
+      "incoming_boot": "dc41bf5ea34ea5574d1bcffbc7721967cc0ab92f97de1eb25c72fc98a3ba84b2",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "7e63241264f8bab0afb8d9086346b43617ce2f4d7bccc5fbf6f0570d9ce169fa",
+      "saved": "3dac1c429bca517bc751b06e10aa19967270ee9d728bfe35115fe2d0441d739b",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    },
+    "basic/abi2/C000": {
+      "backup": "d0113171334771f1435c3a832bc8e4c22675329029712945d9537fa9cb18aa09",
+      "clean": "7182f877a1804424e7eb223c1d0d1c4f682d96ada6163b8b5c9720342556bb06",
+      "files": {
+        "drivea.dsk": "5c5e2cc45a0491a61826e11a84ec3512ffc6a9ee3c8db73b1d1a096ad91ced1c",
+        "driveb.dsk": "5cb22793984e1f4cc8b4dc65e18e0b3d5b13a4522d0f9fd13645efc21c742a61",
+        "drivec.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drived.dsk": "bd4a49b616e8e44b0e88a17b74ea13559e8383f910d896dc3eea73ea5e74157d",
+        "drivee.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivef.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveg.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveh.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivei.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivej.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivek.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivel.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "drivem.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driven.dsk": "67c99c31d81a5c3429131e872d8f2737607dd8383587c8bb97f9355f04e0dbab",
+        "driveo.dsk": "c1d99ef03921dd2efba10911963156436aa7a58334d149b80970deeb84a6182a",
+        "drivep.dsk": "4d403afec5ce78405c597d7d0dd638e492a2241890c25e8031a9534a378c70f7",
+        "map.json": "a257c104cb2315ac9d6151ffeb5069a0b726c60c6b026c25f3fd0a3aa1ff628c"
+      },
+      "incoming_boot": "b2ed30a3dd4ec8b12599e83d1bb48747f76e60a516447bfc40d688c70c66f63c",
+      "interrupted_after": [
+        1,
+        2,
+        9,
+        17
+      ],
+      "restored": "7182f877a1804424e7eb223c1d0d1c4f682d96ada6163b8b5c9720342556bb06",
+      "saved": "e380b15056729ba79e7409f1e7dec60eff596f0a933fba5fc1d123753151d817",
+      "saved_file": "93b8e3a9c2bbf3e6bdf29c1f7530f4197e758d3443aa3a4b20c3c9a4dd9f8ce7"
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+}

@@ -11,6 +11,18 @@ RAWIO:  LD (STORE),A
         LD A,(RAWDRIVE)
         CP 16
         JR NC,ERROR
+; FFFFh is outside every supported track and sector range. Reject
+; incomplete setup before touching the caller buffer or mapper.
+        LD HL,(RAWTRACK)
+        INC HL
+        LD A,H
+        OR L
+        JR Z,ERROR
+        LD HL,(RAWSECTOR)
+        INC HL
+        LD A,H
+        OR L
+        JR Z,ERROR
         LD DE,(RAWDMA)
         LD HL,GATE-128
         OR A
@@ -60,6 +72,35 @@ NEXT:   LD C,(HL)
         INC HL
         INC DE
         DJNZ NEXT
+        RET
+; A public file operation can change private disk state without
+; traversing the caller's BIOS jumps. Never inherit its coordinates.
+DISKCALL:
+        CP 13
+        RET C
+        CP 24
+        JR C,INVALIDATE
+        CP 28
+        JR Z,INVALIDATE
+        CP 30
+        JR Z,INVALIDATE
+        CP 33
+        RET C
+        CP 38
+        JR C,INVALIDATE
+        CP 40
+        RET NZ
+        JR INVALIDATE
+BADSEL: LD HL,0
+INVALIDATE:
+        LD A,255
+        LD (RAWDRIVE),A
+        PUSH HL
+        LD HL,0FFFFH
+        LD (RAWTRACK),HL
+        LD (RAWSECTOR),HL
+        LD (RAWDMA),HL
+        POP HL
         RET
 RAWDRIVE: DB 255
 RAWTRACK: DW 0

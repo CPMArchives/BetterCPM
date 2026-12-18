@@ -1,0 +1,120 @@
+; Every failed transfer must leave both the buffer and all media intact.
+        ASEG
+        ORG 0100H
+BUF     EQU SPLIT-64
+        LD SP,04000H
+        CALL REJECT
+        CALL SETUP
+        LD C,13
+        CALL 5
+        CALL REJECT
+        CALL SETUP
+        CALL CHANGE
+        CALL POSITION
+        CALL DMA
+        CALL REJECT             ; no drive
+        CALL SETUP
+        CALL CHANGE
+        CALL SELECT
+        CALL SECTOR
+        CALL DMA
+        CALL REJECT             ; no track
+        CALL SETUP
+        CALL CHANGE
+        CALL SELECT
+        CALL TRACK
+        CALL DMA
+        CALL REJECT             ; no sector
+        CALL SETUP
+        CALL CHANGE
+        CALL SELECT
+        CALL POSITION
+        CALL REJECT             ; no DMA
+        CALL SETUP
+        LD DE,16
+        LD C,37
+        CALL 5
+        CALL REJECT
+        CALL SETUP
+        LD C,16
+        CALL BIOS+27
+        LD A,H
+        OR L
+        JP NZ,BAD
+        CALL SELECT
+        CALL REJECT             ; no inherited parameters after failed selection
+        CALL SETUP
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 255
+        JP NZ,BAD
+        CALL REJECT             ; even a failed open touched BDOS
+        CALL SETUP
+        LD C,25
+        CALL 5
+        CP 4
+        JP NZ,BAD
+        CALL BIOS+39
+        OR A
+        JP NZ,BAD
+        LD A,(BUF)
+        CP 0E5H
+        JP NZ,BAD
+        LD DE,GOOD
+        LD C,9
+        CALL 5
+        CALL SETUP
+        JP 0                    ; next launch must start disarmed
+CHANGE: LD E,4
+        LD C,14
+        CALL 5
+        OR A
+        JP NZ,BAD
+        RET
+SETUP:  CALL SELECT
+        CALL POSITION
+DMA:    LD BC,BUF
+        JP BIOS+36
+SELECT: LD C,4
+        LD E,0
+        CALL BIOS+27
+        LD A,H
+        OR L
+        RET NZ
+        JP BAD
+POSITION:
+        CALL TRACK
+SECTOR: LD BC,0
+        JP BIOS+33
+TRACK:  LD BC,0
+        JP BIOS+30
+REJECT: LD HL,BUF-1
+        LD B,130
+FILL:   LD (HL),05AH
+        INC HL
+        DJNZ FILL
+        CALL BIOS+39
+        CP 1
+        JP NZ,BAD
+        LD C,1
+        CALL BIOS+42
+        CP 1
+        JP NZ,BAD
+        LD HL,BUF-1
+        LD B,130
+CHECK:  LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+        INC HL
+        DJNZ CHECK
+        RET
+BAD:    LD DE,FAIL
+        LD C,9
+        CALL 5
+        JP 0
+GOOD:   DB 'Nine stale contexts rejected$'
+FAIL:   DB 'Unexpected direct I/O result$'
+FCB:    DB 0,'NOFILE  TMP'
+        DS 24,0
+        END

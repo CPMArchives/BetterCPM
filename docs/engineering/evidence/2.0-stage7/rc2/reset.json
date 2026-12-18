@@ -1,0 +1,48 @@
+{
+  "probe": "50f6e0c08a9e21b2dc70da521b85aa0d8ddf09dd01557e9a54bbf8ebb1827565",
+  "profiles": {
+    "ansi/abi1/8000": {
+      "batch_resumed": true,
+      "boot": "b5b212b419ce91750270eab613cca5414a0c600d04783dfb259e9c61acae6f5b",
+      "codes": "000000000"
+    },
+    "ansi/abi1/C000": {
+      "batch_resumed": true,
+      "boot": "d0fdbaddbc6f676c0cc162cbcc40b11f45cc6914db14f49bbf45613295e6c6da",
+      "codes": "000000000"
+    },
+    "ansi/abi2/8000": {
+      "batch_resumed": true,
+      "boot": "dc41bf5ea34ea5574d1bcffbc7721967cc0ab92f97de1eb25c72fc98a3ba84b2",
+      "codes": "000000000"
+    },
+    "ansi/abi2/C000": {
+      "batch_resumed": true,
+      "boot": "b2ed30a3dd4ec8b12599e83d1bb48747f76e60a516447bfc40d688c70c66f63c",
+      "codes": "000000000"
+    },
+    "basic/abi1/8000": {
+      "batch_resumed": true,
+      "boot": "93927cb39102aeec57d3432829dc498f3ee438b3a67ea4cf41a87e02a0fc56b6",
+      "codes": "000000000"
+    },
+    "basic/abi1/C000": {
+      "batch_resumed": true,
+      "boot": "b646945daaf9a6892fa9f6e26fd19422ac0dc0c36e0a77e17b1f0e65dbe735a4",
+      "codes": "000000000"
+    },
+    "basic/abi2/8000": {
+      "batch_resumed": true,
+      "boot": "6a40ce23f61ec64d2bf531746e74f249e10db27d263bc46f948f32b23159ccb9",
+      "codes": "000000000"
+    },
+    "basic/abi2/C000": {
+      "batch_resumed": true,
+      "boot": "5c5e2cc45a0491a61826e11a84ec3512ffc6a9ee3c8db73b1d1a096ad91ced1c",
+      "codes": "000000000"
+    },
+    "stock": "000FF00F0"
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "stock": "86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2"
+}

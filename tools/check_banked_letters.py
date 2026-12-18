@@ -89,7 +89,19 @@ class Session:
         exchange(b'exit\r', b'\r\nSystem halted', b'System halted')
 
 
-def seed(builder, image, letter, letters, demo, split, bios):
+def install_demo(copy, disk, name, work):
+    # Module images already ship these clients. Require byte identity.
+    entries = subprocess.check_output(['cpmls', '-T', 'raw', '-f', 'banked', disk, '0:'+name],
+                                      cwd=work, text=True)
+    if name in entries.lower().split():
+        copy(disk, '0:'+name, 'installed.com')
+        check((work/'installed.com').read_bytes() == (work/name).read_bytes(), name+' drift')
+        (work/'installed.com').unlink()
+    else:
+        copy(disk, name, '0:'+name)
+
+
+def seed(builder, image, letter, letters, demo, split, bios, devices):
     """Seed one CCS slice separately. Locate its sole allowed changed record."""
     work = builder.work
     disk = work / 'slice.dsk'
@@ -121,11 +133,11 @@ def seed(builder, image, letter, letters, demo, split, bios):
             includes={'replies.inc': build.directives(replies)})[0])
         public = FIXTURE.with_name('banked-public.mac').read_text()
         put('31:public.com', builder.assemble('public', 0x100, public, BIOS=bios, SPLIT=split,
-                                              DEFAULT=0 if 'A' in letters else 1)[0])
+                                              LISTOFF=0x81 if devices else 1, DEFAULT=0 if 'A' in letters else 1)[0])
         put('31:cold.com', build.jump(bios))
         for name in ('big.com', 'path.com', 'ndr.com'):
             copy(demo, '0:'+name, name)
-            copy(disk, name, '0:'+name)
+            install_demo(copy, disk, name, work)
     if letter == 'P':
         put('0:probe.com', builder.assemble('probe', 0x100, native.PROBE)[0])
         put('0:same.dat', b'p'*128)
@@ -178,7 +190,7 @@ def trial(args, work, variant, letters, abi, split):
         image = (source / name).read_bytes()[base:base+size]
         check(len(image) == size and digest(image) == drive['sha256'], 'volume hash')
         before, after = seed(builder, image, letter, letters, args.demo / tail / 'driveb.dsk',
-                             split, report['symbols']['gates']['BIOS'])
+                             split, report['symbols']['gates']['BIOS'], 'character-devices' in parts)
         with (disks / name).open('r+b') as stream:
             stream.seek(base)
             stream.write(before)
