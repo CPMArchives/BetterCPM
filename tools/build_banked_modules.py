@@ -16,7 +16,7 @@ VAR_RECORD = COLD_RECORD + 1
 SWITCH_BASE = base.LAYOUT['LY_EXT'] + 0xa3 + 2
 SWITCH_SIZE = 0x6f00 - SWITCH_BASE
 VAR_ORIGIN = 0xc000
-VAR_SECTORS = 18
+VAR_SECTORS = 24
 
 
 def kernel():
@@ -164,6 +164,12 @@ class Builder(integration.Builder):
         self.variables = v = (base.SRC/'ccp/var.inc').read_text()
         validation = base.section(v, '        LD HL,(V_CAP)', 'V_CORRUPT:')
         lookup = base.section(v, 'V_IDENT:', '; Expand selected raw text')
+        # The snapshot validator uses the exact same command boundary and
+        # alias-name rules as the running shell, including literal REM.
+        ccp = (base.SRC/'ccp/ccp.mac').read_text()
+        lookup += (base.section(ccp, 'CCP_MATCH:', 'CCP_ECHO:') +
+                   base.section(ccp, 'CCP_KREM:', 'CCP_KECHO:') +
+                   base.section(ccp, 'CCP_PSKIP:', 'CCP_PFCB:'))
         data, labels = self.assemble('var-file', VAR_ORIGIN, includes={
             'var-check.inc': validation, 'var-lookup.inc': lookup,
         }, VBASE=VAR_ORIGIN, LIVE=self.pd2-256)
@@ -172,6 +178,7 @@ class Builder(integration.Builder):
             raise ValueError('VAR helper exceeds idle application space')
         image = data.ljust(size, b'\0')
         self.store('var-file', VAR_RECORD*128, image, size)
+        self.map['var-file']['code_bytes'] = len(data)
         self.var_crc = base.crc(image)
 
     def catalogue(self, g, abi):

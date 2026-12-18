@@ -202,12 +202,7 @@ P_SUBST:
         RET C
         CALL V_FIND
         RET Z
-        LD E,(HL)
-        LD D,0
-        INC HL
-        LD B,(HL)
-        INC HL
-        ADD HL,DE
+        CALL V_TEXT
         LD A,B
         OR A
         RET Z
