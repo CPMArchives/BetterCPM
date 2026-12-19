@@ -1,0 +1,64 @@
+; Only translate logical assignments. Never expose unit zero as a data disk.
+        ASEG
+        ORG 0100H
+        LD A,(80H)
+        CP 3
+        JR NZ,HELP
+        LD HL,(82H)
+        LD DE,04C2FH
+        OR A
+        SBC HL,DE
+        JR NZ,HELP
+        LD DE,TITLE
+        CALL PRINT
+LOOP:   LD A,(REQ)
+        ADD A,'A'
+        CALL OUTCH
+        LD DE,SEP
+        CALL PRINT
+        LD DE,REQ
+        LD BC,03B5H
+        CALL 5
+        OR A
+        JR NZ,HELP
+        LD A,(REQ+1)
+        CP 16
+        JR NC,HOLE
+        ADD A,'a'
+        LD (DISK),A
+        LD DE,PATH
+        CALL PRINT
+        LD A,(REQ+65)
+        OR A
+        JR Z,NEXT
+        LD DE,UPPER
+        CALL PRINT
+        JR NEXT
+HOLE:   LD DE,EMPTY
+        CALL PRINT
+NEXT:   LD DE,NL
+        CALL PRINT
+        LD HL,REQ
+        INC (HL)
+        LD A,(HL)
+        CP 16
+        JR C,LOOP
+        JP 0
+HELP:   LD DE,HELPMSG
+        CALL PRINT
+        JP 0
+PRINT:  LD C,9
+        JP 5
+OUTCH:  LD E,A
+        LD C,2
+        JP 5
+TITLE:  DB 'Factory backing names (A and P share one image by default)',13,10,'$'
+SEP:    DB ':  $'
+PATH:   DB 'drive'
+DISK:   DB 'a.dsk$'
+NL:     DB 13,10,'$'
+UPPER:  DB ' +80 tracks$'
+EMPTY:  DB 'offline$'
+HELPMSG: DB 'MOUNT /L only. Use CONFIG /SHOW or /MEDIA. No live replacement.',13,10,'$'
+REQ:    DS 80,0
+        END

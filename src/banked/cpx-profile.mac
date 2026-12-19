@@ -1,0 +1,63 @@
+; This CCP links its commands and has no CPX callbacks. Function 176 is
+; unsupported and returns zero, which the Standard client assumes is success.
+        ASEG
+        ORG 0100H
+        LD A,(80H)
+        CP 5
+        JR NZ,HELP
+        LD HL,81H
+        LD DE,ARG
+        LD B,5
+        CALL MATCH
+        JR NZ,HELP
+        LD BC,181
+        CALL 5
+        LD DE,ABI
+        LD B,8
+        CALL MATCH
+        JR NZ,OTHER
+        LD DE,FIXED
+        CALL PRINT
+        LD HL,(6)
+        DEC H
+        LD B,4
+HEX:    PUSH BC
+        LD B,4
+SHIFT:  ADD HL,HL
+        RLA
+        DJNZ SHIFT
+        AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,DIGIT
+        ADD A,7
+DIGIT:  LD E,A
+        PUSH HL
+        LD C,2
+        CALL 5
+        POP HL
+        POP BC
+        DJNZ HEX
+        LD DE,ENDMSG
+        JR SHOW
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ MATCH
+        RET
+OTHER:  LD DE,UNKNOWN
+        JR SHOW
+HELP:   LD DE,USAGE
+SHOW:   CALL PRINT
+        JP 0
+PRINT:  LD C,9
+        JP 5
+ARG:    DB ' LIST'
+ABI:    DB 'BDCF',7,16,16,64
+FIXED:  DB 'Fixed Banked CCP. No dynamic CPX slots. TPA: $'
+ENDMSG: DB 'h bytes.',13,10,'$'
+UNKNOWN: DB 'Unknown profile.',13,10,'$'
+USAGE:  DB 'Use CPX LIST. LOAD and UNLOAD are unavailable.',13,10,'$'
+        END
