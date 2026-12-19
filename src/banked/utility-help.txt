@@ -1,0 +1,64 @@
+# STAT - Banked storage and memory
+STAT MEM lists private banks, shared RAM, the TPA, gateway and reserved
+space. The three banks share the high region. STAT LOG reports startup
+checks. STAT P: DSK: shows usable geometry. Compare CONFIG /SHOW for
+raw image size, including reserved tracks. STAT alone lists logged drives.
+# CONFIG - Active drives and saved maps
+CONFIG /SHOW identifies each logical drive and image capacity.
+CONFIG /MEDIA shows installed format@unit selectors. A and P share
+drivep.dsk. CONFIG /SAVE C=14 O=2 swaps the two default MMF055
+volumes at the next cold start. Keep B=1 and avoid duplicate slots.
+Save a complete backup first. Restore with CONFIG /SAVE C=2 O=14.
+Use CONFIG /PROMPT for the prompt template.
+# MOUNT - List Banked backing files
+MOUNT /L lists logical assignments and their backing filenames.
+The upper slice of drivep.dsk starts at track 80. Stop cpmsim before
+changing media. There is no hot swap in this build.
+# DUP - Check, copy and format logical volumes
+DUP /CHECK D: reads each record. DUP /COPY H: I: overwrites all of I
+including reserved tracks and verifies each write. Formats must match.
+DUP /FORMAT I: erases all tracks using E5. Uppercase Y confirms.
+B is protected. Back up both volumes before any destructive operation.
+# HELP - Command topics
+Type HELP PIP or HELP CONFIG. The reader looks in the current directory
+and F0 for HELP.LBR. Q leaves a menu.
+# TIME - Read the cpmsim clock
+TIME displays local host date and time. TIME /PROVIDER identifies the
+clock. Use the factory BCD setting. Setting host time is unavailable.
+# TED - Edit text on an ANSI terminal
+Use an 80 by 24 ANSI terminal. Type TED NOTES.TXT and enter S at TED>.
+Ctrl-Z returns to command mode. Ctrl-K X saves and exits. Ctrl-K Q
+quits with a safeguard. This version uses its own ANSI output adapter.
+# SYSGEN - Save or install a complete Banked set
+Stop the simulator. Follow the host snapshot and verified installation
+instructions in README.md. Never write a Standard boot image to Banked.
+# CPX - Command processor extensions
+CPX LIST reports the fixed profile and TPA. There is no CPX loader.
+Do not install Standard RCP.CPX. RSX /L lists resident services.
+# RSX - Banked resident services
+RSX /L lists providers. Use only Banked RSX 2 packages. Standard 1.x
+extensions and BATCHIO.RSX are incompatible with the Banked dispatcher.
+# XSUB - Batch input
+At B31 type SUBMIT ASK. The ASK script starts XSUB before requesting
+two lines of input. Banked provides the input service internally.
+# SUBMIT - Batch commands
+SUBMIT ASK runs B31:ASK.SUB from the startup prompt. Keep the B disk
+writable for the command queue. See HELP XSUB.
+# PATH - Command search
+PATH shows the current search order. Restore the factory startup path
+with PATH B0: E0: F0: G0: after changing it.
+# NDR - Named directories
+NDR /LOAD B0:WORK.NDR loads the sample names. NDR lists the names.
+B1:WHO tests access to a command in another user area.
+# FDB - View a format catalogue
+FDB G:DISK.FDB opens the supplied catalogue. Q exits. Use CONFIG to
+manage mounted media. Active-drive edits are outside this qualification.
+# VER - Version
+VER identifies the Banked distribution and its RSX generation.
+# ADMTST - ADM-3A output probe
+Run on a compatible display. Inspect the labels at top left, middle
+and bottom left. This direct output probe does not select a personality.
+# ANSITST - ANSI output probe
+Run on an ANSI display. Check the first and last rows and center label.
+# VT52TST - VT52 output probe
+Use a VT52 display. Check the first and last rows and center label.

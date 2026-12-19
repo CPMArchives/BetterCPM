@@ -72,15 +72,25 @@ def refuse(source, expected, target):
 
 def check_startup(original, after):
     slot = after.index(b'\xe5$$$     SUB')
-    record = after.index(b'\x07B0:INFO\x00$'+b'\x1a'*118)
+    path = b'B0:PATH B0: E0: F0: G0:'
+    job = (path+b'\r\nB0:INFO\r\n').ljust(128,b'\x1a')
+    if job in original:
+        # SUBMIT queues commands in reverse order and leaves the tail of
+        # the source DMA record past the NUL and dollar terminators.
+        payload = b''.join(bytes([len(line)])+line+b'\x00$'+job[len(line)+3:]
+                           for line in (b'B0:INFO',path))
+    else:
+        payload = b'\x07B0:INFO\x00$'+b'\x1a'*118
+    record = after.index(payload)
+    end = record+len(payload)
     entry = after[slot:slot+32]
     check(slot % 32 == record % 128 == 0 and entry[12:16] == bytes([0, 0, 0, 1])
           and entry[16] and entry[17:] == bytes(15), 'startup queue')
-    check(original[slot:slot+32] == b'\xe5'*32 and original[record:record+128] == b'\xe5'*128,
+    check(original[slot:slot+32] == b'\xe5'*32 and original[record:end] == b'\xe5'*len(payload),
           'startup reused a nonblank record')
     expected = bytearray(original)
     expected[slot:slot+32] = entry
-    expected[record:record+128] = after[record:record+128]
+    expected[record:end] = payload
     check(after == expected, 'unexpected startup writes')
 
 
