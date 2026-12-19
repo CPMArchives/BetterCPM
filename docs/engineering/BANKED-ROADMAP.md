@@ -53,3 +53,7 @@ Start from the [direct ABI](TCAP-Direct-ABI.md), [integration results](TCAP-Dire
 Exercise BASIC and ANSI, both splits and NDR ABIs. Check the bank on entry and return, borrowed addresses, callable vectors, nested service calls, stack bounds, warm boots, RSX changes and the full TPA. Adapt storage or calls only where needed. Capture byte streams and compare final cells, cursor position and attributes with independently specified expectations. Include TED editing and restoration after exit. The 1.0.1 direct ANSI adapter and three output probes are preliminary checks.
 
 Prioritize additional personalities by actual user terminals and available manuals. Require reference traces and interactive keyboard/display checks for each advertised model. Track visual verification separately from automated output checks.
+
+## CONFIG format selection — shared with Standard
+
+Add a searchable FDF catalogue filtered by the selected drive, controller and provider. Default to compatible and possible entries. Offer all entries with explanations and revalidate assignments. Keep virtual media and physical capabilities distinct. See the [recovery audit and acceptance cases](FDF-MEDIA-RECOVERY.md).
