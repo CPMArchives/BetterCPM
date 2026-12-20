@@ -60,6 +60,8 @@ class Format:
     boot_encoding: str | None = None
     boot_sector_ids: tuple[int, ...] | None = None
 
+    lba_sectors: int | None = None
+
     @property
     def flags(self) -> int:
         return ((1 if self.sides == 2 else 0) |
@@ -73,6 +75,8 @@ class Format:
 
     @property
     def extensions(self) -> tuple[tuple[int, bytes], ...]:
+        if self.lba_sectors is not None:
+            return ((0x84, struct.pack("<I", self.lba_sectors)),)
         result = []
         if self.sector_sizes is not None and len(set(self.sector_sizes)) > 1:
             result.append((0x81, bytes(SIZE_CODES[size] for size in self.sector_sizes)))
@@ -141,10 +145,16 @@ def _bounded(fields: dict[str, tuple[str, int]], name: str, maximum: int) -> int
 
 
 def _make(fields: dict[str, tuple[str, int]]) -> Format:
-    missing = sorted(MANDATORY - fields.keys())
+    linear = "LBA_SECTORS" in fields
+    required = MANDATORY
+    optional = OPTIONAL
+    if linear:
+        required = (MANDATORY - {"PSECTORS","CYLINDERS","SIDES","ENCODING","SECTOR_IDS"}) | {"LBA_SECTORS"}
+        optional = {"DESCRIPTION","BLM","EXM"}
+    missing = sorted(required - fields.keys())
     if missing:
         raise FDFError("missing required field(s): " + ", ".join(missing))
-    unknown = sorted(fields.keys() - MANDATORY - OPTIONAL)
+    unknown = sorted(fields.keys() - required - optional)
     if unknown:
         raise FDFError("unknown field(s): " + ", ".join(unknown))
 
@@ -174,6 +184,23 @@ def _make(fields: dict[str, tuple[str, int]]) -> Format:
     exm = _number(fields.get("EXM", (str(exm_max), 0))[0], "EXM")
     if exm > exm_max or exm & (exm + 1):
         raise FDFError(f"EXM: expected a contiguous mask no greater than {exm_max}")
+
+    if linear:
+        sectors = _bounded(fields, "LBA_SECTORS", 0xffffffff)
+        size = _number(fields["SECSIZE"][0], "SECSIZE")
+        if not sectors or size not in SIZE_CODES or not spt or cks:
+            raise FDFError("linear media require positive LBA_SECTORS, SPT, a supported SECSIZE and CKS 0")
+        records = sectors * (size // 128)
+        if records != off * spt + ((dsm + 1) << bsh) or records % spt or records // spt > 65536:
+            raise FDFError("LBA_SECTORS and DPB capacity or track count disagree")
+        blocks = ((drm+1)*32 + (128 << bsh)-1) // (128 << bsh)
+        if blocks > min(16,dsm) or (al0 << 8 | al1) != ((1 << blocks)-1) << (16-blocks):
+            raise FDFError("linear directory allocation bitmap is inconsistent")
+        # Canonical one-ID envelope keeps v1 pool bounds and ownership checks.
+        # Readers without extension 84h must refuse this descriptor.
+        return Format(ident, description, spt, bsh, blm, exm, dsm, drm, al0, al1, cks, off,
+                      1, size, 1, 1, "LBA", False, (0,), None, "LBA", "ALTERNATING",
+                      "FORWARD", "PER_CYLINDER", "RESTART", lba_sectors=sectors)
 
     psectors = _bounded(fields, "PSECTORS", 255)
     cylinders = _bounded(fields, "CYLINDERS", 255)
@@ -470,13 +497,17 @@ def read_fdb(data: bytes) -> FDB:
                     raise FDBError(f"{ident}: repeated extension kind {kind}")
                 payload = data[cursor:end]
                 extensions[kind] = payload
-                if kind in (1, 2, 3) and not kind_byte & 0x80:
+                if kind in (1, 2, 3, 4) and not kind_byte & 0x80:
                     raise FDBError(f"{ident}: semantic extension {kind} is not required")
-                if kind not in (1, 2, 3) and kind_byte & 0x80:
+                if kind not in (1, 2, 3, 4) and kind_byte & 0x80:
                     unsupported.append(kind)
                 cursor = end
             own(extension_offset, extension_end, f"{ident} extensions")
 
+        if 4 in extensions and (len(extensions[4]) != 4 or flags != 128 or
+                                cylinders != 1 or sector_ids != (0,) or
+                                any(k in extensions for k in (1,2,3))):
+            raise FDBError(f"{ident}: malformed linear block extension")
         sector_sizes = None
         if 1 in extensions:
             payload = extensions[1]
@@ -531,6 +562,11 @@ def read_fdb(data: bytes) -> FDB:
                 fields.update(BOOT_PSECTORS=(str(b[2]), 0), BOOT_SECSIZE=(str(128 << b[1]), 0),
                               BOOT_ENCODING=('MFM' if b[0] else 'FM', 0),
                               BOOT_SECTOR_IDS=(','.join(map(str,b[3:])), 0))
+            if 4 in extensions:
+                fields = {k:v for k,v in fields.items() if k in
+                          ("ID","DESCRIPTION","SPT","BSH","BLM","EXM","DSM","DRM",
+                           "AL0","AL1","CKS","OFF","SECSIZE")}
+                fields["LBA_SECTORS"] = (str(int.from_bytes(extensions[4],"little")),0)
             try:
                 item = _make(fields)
             except FDFError as error:

@@ -50,7 +50,7 @@ The new language reuses the historical filename but is not compatible with the o
 - Unknown fields and duplicate fields are errors, including duplicate IDs after case normalization. Provenance, aliases and qualification notes remain comments or companion documentation.
 - Source errors identify the format ID, source line and invalid relationship. No silent truncation, wraparound or catalogue-entry omission.
 
-Mandatory fields: ID; explicit DPB fields listed below; PSECTORS, SECSIZE, CYLINDERS, SIDES, ENCODING, SECTOR_IDS. Optional fields and defaults are specified below.
+For floppy media the mandatory fields are ID; explicit DPB fields listed below; PSECTORS, SECSIZE, CYLINDERS, SIDES, ENCODING, SECTOR_IDS. Optional fields and defaults are specified below.
 
 ## 4. Identity
 
@@ -94,6 +94,46 @@ Absent EXM means EXM_MAX. Explicit EXM is valid when:
 ```
 
 A smaller valid mask uses fewer allocation slots per directory entry. Preserve it and report an informational diagnostic. It is not a corrupt override. Noncontiguous or oversized masks are errors. Valid reduced EXMs do not excuse other inconsistencies in the same definition.
+
+## 5a. Linear block media
+
+LBA_SECTORS describes contiguous sectors starting at offset zero relative to
+a device, slice or image. The driver supplies the base. The required fields
+are ID, LBA_SECTORS (positive unsigned 32-bit sector count), SECSIZE (bytes),
+SPT, BSH, DSM, DRM, AL0, AL1, CKS and OFF. DESCRIPTION, BLM and EXM retain
+their defaults. Omit all floppy layout fields. SPT counts 128-byte records
+per logical track. OFF counts reserved logical tracks. CKS is zero. The
+allocation bitmap must cover exactly the directory blocks.
+
+    LBA_SECTORS × SECSIZE = 128 × (OFF × SPT + (DSM + 1) × 2^BSH)
+
+Require whole tracks, at most 65,536. Use wide arithmetic. Check the driver,
+addressing limits, allocation vector and directory capacity before binding.
+
+| ID | Raw bytes | Directory entries | Reference |
+| --- | ---: | ---: | --- |
+| HD512 | 8,519,680 | 512 | RomWBW 3.6 CBIOS and wbw_hd512 |
+| HD1K | 8,388,608 | 1,024 | RomWBW 3.6 CBIOS and wbw_hd1k |
+| Z80HD | 4,177,920 | 1,024 | cpmtools z80pack-hd |
+| Z80HDB | 536,870,912 | 8,192 | cpmtools z80pack-hdb |
+
+HD512 includes a 128 KiB system area in addition to 8 MiB. Both RomWBW
+layouts use 512-byte sectors. Only HD512 is enabled on the native slice path.
+Floppy-only readers must refuse all four bindings. Catalogue support alone
+does not enable mounting large images.
+
+FDB stores the sector count in required extension 84h. Encode one placeholder
+cylinder, one sector with ID zero, size code from SECSIZE, and flags 80h.
+These placeholders preserve v1 framing and have no physical meaning.
+Extensions 81h through 83h cannot coexist with 84h. Legacy readers must
+reject the binding while retaining the rest of the catalogue.
+
+
+Run python3 tools/build_fdf_catalog.py --all-media to generate the complete
+112-entry build/catalog/all-media/DISK.FDB. The default build/catalog/DISK.FDB
+keeps the 108 floppy entries for FDB.COM, whose text converter requires every
+entry to be losslessly editable. Both profiles derive from the same source.
+The RomWBW native adapter reads HD512 from that source at build time.
 
 ## 6. Recorded-sector description
 
@@ -301,6 +341,7 @@ Assigned v1 semantic extensions:
 | 81h | PSECTORS | One size code per SECTOR_IDS entry; all codes 0–3, maximum agrees with descriptor SECSIZE |
 | 82h | 1 | Logical-track unit; sole v1 payload value 1 means CYLINDER |
 | 83h | 3 + count | Reserved first surface: encoding (0 FM/1 MFM), size code (0–3), count (1–32), then distinct sector IDs |
+| 84h | 4 | Linear sector count, unsigned little-endian (section 5a) |
 
 Absence of 81h means uniform sizes. Absence of 82h means SURFACE. Absence of 83h means no first-surface exception. Encoding any known semantic kind with its required bit clear is an error. No unrelated speculative types are assigned.
 

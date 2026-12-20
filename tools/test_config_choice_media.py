@@ -8,8 +8,8 @@ from run_trs80_command import DEFAULT_EMULATOR,key_args
 from test_sysgen_install import screen
 from trs80gp_launch import run
 STEPS=[('CONFIG\r','Configuration options:'),('Z','Configuration options:'),
- ('c','Disk drive selections'),('E','Disk drive selections'),('a','Type of drive (inches):'),
- ('\x03','Disk drive selections'),('\x03','Configuration options:'),
+ ('c','Dev  Drives  Device description'),('E','Dev  Drives  Device description'),('a','Type of drive (inches):'),
+ ('\x03','Dev  Drives  Device description'),('\x03','Configuration options:'),
  ('S','Save startup defaults'),('X','Save startup defaults'),('\x03','Configuration options:')]
 def main():
  p=argparse.ArgumentParser();p.add_argument('--platform',choices=['cpmsim','model4'],required=True);p.add_argument('--image-dir',type=Path);p.add_argument('--report',type=Path,required=True);a=p.parse_args()
@@ -29,7 +29,7 @@ def main():
   before={x:x.read_bytes() for x in (disk,other)}
   cmd=[str(DEFAULT_EMULATOR),'-m4','-batch','-turbo','-ktx','-d0',str(disk),'-d1',str(other),'-itime','30000','-id','5000']
   for key,marker in STEPS:
-   visible={'Disk drive selections':'Number of drives: 4','Save startup defaults':'Save pending cold-boot changes only'}.get(marker,marker)
+   visible={'Dev  Drives  Device description':'Physical device','Save startup defaults':'Save pending cold-boot changes only'}.get(marker,marker)
    cmd+=key_args(key,delay=25)+['-iw',visible,'-id','2000','-it']
   cmd+=key_args('\x03',delay=25)+['-id','6000','-it','-ix']
   (w/'invocation.json').write_text(json.dumps(cmd,indent=2)+'\n');run(cmd,cwd=w,timeout=600,check=True)

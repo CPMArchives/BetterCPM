@@ -5,12 +5,16 @@ The raw image is 8 MiB data plus 128 KiB system area. No MBR or slice offset.
 """
 import struct
 
-SIZE = 1040 * 64 * 128
-DIRECTORY = 16 * 64 * 128
+from pathlib import Path
+from fdf_format import select_fdf
+
+HD512 = select_fdf(Path(__file__).resolve().parents[1]/'metadata/DISK.FDF', 'HD512')
+SIZE = HD512.image_bytes
+DIRECTORY = HD512.off * HD512.spt * 128
 
 def tables(layout):
-    dpb = struct.pack('<HBBBHHBBHH',64,5,31,1,2047,511,0xF0,0,0,16)
-    mapping=b'HB'+bytes((1,0))+struct.pack('<HII',512,0,16640)+bytes(34)
+    dpb = HD512.block_binding(0)[1:16]
+    mapping=b'HB'+bytes((1,0))+struct.pack('<HII',128 << HD512.size_code,0,HD512.lba_sectors)+bytes(34)
     data=bytearray()
     for drive in range(4):
         data+=struct.pack('<8H',0,0,0,0,layout['DIRBUF'],layout['TABLES']+80*drive+17,

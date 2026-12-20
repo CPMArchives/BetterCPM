@@ -106,9 +106,8 @@ def main():
             return 0
         c.port_read=map_io;c.run(a('EDCHECK'),limit=200000)
         assert c.z==ok and calls==[a('REQ')]
-    # The same validation must precede the menu and CLI setter calls.
+    # Interactive edits use FDB.COM. The CLI still validates before writing.
     source=(ROOT/'src/utilities/config.mac').read_text()
-    assert any('CALL EDCHECK\n        '+jump+' NZ,EDINVALID' in source for jump in ('JP','JR'))
     assert 'CALL EDCHECK\n        JP NZ,CL_ERROR' in source
     print('PASS CONFIG workbench CLI: scalar bounds, map packing, pre-I/O rejection, merged commit and explicit-map validation')
 if __name__=='__main__':main()

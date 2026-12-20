@@ -16,6 +16,7 @@ def main():
     for failed in ((),(1,),(2,),(1,2)):
         c=Z80(b'');c.mem[256:256+len(image)]=image;c.mem[:3]=bytes.fromhex('c3ffff')
         c.mem[0x9000:0x9800]=(ROOT/'build/utilities/PDSCONF.OVL').read_bytes()
+        c.mem[0x9000:0x9800]=(ROOT/'build/utilities/PDSCONF.OVL').read_bytes()
         c.mem[5:8]=bytes((0xdb,254,0xc9));disk=bytearray(old);ops=[];out=[];writes=0
         for name,port in [('STLOAD',230),('SGIO',231),('SGVERIFY',232)]:
             at=addr(name);c.mem[at:at+3]=bytes((0xdb,port,0xc9))

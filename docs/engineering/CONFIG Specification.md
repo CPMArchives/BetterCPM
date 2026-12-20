@@ -1254,14 +1254,33 @@ CONFIG saves settings on the current system disk;
 - [Compiled IOBYTE cold default](IOBYTE-COLD-DEFAULT.md)
 
 
-## Main-menu organization (Build 012)
+## Main menu and disk assignment
 
-The main menu assigns A to Startup command, B to Cold-boot IOBYTE,
-C to Disk drive definitions, D to Disk format definitions, E to Create or
-edit a disk format, and S to Save current configuration on disk (SYSGEN).
-Separate startup, IOBYTE, disk, and save groups with blank lines. The selection
-prompt is `Select [ A - E or S ], or BREAK (^C) to exit.` These keys replace
-the former F–K assignments; submenu keys and setting semantics are unchanged.
+A selects the startup command, B the cold-boot IOBYTE, F the command
+environment and S the platform's save menu. Ctrl-C exits at this level.
+
+* **C — Physical media devices** lists the device numbers, assigned letters
+  and capabilities. Edit the hardware profile where supported. Mechanical
+  timing applies only to physical floppy drives.
+* **D — Disk formats** lists each logical drive, including unused letters.
+  Standard offers A through D. Banked offers A through P. Select a letter
+  to edit its binding on systems that support runtime assignment.
+* **X** at the drive list runs FDB.COM to browse, create or edit catalogue
+  definitions. This replaces the previous main-menu E. Save pending startup
+  edits before launching it. FDB takes over the transient area and exits
+  to CP/M. The workbench is a separate utility on the distribution media.
+
+In the letter editor, **A** selects a device by number and **B** lists the
+formats that device supports. Use comma and period for adjacent pages.
+Changing devices retains a compatible selection or selects the sole legal
+format. Otherwise select a format before applying. **C** marks a removal.
+Press C again to cancel the removal. **S** validates and applies the draft
+for this session. It never formats a disk. Saving startup defaults is a
+separate operation on systems that support it.
+
+Ctrl-C backs up one level. Leaving the letter editor this way discards its
+draft. Returning from the format or device selector preserves the draft.
+A matching size and device capabilities do not identify a disk's contents.
 
 ## Shared input migration, Build 014
 

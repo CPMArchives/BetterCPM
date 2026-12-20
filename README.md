@@ -307,3 +307,5 @@ documentation prose and illustrations use CC BY 4.0; the complete text is in
 [NOTICE](NOTICE) identifies the scope and separately licensed/historical works.
 Third-party material retains its own terms. The release ships BetterCP/M’s native
 catalogue and excludes the original Montezuma DISK.FDF from all packages.
+
+See the [family engineering principle](docs/engineering/FAMILY-ENGINEERING.md) for shared CONFIG behavior and platform limits.

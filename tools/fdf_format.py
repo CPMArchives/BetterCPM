@@ -5,7 +5,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-from fdf_v1 import parse
+from fdf_v1 import SIZE_CODES, parse
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,8 @@ class FDFFormat:
     boot_encoding: str | None = None
     boot_sector_ids: tuple[int, ...] | None = None
 
+    lba_sectors: int | None = None
+
     @property
     def sector_bytes(self) -> int:
         return 128 << self.size_code
@@ -41,6 +43,8 @@ class FDFFormat:
 
     @property
     def raw_tracks(self) -> int:
+        if self.lba_sectors is not None:
+            return self.lba_sectors // self.physical_sectors
         return self.cylinders * self.sides
 
     @property
@@ -75,17 +79,29 @@ class FDFFormat:
         result[10:12] = bytes((self.al0, self.al1))
         result[12:14] = self.cks.to_bytes(2, "little")
         result[14:16] = self.off.to_bytes(2, "little")
+        if self.lba_sectors is not None:
+            raise ValueError("linear media need a block driver, never a floppy binding")
         result[16:20] = bytes((self.cylinders, self.physical_sectors,
                                self.size_code, self.flags))
         result[20:20 + len(self.sector_ids)] = bytes(self.sector_ids)
         result[61] = int(self.boot_psectors is not None)
         return bytes(result)
 
+    def block_binding(self, physical_drive: int) -> bytes:
+        if self.lba_sectors is None or not 0 <= physical_drive < 16:
+            raise ValueError("invalid linear binding")
+        import struct
+        return struct.pack("<BHBBBHHBBHH", physical_drive, self.spt, self.bsh,
+                           self.blm, self.exm, self.dsm, self.drm, self.al0,
+                           self.al1, self.cks, self.off).ljust(64, b"\0")
+
     def raw_record_map(self) -> tuple[int, ...]:
         """Map each 128-byte logical record in a track to a raw record slot."""
         records_per_sector = 1 << self.size_code
         if self.spt != self.physical_sectors * records_per_sector:
             raise ValueError(f"{self.name}: mixed/cylinder SPT needs an explicit size map")
+        if self.lba_sectors is not None:
+            return tuple(range(self.spt))
         ordered = sorted(self.sector_ids)
         if len(ordered) != self.physical_sectors or len(set(ordered)) != len(ordered):
             raise ValueError(f"{self.name}: invalid or duplicate sector IDs")
@@ -145,6 +161,10 @@ def select_fdf(path: Path, name: str) -> FDFFormat:
         for f in formats:
             if wanted not in (f.ident.casefold(), f.description.casefold()):
                 continue
+            if f.lba_sectors is not None:
+                return FDFFormat(f.ident, f.spt, f.bsh, f.blm, f.exm, f.dsm, f.drm,
+                                 f.al0, f.al1, f.cks, f.off, f.spt*128//f.secsize,
+                                 SIZE_CODES[f.secsize], 0, 0, (), lba_sectors=f.lba_sectors)
             if f.logical_track != "SURFACE" or f.sector_sizes is not None:
                 raise ValueError(f"{f.ident}: this image builder requires uniform surface tracks")
             flags = ((0x80 if f.encoding == "MFM" else 0) | (0x40 if f.sides == 2 else 0)
