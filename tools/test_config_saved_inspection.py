@@ -19,6 +19,7 @@ def main():
     def addr(n):return address(listing,n)
     def cpu():
         c=Z80(b'');c.mem[256:256+len(program)]=program;c.mem[:3]=bytes.fromhex('c3ffff')
+        c.mem[0x9000:0x9800]=(ROOT/'build/utilities/PDSCONF.OVL').read_bytes()
         return c
     vectors=[b'',b'123456789',bytes(range(256)),b'\0'*127,b'\xff'*129,
              normalized(resident,LAYOUT['SYSTEM'],physical,logical)]

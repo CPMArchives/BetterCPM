@@ -18,6 +18,9 @@ def decompile(data):
         for field in fields(item):
             if field.name in ("ident", "description"):
                 continue
+            if item.lba_sectors is not None and field.name not in (
+                    "spt","bsh","blm","exm","dsm","drm","al0","al1","cks","off","secsize","lba_sectors"):
+                continue
             value = getattr(item, field.name)
             if value is None:
                 continue

@@ -806,6 +806,15 @@ FPNLP:
 ; Print the FDB name matching CURB's normalized binding, or Custom/Undefined.
 FDBCURNAME:
         LD A,(CURB)
+        CP 255
+        LD HL,UNDEF
+        JP Z,PUTS
+        CALL FDBFIND
+        JP NC,FDBPNAME
+        LD HL,CUSTOM
+        JP PUTS
+FDBFIND:
+        LD A,(CURB)
         CP 0FFH
         JR Z,FDBCURUNDEFINED
         XOR A
@@ -831,7 +840,8 @@ FDBCURCOMPARE:
         INC DE
         DJNZ FDBCURCOMPARE
         LD A,(FINDIDX)
-        JP FDBPNAME
+        OR A
+        RET
 FDBCURNEXT:
         LD A,(FINDIDX)
         INC A
@@ -840,11 +850,10 @@ FDBCURNEXT:
         LD A,(FCOUNT)
         CP B
         JR NZ,FDBCURLOOP
-        LD HL,CUSTOM
-        JP PUTS
 FDBCURUNDEFINED:
-        LD HL,UNDEF
-        JP PUTS
+        LD A,255
+        SCF
+        RET
 
 ; A = descriptor index -> zero when an unknown required extension prevents use.
 FDBISSUPPORTED:

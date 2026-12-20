@@ -14,6 +14,7 @@ def execute(entry,keys,*,reverse=True,old=73):
     listing=(ROOT/'build/utilities/config.lst').read_text()
     at=lambda name:address(listing,name)
     cpu=Z80(b'');cpu.mem[256:256+len(image)]=image
+    cpu.mem[0x9000:0x9800]=(ROOT/'build/utilities/PDSCONF.OVL').read_bytes()
     cpu.mem[5:8]=bytes((0xdb,254,0xc9))
     cpu.mem[at('STARTMENU')]=0xc9
     cpu.mem[at('HASREV')]=int(reverse)

@@ -12,6 +12,15 @@ enter its menus. A logical drive binding associates a CP/M letter with a
 physical drive and a disk format. Match the format to the mounted media
 before accessing it.
 
+## Disk menus
+
+C lists physical media devices and the letters assigned to each.
+D lists disk formats by drive letter. Select a letter, then A for device,
+B for compatible formats or C to remove the binding. Use comma and period
+to page through formats. S applies the change until cold boot. Ctrl-C
+returns one level and discards an unapplied edit when leaving the editor.
+At the drive list X launches FDB.COM. Quit FDB to return to CP/M.
+
 ## Command environment
 
 Menu F shows active, pending and saved PDS choices and the next cold boot's

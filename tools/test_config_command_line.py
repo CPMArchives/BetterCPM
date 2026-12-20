@@ -58,11 +58,11 @@ def main():
         return image[start-256:end]
     assert zstring('TITLE')==banner('CONFIG').encode()
     menu=zstring('MAINMSG')
-    assert all(f'[ {x} ]'.encode() not in menu for x in 'FGHIJK')
-    assert all(f'[ {x} ]'.encode() in menu for x in 'ABCDES')
+    assert all(f'[ {x} ]'.encode() not in menu for x in 'EGHIJK')
+    assert all(f'[ {x} ]'.encode() in menu for x in 'ABCDFS')
     # Exercise the actual dispatch without entering any setting or save code.
     targets={'A':'STARTMENU','B':'IO_MENU','C':'PHYSMENU','D':'LOGMENU',
-             'E':'EDITDRIVE','S':'SAVEMENU',chr(3):'DONE'}
+             'F':'PD_MENU','S':'SAVEMENU',chr(3):'DONE'}
     for key,target in targets.items():
         c,_=setup('')
         reached=[]

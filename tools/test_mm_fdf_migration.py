@@ -19,7 +19,7 @@ EXPECTED_FDB_SHA256 = "4dea7bd989580fc13f61e79d47e92466a440799c41b002f4caba65ec8
 
 def main() -> None:
     generated, rejected = migrate()
-    assert CATALOGUE.read_text(encoding="ascii") == generated
+    assert CATALOGUE.read_text(encoding="ascii").split("\n# Linear block media")[0] == generated
     assert json.loads(EXCLUSIONS.read_text(encoding="ascii")) == rejected
 
     formats = parse(generated, str(CATALOGUE))

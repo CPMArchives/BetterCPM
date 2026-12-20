@@ -30,7 +30,7 @@ def repaired(value: bytearray) -> bytes:
 
 
 def main() -> None:
-    payload = catalogue_payload()
+    payload = catalogue_payload(all_media=True)
     reader = (ROOT / "src/utilities/disk/fdbread.inc").read_text()
     validator = reader[reader.index("FDBVALID:"):]
     source = """        ASEG
@@ -156,8 +156,8 @@ FDFLIM  EQU 07F80H
         cpu.mem[FDFRAM:FDFRAM + len(payload)] = payload
         cpu.setword(names["FDBLEN"], len(payload))
         cpu.run(names["ENTRY"], limit=3_000_000)
-        assert cpu.mem[names["FCOUNT"]] == 108
-        assert cpu.word(names["FDBPOOL"]) == 128 + 108 * 64
+        assert cpu.mem[names["FCOUNT"]] == 112
+        assert cpu.word(names["FDBPOOL"]) == 128 + 112 * 64
         assert cpu.mem[FDFRAM + 14:FDFRAM + 16] == payload[14:16]
 
         for index in (0, 53, 106, 107):
@@ -168,7 +168,7 @@ FDFLIM  EQU 07F80H
             assert cpu.hl == expected
             assert cpu.mem[cpu.hl:cpu.hl + 32] == payload[128 + index * 64 + 8:
                                                         128 + index * 64 + 40]
-        cpu.a = 108
+        cpu.a = 112
         cpu.run(names["FDBDESC"])
         assert cpu.carry
 
@@ -177,6 +177,11 @@ FDFLIM  EQU 07F80H
         for index, decoded in enumerate(catalogue.descriptors):
             item = decoded.format
             assert item is not None
+            if item.lba_sectors is not None:
+                cpu.a = index
+                cpu.run(names["FDBBIND"])
+                assert cpu.carry, "block format admitted as a floppy"
+                continue
             expected = bytearray(64)
             expected[1:16] = struct.pack(
                 "<HBBBHHBBHH", item.spt, item.bsh, item.blm, item.exm,
@@ -272,7 +277,7 @@ FDFLIM  EQU 07F80H
                 cpu.run(names["FDBBIND"])
                 assert cpu.carry
 
-    print("Native FDB reader: validation and all 108 normalized bindings pass")
+    print("Native FDB reader: validation and 108 floppy bindings and four block refusals pass")
 
 
 if __name__ == "__main__":

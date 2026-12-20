@@ -2492,3 +2492,73 @@ ENCODING      MFM
 SECTOR_IDS    1,3,5,2,4,6
 SECTOR_SIZES  1024,1024,1024,1024,1024,512
 END
+
+# Linear block media (required FDB extension 84h)
+
+FORMAT
+ID            HD512
+DESCRIPTION   "RomWBW HD512 slice"
+LBA_SECTORS   16640
+SECSIZE       512
+SPT           64
+BSH           5
+BLM           31
+EXM           1
+DSM           2047
+DRM           511
+AL0           0xF0
+AL1           0x00
+CKS           0
+OFF           16
+END
+
+FORMAT
+ID            HD1K
+DESCRIPTION   "RomWBW HD1K slice"
+LBA_SECTORS   16384
+SECSIZE       512
+SPT           64
+BSH           5
+BLM           31
+EXM           1
+DSM           2043
+DRM           1023
+AL0           0xFF
+AL1           0x00
+CKS           0
+OFF           2
+END
+
+FORMAT
+ID            Z80HD
+DESCRIPTION   "z80pack HD 4 MB"
+LBA_SECTORS   32640
+SECSIZE       128
+SPT           128
+BSH           4
+BLM           15
+EXM           0
+DSM           2039
+DRM           1023
+AL0           0xFF
+AL1           0xFF
+CKS           0
+OFF           0
+END
+
+FORMAT
+ID            Z80HDB
+DESCRIPTION   "z80pack HDB 512 MiB"
+LBA_SECTORS   4194304
+SECSIZE       128
+SPT           16384
+BSH           7
+BLM           127
+EXM           7
+DSM           32767
+DRM           8191
+AL0           0xFF
+AL1           0xFF
+CKS           0
+OFF           0
+END
