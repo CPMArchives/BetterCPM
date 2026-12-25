@@ -1,0 +1,35 @@
+name: Engineering decisions
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, '1.x']
+    tags: ['*']
+  release:
+    types: [published]
+  schedule:
+    - cron: '23 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      release_check:
+        description: Check for unresolved decisions before a release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate records and review the change
+        run: python3 tools/decisions.py ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_CHECK: ${{ inputs.release_check }}
+      - name: Test the recording rules
+        run: python3 tools/test_decision_register.py
