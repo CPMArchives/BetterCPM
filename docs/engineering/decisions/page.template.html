@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Decision Register · BetterCP/M</title>
+<meta name="description" content="Browse @@count@@ engineering decisions from BetterCP/M Standard and Banked, including design, compatibility, testing, release engineering and experiments.">
+<style>
+:root{color-scheme:light;--bg:#fbf5e5;--panel:#f3eddc;--line:#b4bea7;--green:#004625;--amber:#795006;--text:#112f21;--muted:#40594a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101411;--panel:#171d18;--line:#455648;--green:#b6f58a;--amber:#f4c478;--text:#e6e9df;--muted:#b4c5b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif}main,nav,footer{width:min(1050px,92%);margin:auto}nav,.meta,form,footer{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}nav,footer{padding:1.1rem 0;border-bottom:1px solid var(--line)}nav a:first-child{font-weight:800;margin-right:auto;font-size:1.2rem}a{color:var(--green);text-underline-offset:.2em}a:hover{color:var(--amber)}h1{font:700 clamp(2rem,5vw,3.7rem)/1.08 Georgia,serif;margin:12px 0 22px;letter-spacing:-.03em}h2{font-size:1.27rem;line-height:1.3;margin:.65rem 0}p{max-width:83ch;margin:.5rem 0}header{padding:2.4rem 0 1rem}.tag,.meta,#count,nav,footer,summary{font:600 .9rem/1.5 ui-monospace,monospace}.tag,.meta a{color:var(--amber);letter-spacing:.05em}.meta small{margin-left:auto;font-size:.85rem;color:var(--muted)}details{padding:.8rem 0 1.2rem}summary{cursor:pointer;color:var(--green)}details p,footer,.why{color:var(--muted);font-size:.95rem}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:.6rem;border-radius:4px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--green)}form{background:var(--panel);padding:1rem;gap:.6rem;border:1px solid var(--line);border-radius:7px}input{flex:1;min-width:170px}#count{padding:1rem 0;color:var(--muted)}article{border-top:1px solid var(--line);padding:1.35rem 0;scroll-margin-top:1rem;overflow-wrap:anywhere}article:target{border-left:4px solid var(--amber);padding-left:1rem;background:var(--panel)}.why b{color:var(--green);margin-right:.5em}footer{border-top:1px solid var(--line)}.top{position:fixed;right:1rem;bottom:1rem;background:var(--green);color:var(--bg);border-radius:5px;padding:.5rem .85rem;text-decoration:none;font-weight:600}.top:hover{color:var(--bg);text-decoration:underline}[hidden]{display:none!important}
+@media(max-width:740px){nav{gap:.6rem;font-size:.82rem}nav a:first-child{width:100%}form>*{width:100%}.meta{gap:.5rem}.meta small{width:100%}article{padding:1rem 0}header{padding-top:1.4rem}}
+@media print{nav,form,.top{display:none}article{break-inside:avoid}}
+article p b{color:var(--green);margin-right:.5em}article .state{display:block;color:var(--muted);font:600 .86rem/1.5 ui-monospace,monospace;margin:.4rem 0 .8rem}article p{max-width:80ch;margin:.65rem 0}article p+details{padding:.3rem 0}article a{overflow-wrap:anywhere}
+</style>
+</head>
+<body id="top"><nav aria-label="Project"><a href="./">BetterCP/M</a><a href="./">Standard</a><a href="https://cpmarchives.github.io/BetterCPM-Banked/">Banked</a><button id="theme" hidden>Dark theme</button></nav>
+<main><header><div class="tag">ENGINEERING ASSURANCE &nbsp; / &nbsp; 25 DECEMBER 2026</div>
+<h1>Engineering Decision Register</h1>
+<p>Why does the Model 4 BIOS treat input differently from the IMSAI? Why did Banked keep a check at warm boot after removing it from routine service calls? The first three entries show how memory limits, timing measurements and recovery needs shaped those choices.</p>
+<p>This register brings together <strong>@@count@@ decisions</strong> from BetterCP/M Standard and Banked. It records what was chosen at the time. <strong>Each record tracks independent assessment separately.</strong></p>
+<p><a href="#EDR-0860">Why undertake an independent engineering assessment?</a> <span class="tag">EDR-0860</span></p><p><a href="#EDR-0861">How new decisions enter the register</a> · <a href="https://github.com/CPMArchives/BetterCPM/tree/main/docs/engineering/decisions">Markdown sources and contributor guide</a></p></header>
+<details><summary>How to read the register</summary>
+<p>The first 859 entries reconstruct earlier work. Direct recording began with EDR-0860. The reconstruction reviewed 1,449 accounts in 28 historical collections. Of those, 1,111 contributed to decisions. Combining accounts of the same choice left 161 decisions described more than once and 698 described once. The other 338 accounts concerned open proposals, background evidence or administration.</p>
+<p>The historical entries include 280 design and implementation choices, 219 requirements and directions, 205 testing and review choices, 105 build and distribution choices and 50 experimental choices. Later records also cover engineering assurance. An experimental choice applies to its trial. A roadmap decision may still await implementation. A decision to defer work records the deferral only.</p>
+<p>Some accounts come from implementation reports or summaries of earlier discussions. They vary in detail, and the original reasoning was sometimes lost. Each entry describes the decision and, where the evidence permits, its context, rationale and consequences. Recorded means the historical sources document a choice without establishing individual approval. The status reflects the historical account at the time. An accepted direction may leave implementation details open. A reported implementation or test has not been independently confirmed here. A record period dates the available account or evidence and may be later than the original decision. Trade-offs include anticipated effects as well as observed ones. Missing details remain open. The project used AI assistance in development and historical recovery. Inclusion alone establishes neither individual owner approval nor support in a particular release.</p>
+<p>For release details see <a href="https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4.1">Standard 1.4.1</a> and <a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.1">Banked 1.1</a>. Each EDR number links directly to its entry. Numbers are permanent identifiers and do not indicate date or importance.</p>
+</details>
+<form id="filters" hidden><input type="search" aria-label="Search the register" id="q" placeholder="Search by EDR, command or topic"><select id="topic" aria-label="Subject"><option value="">All subjects</option>@@subjects@@</select><select id="category" aria-label="Category"><option value="">All categories</option>@@categories@@</select><button type="reset">Clear</button></form>
+<div id="count" role="status">@@count@@ decisions</div>
+@@entries@@
+</main><footer>BetterCP/M · CPMArchives · Documentation CC BY 4.0</footer>
+<a class="top" href="#top">↑ Top</a>
+<script>
+const get=id=>document.getElementById(id),form=get('filters'),theme=get('theme');
+function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';theme.textContent=dark?'Light theme':'Dark theme'}
+try{setTheme(localStorage.getItem('bettercpm-theme')==='dark')}catch{}
+theme.hidden=false;theme.onclick=()=>{setTheme(document.documentElement.dataset.theme!=='dark');try{localStorage.setItem('bettercpm-theme',document.documentElement.dataset.theme)}catch{}};
+const entries=Array.from(document.querySelectorAll('article'),el=>[el,el.textContent.toLowerCase(),el.querySelector('span').textContent,el.querySelector('small').textContent]);
+function filter(){
+ const words=get('q').value.trim().toLowerCase().split(/\s+/),topic=get('topic').value,category=get('category').value;
+ let n=0;
+ for(const [el,txt,t,c] of entries){el.hidden=!!((topic&&topic!==t)||(category&&category!==c)||!words.every(w=>txt.includes(w)));if(!el.hidden)n++}
+ get('count').textContent=n?n+' of '+entries.length+' decisions':'No matching decisions. Clear the filters to start again.'
+}
+form.hidden=false;form.oninput=filter;form.onchange=filter;form.onreset=()=>setTimeout(filter,0);form.onsubmit=e=>e.preventDefault();
+document.querySelectorAll('header a[href^="#EDR-"]').forEach(a=>a.addEventListener('click',()=>{form.reset(); filter()}));
+window.addEventListener('hashchange',()=>{const target=get(location.hash.slice(1));if(target&&target.hidden&&target.tagName==='ARTICLE'){form.reset();filter();target.scrollIntoView()}});
+</script></body></html>

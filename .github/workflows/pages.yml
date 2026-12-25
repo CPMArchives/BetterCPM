@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/engineering/decisions/accepted/**'
+      - 'docs/engineering/decisions/page.template.html'
+      - 'tools/decisions.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +24,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Generate the decision register from Markdown
+        run: python3 tools/decisions.py build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
