@@ -1318,7 +1318,7 @@ UB_DPASS:                               ; dpass
         LD      A,(HL)
         POP     HL
         AND     080H
-        JR      NZ,UB_MBAD
+        JP      NZ,UB_BAD
         LD      (HL),0E5H
         LD      A,1
         LD      (UB_FOUND),A
@@ -1446,9 +1446,7 @@ UB_ATPASS:                              ; atpass
         INC     HL
         LD      DE,(UB_ITFCB)
         INC     DE
-        LD      B,11
-
-        LD      C,080H
+        LD      BC,0B80H               ; merge only attribute bits of 11 bytes
         CALL    UA_MERGE
         POP     HL
         LD      A,1
