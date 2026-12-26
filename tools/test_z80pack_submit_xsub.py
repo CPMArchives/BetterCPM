@@ -14,7 +14,7 @@ from build_ccp import assemble
 from test_submit_xsub import marker
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSEMBLER = Path("/Users/nathanael/bin/z80asm")
+ASSEMBLER = Path.home() / "bin/z80asm"
 
 
 def input_probe(temporary: Path) -> bytes:
