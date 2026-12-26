@@ -852,7 +852,7 @@ FDBCURNEXT:
         JR NZ,FDBCURLOOP
 FDBCURUNDEFINED:
         LD A,255
-        SCF
+FDBLIMIT: SCF                   ; nearby carry return for descriptor bounds
         RET
 
 ; A = descriptor index -> zero when an unknown required extension prevents use.
@@ -860,8 +860,8 @@ FDBISSUPPORTED:
         LD B,A
         LD A,(FCOUNT)
         CP B
-        JR Z,FDBDESCBAD
-        JR C,FDBDESCBAD
+        JR Z,FDBLIMIT
+        JR C,FDBLIMIT
         LD A,B
         LD DE,FDBSUPPORT
         CALL FDBBITPTR

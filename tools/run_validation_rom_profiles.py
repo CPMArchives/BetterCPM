@@ -74,7 +74,7 @@ expect -exact A
 send -- "\003B\r"
 expect -exact {E>}
 send -s -- "AB\010\022C\r"
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 line NOMATCH A
 line {DIR C:} A
 ''' + ccp.STOP.removeprefix("line A: A\n")

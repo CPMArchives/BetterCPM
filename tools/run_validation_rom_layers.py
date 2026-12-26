@@ -24,7 +24,7 @@ set send_slow {1 .01}
 spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 expect_before timeout {exit 1} eof {exit 1} -exact {LAYERS FAIL} {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 if {@PRIVATE@} {
     if {[file type reader.fifo] ne "fifo"} {exit 1}
     set reader [open reader.fifo wb]
@@ -48,7 +48,7 @@ send -- "\x10"
 expect -exact {<COOK>}
 send -- "\x10\x10Z"
 expect -exact {LAYERS COMPLETE}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 expect_before
 send -s -- "BYE /Y\r"
 expect {

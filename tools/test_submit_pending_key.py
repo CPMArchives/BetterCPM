@@ -43,7 +43,7 @@ def exercise(sim, system, diskdefs):
                    PATH=str(sim.parent/'srctools')+':'+os.environ['PATH'])
         child = pexpect.spawn(str(sim), ['-z','-d',str(disks)], cwd=tmp,
                               env=env, timeout=12, encoding='latin1')
-        prompt = r'\rA0> _ \rA0> '
+        prompt = r'\rA0>  \rA0> '
         try:
             child.expect(prompt)
             for key in [None,'Q','\x03']*3:

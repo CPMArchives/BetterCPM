@@ -105,9 +105,16 @@ CCP_LOOP:                               ; prompt for and dispatch next command
         CALL CS_KEYWAIT
         LD      A,5
         CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
+  ; BIOCONOT owns its preceding byte. CR alone still needs a break.
+        LD      HL,(LY_BIOS+13)
+        DEC     HL
+        LD      A,(HL)
+        CP      10
+        JR      Z,CCP_POK
         LD      DE,CCP_PROMPT
         LD      C,9
         CALL    BDOS
+CCP_POK:
         CALL    CCP_INPUTPROMPT
         CALL    CCP_READLN
 
@@ -333,7 +340,7 @@ HP01:
         LD      (CCP_EDOLD),A
         INC     A                       ; each new line starts in insert mode
         LD      (CCP_EDINS),A
-        JP      CCP_EDDRAW              ; publish the initial visible cursor
+        JP      CCP_EDDRAW              ; publish the initial editor redraw
 
   ; Read the last remaining A:$$$.SUB record, publish its decremented RC, and
   ; echo it as though typed.  Nothing here must survive a transient: the file is
@@ -1034,11 +1041,11 @@ CCP_HCLEAR:                             ; restore live line after history
         LD      (CCP_EDCUR),A
 HP12:
         LD      (CCP_HPOS),A
-        JR      CCP_EDDRAW
+        ; Fall through to redraw.
 
   ; Redraw the whole logical line with the character under the cursor in the
-  ; platform cursor presentation. Unsupported platforms get an inserted visible
-  ; underscore. Erase one stale trailing cell, return to the left margin, then
+  ; platform cursor presentation. Plain terminals use their own cursor.
+  ; Erase one stale trailing cell, return to the left margin, then
   ; print only through the logical cursor; no terminal escapes are required.
 
 ; -------------------------------------------------------------------------------
@@ -1058,7 +1065,7 @@ CCP_EDDRAW:                             ; redraw edited command line
 
   ; Console services do not preserve HL. Reconstruct the tail pointer explicitly.
   ; A is one only when reverse video consumed the character under the cursor;
-  ; an end-of-line cursor and the underscore fallback consume no command byte.
+  ; an end-of-line cursor and the native cursor consume no command byte.
 
         LD      C,A
         LD      HL,CCP_DATA
@@ -1125,7 +1132,7 @@ CCP_CSHOW:                              ; render command line and cursor
         LD      C,178
         CALL    BDOS
         OR      A
-        JR      Z,CCP_CSFALL
+        RET     Z                       ; native cursor consumes no command byte
         LD      A,(CCP_EDCUR)
         LD      HL,CCP_COUNT
         CP      (HL)
@@ -1143,13 +1150,6 @@ CCP_CSHOW:                              ; render command line and cursor
 CCP_CSEND:                              ; finish cursor rendering
         LD      E,' '                   ; reverse blank is the end-of-line cursor
         LD      C,178
-        CALL    BDOS
-        XOR     A
-        RET
-
-CCP_CSFALL:                             ; render fallback visible cursor
-        LD      E,'_'
-        LD      C,2
         CALL    BDOS
         XOR     A
         RET
@@ -3519,9 +3519,9 @@ CCP_PROMPT:                             ; prompt prefix string
 CCP_NEWLINE:
         DB      13,10,'$'
 CCP_UNKNOWN:                            ; unknown-command message
-        DB      10,'?','$'
-CCP_EMPTY:     DB      13,10,'EMPTY PROGRAM',13,10,'$'
-CCP_NODRV:     DB      13,10,'DRIVE UNAVAILABLE',13,10,'$'
+        DB      '?','$',0              ; preserve following offsets after terminator
+CCP_EMPTY:     DB      'EMPTY PROGRAM',13,10,'$',0,0
+CCP_NODRV:     DB      'DRIVE UNAVAILABLE',13,10,'$',0,0
 CCP_COM:                                ; .COM extension text
         DB      'COM'
 STBBASE:       DW      0               ; runtime BIOS jump-table base

@@ -1,10 +1,14 @@
-# BetterCP/M (Standard) 1.4 Programmer's Guide
+# BetterCP/M (Standard) 1.4.2 Programmer's Guide
 
 Original prose/illustrations are CC BY 4.0; original reusable examples are GPL-2.0-or-later. Third-party works retain their terms. See [licensing and example boundaries](../LICENSING.md).
 
 This guide is for programmers writing CP/M applications, BetterCP/M command extensions and resident services. It assumes familiarity with Z80 assembly, registers, memory and ordinary CP/M operation. For command syntax use the [Command and Utilities Reference](Command-and-Utilities-Reference.md); for hardware adaptation use the [Practical Porting Guide](Practical-Porting-Guide.md).
 
-This edition covers the non-banked **Standard 1.4 candidate**. The examples use patched cpmsim, TRS-80 Model 4 and the 64 KiB Model II unless a section specifies another target. See the [release notes](../releases/RELEASE-NOTES-1.4.md) for changes and the [platform record](../releases/1.4-PLATFORM-QUALIFICATION.md) for all nine emulator configurations. The published downloads remain at 1.3.
+This edition covers the **Standard 1.4.2 candidate** on patched cpmsim, TRS-80 Model 4 and 64 KiB Model II. Read the [maintenance notes](../releases/RELEASE-NOTES-1.4.2.md) before moving data. Keep the System and Utilities sets together.
+
+**Two deliberate departures from CP/M 2.2 affect recovery.** Retrying a random write through a deleted file's stale control block returns 03h while the original extent is missing. A write error now requires Retry or Abort. Ignore and Return cannot acknowledge a failed write. See [stale file control blocks](../user/CPM22-STALE-FCB.md) and [disk errors](../user/DISK-ERROR-RECOVERY.md).
+
+Function 33 distinguishes an unwritten extent (04h), an unallocated record in a mapped extent (01h) and an out-of-range record (06h). Do not consume the DMA buffer after an unsuccessful read. After changing disks, reset and reselect the drive, then open a fresh FCB.
 
 ## Standard 1.4 operating profile
 

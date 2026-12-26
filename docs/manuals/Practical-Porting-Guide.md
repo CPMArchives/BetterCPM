@@ -1,10 +1,14 @@
-# BetterCP/M (Standard) 1.4 Practical Porting Guide
+# BetterCP/M (Standard) 1.4.2 Practical Porting Guide
 
 Original prose/illustrations are CC BY 4.0; original reusable examples are GPL-2.0-or-later. Third-party material retains its terms. See [licensing](../LICENSING.md).
 
 This guide takes a system programmer from target assessment through first boot, disk and memory integration, optional services, media installation and qualification. Technical reference appears where it supports a porting task. It assumes Z80 programming and CP/M familiarity. For application programming and complete API coverage use the [Programmer's Guide](Programmers-Guide.md).
 
-This edition covers the non-banked **Standard 1.4 candidate**. The examples use patched cpmsim, TRS-80 Model 4 and the 64 KiB Model II unless a section specifies another target. See the [release notes](../releases/RELEASE-NOTES-1.4.md) for changes and the [platform record](../releases/1.4-PLATFORM-QUALIFICATION.md) for all nine emulator configurations. The published downloads remain at 1.3.
+This edition covers the **Standard 1.4.2 candidate** on patched cpmsim, TRS-80 Model 4 and 64 KiB Model II. Read the [maintenance notes](../releases/RELEASE-NOTES-1.4.2.md) before moving data. Keep the System and Utilities sets together.
+
+**Two deliberate departures from CP/M 2.2 affect recovery.** Retrying a random write through a deleted file's stale control block returns 03h while the original extent is missing. A write error now requires Retry or Abort. Ignore and Return cannot acknowledge a failed write. See [stale file control blocks](../user/CPM22-STALE-FCB.md) and [disk errors](../user/DISK-ERROR-RECOVERY.md).
+
+Verify BIOS error propagation with an actual failed directory transfer as well as a data write. Preserve the distinction between a failed write and an ordinary file read. Check the last resident byte against the target's reserved area after assembly.
 
 ## Standard 1.4 operating profile
 

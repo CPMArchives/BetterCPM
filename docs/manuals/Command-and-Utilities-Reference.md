@@ -1,8 +1,12 @@
-# BetterCP/M (Standard) 1.4 Command and Utilities Reference
+# BetterCP/M (Standard) 1.4.2 Command and Utilities Reference
 
 License: original prose/illustrations are CC BY 4.0; original reusable code examples are GPL-2.0-or-later. Third-party material retains its own terms. See [licensing and example boundaries](../LICENSING.md).
 
-This edition covers the non-banked **Standard 1.4 candidate**. The examples use patched cpmsim, TRS-80 Model 4 and the 64 KiB Model II unless a section specifies another target. See the [release notes](../releases/RELEASE-NOTES-1.4.md) for changes and the [platform record](../releases/1.4-PLATFORM-QUALIFICATION.md) for all nine emulator configurations. The published downloads remain at 1.3.
+This edition covers the **Standard 1.4.2 candidate** on patched cpmsim, TRS-80 Model 4 and 64 KiB Model II. Read the [maintenance notes](../releases/RELEASE-NOTES-1.4.2.md) before moving data. Keep the System and Utilities sets together.
+
+**Two deliberate departures from CP/M 2.2 affect recovery.** Retrying a random write through a deleted file's stale control block returns 03h while the original extent is missing. A write error now requires Retry or Abort. Ignore and Return cannot acknowledge a failed write. See [stale file control blocks](../user/CPM22-STALE-FCB.md) and [disk errors](../user/DISK-ERROR-RECOVERY.md).
+
+When XSUB cannot activate, SUBMIT cancels the remaining commands. Check the error and correct the disk set before resubmitting. Pending Ctrl-C can interrupt command acquisition.
 
 The normal combined arrangement is A: System, B: primary Utilities, C: Companion Utilities, D: work. Use writable copies of images. Each target has separate System and Utilities downloads; Model II uses BCM2SS IMDs. The [distribution inventory](../../metadata/distribution.json), target build reports and RELEASE.json define available programs, not a development build directory. Qualification is emulator-based; physical hardware is unverified.
 

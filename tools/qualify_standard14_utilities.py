@@ -105,8 +105,8 @@ def cpmsim(work, images, simulator, extended=False):
     (disks/'drived.dsk').write_bytes(b'\xe5'*len(images[0]))
     steps = []
     for cmd, marker in commands('cpmsim', extended):
-        steps.extend([(cmd, marker, 45), (b'', b'A0> _ ', 30)])
-    steps += [(b'HELP VAR\r', b'Enable variables', 45), (b'Q', b'A0> _ ', 30)]
+        steps.extend([(cmd, marker, 45), (b'', b'\rA0>  \rA0> ', 30)])
+    steps += [(b'HELP VAR\r', b'Enable variables', 45), (b'Q', b'\rA0>  \rA0> ', 30)]
     log = session(simulator, disks, steps, work/'session.bin')
     for drive, data in zip('bc', images[1:]):
         check((disks/f'drive{drive}.dsk').read_bytes() == data, True, drive+' unchanged')

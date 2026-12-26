@@ -55,9 +55,9 @@ def main():
         tool('cpmcp',disks/f'drive{drive}.dsk',f'{user}:{stem}.RSX',dest)
         originals[drive,user]=dest.read_bytes()
     steps=[]
-    def step(command,expected=None,prompt='A0 [COMMANDS]> _ '):
+    def step(command,expected=None,prompt='\rA0 [COMMANDS]>  \rA0 [COMMANDS]> '):
         steps.append((command,expected,prompt))
-    step('RSX LOAD NDR',prompt='A0> _ ')
+    step('RSX LOAD NDR',prompt='\rA0>  \rA0> ')
     step('NDR COMMANDS A0:','updated')
     step('NDR UTILS B31:','updated')
     step('NDR /SAVE SNAPSHOT','set saved.')
@@ -65,27 +65,27 @@ def main():
     step('NDR /DEFAULT B2:NDR.RSX','defaults saved; effective on next provider load.')
     step('NDR /DEL UTILS','updated')
     step('NDR','NDR: 1 of 32 names in use.')
-    step('RSX UNLOAD NDR',prompt='A0> _ ')
+    step('RSX UNLOAD NDR',prompt='\rA0>  \rA0> ')
     step('RSX LOAD B2:NDR')
     step('NDR','NDR: 2 of 32 names in use.')
-    step('NDR /DEL COMMANDS','updated',prompt='A0> _ ')
-    step('NDR ROOT A0:','updated',prompt='A0 [ROOT]> _ ')
-    step('NDR /DEFAULT B2:NDR.RSX','defaults saved;',prompt='A0 [ROOT]> _ ')
-    step('RSX UNLOAD NDR',prompt='A0> _ ')
-    step('RSX LOAD B2:NDR',prompt='A0 [ROOT]> _ ')
-    step('NDR','NDR: 2 of 32 names in use.',prompt='A0 [ROOT]> _ ')
-    step('NDR /CLEAR','updated',prompt='A0> _ ')
-    step('NDR /DEFAULT B2:NDR.RSX','defaults saved;',prompt='A0> _ ')
-    step('RSX UNLOAD NDR',prompt='A0> _ ')
-    step('RSX LOAD B2:NDR',prompt='A0> _ ')
-    step('NDR','NDR: 0 of 32 names in use.',prompt='A0> _ ')
+    step('NDR /DEL COMMANDS','updated',prompt='\rA0>  \rA0> ')
+    step('NDR ROOT A0:','updated',prompt='\rA0 [ROOT]>  \rA0 [ROOT]> ')
+    step('NDR /DEFAULT B2:NDR.RSX','defaults saved;',prompt='\rA0 [ROOT]>  \rA0 [ROOT]> ')
+    step('RSX UNLOAD NDR',prompt='\rA0>  \rA0> ')
+    step('RSX LOAD B2:NDR',prompt='\rA0 [ROOT]>  \rA0 [ROOT]> ')
+    step('NDR','NDR: 2 of 32 names in use.',prompt='\rA0 [ROOT]>  \rA0 [ROOT]> ')
+    step('NDR /CLEAR','updated',prompt='\rA0>  \rA0> ')
+    step('NDR /DEFAULT B2:NDR.RSX','defaults saved;',prompt='\rA0>  \rA0> ')
+    step('RSX UNLOAD NDR',prompt='\rA0>  \rA0> ')
+    step('RSX LOAD B2:NDR',prompt='\rA0>  \rA0> ')
+    step('NDR','NDR: 0 of 32 names in use.',prompt='\rA0>  \rA0> ')
     step('NDR /LOAD SNAPSHOT','set loaded.')
     step('NDR /DEFAULT A0:NDR.RSX','defaults saved;')
     commands=[]
     for command,expected,prompt in steps:
         commands.append(((command+'\r').encode(),(expected or prompt).encode(),30))
         if expected:commands.append((b'',prompt.encode(),30))
-    session(a.simulator.resolve(),disks,commands,out/'session.txt',initial_prompt=b'A0> _ ')
+    session(a.simulator.resolve(),disks,commands,out/'session.txt',initial_prompt=b'\rA0>  \rA0> ')
     exports={}
     for drive,user,stem in [('a',0,'NDR'),('b',2,'NDR'),('b',3,'READONLY')]:
         dest=out/f'{drive}{user}-{stem}.RSX'
@@ -114,9 +114,9 @@ def main():
     assert attrs and all(value==[128,0,128,0,0,0,0,0,0,128,128] for value in attrs),attrs
     # The ordinary saved set is removed before a fresh boot: only RSX LOAD is used.
     tool('cpmrm',disks/'drivea.dsk','0:SNAPSHOT.NDR')
-    cold=session(a.simulator.resolve(),disks,[(b'RSX LOAD NDR\r',b'A0 [COMMANDS]> _ ',30),
-        (b'NDR\r',b'NDR: 2 of 32 names in use.',30),(b'',b'A0 [COMMANDS]> _ ',30)],
-        out/'cold.txt',initial_prompt=b'A0> _ ')
+    cold=session(a.simulator.resolve(),disks,[(b'RSX LOAD NDR\r',b'\rA0 [COMMANDS]>  \rA0 [COMMANDS]> ',30),
+        (b'NDR\r',b'NDR: 2 of 32 names in use.',30),(b'',b'\rA0 [COMMANDS]>  \rA0 [COMMANDS]> ',30)],
+        out/'cold.txt',initial_prompt=b'\rA0>  \rA0> ')
     assert b'COMMANDS A0:' in cold and b'UTILS    B31:' in cold
     result={'status':'PASS','scope':'private booted checked cpmsim development media',
         'steps':len(steps),'cold_load_without_ndr_file':True,'repeat_update':True,

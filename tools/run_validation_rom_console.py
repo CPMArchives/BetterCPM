@@ -23,7 +23,7 @@ set send_slow {1 .01}
 spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 expect_before timeout {exit 1} eof {exit 1} -exact {CHARIO FAIL} {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 send -s -- "D:CHARIO\r"
 expect -exact {<KEY>}
 send -- K
@@ -36,7 +36,7 @@ fconfigure $spawn_id -translation binary -encoding binary
 puts -nonewline $spawn_id [binary format H* cb]
 flush $spawn_id
 expect -exact {CHARIO COMPLETE}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 expect_before
 send -s -- "BYE /Y\r"
 expect {

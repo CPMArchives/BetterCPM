@@ -41,7 +41,7 @@ if {@PRIVATE@} {
 expect -exact {<INPUT>}
 if {@PRIVATE@} {send -- Cc} else {send -- RrCc}
 expect -exact {<DONE>}
-expect -exact {B0> _ }
+expect -exact [format {B0>  %cB0> } 13]
 ''' + ccp.STOP
 
 

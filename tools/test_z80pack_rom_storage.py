@@ -30,7 +30,7 @@ expect_before {
  -exact {OR-0143 FIXTURE} {exit 1}
 }
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 foreach op [lrange $argv 1 end] {
  if {$op eq "swap" || $op eq "reset"} {
   set mode [expr {$op eq "reset" ? "R" : "W"}]
@@ -59,7 +59,7 @@ foreach op [lrange $argv 1 end] {
   send -s -- "C:ROMIO $op\r"
   expect -exact "ROM FILE PASS [string index $op 0]"
  }
- expect -exact {A0> _ }
+ expect -exact [format {A0>  %cA0> } 13]
 }
 expect_before
 send -s -- "BYE /Y\r"

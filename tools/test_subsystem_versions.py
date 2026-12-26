@@ -12,10 +12,10 @@ from version_metadata import (CPX_INCLUDE, INCLUDE, RSX_INCLUDE, render,
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "metadata/subsystem-versions.tsv"
 EXPECTED = {
-    "BetterCP/M": ("-", "1.4", "release candidate"),
+    "BetterCP/M": ("-", "1.4.2", "maintenance"),
     "CCP": ("2.0", "2.0", "completed"),
     "CPX": ("2.0", "2.0", "completed"),
-    "BDOS": ("1.2", "1.10", "completed"),
+    "BDOS": ("1.2", "1.12", "completed"),
     "RSX": ("2.0", "2.0", "completed"),
     "BIOS": ("1.7", "1.14", "completed"),
 }
@@ -62,7 +62,7 @@ def main() -> None:
     require(RSX_INCLUDE.read_text(encoding="ascii") == render_manager("RSX", "RS_VERSION"),
             "src/utilities/rsxvers.inc is stale")
     package = json.loads((ROOT / 'metadata/release-package.json').read_text())
-    require(package['version'] == '1.4' and package['status'] == 'Standard 1.4 release candidate',
+    require(package['version'] == '1.4.2' and package['status'] == 'Standard 1.4.2 maintenance candidate',
             'release-package target/completion must remain distinct from core OS version')
     banner = f"BetterCP/M {rows['BetterCP/M']['implementation_version']}"
     # The visible system banner is owned by the resident command package; the
@@ -70,9 +70,9 @@ def main() -> None:
     for relative in ("src/cpx/rcp.mac",):
         text = (ROOT / relative).read_text(encoding="ascii")
         from utility_versions import expand_versions
-        require(banner + ' candidate' in expand_versions(text), f"{relative} does not expose {banner}")
+        require(banner + "',13,10,'$'" in expand_versions(text), f"{relative} does not expose {banner}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    require("BetterCP/M (Standard) 1.4" in readme, f"README does not identify {banner}")
+    require("Standard 1.4.2 candidate" in readme, f"README does not identify {banner}")
     print(banner + "; " + "; ".join(
         f"{name} impl {rows[name]['implementation_version']}/API {rows[name]['interface_version']}"
         for name in ("CCP", "BDOS", "CPX", "RSX", "BIOS")))

@@ -27,6 +27,12 @@ def main() -> None:
     subprocess.run(["python3", str(ROOT / "tools/build_source_disk.py")],
                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     build = extract_files(BUILD_IMAGE.read_bytes())
+    for name, source in (("ZSM4.COM", "zsm4/ZSM4.COM"), ("LINK.COM", "dri-link/LINK.COM")):
+        expected = (ROOT / "third_party" / source).read_bytes()
+        if build[(0, name)][:len(expected)] != expected:
+            raise SystemExit(f"native build disk changed {name}")
+    if (0, "ZSM4.LIC") not in build:
+        raise SystemExit("native build disk lacks the ZSM4 license")
     if z80pack_logical(BUILD_Z80PACK.read_bytes()) != BUILD_IMAGE.read_bytes():
         raise SystemExit("z80pack build disk does not decode to the logical image")
     work = extract_files(WORK_IMAGE.read_bytes())

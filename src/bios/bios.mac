@@ -131,6 +131,8 @@ BIOWBOOT:                               ; warm boot entry
   ; dispatches below can use relative jumps. MONCALL still begins with the
   ; published JP to MC_CALL, whose first instruction remains LD HL,(MP_MON).
 MH_OUT:
+        LD A,C
+        LD (BIO_LAST),A
         XOR A
         JR MC_CALL
 MH_CUR:
@@ -143,12 +145,10 @@ BIOCONST:
         CALL IO_CON
         JR NZ,BIO_ZERO
 IO_STAT:
-        LD A,1
+        INC A                           ; IO_CON returned zero for CRT
         CALL MC_CALL
-        OR A
-        RET Z
-IO_READY:
-        LD A,0FFH
+        ADD A,0FFH                      ; carry for any nonzero status
+        SBC A,A
         RET
 BIOCONIN:
         CALL IO_CON
@@ -168,17 +168,19 @@ IO_INPUT:
         CALL MC_CALL
         AND 07FH
         RET
-BIOCONOT:
-        CALL IO_CON
-        JR Z,MH_OUT
-        DEC A
-        RET NZ
-        JR BIOLIST
 IO_CON:
         LD A,(0003H)
         AND 3
         DEC A
         RET
+; Private last monitor output byte for CCP prompt placement, immediately
+; before the handler addressed by the public CONOUT jump.
+BIO_LAST: DB 0
+BIOCONOT:
+        CALL IO_CON
+        JR Z,MH_OUT
+        DEC A
+        RET NZ
 BIOLIST:
         CALL BIOLSTST
         RET Z

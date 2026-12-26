@@ -107,7 +107,7 @@ def exercise(sim, system, banked, assembler, reset):
         env = dict(os.environ, XDG_CONFIG_HOME=str(work/'config'),
                    PATH=str(sim.parent/'srctools') + os.pathsep + os.environ['PATH'],
                    CPMSIM_WRITABLE='TEST.DSK')
-        prompt = r'\r[A-B]0(?: \[ROOT\])?> _ \r[A-B]0(?: \[ROOT\])?> '
+        prompt = r'\r[A-B]0(?: \[ROOT\])?>  \r[A-B]0(?: \[ROOT\])?> '
         for cold in (False, True):
             child = pexpect.spawn(str(sim), args, cwd=tmp, env=env, timeout=20,
                                   encoding='latin1')

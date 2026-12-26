@@ -49,7 +49,7 @@ if {"@MODE@" in {R T}} {
     file attributes $disk -permissions 0600
 }
 send -- "@KEY@"
-expect -exact {B0> _ }
+expect -exact [format {B0>  %cB0> } 13]
 if {"@MODE@" eq "F"} {
     line {D:FAULT P} B
 } else {

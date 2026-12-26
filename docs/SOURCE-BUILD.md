@@ -14,6 +14,13 @@ POSIX driver alone, add `--posix-cpmtools` to the
 `tools/build_utilities_disk.py` command. This keeps file readback and
 filesystem checks enabled. It does not select tools for System builds.
 
+For the 1.4.2 native Model 4 Build disk, the builder uses the bundled
+ZSM4 and LINK by default. An explicit `--tools DIRECTORY` selects another
+pair. Run `python3 -B tools/test_native_build_disk.py` from the staged
+Model 4 tree with POSIX cpmtools first on PATH. The LibDsk build of
+cpmcp on the qualification host aborted reading this flat Build image,
+including with `-T raw`. This restriction concerns that readback test.
+
 Keep each platform's BATCHIO.RSX with its own System. Rebuild both sets
 after changing the assembler or any input covered by the build contract.
 Two disks with the same displayed version can have different compatibility

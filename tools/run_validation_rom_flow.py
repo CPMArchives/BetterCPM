@@ -55,7 +55,7 @@ send -- "\x10"
 expect -exact {N]OFF>}
 send -- "\x10H"
 expect -exact "H OK\r\n"
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 ''' + ccp.STOP.removeprefix("line A: A\n")
 
 

@@ -130,7 +130,7 @@ def exercise(sim, system, diskdefs, assembler, stale_fn):
                    PATH=str(sim.parent/'srctools')+':'+os.environ['PATH'])
         child = pexpect.spawn(str(sim), args, cwd=tmp, env=env, timeout=20,
                               encoding='latin1')
-        prompt = r'\rA0(?: \[ROOT\])?> _ \rA0(?: \[ROOT\])?> '
+        prompt = r'\rA0(?: \[ROOT\])?>  \rA0(?: \[ROOT\])?> '
         try:
             child.expect(prompt)
             child.send('B:CE\r' if diskdefs else 'CE\r')

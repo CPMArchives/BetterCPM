@@ -24,8 +24,8 @@ class DistributionGates(unittest.TestCase):
         from build_rcp_transients import release_banner
         banner = release_banner('z80pack')
         identity = development_identity()
-        echo = 'A0> _ \rA0> V_ \rA0> VE_ \rA0> VER_ \rA0> VER\rA0> VER \r\n'
-        prompt = '\r\nA0> \rA0> _ '
+        echo = '\rA0>  \rA0> V \rA0> VE \rA0> VER \rA0> VER\rA0> VER \r\n'
+        prompt = '\r\nA0> \rA0>  \rA0> '
         transcript = banner + echo + identity + prompt
         validate_cpmsim_banner(transcript, identity)
         validate_cpmsim_banner(banner + echo + identity + ' candidate' + prompt,

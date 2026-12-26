@@ -14,7 +14,7 @@ from build_ccp import assemble
 from test_submit_xsub import marker
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSEMBLER = Path("/Users/nathanael/bin/z80asm")
+ASSEMBLER = Path.home() / "bin/z80asm"
 
 
 def input_probe(temporary: Path) -> bytes:
@@ -113,7 +113,7 @@ expect_before timeout {puts "TEST TIMEOUT"; exit 1}
 proc prompt {} {
  expect {
   -exact {A0>_ } {}
-  -exact {A0> _ } {}
+  -exact [format {A0>  %cA0> } 13] {}
   timeout {puts "PROMPT TIMEOUT"; exit 1}
   eof {puts "UNEXPECTED EXIT"; exit 1}
  }

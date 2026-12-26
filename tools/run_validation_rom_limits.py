@@ -27,7 +27,7 @@ LINES = (("A", b"D:COREMORE"), ("A", b"D:LIMITS"), ("A", b"A:"), ("A", b"BYE /Y"
 SCRIPT = ccp.START + r'''send -s -- "D:COREMORE\r"
 expect -exact {COREMORE: type AB then Enter: }
 send -s -- "AB\r"
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 line D:LIMITS A
 ''' + ccp.STOP
 

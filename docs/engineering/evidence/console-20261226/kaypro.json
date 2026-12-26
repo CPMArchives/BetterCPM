@@ -1,0 +1,380 @@
+[
+  {
+    "run": "knext/ii-ansi",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phasecheck",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phasecopy",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phaseguards",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phaseinit",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phaseprotected-check",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-disks--phaserefusals",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-display",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": [
+      {
+        "personality": "ADM3A",
+        "status": "PASS",
+        "phases": 6,
+        "shadow_ram_unchanged": true,
+        "low_stack_guard": true,
+        "iff_preserved": true,
+        "help_frame": true,
+        "relocation_and_unload": true
+      },
+      {
+        "personality": "VT52",
+        "status": "PASS",
+        "phases": 6,
+        "shadow_ram_unchanged": true,
+        "low_stack_guard": true,
+        "iff_preserved": true,
+        "help_frame": true,
+        "relocation_and_unload": true
+      }
+    ]
+  },
+  {
+    "run": "knext/ii-display_guards",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-guards",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/ii-utilities",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [
+      "HELP",
+      "NOAH",
+      "CLS",
+      "COMPARE",
+      "COPY",
+      "CPX",
+      "CRCKSUM",
+      "DASM",
+      "DDT",
+      "DIR",
+      "DLINK",
+      "DSYM",
+      "DUMP",
+      "ERA",
+      "MD5SUM",
+      "MOVE",
+      "NDR",
+      "PATCH",
+      "PATH",
+      "PIP",
+      "REN",
+      "RSX",
+      "STAT",
+      "SUBMIT",
+      "TIME",
+      "TYPE",
+      "USER",
+      "VER",
+      "WARM",
+      "XSUB"
+    ],
+    "checks": [
+      "PIP copy",
+      "COMPARE equality",
+      "MD5 agrees with host",
+      "NOAH PATH overlay add/test/extract",
+      "ERA",
+      "TIME missing provider",
+      "SUBMIT two commands",
+      "independent extracted binary comparison"
+    ]
+  },
+  {
+    "run": "knext/iv-ansi",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phasecheck",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phasecopy",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phaseguards",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phaseinit",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phaseprotected-check",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-disks--phaserefusals",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-display",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": [
+      {
+        "personality": "ADM3A",
+        "status": "PASS",
+        "phases": 6,
+        "shadow_ram_unchanged": true,
+        "low_stack_guard": true,
+        "iff_preserved": true,
+        "help_frame": true,
+        "relocation_and_unload": true
+      },
+      {
+        "personality": "VT52",
+        "status": "PASS",
+        "phases": 6,
+        "shadow_ram_unchanged": true,
+        "low_stack_guard": true,
+        "iff_preserved": true,
+        "help_frame": true,
+        "relocation_and_unload": true
+      }
+    ]
+  },
+  {
+    "run": "knext/iv-display_guards",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-guards",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "knext/iv-utilities",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [
+      "HELP",
+      "NOAH",
+      "CLS",
+      "COMPARE",
+      "COPY",
+      "CPX",
+      "CRCKSUM",
+      "DASM",
+      "DDT",
+      "DIR",
+      "DLINK",
+      "DSYM",
+      "DUMP",
+      "ERA",
+      "MD5SUM",
+      "MOVE",
+      "NDR",
+      "PATCH",
+      "PATH",
+      "PIP",
+      "REN",
+      "RSX",
+      "STAT",
+      "SUBMIT",
+      "TIME",
+      "TYPE",
+      "USER",
+      "VER",
+      "WARM",
+      "XSUB"
+    ],
+    "checks": [
+      "PIP copy",
+      "COMPARE equality",
+      "MD5 agrees with host",
+      "NOAH PATH overlay add/test/extract",
+      "ERA",
+      "TIME missing provider",
+      "SUBMIT two commands",
+      "independent extracted binary comparison"
+    ]
+  },
+  {
+    "run": "ckay/kaypro-ii/admin",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-ii/admin_refusals",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-ii/startup",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-ii/system",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "3914e7c81b8b030f7d35a18de1638a8e",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-iv/admin",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-iv/admin_refusals",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-iv/startup",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": null,
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "ckay/kaypro-iv/system",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "2e8daea38cbc79bac3e7d46879a15a58",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "c142verified/kaypro-ii/system",
+    "model": "II",
+    "status": "PASS",
+    "compatibility_id": "ac69e49a71ebe47b3d58de73d4e7ca80",
+    "versions": [],
+    "checks": []
+  },
+  {
+    "run": "c142verified/kaypro-iv/system",
+    "model": "IV",
+    "status": "PASS",
+    "compatibility_id": "a6e153012e23c788038d6956bd2bbdee",
+    "versions": [],
+    "checks": []
+  }
+]

@@ -7,19 +7,22 @@ BIOCONST:
 BIOCONIN:
         LD A,(0003H)
         LD HL,IO_CI
-        JP IO_JUMP
+        JR IO_JUMP
 
+; Private last monitor output byte for CCP prompt placement, immediately
+; before the handler addressed by the public CONOUT jump.
+BIO_LAST: DB 0
 BIOCONOT:
         LD A,(0003H)
         LD HL,IO_CO
-        JP IO_JUMP
+        JR IO_JUMP
 
 BIOREADR:
         LD A,(0003H)
         RRCA
         RRCA
         LD HL,IO_RI
-        JP IO_JUMP
+        JR IO_JUMP
 
 BIOPUNCH:
         LD A,(0003H)
@@ -28,14 +31,14 @@ BIOPUNCH:
         RRCA
         RRCA
         LD HL,IO_PO
-        JP IO_JUMP
+        JR IO_JUMP
 
 BIOLIST:
         LD A,(0003H)
         RLCA                            ; bits 7:6 to 1:0, masked by IO_JUMP
         RLCA
         LD HL,IO_LO
-        JP IO_JUMP
+        JR IO_JUMP
 
 IO_JUMP:
         AND 3
