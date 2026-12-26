@@ -76,7 +76,7 @@ def qualify(image, simulator, suite, output):
         shutil.copyfile(scratch, disks/scratch.name)
         for letter in 'cd':
             (disks/f'drive{letter}.dsk').write_bytes(b'\xe5'*fmt.image_bytes)
-        prompt = b'A0> _ '
+        prompt = b'\rA0>  \rA0> '
         steps = [(b'RSX LOAD ANSISCRN\r', prompt, 10)] if loaded else []
         steps += [(b'STAT MEM\r', prompt, 10),
                  (b'B:SUBMIT B:RUN42\r', b'MARK LAST42 DU B/00 TAIL[ FINAL]', 12),

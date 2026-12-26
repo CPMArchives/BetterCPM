@@ -31,10 +31,10 @@ expect_before {
  -exact {WARM?} {exit 1}
 }
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 foreach cmd [lrange $argv 1 end] {
  send -s -- "$cmd\r"
- expect -exact {A0> _ }
+ expect -exact [format {A0>  %cA0> } 13]
  if {$cmd eq "RSX LOAD TEST"} {
   file copy -force disks/drivea.dsk cached.dsk
  }
@@ -110,7 +110,7 @@ def session(work, simulator, label, steps, lengths, maximum, rsx, cpx):
     stacks = stack_measurements(text)
     # Delimit by a fresh empty prompt. Ignore editor redraws on the first
     # line, and remove the extra prompt printed between queued commands.
-    replies = text.split("A0> _ ")[1:-1]
+    replies = text.split("\rA0>  \rA0> ")[1:-1]
     if len(replies) != len(steps):
         raise AssertionError(f"{label}: missing command prompt")
     evidence = []

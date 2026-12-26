@@ -114,7 +114,7 @@ def script(rows):
 expect -exact {{ALL (Y/N)? }}
 file copy disks/drived.dsk before-{case.snapshot}.dsk
 send -s -- "{reply}"
-expect -exact {{B0> _ }}
+expect -exact [format {{B0>  %cB0> }} 13]
 ''')
         else:
             parts.append(f"line [binary format H* {key}] {drive}\n")

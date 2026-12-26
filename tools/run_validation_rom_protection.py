@@ -58,7 +58,7 @@ def script(control=None):
     for card, command in COMMANDS.items():
         if card in DRIVES:
             result += (f'send -s -- "{command}\\r"\nexpect -exact {{{ASK.decode()}}}\n'
-                       'send -- D\nexpect -exact {B0> _ }\n')
+                       'send -- D\nexpect -exact [format {B0>  %cB0> } 13]\n')
         else:
             result += f"line {{{command}}} B\n"
         disk = B_DISK if card in FILES else D_DISK

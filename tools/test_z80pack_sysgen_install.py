@@ -53,9 +53,12 @@ def session(simulator: Path, disks: Path,
                     transcript_path.write_bytes(transcript)
                 raise AssertionError(f"expected silence for {timeout}s; received {data!r}")
             return
-        # NDR-era CCP adds a space after '>'. Accept the earlier numeric
-        # cursor spelling for existing callers using this shared transport.
-        alternatives = (wanted, wanted.replace(b'>_ ', b'> _ '))
+        # Translate legacy request tokens to a complete native redraw.
+        # Never treat a partial echo or a printed underscore as readiness.
+        if wanted.endswith((b'>_ ', b'> _ ')):
+            prefix = wanted.rsplit(b'>', 1)[0] + b'> '
+            wanted = b'\r' + prefix + b' \r' + prefix
+        alternatives = (wanted,)
         deadline = time.monotonic() + timeout
         while not any(candidate in pending for candidate in alternatives):
             remaining = deadline - time.monotonic()

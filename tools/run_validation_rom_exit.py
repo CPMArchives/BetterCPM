@@ -52,7 +52,7 @@ def script(lines):
     for (_, cmd), (drive, _) in zip(lines[:-1], lines[1:]):
         if cmd in PAUSED:
             commands.append(f'send -s -- "{cmd.decode()}\\r"\nexpect -exact {{{PAUSE.decode()}}}\n'
-                            f'send -- "\\r"\nexpect -exact "{drive}0> _ "\n')
+                            f'send -- "\\r"\nexpect -exact "{drive}0>  \\r{drive}0> "\n')
         else:
             commands.append(f"line [binary format H* {cmd.hex()}] {drive}\n")
     return "".join(commands) + ccp.STOP.removeprefix("line A: A\n")

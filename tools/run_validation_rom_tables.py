@@ -36,10 +36,10 @@ spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 set name [lindex $argv 1]
 expect_before timeout {exit 1} eof {exit 1} -exact "$name FAIL" {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 send -s -- "D:$name\r"
 expect -exact "$name COMPLETE"
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 expect_before
 send -s -- "BYE /Y\r"
 expect {

@@ -90,7 +90,7 @@ set timeout $saved_timeout
 expect_before timeout {exit 1} eof {exit 1}
 send -- "MANUAL\r"
 '''
-    result += 'expect -exact {A0> _ }\nline {DIR $$$.SUB} A\n'
+    result += 'expect -exact [format {A0>  %cA0> } 13]\nline {DIR $$$.SUB} A\n'
     if case == "native":
         result += "line {RSX UNLOAD BATCHIO} A\n"
     return result + "line {B:LAST42 CONSOLE} A\n" + ccp.STOP.removeprefix("line A: A\n")

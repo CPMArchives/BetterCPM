@@ -31,7 +31,7 @@ expect_before {
  -exact {Restore PDSCONF.OVL} {exit 1}
 }
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 proc menu {} {
  expect -exact "Your choice: \[ \]\b\b"
 }
@@ -105,11 +105,11 @@ if {[string match "bad-*" $mode]} {
 }
 after 60
 send -- "\003"
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 foreach step {current warm} {
  if {$step eq "warm"} {
   send -s -- "WARM\r"
-  expect -exact {A0> _ }
+  expect -exact [format {A0>  %cA0> } 13]
  }
  send -s -- "STAT MEM\r"
  if {$mode eq "reload"} {
@@ -119,12 +119,12 @@ foreach step {current warm} {
   expect -exact {PDS bytes: total 204; metadata 12; HISTORY 192; MCL 0; VAR 0}
   expect -exact {Maximum loadable COM: 54272 bytes}
  }
- expect -exact {A0> _ }
+ expect -exact [format {A0>  %cA0> } 13]
 }
 if {$mode eq "reload"} {
  send -s -- "C:RDPH\r"
  expect -exact {ROM CONFIG 181 PASS}
- expect -exact {A0> _ }
+ expect -exact [format {A0>  %cA0> } 13]
 }
 expect_before
 send -s -- "BYE /Y\r"

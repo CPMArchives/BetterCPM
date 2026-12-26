@@ -116,7 +116,7 @@ def exercise(sim, system, diskdefs, assembler):
                    PATH=str(sim.parent/'srctools')+':'+os.environ['PATH'])
         child = pexpect.spawn(str(sim), args, cwd=tmp, env=env, timeout=20,
                               encoding='latin1')
-        prompt = r'\rA0(?: \[ROOT\])?> _ \rA0(?: \[ROOT\])?> '
+        prompt = r'\rA0(?: \[ROOT\])?>  \rA0(?: \[ROOT\])?> '
         try:
             child.expect(prompt)
             for op in cases:

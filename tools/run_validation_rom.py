@@ -42,11 +42,11 @@ set send_slow {1 .01}
 spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 expect_before timeout {exit 1} eof {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-set prompt {A0> _ }
+set prompt [format {A0>  %cA0> } 13]
 expect -exact $prompt
 if {[lindex $argv 2]} {
  send -s -- "B:\r"
- set prompt {B0> _ }
+ set prompt [format {B0>  %cB0> } 13]
  expect -exact $prompt
 }
 set cmd [lindex $argv 1]

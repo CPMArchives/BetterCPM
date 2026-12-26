@@ -87,11 +87,11 @@ if {$byte eq "0D" || $byte eq "0A"} {exit 3}
             else:
                 text += f"exact_bytes {{{CONFIRM.decode()}}} {CONFIRM.hex()}\n"
             text += f"send -- Y\nexpect -exact {{{card}  P  R}}\n"
-        text += "expect -exact {A0> _ }\n"
+        text += "expect -exact [format {A0>  %cA0> } 13]\n"
     text += 'send -s -- "B:BUFFER\\r"\nexpect -exact {EDIT>}\n'
     text += f"send -- [binary format H* {MARGIN.hex()}]\nexact_bytes {{MAX>}} {MARGIN_ECHO.hex()}\n"
     text += f"send -- {{{FILL.decode()}}}\nexact_bytes {{BUFFER 255 OK}} {FULL_ECHO[:-2].hex()}\n"
-    return text + "expect -exact {A0> _ }\n" + ccp.STOP.removeprefix("line A: A\n")
+    return text + "expect -exact [format {A0>  %cA0> } 13]\n" + ccp.STOP.removeprefix("line A: A\n")
 
 
 def install(work, disks, program):

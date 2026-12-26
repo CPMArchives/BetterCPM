@@ -99,25 +99,25 @@ NL:     DB 13,10,'$'
     fill = ['NDR /CLEAR'] + [f'NDR ENTRY{i:03d} '+('A0:' if i==1 else 'P31:') for i in range(1,33)]
     put('a',0,'FILL.SUB',('\r\n'.join(fill)+'\r\n\x1a').encode())
     steps = []
-    def step(command, expected, prompt='A0 [COMMANDS]> _ '):
+    def step(command, expected, prompt='\rA0 [COMMANDS]>  \rA0 [COMMANDS]> '):
         steps.append((command, expected, prompt))
-    step('NDSTATE','STATE D=00 U=00 TOP=', 'A0> _ ')
-    step('NDR /HELP','Named Directory Management','A0> _ ')
-    step('RSX LOAD NDR',None,'A0> _ ')
-    step('NDSTATE','STATE D=00 U=00 TOP=','A0> _ ')
-    step('NDR','NDR: 0 of 32 names in use.','A0> _ ')
+    step('NDSTATE','STATE D=00 U=00 TOP=', '\rA0>  \rA0> ')
+    step('NDR /HELP','Named Directory Management','\rA0>  \rA0> ')
+    step('RSX LOAD NDR',None,'\rA0>  \rA0> ')
+    step('NDSTATE','STATE D=00 U=00 TOP=','\rA0>  \rA0> ')
+    step('NDR','NDR: 0 of 32 names in use.','\rA0>  \rA0> ')
     step('NDR COMMANDS A0:','updated')
     step('NDR SOURCE B2:','updated')
     step('NDR UTILS B3:','updated')
     step('NDR COMMANDS C7:','Name exists.')
     step('TYPE SOURCE:NOTE.TXT','NDR NAMED FILE PASSED')
     step('UTILS:NDPROBE','NDR PATH PROBE PASSED')
-    step('SOURCE:',None,'B2 [SOURCE]> _ ')
-    step('A0:NDSTATE','STATE D=01 U=02 TOP=','B2 [SOURCE]> _ ')
-    step('A0:NDR /SAVE COMMANDS:DEMO','set saved.','B2 [SOURCE]> _ ')
-    step('A0:NDR /CLEAR','updated','B2> _ ')
-    step('A0:NDR /LOAD A0:DEMO','set loaded.','B2 [SOURCE]> _ ')
-    step('A0:NDSTATE','STATE D=01 U=02 TOP=','B2 [SOURCE]> _ ')
+    step('SOURCE:',None,'\rB2 [SOURCE]>  \rB2 [SOURCE]> ')
+    step('A0:NDSTATE','STATE D=01 U=02 TOP=','\rB2 [SOURCE]>  \rB2 [SOURCE]> ')
+    step('A0:NDR /SAVE COMMANDS:DEMO','set saved.','\rB2 [SOURCE]>  \rB2 [SOURCE]> ')
+    step('A0:NDR /CLEAR','updated','\rB2>  \rB2> ')
+    step('A0:NDR /LOAD A0:DEMO','set loaded.','\rB2 [SOURCE]>  \rB2 [SOURCE]> ')
+    step('A0:NDSTATE','STATE D=01 U=02 TOP=','\rB2 [SOURCE]>  \rB2 [SOURCE]> ')
     step('COMMANDS:',None)
     step('PATH $$ COMMANDS: UTILS:',None)
     step('NDPROBE','NDR PATH PROBE PASSED')
@@ -126,23 +126,23 @@ NL:     DB 13,10,'$'
     step('NDPROBE','NDR PATH PROBE PASSED')
     step('NDR /LOAD DEMO','set loaded.')
     step('NDSTATE','STATE D=00 U=00 TOP=')
-    step('RSX UNLOAD NDR',None,'A0> _ ')
-    step('NDSTATE','STATE D=00 U=00 TOP=','A0> _ ')
-    step('RSX LOAD NDR',None,'A0> _ ')
-    step('NDR','NDR: 0 of 32 names in use.','A0> _ ')
-    step('SUBMIT FILL','NDR ENTRY032 P31:','A0 [ENTRY001]> _ ')
-    step('NDR','NDR: 32 of 32 names in use.','A0 [ENTRY001]> _ ')
-    step('NDR OVERFLOW A0:','NDR is full','A0 [ENTRY001]> _ ')
+    step('RSX UNLOAD NDR',None,'\rA0>  \rA0> ')
+    step('NDSTATE','STATE D=00 U=00 TOP=','\rA0>  \rA0> ')
+    step('RSX LOAD NDR',None,'\rA0>  \rA0> ')
+    step('NDR','NDR: 0 of 32 names in use.','\rA0>  \rA0> ')
+    step('SUBMIT FILL','NDR ENTRY032 P31:','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR','NDR: 32 of 32 names in use.','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR OVERFLOW A0:','NDR is full','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
     for name in ('ENTRY031','ENTRY032'):
-        step('NDR /DEL '+name,'updated','A0 [ENTRY001]> _ ')
-    step('NDR /SAVE THIRTY','set saved.','A0 [ENTRY001]> _ ')
-    step('NDR /LOAD THIRTY','set loaded.','A0 [ENTRY001]> _ ')
+        step('NDR /DEL '+name,'updated','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR /SAVE THIRTY','set saved.','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR /LOAD THIRTY','set loaded.','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
     for name in ('ENTRY029','ENTRY030'):
-        step('NDR /DEL '+name,'updated','A0 [ENTRY001]> _ ')
+        step('NDR /DEL '+name,'updated','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
     for i in range(1,4):
-        step(f'NDR NEW{i} C{i}:','updated','A0 [ENTRY001]> _ ')
-    step('NDR /SAVE EDITED','set saved.','A0 [ENTRY001]> _ ')
-    step('NDR','NDR: 31 of 32 names in use.','A0 [ENTRY001]> _ ')
+        step(f'NDR NEW{i} C{i}:','updated','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR /SAVE EDITED','set saved.','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
+    step('NDR','NDR: 31 of 32 names in use.','\rA0 [ENTRY001]>  \rA0 [ENTRY001]> ')
     # Reading the expected output before its prompt prevents a stale prompt
     # redraw from satisfying a later command's completion condition.
     commands = []
@@ -151,7 +151,7 @@ NL:     DB 13,10,'$'
                          (expected or prompt).encode(),30))
         if expected:
             commands.append((b'',prompt.encode(),30))
-    transcript = session(a.simulator.resolve(),disks,commands,out/'session.txt',initial_prompt=b'A0> _ ')
+    transcript = session(a.simulator.resolve(),disks,commands,out/'session.txt',initial_prompt=b'\rA0>  \rA0> ')
     tops = [int(x,16) for x in re.findall(rb'STATE D=\d\d U=\d\d TOP=([0-9A-F]{4})',transcript)]
     assert len(tops)==6, tops
     assert tops[0]-tops[1]==1536 and tops[-1]==tops[0], tops
@@ -188,7 +188,7 @@ NL:     DB 13,10,'$'
         at=track*fmt.raw_track_bytes+fmt.raw_record_map()[within]*128
         image[at:at+128]=startup[i*128:(i+1)*128]
     (disks/'drivea.dsk').write_bytes(image)
-    cold=session(a.simulator.resolve(),disks,[],out/'cold.txt',initial_prompt=b'A0 [COMMANDS]> _ ')
+    cold=session(a.simulator.resolve(),disks,[],out/'cold.txt',initial_prompt=b'\rA0 [COMMANDS]>  \rA0 [COMMANDS]> ')
     assert b'set loaded.' in cold and b'NDR: 3 of 32 names in use.' in cold
     result={'status':'PASS','scope':'private booted cpmsim development media',
             'steps':len(steps),'first_provider_charge':tops[0]-tops[1],

@@ -21,10 +21,10 @@ set send_slow {1 .01}
 spawn -noecho [lindex $argv 0] -z -x rom-boot.hex -d disks
 expect_before timeout {exit 1} eof {exit 1}
 expect -exact {ROM QUALIFICATION ACTIVE START=DF00 END=FFFF}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 file copy disks/driveb.dsk disks/initial.dsk
 send -s -- "B:\r"
-expect -exact {B0> _ }
+expect -exact [format {B0>  %cB0> } 13]
 foreach card {0465 0466 0464} {
     send -s -- "BIOSTEST /$card\r"
     expect -exact {Continue (Y/N)? }
@@ -32,14 +32,14 @@ foreach card {0465 0466 0464} {
     expect -exact {Evidence saved. Transferring control now...}
     if {$card eq "0464"} {
         expect {
-            -exact {B0> _ } {exit 1}
-            -exact {A0> _ } {}
+            -exact [format {B0>  %cB0> } 13] {exit 1}
+            -exact [format {A0>  %cA0> } 13] {}
         }
         send -s -- "B:\r"
     }
     expect {
-        -exact {A0> _ } {exit 1}
-        -exact {B0> _ } {}
+        -exact [format {A0>  %cA0> } 13] {exit 1}
+        -exact [format {B0>  %cB0> } 13] {}
     }
     file copy disks/driveb.dsk disks/$card-armed.dsk
     send -s -- "BIOSTEST /$card\r"
@@ -48,7 +48,7 @@ foreach card {0465 0466 0464} {
         send -- Y
     }
     expect -exact {BTBOOT.DAT is retained}
-    expect -exact {B0> _ }
+    expect -exact [format {B0>  %cB0> } 13]
     file copy disks/driveb.dsk disks/$card-done.dsk
 }
 expect_before

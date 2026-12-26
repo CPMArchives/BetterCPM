@@ -70,7 +70,7 @@ for {set i 0} {$i < 2} {incr i} {
     send -- {@TTY@}
 }
 expect -exact {<DONE>}
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 '''.replace("@READER@", (PTR * 2).hex()).replace("@TTY@", TTY.decode()) + ccp.STOP.removeprefix("line A: A\n")
 
 

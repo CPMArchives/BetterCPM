@@ -33,7 +33,7 @@ close $dst
 close $src
 file copy disks/driveb.dsk exchanged.dsk
 send -- Y
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 file copy disks/driveb.dsk recovered.dsk
 line {DIR B:} A
 '''.replace("@MODE@", mode) + ccp.STOP.removeprefix("line A: A\n")

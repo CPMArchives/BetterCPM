@@ -386,8 +386,9 @@ BC_DIR:                                 ; execute DIR command
         CPL
         LD      (BC_EXMASK),A
         XOR     A
-        LD      (BC_DCOL),A
         LD      (BC_DFOUND),A
+        LD      A,4                     ; first row needs no leading break
+        LD      (BC_DCOL),A
         LD      HL,(BC_DARGP)           ; Function 31 does not preserve arguments
         LD      A,(BC_DARGL)
         LD      B,A
@@ -460,11 +461,14 @@ BC_DNEXT:                               ; dnext
         AND     080H                    ; T2 high bit marks a SYS, not DIR, file
         JR      NZ,BC_DSKIP
         LD      A,(BC_DCOL)
+        CP      4
+        JR      Z,BC_FIRSTROW
         OR      A
         JR      NZ,BC_DSEP
         LD      DE,BC_NL
         LD      C,9
         CALL    BDOS
+BC_FIRSTROW:
   ; Patch 2026-09-07: print the drive BDOS is actually searching.  The old
   ; tentative-prefix value made DIR ONE.TXT on B: print O:.  A filename can
   ; start with a drive letter without being a drive-qualified filespec.
@@ -1997,7 +2001,7 @@ BC_VER:                                 ; execute VER command
         JR      NZ,BC_VERLONG
 
 BC_VERSHORT:                            ; vershort
-        LD      DE,BC_VERSION
+        LD      DE,BC_VERSION+2
         JP      BC_PRINT
 
 BC_VERLONG:                             ; verlong
@@ -2038,7 +2042,7 @@ BC_VERCHECK:                            ; vercheck
         INC     HL                      ; skip system release pointer
         PUSH    AF                      ; count and cursor survive public BDOS calls
         PUSH    HL
-        LD      DE,BC_VERSION
+        LD      DE,BC_VERSION+2
         LD      C,9
         CALL    BDOS
         POP     HL
@@ -2121,7 +2125,7 @@ BC_KMOVE:      DB      'MOVE'           ; MOVE keyword
 BC_ALL:        DB      '*.*'            ; all-files wildcard
 BC_NL:         DB      13,10,'$'        ; newline string
 BC_SEP:        DB      ' : ','$'        ; directory separator
-BC_NOFILE:     DB      13,10,'NO FILE',13,10,'$' ; file-not-found message
+BC_NOFILE:     DB      'NO FILE',13,10,'$' ; file-not-found message
 BC_BDMSG:      DB      13,10,'INVALID DRIVE',13,10,'$' ; bad-drive message
 BC_ECONF:      DB      13,10,'ALL (Y/N)? $' ; erase confirmation prompt
 BC_READERR:    DB      13,10,'READ ERROR',13,10,'$' ; read-error message

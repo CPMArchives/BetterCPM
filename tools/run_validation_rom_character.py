@@ -82,7 +82,7 @@ send -- "\x08"
 exact_bytes "\r\nA" 08580d0a41 5
 send -- "\x09"
 exact_bytes "RETURN 08 09\r\n" 20202020202020420d0a52455455524e2030382030390d0a 5
-expect -exact {A0> _ }
+expect -exact [format {A0>  %cA0> } 13]
 '''
     for card, (prompt, key, result) in CASES.items():
         text += f'send -s -- "B:CONSTEST /{card}\\r"\nexpect -exact {{Probe {card}: }}\nexpect -exact "\\r\\n"\n'
@@ -103,7 +103,7 @@ set timeout $saved_timeout
             text += f"send -- [binary format H* {key.hex()}]\n"
         timeout = 1 if card in ("0081", "0082") else 5
         text += f"exact_bytes {{{CONFIRM.decode()}}} {result.hex()} {timeout}\n"
-        text += f"send -- Y\nexpect -exact {{{card}  P  R}}\nexpect -exact {{A0> _ }}\n"
+        text += f"send -- Y\nexpect -exact {{{card}  P  R}}\nexpect -exact [format {{A0>  %cA0> }} 13]\n"
     return text + ccp.STOP.removeprefix("line A: A\n")
 
 
