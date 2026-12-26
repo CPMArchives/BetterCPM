@@ -11198,5 +11198,3669 @@
       "EDR-0860"
     ],
     "title": "Record engineering decisions as work proceeds and consolidate them centrally"
+  },
+  {
+    "id": "EDR-0862",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering process",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026 · Owner approved this workflow for all BetterCP/M projects.",
+      "Related": "EDR-0861",
+      "Subject": "BetterCP/M family"
+    },
+    "refs": [
+      "EDR-0861"
+    ],
+    "title": "Group engineering work around agreed outcomes"
+  },
+  {
+    "id": "EDR-0863",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Implementer investigation under the authorized corrective campaign. The owner has not selected a new physical error policy.",
+      "Related": "EDR-0872, EDR-0873",
+      "Subject": "Standard 1.x BDOS and family storage comparison"
+    },
+    "refs": [
+      "EDR-0872",
+      "EDR-0873"
+    ],
+    "title": "Separate failed logical Close from physical errors and later explicit Close"
+  },
+  {
+    "id": "EDR-0864",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026 · Owner authorized combined integration, qualification and reconciliation. The implementer selected the test matrix and evidence boundaries. No release or acceptance of residual risk.",
+      "Subject": "Standard and Banked integration"
+    },
+    "refs": [],
+    "title": "Qualify the combined corrections against the merged MMS source"
+  },
+  {
+    "id": "EDR-0865",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Build and distribution",
+      "History": "Accepted",
+      "Implementation": "Partial",
+      "Record": "26 December 2026. The owner approved 1.4.2 qualification. The implementer selected BDOS implementation 1.12 and the test plan. Publication, issue closure and residual risk acceptance are pending.",
+      "Related": "EDR-0968, EDR-1102",
+      "Subject": "Standard release identity and qualification"
+    },
+    "refs": [
+      "EDR-0968",
+      "EDR-1102"
+    ],
+    "title": "Prepare the Standard 1.4.2 maintenance candidate"
+  },
+  {
+    "id": "EDR-0866",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner authorized corrective work. The implementer selected the pre-prompt check.",
+      "Subject": "Standard 1.x CCP submitted commands"
+    },
+    "refs": [
+      "EDR-0788"
+    ],
+    "title": "Check for a pending cancellation key before Standard prints the prompt"
+  },
+  {
+    "id": "EDR-0867",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Build and distribution",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner authorized corrective work after Standard #833. The implementer selected explicit driver control and retained compatibility checks. Merge and release remain separate decisions.",
+      "Subject": "Standard 1.x System and Utilities build entry points"
+    },
+    "refs": [],
+    "title": "Use the documented assembler and temporary directory across Standard builds"
+  },
+  {
+    "id": "EDR-0868",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "File protection and compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner approved restoring the documented terminal outcome in both editions. Implementation choices belong to the implementer.",
+      "Subject": "Standard and Banked BDOS Functions 19 and 23"
+    },
+    "refs": [],
+    "title": "Restore File R/O for exact-name Delete and Rename in both editions"
+  },
+  {
+    "id": "EDR-0869",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Media identity and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Implementer documentation and regression work under the corrective campaign. No new device interface or acceptance of residual risk.",
+      "Subject": "BetterCP/M Standard and Banked storage assurance, AS-12 through AS-14"
+    },
+    "refs": [
+      "EDR-0580"
+    ],
+    "title": "Require explicit media handoff and fresh file state"
+  },
+  {
+    "id": "EDR-0870",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner authorized corrective engineering. The implementer selected the cursor preservation mechanism.",
+      "Related": "EDR-0872, EDR-0966",
+      "Subject": "Standard 1.x BDOS record access"
+    },
+    "refs": [
+      "EDR-0872",
+      "EDR-0966"
+    ],
+    "title": "Preserve the Standard caller position when an extent cannot be activated"
+  },
+  {
+    "id": "EDR-0871",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner authorized corrective investigation. The implementer selected this isolated diagnostic. No release exception was authorized.",
+      "Subject": "EA-01 and the System to BATCHIO compatibility contract"
+    },
+    "refs": [],
+    "title": "Account for the remaining Standard 1.4.1 System image differences"
+  },
+  {
+    "id": "EDR-0872",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026 · Owner approved 03h with continued refusal of stale retries for CPMArchives/BetterCPM#823. The implementer selected the carry-based publication check. Integrated in the corrective branch, pending independent assessment and release.",
+      "Related": "EDR-0863, EDR-0870, EDR-0873, EDR-0966",
+      "Subject": "BetterCP/M Standard and Banked random access and extent publication"
+    },
+    "refs": [
+      "EDR-0863",
+      "EDR-0870",
+      "EDR-0873",
+      "EDR-0966"
+    ],
+    "title": "Deliberate departure from CP/M 2.2 — refuse stale random retries after deletion"
+  },
+  {
+    "id": "EDR-0873",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner approved ending false write success in both editions. The implementer selected the directory safeguard and operator controls.",
+      "Related": "EDR-0863, EDR-0872",
+      "Subject": "BetterCP/M Standard and Banked BDOS disk recovery"
+    },
+    "refs": [
+      "EDR-0863",
+      "EDR-0872"
+    ],
+    "title": "Require successful retry before continuing after a disk write error"
+  },
+  {
+    "id": "EDR-0874",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner authorized corrective work. Implementer proposes the mechanism.",
+      "Related": "EDR-0965, EDR-0967",
+      "Subject": "Standard 1.x SUBMIT and XSUB"
+    },
+    "refs": [
+      "EDR-0817",
+      "EDR-0965",
+      "EDR-0967"
+    ],
+    "title": "Cancel the pending Standard job on XSUB failure"
+  },
+  {
+    "id": "EDR-0875",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026; Banked 1.1 source and release memory report; owner requested closer examination of ECP with 63 KiB TPA; implementer proposed an architecture, not an approved implementation.",
+      "Related": "EDR-0876, EDR-0972",
+      "Subject": "Banked extended command resolution"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0256",
+      "EDR-0876",
+      "EDR-0972"
+    ],
+    "title": "Investigate a transient extended command resolver without reducing TPA"
+  },
+  {
+    "id": "EDR-0876",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Experimental",
+      "Implementation": "Not established",
+      "Record": "25 December 2026; owner authorized isolated native ECP feasibility investigation, then directed transfer to a separate development discussion before guest qualification. Implementer chose the initial experimental placements and test-only interface.",
+      "Related": "EDR-0875, EDR-0972",
+      "Subject": "Banked extended command resolution"
+    },
+    "refs": [
+      "EDR-0875",
+      "EDR-0972"
+    ],
+    "title": "Reject overlapping first ECP placement and defer qualification to dedicated workstream"
+  },
+  {
+    "id": "EDR-0877",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and development scope",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "25 December 2026, Banked 1.1 baseline; owner approved pursuing nested shells in a dedicated development discussion after the isolated feasibility study.",
+      "Related": "EDR-0878",
+      "Subject": "Banked command environment, nested shells"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0101",
+      "EDR-0878"
+    ],
+    "title": "Pursue native nested-shell development after feasibility demonstration"
+  },
+  {
+    "id": "EDR-0878",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026, Banked 1.1: owner authorized isolated feasibility testing and consideration of banked extensions; implementer selected the test method only.",
+      "Related": "EDR-0877",
+      "Subject": "Banked command environment, nested shells"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0101",
+      "EDR-0877"
+    ],
+    "title": "Test protected nested-shell continuations before integrating the CCP"
+  },
+  {
+    "id": "EDR-0879",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Transfer granularity and measurement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner commissioned the bank transfer and simulated switch study. The implementer chose an optional count port, test layout and timing controls. No production interface or timing policy was approved.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim MMS and task-switching feasibility"
+    },
+    "refs": [],
+    "title": "Compare bulk DMA and record commands for task images"
+  },
+  {
+    "id": "EDR-0880",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Failure handling and cache consistency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Owner authorized isolated investigation. The mechanisms and preference below are engineering proposals.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q8 recovery on cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare controlled exit flushing with bounded metadata undo"
+  },
+  {
+    "id": "EDR-0881",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource requirements",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner approved the six architectural targets after isolated full-range testing.",
+      "Subject": "BetterCP/M Banked MMS architecture"
+    },
+    "refs": [
+      "EDR-0251",
+      "EDR-0319"
+    ],
+    "title": "Set the Banked MMS capacity and resident budgets"
+  },
+  {
+    "id": "EDR-0882",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Product scope and qualification",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. The owner endorsed a separate clipboard thread and identified user appeal. The implementer proposed the test sequence and service alternatives. No release commitment.",
+      "Subject": "BetterCP/M Banked applications and MMS"
+    },
+    "refs": [],
+    "title": "Pursue the system-wide clipboard as a separate investigation"
+  },
+  {
+    "id": "EDR-0883",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental correctness and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Implementer correction during isolated qualification of the owner's capacity requirements.",
+      "Subject": "BetterCP/M Banked compact MMS study on expanded Z80 emulators"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Stop the extent gap scan when the exclusive end wraps to zero"
+  },
+  {
+    "id": "EDR-0884",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "API and resource trade-offs",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested alternatives. Retention is an engineering recommendation. No removal or relocation authorized.",
+      "Subject": "BetterCP/M Banked MMS Q5 service placement and Q9 baseline"
+    },
+    "refs": [],
+    "title": "Compare banked COPY and FILL with application library routines"
+  },
+  {
+    "id": "EDR-0885",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Emulator extensions and MMS performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested a feasibility investigation. The implementer chose a restricted record device, private ports and timing sensitivity test. No production extension, port assignment or change to the approved transfer choices was authorized.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Test synchronous record transfers behind the cpmsim MMS interface"
+  },
+  {
+    "id": "EDR-0886",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Transfer performance and gateway safety",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested an isolated alternate-register experiment preserving the fixed slot and TPA. The implementer chose the eight-byte stack algorithm and physical verification. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Batch cpmsim MMS transfers in alternate registers"
+  },
+  {
+    "id": "EDR-0887",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Gateway transfer performance and stack safety",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested isolated tests without SP redirection under the existing fixed-slot and TPA limits. The implementer chose two four-byte algorithms and instruction-level SP monitoring. No production selection was made.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Compare alternate-register transfers with the common stack intact"
+  },
+  {
+    "id": "EDR-0888",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental work",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested an isolated full-range test and raised the cost of recovering one unit. The implementer selected the encodings, virtual hardware and workloads.",
+      "Subject": "BetterCP/M Banked 1.1 experimental MMS on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251",
+      "EDR-0319"
+    ],
+    "title": "Exercise every 16-bit unit identifier in an 8 MiB payload"
+  },
+  {
+    "id": "EDR-0889",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory management",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25 Banked 1.1 isolated studies. Owner concurs with G32 as provisional preference. Layout and lookup are implementer experiments.",
+      "Subject": "Banked MMS Q7.6"
+    },
+    "refs": [],
+    "title": "Investigate 255 objects with installation-wide serials"
+  },
+  {
+    "id": "EDR-0890",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation metadata and performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. The project owner authorized an isolated seven-byte and performance investigation. The layout and optimization choices await selection.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q8.2, cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Measure seven-byte descriptors and extents with cached lengths"
+  },
+  {
+    "id": "EDR-0891",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation metadata and reclaim performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Owner authorized isolated investigation for at least 1024 general-purpose objects. The backing allocation, bitmap, record sizes and writeback strategy are experimental implementation choices. No approval for integration.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q8.2, cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Grow descriptor and extent pages independently of payloads"
+  },
+  {
+    "id": "EDR-0892",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Gateway and transfer feasibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner commissioned isolated integration and transfer tests. The implementer chose a private entry, temporary reuse of switcher data and the platform-specific transfer algorithms. No production gateway or direct application mapping policy was approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Test a switcher entry and direct payload transfers without caller staging"
+  },
+  {
+    "id": "EDR-0893",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application access",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Project owner approved the service pair following isolated trials. The private binding and optional DMA backend remain separate questions.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q6"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Include managed MAP and UNMAP alongside ordinary MMS services"
+  },
+  {
+    "id": "EDR-0894",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Service baseline",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner explicitly required both services. Application use remains voluntary.",
+      "Subject": "BetterCP/M Banked MMS Q6 and Q9 platform conformance"
+    },
+    "refs": [],
+    "title": "Require MAP and UNMAP on every conforming Banked MMS platform"
+  },
+  {
+    "id": "EDR-0895",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application access and memory placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested feasibility testing. Implementer selected the restricted placement contract, exact ranges, experimental opcodes and one active mapping. No public API or production change has been approved.",
+      "Subject": "BetterCP/M Banked MMS Q6 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Test an exclusive direct memory window for mapping-aware applications"
+  },
+  {
+    "id": "EDR-0896",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Platform qualification and transfer selection",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested a risk assessment. Implementer proposes revising the earlier preference for the conventional-stack loop on this profile only. No production selection or independent approval.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim gateway"
+    },
+    "refs": [],
+    "title": "Scope the eight-byte MMS transfer proposal to NMI-free cpmsim"
+  },
+  {
+    "id": "EDR-0897",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource allocation",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner approved the dynamic descriptor design. The implementer made it the default generator for subsequent isolated work.",
+      "Subject": "BetterCP/M Banked MMS, cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Adopt dynamic MMS object descriptors for ongoing development"
+  },
+  {
+    "id": "EDR-0898",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource allocation",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner commissioned isolated tests. Implementer chose the opposing growth directions, one-byte slot ceiling and collision protocol. Adoption remains open.",
+      "Subject": "BetterCP/M Banked MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Test growing seven-byte object descriptors against unused extent space"
+  },
+  {
+    "id": "EDR-0899",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Qualification method and performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner commissioned isolated ownership and performance tests. The implementer selected the instrumentation and workloads. No production change was authorized.",
+      "Subject": "BetterCP/M Banked 1.1 on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Qualify storage bank reuse by phase and measure fragmented MMS calls"
+  },
+  {
+    "id": "EDR-0900",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental work",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested an overhead investigation. The implementer selected the model and its temporary limits. Production representation remains open.",
+      "Subject": "BetterCP/M Banked MMS on expanded cpmsim and RC2014 profiles"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Model a compact table with one record per occupied run"
+  },
+  {
+    "id": "EDR-0901",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Gateway transfer selection",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner approved the platform choices following the NMI assessment. No emulator change was approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [],
+    "title": "Select platform-specific MMS record transfers"
+  },
+  {
+    "id": "EDR-0902",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Dynamic memory management",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. The owner authorized an isolated study of 1024 or more objects. Group size, size classes, private calls and owner summaries are engineering experiments. No production approval.",
+      "Subject": "BetterCP/M Banked 1.1 Q8.2 on cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Test pooled descriptor pages for small MMS objects"
+  },
+  {
+    "id": "EDR-0903",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory management architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner approved the Q4 architectural recommendation following the Banked 1.1 isolated studies. Production integration and Q5 services remain open.",
+      "Subject": "BetterCP/M Banked MMS for cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Adopt the Q4 allocation table and search algorithms"
+  },
+  {
+    "id": "EDR-0904",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental interface and resource allocation",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Implementer choices for the twelve services commissioned in 2026-12-25-mms-q5-scope.md. Production placement remains open.",
+      "Subject": "BetterCP/M Banked Q5 implementation on expanded emulators"
+    },
+    "refs": [],
+    "title": "Exercise byte and ownership services as a private Z80 library"
+  },
+  {
+    "id": "EDR-0905",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Service requirements",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner selected all services in the three recommended groups for implementation. The prototype interface, placement and limits remain implementer choices.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Implement twelve Q5 memory services"
+  },
+  {
+    "id": "EDR-0906",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory access contract and backend selection",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested completion of Q6 engineering. Implementer proposes the service boundary, DMA deployment policy and failure semantics. The previously accepted platform choices remain in 2026-12-25-mms-platform-transfers. Production approval and independent assessment are separate.",
+      "Subject": "BetterCP/M Banked · MMS Q6 · expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Keep application access to extended objects behind synchronous MMS services"
+  },
+  {
+    "id": "EDR-0907",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interapplication data exchange",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. The owner endorsed evaluating MMS-aware shells. The following mechanism is an engineering proposal. No exchange interface or new MMS service has been approved.",
+      "Related": "EDR-0908, EDR-0909",
+      "Subject": "BetterCP/M Banked MMS Q7.5 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0250",
+      "EDR-0908",
+      "EDR-0909"
+    ],
+    "title": "Evaluate shell-mediated data exchange with one owner per allocation"
+  },
+  {
+    "id": "EDR-0908",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Ownership, lifetime and automatic cleanup",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. The project owner approved the revised four recommendations in the sequential execution model. Q7.5 through Q7.8 remain proposals.",
+      "Related": "EDR-0907, EDR-0909",
+      "Subject": "BetterCP/M Banked MMS Q7.1 through Q7.4, cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0101",
+      "EDR-0171",
+      "EDR-0907",
+      "EDR-0909"
+    ],
+    "title": "Assign MMS owners on demand and reclaim memory when each lifetime ends"
+  },
+  {
+    "id": "EDR-0909",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Ownership, lifetime and automatic release",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Engineering recommendation for owner discussion. The project owner requested options. No Q7 policy or implementation has been approved.",
+      "Related": "EDR-0907, EDR-0908",
+      "Subject": "BetterCP/M Banked MMS Q7 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0101",
+      "EDR-0171",
+      "EDR-0251",
+      "EDR-0325",
+      "EDR-0907",
+      "EDR-0908"
+    ],
+    "title": "Give each program invocation its own MMS lifetime"
+  },
+  {
+    "id": "EDR-0910",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interapplication communication",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. The owner approved the Q7.5 direction including investigation of the higher-level services. No public ABI, packaging or RSX placement was selected.",
+      "Subject": "BetterCP/M Banked Q7.5, both MMS platforms"
+    },
+    "refs": [
+      "EDR-0250"
+    ],
+    "title": "Preserve exclusive MMS ownership and support shell-mediated exchange"
+  },
+  {
+    "id": "EDR-0911",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Handle lifetime",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Project owner approved G32 and separate serial arrays after the 255-object comparison. Production integration remains open.",
+      "Related": "EDR-0912, EDR-0913",
+      "Subject": "Banked MMS Q7.6 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0912",
+      "EDR-0913"
+    ],
+    "title": "Use installation-wide G32 handles with separate serial arrays"
+  },
+  {
+    "id": "EDR-0912",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Handle validity",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested an isolated comparison. The implementer chose the encoding and test workloads. No production policy or ABI was approved.",
+      "Related": "EDR-0911, EDR-0913",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.6"
+    },
+    "refs": [
+      "EDR-0251",
+      "EDR-0911",
+      "EDR-0913"
+    ],
+    "title": "Compare per-slot and global generation bytes on dynamic MMS objects"
+  },
+  {
+    "id": "EDR-0913",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Handle validity",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Engineering proposal following the dynamic table approval. No public handle encoding, wrap policy or storage allocation approved.",
+      "Related": "EDR-0911, EDR-0912",
+      "Subject": "BetterCP/M Banked MMS Q7.6"
+    },
+    "refs": [
+      "EDR-0911",
+      "EDR-0912"
+    ],
+    "title": "Compare stale-handle detection across descriptor reuse and contraction"
+  },
+  {
+    "id": "EDR-0914",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Mapping lifecycle and cleanup",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Project owner approved Q7.7 including the optimized FREEALL algorithm. Production integration and qualification remain open.",
+      "Related": "EDR-0915, EDR-0916, EDR-0917, EDR-0918",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.7 on cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0915",
+      "EDR-0916",
+      "EDR-0917",
+      "EDR-0918"
+    ],
+    "title": "Recover controlled mapped exits and use bulk FREEALL"
+  },
+  {
+    "id": "EDR-0915",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Mapping lifecycle",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Owner endorsed the recovery investigation. BIOS redirection, scratch layout and test policy are experimental implementation choices. Production approval remains open.",
+      "Related": "EDR-0914, EDR-0916, EDR-0917, EDR-0918",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.7 on cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0914",
+      "EDR-0916",
+      "EDR-0917",
+      "EDR-0918"
+    ],
+    "title": "Route controlled mapped exits through the existing BIOS warm entry"
+  },
+  {
+    "id": "EDR-0916",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory management performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Owner authorized the isolated optimization investigation. Internal slot tagging, the sweep and test instrumentation are implementer choices pending approval.",
+      "Related": "EDR-0914, EDR-0915, EDR-0917, EDR-0918",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.7, cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0914",
+      "EDR-0915",
+      "EDR-0917",
+      "EDR-0918"
+    ],
+    "title": "Compact surviving extents once during owner cleanup"
+  },
+  {
+    "id": "EDR-0917",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Mapping lifecycle",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25 Banked 1.1. The owner endorsed investigating the resident gateway under the fixed and TPA limits. The test entry, ordering and implementation are implementer choices. Production approval remains open.",
+      "Related": "EDR-0914, EDR-0915, EDR-0916, EDR-0918",
+      "Subject": "Banked MMS Q7.7 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0914",
+      "EDR-0915",
+      "EDR-0916",
+      "EDR-0918"
+    ],
+    "title": "Reclaim a departing mapped owner's objects inside the banked service"
+  },
+  {
+    "id": "EDR-0918",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Mapping lifecycle",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "2026-12-25. Implementer recommendation for discussion. Owner approval covers Q7.6 only in this step.",
+      "Related": "EDR-0914, EDR-0915, EDR-0916, EDR-0917",
+      "Subject": "Banked MMS Q7.7 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0914",
+      "EDR-0915",
+      "EDR-0916",
+      "EDR-0917"
+    ],
+    "title": "Investigate recovery when an owner exits with a live mapping"
+  },
+  {
+    "id": "EDR-0919",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory initialization and compatibility",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "2026-12-25. The project owner approved Option A and extending conventional memory expectations across banks.",
+      "Related": "EDR-0920, EDR-0921",
+      "Subject": "BetterCP/M Banked MMS Q7.8 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0920",
+      "EDR-0921"
+    ],
+    "title": "Release memory without deliberately erasing its contents"
+  },
+  {
+    "id": "EDR-0920",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory initialization",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "2026-12-25. Engineering recommendation for discussion. No owner selection or interface change.",
+      "Related": "EDR-0919, EDR-0921",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.8 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0919",
+      "EDR-0921"
+    ],
+    "title": "Compare initialization guarantees for reused MMS memory"
+  },
+  {
+    "id": "EDR-0921",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory initialization and compatibility",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "2026-12-25. The owner identified single-user operation and historical inspection workflows. The revised engineering recommendation awaits approval.",
+      "Related": "EDR-0919, EDR-0920",
+      "Subject": "BetterCP/M Banked MMS Q7.8 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0919",
+      "EDR-0920"
+    ],
+    "title": "Leave released memory undisturbed for inspection"
+  },
+  {
+    "id": "EDR-0922",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource exhaustion and failure handling",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Project owner approved the five policies following the isolated cache study. Production qualification remains separate.",
+      "Related": "EDR-0923",
+      "Subject": "BetterCP/M Banked 1.1 MMS on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0923"
+    ],
+    "title": "Close Q8 on exhaustion and recovery policy"
+  },
+  {
+    "id": "EDR-0923",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Exhaustion and recovery",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "2026-12-25. Engineering recommendation for owner consideration. No implementation or public error encoding approved.",
+      "Related": "EDR-0922",
+      "Subject": "BetterCP/M Banked MMS Q8 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0922"
+    ],
+    "title": "Separate resource refusal from interrupted transfers and unsafe state"
+  },
+  {
+    "id": "EDR-0924",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory accounting and performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner authorized isolated comparison. Selection and public fields remain open.",
+      "Subject": "BetterCP/M Banked 1.1 Q9 reporting on expanded cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare maintained MMS counters with on-demand scans"
+  },
+  {
+    "id": "EDR-0925",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation and capacity reporting",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The project owner approved Option F and MAXALLOC after the comparative study. This accepts the policy and service, leaving production integration and public encoding open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt scarcity-aware ALLOC and the matching MAXALLOC service"
+  },
+  {
+    "id": "EDR-0926",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Capability semantics and user reporting",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Recommendations for owner consideration. Approval of INFO fields does not select these policies.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0750"
+    ],
+    "title": "Define what a capability promises and what STAT should display"
+  },
+  {
+    "id": "EDR-0927",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Subsystem ownership",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner confirmed the responsibility boundary and commissioned a separate BIOS thread. Driver design remains open.",
+      "Subject": "BetterCP/M Banked BIOS, interrupt integration and MMS Q9"
+    },
+    "refs": [
+      "EDR-0167"
+    ],
+    "title": "Assign console buffering and delivery to the character-device subsystem"
+  },
+  {
+    "id": "EDR-0928",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Console integration and interrupt ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner concurred with provisional Option D and authorized isolated coexistence tests. The handler, addresses and overflow behavior are implementation experiments without production approval.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 Option D, cpmsim and RCZ80_std 63K profiles"
+    },
+    "refs": [
+      "EDR-0112",
+      "EDR-0167"
+    ],
+    "title": "Verify delivery of queued input after an interruptible owner report"
+  },
+  {
+    "id": "EDR-0929",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory reporting",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner approved maintained counters after the accounting comparison. The exact maximum is a separate investigation.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Retain maintained counters for routine INFO"
+  },
+  {
+    "id": "EDR-0930",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt handling and accounting consistency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner authorized investigation. The temporary vector, client entry and transfer mask are study choices. No production interrupt policy approval.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 Option D on expanded cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Separate owner scan serialization from interrupt masking"
+  },
+  {
+    "id": "EDR-0931",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Availability reporting",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner authorized an isolated investigation. The optional query and algorithm are proposed.",
+      "Subject": "BetterCP/M Banked 1.1 Q9 on expanded cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Predict maximum ALLOC with read-only traversal and early termination"
+  },
+  {
+    "id": "EDR-0932",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Capacity and backend reporting",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Engineering proposal for owner discussion. No Q9 fields approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Separate pool accounting from allocation guarantees"
+  },
+  {
+    "id": "EDR-0933",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Accounting consistency and interruptibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner approved owner accounting Option D after the console coexistence study. This is separate from the earlier INFO and QUERY Option D.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Use one interruptible, serialized scan for on-demand owner accounting"
+  },
+  {
+    "id": "EDR-0934",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Owner accounting and diagnostic consistency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner commissioned the isolated comparison without permanent counters. Reporting policy, authorization and production interface remain open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on expanded cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compute owner charges from live descriptors and extent chains"
+  },
+  {
+    "id": "EDR-0935",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Reporting and workspace",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner approved Option D of the INFO and QUERY fit comparison, the field requirements and 32-bit public memory quantities. Capability semantics and user-facing reporting remain open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt Option D and 32-bit public memory reporting"
+  },
+  {
+    "id": "EDR-0936",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Reporting and resource allocation",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner authorized an isolated feasibility comparison. The width, reservation encoding and scratch assignments are study choices pending review.",
+      "Subject": "BetterCP/M Banked 1.1 Q9, expanded cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Fit logical INFO and QUERY replies in the existing MMS service bank"
+  },
+  {
+    "id": "EDR-0937",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Reporting and diagnostics",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Engineering proposal for owner review. No new fields, commands or diagnostic facilities approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Define the remaining MMS reporting choices"
+  },
+  {
+    "id": "EDR-0938",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Responsiveness and interrupt qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner commissioned isolated tests. The implementer chose the stimulus, guest control and measurement method. No production policy approval.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q9 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Test uninterrupted owner reporting against incoming data and timer requests"
+  },
+  {
+    "id": "EDR-0939",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation strategy and capacity reporting",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner authorized the comparison. The implementation strategy and 16-slot threshold are proposals.",
+      "Subject": "BetterCP/M Banked 1.1 Q9, expanded cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Recheck extent scarcity while allocating and predicting capacity"
+  },
+  {
+    "id": "EDR-0940",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource management",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner expressly approved the record format. Growth and placement were commissioned for investigation only.",
+      "Subject": "BetterCP/M Banked MMS"
+    },
+    "refs": [
+      "EDR-0319"
+    ],
+    "title": "Adopt seven-byte extent records for Banked MMS"
+  },
+  {
+    "id": "EDR-0941",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Handle validity",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested an isolated investigation before selecting B. Retirement, tag range and tests are implementer choices. No production policy has been selected.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.6"
+    },
+    "refs": [],
+    "title": "Test retirement before an MMS generation repeats"
+  },
+  {
+    "id": "EDR-0942",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation and lookup algorithms",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner directed continuation of the isolated study. The implementer chose the optimizations, test control, hint mechanism and emulator compatibility adjustment. Production policy remains open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Compare contiguous-first allocation and a checked lookup hint"
+  },
+  {
+    "id": "EDR-0943",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Handle validity",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested continued isolated investigation of generation wrap. The implementer chose the serial widths, reset test and layouts. Selection remains open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q7.6"
+    },
+    "refs": [],
+    "title": "Compare owner-local and installation-wide serials before choosing MMS handles"
+  },
+  {
+    "id": "EDR-0944",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation metadata",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Project owner approved seven-byte descriptor and extent records. Cache recovery remains an investigation.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q8.2 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt seven-byte records for independent MMS tables"
+  },
+  {
+    "id": "EDR-0945",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and resource limits",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The project owner selected the compact and relocated layout for MMS development following the storage space study. The implementer made this the default isolated build.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Adopt compact MMS descriptors and relocate working data within the storage bank"
+  },
+  {
+    "id": "EDR-0946",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Feasibility study",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Banked 1.1 fixtures. The owner commissioned an isolated investigation. The implementer selected the bank range, limits, transfer contract and probes. Production placement and interface remain open.",
+      "Subject": "BetterCP/M Banked MMS on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251",
+      "EDR-0318"
+    ],
+    "title": "Bound the extent table inside the storage bank and restore caller-selected transfers"
+  },
+  {
+    "id": "EDR-0947",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and calling convention",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner commissioned isolated placement testing on both platforms. The implementer chose the range, gateway, temporary buffer and client protocol. Production placement remains open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Exercise post-boot MMS services in the storage bank with a caller gateway"
+  },
+  {
+    "id": "EDR-0948",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource allocation and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. The owner requested isolated measurements. The implementer selected three comparisons. No production layout was selected.",
+      "Subject": "BetterCP/M Banked 1.1 storage bank on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Compare packed MMS descriptors, shorter COPY scratch and relocated state"
+  },
+  {
+    "id": "EDR-0949",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource allocation and feasibility studies",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "25 December 2026, Banked 1.1 study. Owner direction covers the comparison order only.",
+      "Subject": "BetterCP/M Banked memory management on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0317",
+      "EDR-0318",
+      "EDR-0319"
+    ],
+    "title": "Compare MMS table formats before choosing the minimum allocation unit"
+  },
+  {
+    "id": "EDR-0950",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Feasibility study",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested dynamic growth testing. The implementer chose the test layouts and fixed transfer buffer. Neither layout is approved for production.",
+      "Subject": "BetterCP/M Banked MMS on expanded cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Compare shared and separate space for extent table growth"
+  },
+  {
+    "id": "EDR-0951",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Design priorities",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "25 December 2026. Owner clarification of the TPA objective during Q5 and Q6 gateway planning.",
+      "Subject": "BetterCP/M Banked MMS and common gateway on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Prioritize a working MMS while pursuing a 63 KiB TPA"
+  },
+  {
+    "id": "EDR-0952",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource exhaustion and table layout",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-25. Owner authorized isolated investigation above 255 objects. The selected capacity, addresses and lookup method are experimental engineering choices. No production adoption.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q8.2 on cpmsim EXX and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Exercise 320 simultaneous objects with wider private indices"
+  },
+  {
+    "id": "EDR-0953",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental work",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested isolated Z80 feasibility testing. Implementer selected the representation and controls.",
+      "Subject": "Banked 1.1 MMS experiment on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0254",
+      "EDR-0315",
+      "EDR-0317",
+      "EDR-0318",
+      "EDR-0319"
+    ],
+    "title": "Test 128-byte units with indexed extent starts in the XSUB slot"
+  },
+  {
+    "id": "EDR-0954",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental work",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested isolated 2 MiB feasibility testing. Implementer selected the maps, expanded emulator models and representation.",
+      "Subject": "BetterCP/M Banked 1.1 Z80 MMS on cpmsim and RomWBW RC2014"
+    },
+    "refs": [
+      "EDR-0251",
+      "EDR-0254",
+      "EDR-0315",
+      "EDR-0319"
+    ],
+    "title": "Exercise 16-bit allocation identifiers with separate installed and payload budgets"
+  },
+  {
+    "id": "EDR-0955",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Command acquisition and protected state",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026, owner requested isolated trials, implementation choices by study author only",
+      "Subject": "Banked 1.1 default CCP and optional shell service"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0101"
+    ],
+    "title": "Test one-shot shell selection after ordinary queued input"
+  },
+  {
+    "id": "EDR-0956",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface and lifetime",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "25 December 2026. Owner requested continued development. Study author's proposal for review only.",
+      "Subject": "Banked default CCP and optional shell service"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0101",
+      "EDR-0127"
+    ],
+    "title": "Propose explicit shell registration and one-shot return"
+  },
+  {
+    "id": "EDR-0957",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory and interface",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "25 December 2026. Owner requested continued work. Study author selected isolated experiments only.",
+      "Subject": "Banked 1.1 shell service transport"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0127"
+    ],
+    "title": "Measure separate shell frame and command storage in Bank 2"
+  },
+  {
+    "id": "EDR-0958",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Requirements and direction",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "25 Dec 2026; BetterCP/M Banked 1.x; project-owner approval of roadmap scope following comparison against the released Banked 1.1 and mature Z-System",
+      "Subject": "Banked productivity roadmap"
+    },
+    "refs": [
+      "EDR-0080",
+      "EDR-0081",
+      "EDR-0094",
+      "EDR-0101",
+      "EDR-0246",
+      "EDR-0248",
+      "EDR-0256",
+      "EDR-0260",
+      "EDR-0273",
+      "EDR-0277",
+      "EDR-0279",
+      "EDR-0355",
+      "EDR-0367",
+      "EDR-0368",
+      "EDR-0369",
+      "EDR-0370"
+    ],
+    "title": "Add Z-System productivity capabilities to the Banked roadmap"
+  },
+  {
+    "id": "EDR-0959",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and qualification",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner accepted Option D for qualification following the isolated trial.",
+      "Subject": "Banked command environment and shared application services"
+    },
+    "refs": [],
+    "title": "Carry the shared transient file resolver forward for qualification"
+  },
+  {
+    "id": "EDR-0960",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and search policy",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "26 December 2026. Study author recommendation for owner discussion. CONFIG management is accepted separately.",
+      "Subject": "Banked command resolution"
+    },
+    "refs": [
+      "EDR-0359",
+      "EDR-0367",
+      "EDR-0370"
+    ],
+    "title": "Compare directory and extension priority after ordinary command lookup"
+  },
+  {
+    "id": "EDR-0961",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Feasibility and resource ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated feasibility only. Study author selected fixtures and routing.",
+      "Subject": "Banked 1.1 command resolution"
+    },
+    "refs": [
+      "EDR-0080",
+      "EDR-0367",
+      "EDR-0370",
+      "EDR-0699",
+      "EDR-0816"
+    ],
+    "title": "Test a transient association resolver on the opt-in ECP path"
+  },
+  {
+    "id": "EDR-0962",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner authorized investigation following Banked #54. The implementer selected this experiment. Adoption, residual risk acceptance and release remain separate.",
+      "Related": "EDR-0963",
+      "Subject": "Banked HD1K and HD512 native installer"
+    },
+    "refs": [
+      "EDR-0963"
+    ],
+    "title": "Withdraw the RomWBW boot record during native system replacement"
+  },
+  {
+    "id": "EDR-0963",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Proposed",
+      "Implementation": "Partial",
+      "Record": "26 December 2026. Owner authorized corrective engineering and the merge through Banked #50. The implementer clarified existing recovery instructions and tested them. Acceptance of residual risk remains open.",
+      "Related": "EDR-0962",
+      "Subject": "RomWBW INSTALL /UPGRADE on HD1K and HD512"
+    },
+    "refs": [
+      "EDR-0962"
+    ],
+    "title": "Restore the whole card after an interrupted native upgrade"
+  },
+  {
+    "id": "EDR-0964",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Platform compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Implementer correction under owner-authorized corrective engineering, following Standard 1.x.",
+      "Subject": "Banked repository, inherited Model 4 BIOS scaffold and regression harness"
+    },
+    "refs": [],
+    "title": "Keep serial reader dispatch within the IMSAI profile"
+  },
+  {
+    "id": "EDR-0965",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Packaging and qualification",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026 · Owner authorized integration and correction of failed activation. The implementer selected the packing method and the independent image check. Pending consolidation.",
+      "Related": "EDR-0874, EDR-0967",
+      "Subject": "Banked boot media and batch cancellation"
+    },
+    "refs": [
+      "EDR-0874",
+      "EDR-0967"
+    ],
+    "title": "Build Banked XSUB when preparing the system volume"
+  },
+  {
+    "id": "EDR-0966",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner authorized corrective engineering. The implementer chose the flag test and layout preservation.",
+      "Related": "EDR-0870, EDR-0872",
+      "Subject": "Banked 1.1 BDOS record access"
+    },
+    "refs": [
+      "EDR-0870",
+      "EDR-0872"
+    ],
+    "title": "Distinguish a sparse Banked record from an invalid allocation"
+  },
+  {
+    "id": "EDR-0967",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026 · Owner authorized corrective work. Implementer proposes the mechanism.",
+      "Related": "EDR-0874, EDR-0965",
+      "Subject": "Banked SUBMIT and XSUB"
+    },
+    "refs": [
+      "EDR-0874",
+      "EDR-0965"
+    ],
+    "title": "Signal failed XSUB activation through the Banked command failure latch"
+  },
+  {
+    "id": "EDR-0968",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Build and distribution",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner approved the 1.2 target, Phase F merge and release qualification. The implementer proposes this package layout. No authorization to release.",
+      "Related": "EDR-0865, EDR-1016, EDR-1028, EDR-1029, EDR-1030, EDR-1102",
+      "Subject": "Banked 1.2 release identity, packaging and deployment"
+    },
+    "refs": [
+      "EDR-0865",
+      "EDR-1016",
+      "EDR-1028",
+      "EDR-1029",
+      "EDR-1030",
+      "EDR-1102"
+    ],
+    "title": "Package the 1.2 memory manager as an explicit profile"
+  },
+  {
+    "id": "EDR-0969",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Configuration interface",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Project owner selected CONFIG for managing file associations.",
+      "Related": "EDR-0970",
+      "Subject": "Banked command environment"
+    },
+    "refs": [
+      "EDR-0970"
+    ],
+    "title": "Manage file associations through CONFIG"
+  },
+  {
+    "id": "EDR-0970",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Configuration interface",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. The owner raised CONFIG as the natural location. The study author recommends it for consideration. No interface approval is implied.",
+      "Related": "EDR-0969",
+      "Subject": "Banked command environment"
+    },
+    "refs": [
+      "EDR-0969"
+    ],
+    "title": "Consider CONFIG as the file association editor"
+  },
+  {
+    "id": "EDR-0971",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and execution order",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026, Banked, implementer choices under the accepted single-transient direction. No permanent interface or allocation.",
+      "Subject": "Banked 1.1 coexistence study"
+    },
+    "refs": [],
+    "title": "Separate ECP state from the file workspace and shell command transport"
+  },
+  {
+    "id": "EDR-0972",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026, BetterCP/M Banked, owner acceptance following four-profile feasibility tests. Placement and interface remain provisional.",
+      "Related": "EDR-0875, EDR-0876",
+      "Subject": "Banked command resolution"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0875",
+      "EDR-0876"
+    ],
+    "title": "Adopt a single transient resolver as the ECP design direction"
+  },
+  {
+    "id": "EDR-0973",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resolver interface and cancellation",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026, BetterCP/M Banked. Owner concurred with retaining the revised provisional placement and investigating the interface. The policies below are implementer proposals for review.",
+      "Subject": "Banked extended command processing"
+    },
+    "refs": [
+      "EDR-0080",
+      "EDR-0083",
+      "EDR-0098",
+      "EDR-0293"
+    ],
+    "title": "Keep the revised ECP placement provisional and investigate reply boundaries"
+  },
+  {
+    "id": "EDR-0974",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and command lifecycle",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026, Banked 1.1, isolated study authorized by owner. Layout and protocol are implementer experiments only.",
+      "Subject": "Banked extended command processing"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0256"
+    ],
+    "title": "Test a bounded native ECP continuation between loader buffers"
+  },
+  {
+    "id": "EDR-0975",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Requirements and direction",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "26 Dec 2026; BetterCP/M Banked 1.x; project-owner approval of roadmap scope and separate 63 KiB feasibility study",
+      "Subject": "Banked command environment and application integration"
+    },
+    "refs": [
+      "EDR-0080",
+      "EDR-0246",
+      "EDR-0367",
+      "EDR-0370",
+      "EDR-0699"
+    ],
+    "title": "Add a unified file association and execution service to the Banked roadmap"
+  },
+  {
+    "id": "EDR-0976",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Requirements and direction",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "26 Dec 2026; BetterCP/M Banked 1.x; project-owner direction during Z-System productivity comparison",
+      "Subject": "Banked product and architecture direction"
+    },
+    "refs": [
+      "EDR-0246",
+      "EDR-0367",
+      "EDR-0368",
+      "EDR-0369",
+      "EDR-0370"
+    ],
+    "title": "Adopt an integrated, composable working environment as a Banked design principle"
+  },
+  {
+    "id": "EDR-0977",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt timing",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the 205 T handoff and commissioned a marker-free return study.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K"
+    },
+    "refs": [],
+    "title": "Conditionally retain the compact 205 T interrupt handoff"
+  },
+  {
+    "id": "EDR-0978",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt timing",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the comparison baseline and requested elimination of the temporary mapping.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K"
+    },
+    "refs": [],
+    "title": "Conditionally retain the 227 T register save for comparison"
+  },
+  {
+    "id": "EDR-0979",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt timing",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the handoff and commissioned investigation of completing the bookkeeping before EI.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K"
+    },
+    "refs": [],
+    "title": "Conditionally retain the 256 T-state RC handoff as the comparison baseline"
+  },
+  {
+    "id": "EDR-0980",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Stack capacity and interrupt qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested adverse timing tests. Implementer selected targeted interrupt requests, larger synthetic frames and a six-byte reallocation. The revised layout awaits owner disposition.",
+      "Subject": "BetterCP/M Banked MMS, cpmsim and RC2014 RomWBW expanded emulators"
+    },
+    "refs": [],
+    "title": "Test stack limits at interruptible MMS instructions and expand the validation stack"
+  },
+  {
+    "id": "EDR-0981",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory sizing and startup",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned the sizing study. The implementer selected the staging contract and tests. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Derive the partial MMS reservation from the staged image at initialization"
+  },
+  {
+    "id": "EDR-0982",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Console delivery and transfer timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated comparison. Implementer selected the stimulus, temporary placements and controls. Production routing remains undecided.",
+      "Subject": "BetterCP/M Banked 1.1 MMS bulk operations on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Compare common interrupt capture with periodic firmware service"
+  },
+  {
+    "id": "EDR-0983",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Bulk transfer performance",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner selected bulk Option B for now and retained C for future consideration.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Use full-record bulk staging provisionally and retain the extent cache"
+  },
+  {
+    "id": "EDR-0984",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Transfer performance and resource budget",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated comparison. Implementer recommends the full-record variant for integration review. No production choice approved.",
+      "Subject": "BetterCP/M Banked COPY and FILL on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Compare full-record staging and cached extent traversal for bulk operations"
+  },
+  {
+    "id": "EDR-0985",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Boot and placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementation experiment under the owner's Phase D integration authorization.",
+      "Subject": "Banked 1.1 Phase D 63 KiB cpmsim and RCZ80_std"
+    },
+    "refs": [],
+    "title": "Run MMS initialization or recovery before the configured startup command"
+  },
+  {
+    "id": "EDR-0986",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Startup recovery and resource allocation",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Implementer choice during the authorized Phase F recovery work.",
+      "Subject": "BetterCP/M Banked optional 63K initialization, both targets"
+    },
+    "refs": [],
+    "title": "Check the early command before dispatch in temporary CCP storage"
+  },
+  {
+    "id": "EDR-0987",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested cold restart reclamation on disposable media. Implementer choice of proof and interruption tests.",
+      "Subject": "BetterCP/M Banked 1.1 Phase D RCZ80_std"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254"
+    ],
+    "title": "Separate restoration of MD0 from authorization of a new claim"
+  },
+  {
+    "id": "EDR-0988",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Common placement, BIOS compatibility and interrupt timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested continuation after conditional acceptance of the overlay. Implementer selected both layouts and controls. Neither replaces the accepted baseline.",
+      "Subject": "BetterCP/M Banked 1.1 on RCZ80_std 3.6.0 and expanded cpmsim control"
+    },
+    "refs": [],
+    "title": "Compare permanent RC interrupt routing with a borrowed queue"
+  },
+  {
+    "id": "EDR-0989",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface and latency",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved 32-bit counts, conditionally accepted interruptible transfers and authorized isolated performance trials.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Accept wide COPY and FILL and conditionally require interruptible transfers"
+  },
+  {
+    "id": "EDR-0990",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BDOS dispatch",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved the qualified dedicated exit after the BDOS and RSX routing study.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K with cpmsim control"
+    },
+    "refs": [],
+    "title": "Adopt the dedicated RomWBW Function 190 exit for terminal dispatch"
+  },
+  {
+    "id": "EDR-0991",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BDOS dispatch",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the dedicated return and commissioned BDOS and RSX route qualification.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K"
+    },
+    "refs": [],
+    "title": "Conditionally retain the dedicated Function 190 exit"
+  },
+  {
+    "id": "EDR-0992",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Implementation",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved direct processing as the engineering baseline and authorized wide-count studies.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt direct Option D request processing"
+  },
+  {
+    "id": "EDR-0993",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BDOS dispatch and interrupt timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned the investigation. Implementer chose the private exit and observer. Production selection remains open.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K with expanded cpmsim controls"
+    },
+    "refs": [],
+    "title": "Test a private Function 190 exit with the ordinary return intact"
+  },
+  {
+    "id": "EDR-0994",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested safe discovery tests. The implementer chose a conservative whitelist and negative controls.",
+      "Subject": "BetterCP/M Banked 1.1, Standard, CP/M 2.2 and CP/M 3 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Test client-side recognition before issuing Function 180"
+  },
+  {
+    "id": "EDR-0995",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Timing and stack discipline",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested the study. Implementer selected the narrow eligibility check, private BC save and stress fixtures.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std MMS entry with cpmsim control"
+    },
+    "refs": [],
+    "title": "Test receiver activation on the trusted validation stack"
+  },
+  {
+    "id": "EDR-0996",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Regression testing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer extension of the authorized system regression campaign under EDR-0861.",
+      "Subject": "BetterCP/M Banked 1.1 Phase D on cpmsim and RCZ80_std"
+    },
+    "refs": [
+      "EDR-0861"
+    ],
+    "title": "Exercise a stateful RSX across MMS calls and full-size transients"
+  },
+  {
+    "id": "EDR-0997",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt timing and memory use",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner concurred with the provisional baseline and commissioned adverse interrupt timing tests. Final approval remains open.",
+      "Subject": "BetterCP/M Banked MMS public gateway, expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Use validation first and live four-byte-loop copies as the provisional baseline"
+  },
+  {
+    "id": "EDR-0998",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage, mapping and memory placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the preceding coexistence recommendation pending qualification and requested continuation. The implementer chose the comparison and test interface. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare live CONFIG rows with temporary FDF reconstruction"
+  },
+  {
+    "id": "EDR-0999",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage format compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested an in-place feasibility study. The implementer selected the offsets, encoding and isolated test variants.",
+      "Subject": "BetterCP/M Banked 1.1 CONFIG and private Function 183 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Test a tagged sector base and step within existing floppy rows"
+  },
+  {
+    "id": "EDR-1000",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation lifetime",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer choice applying Q10.8 to single foreground execution.",
+      "Subject": "BetterCP/M Banked 1.1 Phase D both 63 KiB profiles"
+    },
+    "refs": [],
+    "title": "Retire the foreground grant namespace on warm return"
+  },
+  {
+    "id": "EDR-1001",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BDOS and RSX compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner adopted the forwarding conventions proposed after the routing study.",
+      "Subject": "BetterCP/M Banked MMS programming interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Preserve the application continuation when forwarding MMS requests"
+  },
+  {
+    "id": "EDR-1002",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Discovery and public compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated feasibility work. The implementer chose probe values, publication method, memory optimization and controls. No public assignments approved.",
+      "Subject": "BetterCP/M Banked Q10.2 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Test a keyed Function 180 query for Banked MMS discovery"
+  },
+  {
+    "id": "EDR-1003",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Private calling convention",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer selected a private signal for the owner-commissioned timing study.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std handoff"
+    },
+    "refs": [],
+    "title": "Carry the system receiver decision in the alternate Z flag"
+  },
+  {
+    "id": "EDR-1004",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration study",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer choices for the isolated test only.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Measure one linked MMS image using a wider post-boot storage reservation"
+  },
+  {
+    "id": "EDR-1005",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Stack capacity and platform qualification",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner concurred with the revised experimental baseline and requested production interrupt-path qualification. The working budget remains provisional.",
+      "Related": "EDR-1015, EDR-1080",
+      "Subject": "BetterCP/M Banked MMS gateway on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-1015",
+      "EDR-1080"
+    ],
+    "title": "Adopt the revised MMS stacks and a provisional interrupt budget"
+  },
+  {
+    "id": "EDR-1006",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt discipline",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned timing work. Implementer selected the variants and injection points.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std interrupt timing and cpmsim controls"
+    },
+    "refs": [],
+    "title": "Shorten the RC receiver handoff using the exchange and validation stacks"
+  },
+  {
+    "id": "EDR-1007",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and interrupt latency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned an isolated placement study. Implementer selected the split layout, overlay and comparison controls. Production acceptance is open.",
+      "Subject": "BetterCP/M Banked 1.1 isolated cpmsim and RomWBW MMS profiles"
+    },
+    "refs": [],
+    "title": "Install the compact bridge in banked space and borrow switcher bytes during transfers"
+  },
+  {
+    "id": "EDR-1008",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Service scope",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner direction. Provisional scope for measurement.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Retain all fifteen MMS services for the integration study"
+  },
+  {
+    "id": "EDR-1009",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Metadata compatibility and termination",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer test choices. Owner approval of a change to Q7 is outstanding.",
+      "Subject": "BetterCP/M Banked Q7 through Q9 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Reconcile linked-table cleanup with earlier MMS lifetime decisions"
+  },
+  {
+    "id": "EDR-1010",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage and memory placement",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner concurred with the conditional recommendation and requested sector identity investigation. Production adoption and the encoding remain open.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Conditionally adopt direct access to live storage rows for FDF qualification"
+  },
+  {
+    "id": "EDR-1011",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface and extension compatibility",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer proposal from the owner-authorized routing study. No approval of a new wrapper requirement.",
+      "Subject": "BetterCP/M Banked 1.1 Q10 MMS gateway on cpmsim and RCZ80_std"
+    },
+    "refs": [],
+    "title": "Preserve the original application continuation when forwarding MAP"
+  },
+  {
+    "id": "EDR-1012",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface and resource reporting",
+      "History": "Recorded",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementation correction applying approved Q10.4 accounting.",
+      "Related": "EDR-1013, EDR-1014, EDR-1030",
+      "Subject": "BetterCP/M Banked 1.1 Phase D RCZ80_std"
+    },
+    "refs": [
+      "EDR-1013",
+      "EDR-1014",
+      "EDR-1030"
+    ],
+    "title": "Exclude the protected MD0 directory from public MMS accounting"
+  },
+  {
+    "id": "EDR-1013",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized disposable opt-in investigation without ROM changes. The RAM-only experiment and directory exclusion are implementer choices.",
+      "Related": "EDR-1012, EDR-1014, EDR-1030",
+      "Subject": "Banked 1.1 Phase D, 512 KiB RomWBW"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254",
+      "EDR-1012",
+      "EDR-1014",
+      "EDR-1030"
+    ],
+    "title": "Test temporary MD0 exclusion on the exact RCZ80_std image"
+  },
+  {
+    "id": "EDR-1014",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner authorized disposable opt-in testing. The replay guard and test cases are implementation experiments.",
+      "Related": "EDR-1012, EDR-1013, EDR-1030",
+      "Subject": "BetterCP/M Banked 1.1 Phase D RCZ80_std"
+    },
+    "refs": [
+      "EDR-0254",
+      "EDR-1012",
+      "EDR-1013",
+      "EDR-1030"
+    ],
+    "title": "Refuse stale MD0 recovery evidence before a second claim"
+  },
+  {
+    "id": "EDR-1015",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt routing and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested production interrupt handler measurements. Implementer used passive observers, factory controls and the masked MMS study with the private test handler removed. No production policy change was authorized.",
+      "Related": "EDR-1005, EDR-1080",
+      "Subject": "BetterCP/M Banked 1.1 63 KiB profiles on expanded cpmsim and RCZ80_std RomWBW v3.6.0"
+    },
+    "refs": [
+      "EDR-1005",
+      "EDR-1080"
+    ],
+    "title": "Separate firmware stack fit from interrupt availability during MMS"
+  },
+  {
+    "id": "EDR-1016",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface and qualification",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Implementer selection within the approved Q10 interface and Phase F scope.",
+      "Related": "EDR-0968, EDR-1028, EDR-1029, EDR-1030",
+      "Subject": "BetterCP/M Banked MMS 1.0 SDK on cpmsim and RCZ80_std"
+    },
+    "refs": [
+      "EDR-0968",
+      "EDR-1028",
+      "EDR-1029",
+      "EDR-1030"
+    ],
+    "title": "Qualify the caller-linked C binding with native HI-TECH C"
+  },
+  {
+    "id": "EDR-1017",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Implementer correction during authorized Phase E source integration.",
+      "Subject": "Banked 63 KiB NDR and MMS, both profiles"
+    },
+    "refs": [],
+    "title": "Keep NDR transfer state outside the MMS return stub"
+  },
+  {
+    "id": "EDR-1018",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the prior placement experiment as an engineering baseline. Production routing remains open.",
+      "Subject": "BetterCP/M Banked 1.1 bulk transfers on expanded cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Carry the installed MMS overlay forward conditionally"
+  },
+  {
+    "id": "EDR-1019",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner approved partial-bank reservation and commissioned a separate initialization sizing study.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt partial-bank reservation for MMS"
+  },
+  {
+    "id": "EDR-1020",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership and mapping",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned isolated partial reservation tests. The implementer chose the compact layout and trial mapping. No production choice.",
+      "Subject": "BetterCP/M Banked 1.1 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Share the MMS service mapping with ordinary allocations in a finite pool"
+  },
+  {
+    "id": "EDR-1021",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Calling convention and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer choice during isolated Phase B trials.",
+      "Related": "EDR-1022",
+      "Subject": "BetterCP/M Banked 1.1, MMS gateway on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1022"
+    ],
+    "title": "Restore caller interrupt state through platform-specific MMS exits"
+  },
+  {
+    "id": "EDR-1022",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer choice in the owner-authorized isolated Phase B study.",
+      "Related": "EDR-1021",
+      "Subject": "BetterCP/M Banked 1.1, MMS Phase B on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1021"
+    ],
+    "title": "Charge the combined decoder and bounded owner registry to the MMS reservation"
+  },
+  {
+    "id": "EDR-1023",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt handling",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer correction in the isolated Phase C candidate, refining the Phase B entry study.",
+      "Related": "EDR-1024, EDR-1025, EDR-1026",
+      "Subject": "BetterCP/M Banked 1.1, MMS 1.0 entry on RomWBW"
+    },
+    "refs": [
+      "EDR-1024",
+      "EDR-1025",
+      "EDR-1026"
+    ],
+    "title": "Start RomWBW reception before inspecting application memory"
+  },
+  {
+    "id": "EDR-1024",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer correction preserving the approved Q10.4 and Q10.8 behavior.",
+      "Related": "EDR-1023, EDR-1025, EDR-1026",
+      "Subject": "BetterCP/M Banked 1.1 MMS object lifecycle, cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1023",
+      "EDR-1025",
+      "EDR-1026"
+    ],
+    "title": "Recognize equal-size RESIZE after the last G32 issue"
+  },
+  {
+    "id": "EDR-1025",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Resource limits",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer correction within existing stack limits during isolated qualification.",
+      "Related": "EDR-1023, EDR-1024, EDR-1026",
+      "Subject": "BetterCP/M Banked 1.1, MMS stack layout on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1023",
+      "EDR-1024",
+      "EDR-1026"
+    ],
+    "title": "Preserve the MMS interrupt allowance during accounting and validation"
+  },
+  {
+    "id": "EDR-1026",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Qualification",
+      "History": "Recorded",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized autonomous isolated qualification. Campaign design is the implementer's choice.",
+      "Related": "EDR-1023, EDR-1024, EDR-1025",
+      "Subject": "BetterCP/M Banked 1.1 Phase C, cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1023",
+      "EDR-1024",
+      "EDR-1025"
+    ],
+    "title": "Qualify the combined MMS image with independent guest expectations"
+  },
+  {
+    "id": "EDR-1027",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Qualification",
+      "History": "Recorded",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized Phase D and opt-in disposable MD0 investigation with safe refusal. The profile and test implementation are engineering choices.",
+      "Subject": "Banked 1.1 integration, cpmsim and RCZ80_std"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254"
+    ],
+    "title": "Gate MMS activation on physical bank ownership"
+  },
+  {
+    "id": "EDR-1028",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Deployment assessment",
+      "History": "Recorded",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner authorized an assessment and excluded physical tests because no hardware is available. The author selected the checks.",
+      "Related": "EDR-0968, EDR-1016, EDR-1029, EDR-1030",
+      "Subject": "BetterCP/M Banked MMS Phase F, cpmsim and RCZ80_std"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254",
+      "EDR-0968",
+      "EDR-1016",
+      "EDR-1029",
+      "EDR-1030"
+    ],
+    "title": "Separate emulator deployment evidence from physical qualification"
+  },
+  {
+    "id": "EDR-1029",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Deployment and compatibility",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner adopted the Phase F policy and authorized implementation and regression in emulation. The technical choices below are the implementer's.",
+      "Related": "EDR-0968, EDR-1016, EDR-1028, EDR-1030",
+      "Subject": "BetterCP/M Banked 1.1 optional MMS builds on cpmsim and RCZ80_std"
+    },
+    "refs": [
+      "EDR-0254",
+      "EDR-0968",
+      "EDR-1016",
+      "EDR-1028",
+      "EDR-1030"
+    ],
+    "title": "Deploy MMS through guarded startup and transient clients"
+  },
+  {
+    "id": "EDR-1030",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Deployment policy",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Implementer recommendation under the owner's Phase F assessment brief. Adoption remains open.",
+      "Related": "EDR-0968, EDR-1012, EDR-1013, EDR-1014, EDR-1016, EDR-1028, EDR-1029",
+      "Subject": "BetterCP/M Banked 1.1 CONFIG and MMS on cpmsim and stock RCZ80_std"
+    },
+    "refs": [
+      "EDR-0254",
+      "EDR-0968",
+      "EDR-1012",
+      "EDR-1013",
+      "EDR-1014",
+      "EDR-1016",
+      "EDR-1028",
+      "EDR-1029"
+    ],
+    "title": "Keep deployment state separate from drive assignments"
+  },
+  {
+    "id": "EDR-1031",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Bank mapping and interrupt timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer tested an earlier save for the owner-requested pre-EI investigation. No production approval.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K with cpmsim controls"
+    },
+    "refs": [],
+    "title": "Test saving the caller registers before the masked transition"
+  },
+  {
+    "id": "EDR-1032",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "26 December 2026. Owner approved the consolidated Q10 review specification and commissioned combined isolated implementation.",
+      "Related": "EDR-1033, EDR-1040",
+      "Subject": "BetterCP/M Banked 1.1 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1033",
+      "EDR-1040"
+    ],
+    "title": "Adopt the consolidated MMS 1.0 public interface for Phase B"
+  },
+  {
+    "id": "EDR-1033",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Ownership and service permissions",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Related": "EDR-1032, EDR-1040",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1032",
+      "EDR-1040"
+    ],
+    "title": "Bind transfers to caller-scoped recipient grants"
+  },
+  {
+    "id": "EDR-1034",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface compatibility",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Consolidate MMS service numbers and layout compatibility"
+  },
+  {
+    "id": "EDR-1035",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory reporting",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Expose owner totals through a second exact INFO form"
+  },
+  {
+    "id": "EDR-1036",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Status and progress",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Separate request preservation from destination recovery"
+  },
+  {
+    "id": "EDR-1037",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "26 December 2026. Implementer proposals for owner discussion. Q9 approval does not settle Q10.",
+      "Subject": "BetterCP/M Banked MMS 1.0 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Compare public MMS entry and request conventions"
+  },
+  {
+    "id": "EDR-1038",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt conventions",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Define caller-visible interrupt and register state"
+  },
+  {
+    "id": "EDR-1039",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Define block placement and public range checks"
+  },
+  {
+    "id": "EDR-1040",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Developer support",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.",
+      "Related": "EDR-1032, EDR-1033",
+      "Subject": "BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1032",
+      "EDR-1033"
+    ],
+    "title": "Define the MMS developer kit contract"
+  },
+  {
+    "id": "EDR-1041",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface and bank switching",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner conditionally accepted the recommended Q10.1 design pending qualification.",
+      "Subject": "BetterCP/M Banked MMS Q10.1 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Conditionally accept the high BDOS entry for mapped UNMAP"
+  },
+  {
+    "id": "EDR-1042",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner conditionally accepted Q10.2 and requested cross-edition discovery testing. No permanent codes assigned.",
+      "Related": "EDR-1043",
+      "Subject": "BetterCP/M Banked Q10.2"
+    },
+    "refs": [
+      "EDR-1043"
+    ],
+    "title": "Conditionally accept keyed Function 180 discovery"
+  },
+  {
+    "id": "EDR-1043",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner approved the discovery design including signature placement and RomWBW COLD recovery. Production integration remains outstanding.",
+      "Related": "EDR-1042",
+      "Subject": "BetterCP/M Banked MMS discovery, cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1042"
+    ],
+    "title": "Adopt BCPB and RomWBW COLD recovery for Q10.2"
+  },
+  {
+    "id": "EDR-1044",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated tests with ordinary Option B calls. Implementer proposes the guarded exception pending owner review.",
+      "Subject": "BetterCP/M Banked Q10.3 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Guard block-free mapped UNMAP while keeping ordinary MMS selectors in memory"
+  },
+  {
+    "id": "EDR-1045",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "26 December 2026. Implementer recommendation for discussion. Owner approval of Q10.2 covers discovery only.",
+      "Related": "EDR-1046, EDR-1047",
+      "Subject": "BetterCP/M Banked MMS Q10.3, Z80 callers"
+    },
+    "refs": [
+      "EDR-1046",
+      "EDR-1047"
+    ],
+    "title": "Compare a B selector with an in-block selector for ordinary MMS calls"
+  },
+  {
+    "id": "EDR-1046",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Project owner conditionally accepted the calling convention pending qualification.",
+      "Related": "EDR-1045, EDR-1047",
+      "Subject": "BetterCP/M Banked MMS Q10.3 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1045",
+      "EDR-1047"
+    ],
+    "title": "Conditionally accept the block selector and explicit mapped release"
+  },
+  {
+    "id": "EDR-1047",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface and RSX compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated comparison of all 15 services. Implementer selected the test conventions. No final ABI or production changes approved.",
+      "Related": "EDR-1045, EDR-1046",
+      "Subject": "BetterCP/M Banked MMS Q10.3 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1045",
+      "EDR-1046"
+    ],
+    "title": "Compare register and request selectors across the Banked BDOS gateway"
+  },
+  {
+    "id": "EDR-1048",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Project owner conditionally accepted Option D and authorized a separate implementation comparison.",
+      "Related": "EDR-1049, EDR-1050, EDR-1051, EDR-1052",
+      "Subject": "BetterCP/M Banked Q10.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1049",
+      "EDR-1050",
+      "EDR-1051",
+      "EDR-1052"
+    ],
+    "title": "Conditionally accept Option D for MMS requests"
+  },
+  {
+    "id": "EDR-1049",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface implementation and memory budget",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated comparison. Implementer recommends direct processing as the next baseline. No production adoption authorized.",
+      "Related": "EDR-1048, EDR-1050, EDR-1051, EDR-1052",
+      "Subject": "BetterCP/M Banked Q10.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1048",
+      "EDR-1050",
+      "EDR-1051",
+      "EDR-1052"
+    ],
+    "title": "Process compact MMS requests directly with private mutable fields"
+  },
+  {
+    "id": "EDR-1050",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Proposed",
+      "Implementation": "Not established",
+      "Record": "26 December 2026. Implementer proposal for discussion following conditional owner acceptance of Q10.3.",
+      "Related": "EDR-1048, EDR-1049, EDR-1051, EDR-1052",
+      "Subject": "BetterCP/M Banked MMS Q10.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1048",
+      "EDR-1049",
+      "EDR-1051",
+      "EDR-1052"
+    ],
+    "title": "Compare service-specific MMS requests with fixed workspace classes"
+  },
+  {
+    "id": "EDR-1051",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public interface and memory budget",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated comparison. The implementer proposes D pending review. No production format approved.",
+      "Related": "EDR-1048, EDR-1049, EDR-1050, EDR-1052",
+      "Subject": "BetterCP/M Banked Q10.4 on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-1048",
+      "EDR-1049",
+      "EDR-1050",
+      "EDR-1052"
+    ],
+    "title": "Compare compact and two-class MMS requests using the same Z80 decoder"
+  },
+  {
+    "id": "EDR-1052",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Implementer proposals for owner review. Neither the proposed INFO length nor the remaining field contracts have been approved.",
+      "Related": "EDR-1048, EDR-1049, EDR-1050, EDR-1051",
+      "Subject": "BetterCP/M Banked MMS Q10.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1048",
+      "EDR-1049",
+      "EDR-1050",
+      "EDR-1051"
+    ],
+    "title": "Propose public field rules for the conditional Option D request blocks"
+  },
+  {
+    "id": "EDR-1053",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved the mixed widths after the Q10.4 review.",
+      "Subject": "BetterCP/M Banked Q10.4.1 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt mixed field widths for MMS request blocks"
+  },
+  {
+    "id": "EDR-1054",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved exact length recognition following the Q10.4 review.",
+      "Subject": "BetterCP/M Banked Q10.4.2 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Require exact recognized MMS request lengths"
+  },
+  {
+    "id": "EDR-1055",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Programming interface and accounting",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner approved Option C following the comparison. Production qualification remains open.",
+      "Related": "EDR-1056",
+      "Subject": "BetterCP/M Banked MMS Q10.4.3 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1056"
+    ],
+    "title": "Adopt the 34-byte INFO request with separate service and metadata charges"
+  },
+  {
+    "id": "EDR-1056",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public accounting and memory budget",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned an isolated comparison. Implementer recommends C for review. No final INFO layout approved.",
+      "Related": "EDR-1055",
+      "Subject": "BetterCP/M Banked Q10.4.3 on expanded cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1055"
+    ],
+    "title": "Compare combined and separate MMS overhead in public INFO"
+  },
+  {
+    "id": "EDR-1057",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the request preservation contract and commissioned a stack placement study. Final qualification remains open.",
+      "Related": "EDR-1058, EDR-1059",
+      "Subject": "BetterCP/M Banked MMS Q10.4.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1058",
+      "EDR-1059"
+    ],
+    "title": "Conditionally accept public request preservation"
+  },
+  {
+    "id": "EDR-1058",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Failure semantics and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned an isolated preservation study. The implementer selected fault injection and a provisional stop policy. No production recovery policy approved.",
+      "Related": "EDR-1057, EDR-1059",
+      "Subject": "BetterCP/M Banked Q10.4.4 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-1057",
+      "EDR-1059"
+    ],
+    "title": "Test direct result publication and stop after failed metadata I/O"
+  },
+  {
+    "id": "EDR-1059",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application programming interface",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer proposal for owner review. Some behavior has experimental coverage. No new approval or qualification is claimed.",
+      "Related": "EDR-1057, EDR-1058",
+      "Subject": "BetterCP/M Banked MMS Q10.4.4 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1057",
+      "EDR-1058"
+    ],
+    "title": "Propose preservation and result rules for public MMS requests"
+  },
+  {
+    "id": "EDR-1060",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application buffers and storage-bank budget",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested a feasibility study. The implementer chose the transfer methods, placement and test packet restrictions. Public adoption remains open.",
+      "Related": "EDR-1061",
+      "Subject": "BetterCP/M Banked MMS Q10.5 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-1061"
+    ],
+    "title": "Test READ and WRITE across the TPA with movable caller state"
+  },
+  {
+    "id": "EDR-1061",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public programming interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted Q10.5 and requested an isolated performance and interrupt study. This records the scope of concurrence separately from the new experiment.",
+      "Related": "EDR-1060",
+      "Subject": "BetterCP/M Banked Q10.5 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1060"
+    ],
+    "title": "Conditionally accept application payloads throughout the TPA"
+  },
+  {
+    "id": "EDR-1062",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Service contract and reporting",
+      "History": "Accepted",
+      "Implementation": "Partial",
+      "Record": "26 December 2026. The project owner accepted all three remaining recommendations and closed Q9. This is design approval. Production implementation and qualification remain open.",
+      "Subject": "BetterCP/M Banked MMS 1.0 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Close MMS Q9 accounting, capabilities and user reporting"
+  },
+  {
+    "id": "EDR-1063",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized autonomous follow-through on the reduced pool. Recovery mechanism and test design are implementer experiments.",
+      "Subject": "Phase D disposable RCZ80_std 1.1 integration"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254"
+    ],
+    "title": "Recover an interrupted MD0 claim only on a recognized fresh Banked boot"
+  },
+  {
+    "id": "EDR-1064",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Utility compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer choice within the authorized disposable integration campaign.",
+      "Subject": "BetterCP/M Banked 1.1 Phase D STAT MEM and LOG"
+    },
+    "refs": [],
+    "title": "Keep the STAT compatibility check synchronized with the experimental RC gateway"
+  },
+  {
+    "id": "EDR-1065",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved both permanent reservations. Production integration remains separate.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K layout"
+    },
+    "refs": [],
+    "title": "Reserve the receiver and entry slots on RC63 system page 63"
+  },
+  {
+    "id": "EDR-1066",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering direction",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner concurred with the comparative engineering direction and requested investigation of the extra BIOS stack word.",
+      "Subject": "BetterCP/M Banked 1.1 interrupt routing on RomWBW"
+    },
+    "refs": [],
+    "title": "Retain three interrupt placement alternatives during compatibility qualification"
+  },
+  {
+    "id": "EDR-1067",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BIOS and interrupt architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized conditional preference and a follow-up timing study. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked 1.1 on RCZ80_std"
+    },
+    "refs": [],
+    "title": "Prefer revised Option C conditionally for the RomWBW interrupt path"
+  },
+  {
+    "id": "EDR-1068",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage format compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner accepted the conditional recommendation after the sector identification study. Production qualification remains open.",
+      "Subject": "BetterCP/M Banked 1.1 CONFIG and FDF on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Conditionally adopt two-byte floppy sector identification including alternate numbering"
+  },
+  {
+    "id": "EDR-1069",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "BIOS compatibility and stack placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned stack elimination. Implementer selected the register convention and guard probes. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std switcher and cpmsim control"
+    },
+    "refs": [],
+    "title": "Pass the RC public BIOS selector through A without a nested CALL"
+  },
+  {
+    "id": "EDR-1070",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Initialization and service placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner commissioned an isolated study. The implementer selected the single-slot fixture and its layout. Production placement remains open.",
+      "Subject": "BetterCP/M Banked 1.1 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Test a private MMS service mapping claimed at initialization"
+  },
+  {
+    "id": "EDR-1071",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory budgeting and study method",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested comparative savings. Implementer selected offline assembly variants. No service removal approved.",
+      "Subject": "BetterCP/M Banked MMS Q6 and Q9 on expanded cpmsim and RC2014"
+    },
+    "refs": [],
+    "title": "Measure marginal service costs against separate MMS prototypes"
+  },
+  {
+    "id": "EDR-1072",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Allocation prediction and timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer experiment during the owner-authorized shared mapping study.",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare empty-pool MAXALLOC with a full scan around pinned service records"
+  },
+  {
+    "id": "EDR-1073",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Identification and compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested an isolated fit investigation. The implementer selected the bytes, location and client checks. No ABI assignment has been approved.",
+      "Subject": "BetterCP/M Banked 1.1, Q10.2, 63 KiB cpmsim and RC2014 RomWBW profiles"
+    },
+    "refs": [],
+    "title": "Test a fixed BetterCP/M Banked signature in the application switcher"
+  },
+  {
+    "id": "EDR-1074",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Startup and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The implementer tested this follow-up after an injected corruption persisted across COLD. The owner has not approved a production policy.",
+      "Subject": "Q10.2, RCZ80_std 3.6.0, Banked 1.1 63 KiB profile"
+    },
+    "refs": [],
+    "title": "Restore the experimental Banked marker during RomWBW COLD"
+  },
+  {
+    "id": "EDR-1075",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Bank mapping and interrupt timing",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer selected two return paths for the owner-authorized isolated investigation. No production approval.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K with cpmsim controls"
+    },
+    "refs": [],
+    "title": "Save MMS caller state during the final low-page transition"
+  },
+  {
+    "id": "EDR-1076",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership and startup",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner approved automatic sizing after the isolated study. Production integration remains open.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Adopt automatic sizing of the partial MMS reservation at initialization"
+  },
+  {
+    "id": "EDR-1077",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration and qualification",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner authorized Phase E through merge readiness. Build selection and regression methods are implementation choices.",
+      "Subject": "Banked 63 KiB source builds on cpmsim and stock RCZ80_std"
+    },
+    "refs": [
+      "EDR-0205",
+      "EDR-0254"
+    ],
+    "title": "Link MMS before generating system records and disk directories"
+  },
+  {
+    "id": "EDR-1078",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt routing and resource qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested compact bridge investigation. Implementer selected sparse slots, a bounded test queue and shifted burst timing. No production route approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS bulk calls on cpmsim and RCZ80_std RomWBW"
+    },
+    "refs": [],
+    "title": "Test sparse IM 2 pointers on known console profiles"
+  },
+  {
+    "id": "EDR-1079",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Application compatibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner conditionally accepted ordinary stack placement and commissioned lower interrupt latency and stack overhead studies.",
+      "Subject": "BetterCP/M Banked MMS public gateway on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Conditionally support caller stacks throughout the TPA"
+  },
+  {
+    "id": "EDR-1080",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Stack capacity",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner confirmed both capacities and the interrupt allowance after the native handler study.",
+      "Related": "EDR-1005, EDR-1015",
+      "Subject": "BetterCP/M Banked 1.1 MMS on expanded cpmsim and RCZ80_std RomWBW"
+    },
+    "refs": [
+      "EDR-1005",
+      "EDR-1015"
+    ],
+    "title": "Confirm MMS stack sizes and the interrupted-stack allowance"
+  },
+  {
+    "id": "EDR-1081",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Stack storage and interrupt latency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated optimization within 512 fixed bytes and 63 KiB TPA. Implementer proposes the fast live-copy variant pending qualification.",
+      "Subject": "BetterCP/M Banked MMS on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Validate requests before borrowing the common MMS stack"
+  },
+  {
+    "id": "EDR-1082",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Stack compatibility, banking and interrupt latency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated qualification after conditional acceptance of Q10.4.4. Implementer tested an existing experimental stack adapter, added adjacent guards and mapping probes, and revised its visibility check. No production selection.",
+      "Subject": "BetterCP/M Banked MMS public gateway on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0251"
+    ],
+    "title": "Separate ordinary MMS stack placement from active mapping eligibility"
+  },
+  {
+    "id": "EDR-1083",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Experimental defect correction",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Implementer discovery during the owner-requested stack cost study. Applies to the isolated mmsstack prototype.",
+      "Subject": "BetterCP/M Banked MMS gateway, cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Consume a private return word only on private MMS exits"
+  },
+  {
+    "id": "EDR-1084",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Transfer performance and interrupt latency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized the isolated study. The implementer selected scratch placement, opt-in interrupt entry and synthetic workload. Production adoption is open.",
+      "Subject": "BetterCP/M Banked MMS Q10.5 follow-up on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Stage low transfers in the request page and test interruptible access"
+  },
+  {
+    "id": "EDR-1085",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Transfer method and qualification",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner concurrence with the optimization recommendation following 2026-12-26-mms-staged-interruptible. Interruptible operation remains conditional.",
+      "Subject": "BetterCP/M Banked Q10.5 follow-up on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Retain 128-byte low-memory staging and conditionally accept interruptible transfers"
+  },
+  {
+    "id": "EDR-1086",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage-bank placement and qualification",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The project owner approved a provisional engineering baseline and fallback after the storage repacking study. Production adoption remains open.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Use Option C as the provisional MMS storage baseline and retain Option A"
+  },
+  {
+    "id": "EDR-1087",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Post-boot storage bank and cache placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested an isolated study. The implementer chose three layouts, monitoring and a provisional preference. Adoption remains open.",
+      "Subject": "BetterCP/M Banked on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare packed storage layouts with the current 15-service MMS image"
+  },
+  {
+    "id": "EDR-1088",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering direction",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted switcher-level activation and commissioned layout qualification.",
+      "Subject": "BetterCP/M Banked 1.1 RomWBW interrupt routing"
+    },
+    "refs": [],
+    "title": "Conditionally prefer switcher-level reception on RCZ80_std"
+  },
+  {
+    "id": "EDR-1089",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt routing and memory ownership",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested immediate switcher activation tests. Implementer selected the system-page prototype and phase sweep.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std switcher with cpmsim regression controls"
+    },
+    "refs": [],
+    "title": "Receive on the system side of the first switcher transition"
+  },
+  {
+    "id": "EDR-1090",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and build qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested a feasibility study. Implementer chose the source placement and overlap tests.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std 63K study layout and cpmsim controls"
+    },
+    "refs": [],
+    "title": "Test explicit ownership of two system-page regions for the interrupt bridge"
+  },
+  {
+    "id": "EDR-1091",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Caller interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditional concurrence following the 2026-12-26-mms-unaligned-packet experiment. This records the interface decision separately from storage optimization.",
+      "Subject": "BetterCP/M Banked Q10 on cpmsim and RomWBW"
+    },
+    "refs": [],
+    "title": "Conditionally accept a 192-byte unaligned READ and WRITE workspace"
+  },
+  {
+    "id": "EDR-1092",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Request layout, caller obligations and transfer overhead",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated investigation. The implementer chose the layout, optimizations and test methods. Public adoption remains open.",
+      "Subject": "BetterCP/M Banked Q10 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Test a byte-aligned 192-byte READ and WRITE workspace"
+  },
+  {
+    "id": "EDR-1093",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public interface feasibility and bank switching",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested isolated investigation of the existing BDOS gateway. The implementer chose the control and two temporary routing trials. No public calling convention or release change approved.",
+      "Subject": "BetterCP/M Banked 1.1 MMS Q10.1 on expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Compare two ways to reuse the high BDOS entry during UNMAP"
+  },
+  {
+    "id": "EDR-1094",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interrupt timing",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner conditionally accepted the pre-validation design and commissioned an earlier switcher study.",
+      "Subject": "BetterCP/M Banked 1.1 RCZ80_std MMS"
+    },
+    "refs": [],
+    "title": "Conditionally accept activation on the validation stack"
+  },
+  {
+    "id": "EDR-1095",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public interface and interrupt latency",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner authorized isolated investigation. Implementer proposes the count implementation. Interrupt policy remains open.",
+      "Subject": "BetterCP/M Banked MMS on cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Validate full COPY and FILL counts before processing staged transfers"
+  },
+  {
+    "id": "EDR-1096",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage and memory placement",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Project owner conditionally accepted the recommended architecture pending qualification. Production approval remains open.",
+      "Subject": "BetterCP/M Banked 1.1 cpmsim and RC2014 RomWBW"
+    },
+    "refs": [
+      "EDR-0255"
+    ],
+    "title": "Conditionally retain Bank 0 XSUB and storage-bank FDF pending qualification"
+  },
+  {
+    "id": "EDR-1097",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage and memory placement",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner requested coexistence tests. Implementer selected an isolated binding and adapter. No release layout approved.",
+      "Subject": "BetterCP/M Banked 1.1 expanded cpmsim and RC2014 RomWBW"
+    },
+    "refs": [],
+    "title": "Exercise a separate storage-bank FDF mapper beside XSUB and MMS"
+  },
+  {
+    "id": "EDR-1098",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory layout and batch compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner asked whether XSUB could return. Implementer selected isolated trials. No production layout approval.",
+      "Subject": "BetterCP/M Banked 1.1 cpmsim linear and RC2014 RomWBW 63K lab profiles"
+    },
+    "refs": [
+      "EDR-0255",
+      "EDR-0314",
+      "EDR-0315"
+    ],
+    "title": "Test resident batch input beside all fifteen MMS services"
+  },
+  {
+    "id": "EDR-1099",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory ownership and command interface",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner accepted the BetterCP/M Banked design baseline after the consolidation study. The trial layout and manager changes remain experimental.",
+      "Subject": "Banked 1.1 shell storage"
+    },
+    "refs": [
+      "EDR-0082",
+      "EDR-0083",
+      "EDR-0127"
+    ],
+    "title": "Use one RSX and three levels as the nested-shell baseline"
+  },
+  {
+    "id": "EDR-1100",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Requirements and direction",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "26 Dec 2026; BetterCP/M Banked 1.x; owner-approved roadmap scope and separate 63 KiB feasibility study",
+      "Subject": "Banked terminal services and integrated applications"
+    },
+    "refs": [
+      "EDR-0101",
+      "EDR-0108",
+      "EDR-0148",
+      "EDR-0246",
+      "EDR-0269"
+    ],
+    "title": "Study a TCAP-integrated popup window and screen-region service"
+  },
+  {
+    "id": "EDR-1101",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Requirements and direction",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "26 Dec 2026; BetterCP/M Banked 1.x; project-owner approval of wheel-byte support and broader security exploration",
+      "Subject": "Banked privilege and protection direction"
+    },
+    "refs": [
+      "EDR-0246",
+      "EDR-0367",
+      "EDR-0368",
+      "EDR-0369",
+      "EDR-0370",
+      "EDR-0846"
+    ],
+    "title": "Retain wheel-byte compatibility within Banked protection and study security"
+  },
+  {
+    "id": "EDR-1102",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Design and implementation",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "2026-12-26, project owner direction for Standard 1.4.2 and Banked 1.2 before release. The prompt-positioning mechanism remains open.",
+      "Related": "EDR-0505, EDR-0565, EDR-0610, EDR-0769, EDR-0865, EDR-0968",
+      "Subject": "BetterCP/M Standard and Banked command display"
+    },
+    "refs": [
+      "EDR-0505",
+      "EDR-0565",
+      "EDR-0610",
+      "EDR-0769",
+      "EDR-0865",
+      "EDR-0968"
+    ],
+    "title": "Remove the fallback underscore and redundant command spacing in both editions"
   }
 ]
