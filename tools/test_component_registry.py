@@ -43,7 +43,7 @@ class RegistryTests(unittest.TestCase):
     def test_legacy_projections_exact(self):
         for relative, text in registry.projections().items():
             self.assertEqual((registry.ROOT / relative).read_bytes(), text.encode())
-        self.assertEqual(next(x for x in rows() if x['component'] == 'BDOS')['implementation_version'], '1.10')
+        self.assertEqual(next(x for x in rows() if x['component'] == 'BDOS')['implementation_version'], '1.12')
 
     def test_new_utility_assignments(self):
         for name in ('MOVE', 'WARM', 'DLINK', 'SEARCH'):
