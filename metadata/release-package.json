@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "BetterCP/M release package",
-  "version": "1.4.1",
-  "status": "Standard 1.4.1 maintenance",
-  "notes": "Prevents premature EOF after rewriting an earlier grouped extent. Existing disks require independent verification.",
+  "version": "1.4.2",
+  "status": "Standard 1.4.2 maintenance candidate",
+  "notes": "Corrects stale FCB results, failed writes, random I/O status, read-only file operations and submitted command recovery.",
   "previous_publication": "docs/releases/evidence/1.4-publication/publication.json"
 }
