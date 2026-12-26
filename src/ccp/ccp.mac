@@ -3519,9 +3519,9 @@ CCP_PROMPT:                             ; prompt prefix string
 CCP_NEWLINE:
         DB      13,10,'$'
 CCP_UNKNOWN:                            ; unknown-command message
-        DB      10,'?','$'
-CCP_EMPTY:     DB      13,10,'EMPTY PROGRAM',13,10,'$'
-CCP_NODRV:     DB      13,10,'DRIVE UNAVAILABLE',13,10,'$'
+        DB      '?','$',0              ; preserve following offsets after terminator
+CCP_EMPTY:     DB      'EMPTY PROGRAM',13,10,'$',0,0
+CCP_NODRV:     DB      'DRIVE UNAVAILABLE',13,10,'$',0,0
 CCP_COM:                                ; .COM extension text
         DB      'COM'
 STBBASE:       DW      0               ; runtime BIOS jump-table base

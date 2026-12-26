@@ -117,7 +117,7 @@ class KayproSession:
             screen = self.screen()
             if marker == 'A0>':
                 lines=screen.rstrip().splitlines()
-                prompt=bool(lines and re.fullmatch(r'A0> *[_ ]*',lines[-1].strip()))
+                prompt=bool(lines and re.fullmatch(r'A0> *',lines[-1].strip()))
                 if banner in screen and prompt:
                     return screen
             elif marker in screen:

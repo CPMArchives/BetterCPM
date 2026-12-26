@@ -12,7 +12,7 @@ def ready(s,timeout=120):
     end=time.monotonic()+timeout
     while time.monotonic()<end:
         screen=s.screen();last=screen.rstrip().splitlines()
-        if last and re.fullmatch(r'A0> *[_ ]*',last[-1].strip()):return screen
+        if last and re.fullmatch(r'A0> *',last[-1].strip()):return screen
         time.sleep(.1)
     raise AssertionError('No prompt:\n'+screen+'\n'+s.request('DEBUG','DEBUG'))
 
