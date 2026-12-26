@@ -1,7 +1,7 @@
 ; FAULTMORE -- final BIOS-error boundary instrument, 07-Sep-2026.
 ; Replace only READ/WRITE vector operands after opening a known file.
 ; A real BDOS must suspend at its physical-error operator path.  If it
-; returns after an operator ignore, restore the vectors before continuing.
+; returns after read Ignore or write Retry, restore the vectors before continuing.
 ; This deliberately does not certify the controller driver's retries.
         ORG 0100H
         LD DE,FCB
@@ -71,6 +71,9 @@
         LD (HL),E
         INC HL
         LD (HL),D
+        LD A,(WRITERET)
+        OR A
+        JP NZ,SETUPBAD
         LD DE,WRITEBACK
         LD C,9
         CALL 5
@@ -115,7 +118,7 @@ FCB: DB 0,'BTONE   DAT'
 BUFFER: DS 128
 READY: DB 'Healthy file read passed; inject final BIOS errors.',13,10,'$'
 READBACK: DB 'READ CALLER RESUMED after operator ignore.',13,10,'$'
-WRITEBACK: DB 'WRITE CALLER RESUMED after operator ignore.',13,10,'$'
+WRITEBACK: DB 'WRITE CALLER RESUMED after operator retry.',13,10,'$'
 RESULTS: DB 'FAULT PROVIDER COMPLETED BOTH CALLS',13,10,'$'
 BADMSG: DB 'FAULTMORE SETUP OR PROVIDER COUNT FAILED',13,10,'$'
         END
