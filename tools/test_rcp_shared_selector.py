@@ -40,7 +40,7 @@ def check_empty_selection(cpu, addr, base, verb):
             searches.append(tuple(current))
             return 255
         if c.c == 9:
-            messages.append(bytes(c.mem[c.de:c.de + 12]))
+            messages.append(bytes(c.mem[c.de:c.de + len(b'NO FILE\r\n$')]))
             return 0
         raise AssertionError((command, 'unexpected BDOS call', c.c))
 
@@ -48,7 +48,7 @@ def check_empty_selection(cpu, addr, base, verb):
     c.run(addr('BC_COMMAND'), limit=1000000)
     assert c.carry and current == [0, 2], (command, current)
     assert searches == [(1, 3), (2, 5)], (command, searches)
-    assert messages == [b'\r\nNO FILE\r\n$'] * (2 if verb == 'DIR' else 1), (command, messages)
+    assert messages == [b'NO FILE\r\n$'] * (2 if verb == 'DIR' else 1), (command, messages)
     if verb != 'DIR':
         assert c.word(addr('RD_INDEX')) == 0, command
 

@@ -2,7 +2,7 @@
 
 Use a fresh disposable System disk with no FRED.DAT or X_Y.DAT. Capture
 from startup through an empty Return, DIR FRED.DAT, VER and DIR X_Y.DAT
-in that order, then exit normally. Pass the trace filename and optionally
+in that order. On Standard also run DIR VER.COM. Then exit normally. Pass the trace filename and optionally
 --banked for each Banked profile. Do not use a terminal-normalized log.
 """
 import argparse
@@ -16,9 +16,12 @@ def verify(data, banked):
     if b'\r' + prefix + b'_ \r' + prefix in data:
         raise ValueError('Fallback cursor was printed')
     parts = data.split(editor)
-    if len(parts) != 6:
-        raise ValueError(f'Expected five complete empty-editor redraws, saw {len(parts)-1}')
-    for command, segment in zip((b'', b'DIR FRED.DAT', b'VER', b'DIR X_Y.DAT'), parts[1:-1]):
+    commands = [b'', b'DIR FRED.DAT', b'VER', b'DIR X_Y.DAT']
+    if not banked:
+        commands.append(b'DIR VER.COM')
+    if len(parts) != len(commands) + 2:
+        raise ValueError(f'Expected {len(commands)+1} complete empty-editor redraws, saw {len(parts)-1}')
+    for command, segment in zip(commands, parts[1:-1]):
         # Inspect the completed echo. Do not fold CR/LF or trim whitespace.
         end = b'\r' + prefix + command + b' \r\n'
         if segment.count(end) != 1:
@@ -31,6 +34,8 @@ def verify(data, banked):
             expected = b''
         elif command == b'VER':
             expected = (b'BetterCP/M Banked 1.2' if banked else b'BetterCP/M 1.4.2') + b'\r\n'
+        elif command == b'DIR VER.COM':
+            expected = b'A0: VER      COM\r\n'
         elif banked:
             expected = rb'A0: NO FILE\r\n---- [0-9]+K FREE ----\r\n'
             if re.fullmatch(expected, report):
@@ -47,4 +52,4 @@ if __name__ == '__main__':
     parser.add_argument('--banked', action='store_true')
     args = parser.parse_args()
     verify(args.trace.read_bytes(), args.banked)
-    print('PASS four command boundaries and five complete editor prompts')
+    print('PASS command boundaries and complete editor prompts')

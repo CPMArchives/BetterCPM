@@ -52,8 +52,9 @@ RD_NEXT:
         CPL
         LD (BC_EXMASK),A
         XOR A
-        LD (BC_DCOL),A
         LD (BC_DFOUND),A
+        LD A,4                      ; BC_FIRSTROW skips only the initial separator
+        LD (BC_DCOL),A
         LD HL,FS_FCB
         LD DE,BC_FCB
         LD BC,36
