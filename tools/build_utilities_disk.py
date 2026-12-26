@@ -79,7 +79,7 @@ def checked_batchio(artifacts, profile_name):
     with tempfile.TemporaryDirectory(prefix='bettercpm-batchio-') as temporary:
         root = prepare_profile(Path(temporary), profile.target, identity, profile, source_root=artifacts)
         env = context_environment(root/'build/profile/context.json', root/'src/system/layout.inc')
-        subprocess.run([sys.executable, root/'tools/build_batch.py'], cwd=root, env=env, check=True)
+        subprocess.run([sys.executable, root/'tools/build_batch.py','--assembler',str(Path.home()/'bin/z80asm')], cwd=root, env=env, check=True)
         contract = load_contract(root, Path.home()/'bin/z80asm')
         data = (root/'build/rsx/BATCHIO.RSX').read_bytes()
         if binding('BATCHIO', contract, 'rsx') not in data:
@@ -144,7 +144,7 @@ def build(output, artifacts=ROOT, ddt_acceptance=None, toolchain_acceptance=None
             native=target=='trs80gp'
             fmt=select_fdf(ROOT/'metadata/DISK.FDF', 'Montezuma Micro 80T DS DATA (80T, DS, DD, 800K)' if native else DEFAULT_FORMAT)
             definition='bettercpm-mm-80t-ds-data' if native else 'bettercpm-default'
-            with tempfile.TemporaryDirectory(prefix='bettercpm-utilities-',dir='/private/tmp') as temp:
+            with tempfile.TemporaryDirectory(prefix='bettercpm-utilities-') as temp:
                 work=Path(temp);(work/'diskdefs').write_text(disk_definition(select_fdf(ROOT/'metadata/DISK.FDF',DEFAULT_FORMAT)))
                 raw=work/'utilities.dsk';raw.write_bytes(bytes([0xE5])*fmt.image_bytes)
                 def run(*args):
@@ -321,6 +321,7 @@ def main():
             command=[sys.executable,str(a.artifacts.resolve()/'tools'/f'build_{name}.py')]
             # TED defaults to its development directory; packaging consumes the
             # binary, native source and build records together in utilities.
+            if name=='batch':command+=['--assembler',str(Path.home()/'bin/z80asm')]
             if name=='ted':command+=['--output',str(a.artifacts.resolve()/'build/utilities')]
             subprocess.run(command,cwd=a.artifacts.resolve(),check=True)
     build(a.output.resolve(),a.artifacts.resolve(),a.ddt_acceptance,a.toolchain_acceptance,a.dasm_acceptance,a.ted_acceptance,a.noah_acceptance,a.search_acceptance,a.crc_acceptance,a.md5sum_acceptance,model2_system=a.model2_system)
