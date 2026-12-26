@@ -1315,15 +1315,20 @@ UB_DPASS:                               ; dpass
         PUSH    HL
         LD      DE,9
         ADD     HL,DE
-        LD      A,(HL)
+        BIT     7,(HL)
         POP     HL
-        AND     080H
-        JP      NZ,UB_BAD
+        JR      NZ,UB_DRO
         LD      (HL),0E5H
-        LD      A,1
-        LD      (UB_FOUND),A
-        LD      (UB_DIRTY),A
+        CALL    UB_MARKDIR
         JR      UB_DPASS
+
+  ; Only exact names take the terminal File R/O path. Keep wildcard refusal.
+UB_DRO:
+        LD      HL,(UB_ITFCB)
+        INC     HL
+        CALL    UA_NAME
+        JR      Z,UB_MBAD
+        JP      UB_FRO
 
 UB_DDONE:                               ; ddone
         LD      A,(UB_FOUND)
@@ -1396,14 +1401,13 @@ UB_RNAMES:
 
 UB_RNPASS:                              ; rnpass
         CALL    UB_ITER
-        JR      C,UB_RNDONE
+        JR      C,UB_ATDONE
         PUSH    HL
         LD      DE,9
         ADD     HL,DE
-        LD      A,(HL)
+        BIT     7,(HL)
         POP     HL
-        AND     080H
-        JP      NZ,UB_BAD
+        JP      NZ,UB_FRO              ; both names validated by UA_NAME
         PUSH    HL
         INC     HL
         PUSH    IX
@@ -1412,18 +1416,17 @@ UB_RNPASS:                              ; rnpass
         EX      DE,HL
         ADD     HL,BC
         EX      DE,HL
-        LD      B,11
-
-        LD      C,07FH
+        LD      BC,0B7FH               ; 11 characters, preserve attribute bits
         CALL    UA_MERGE
         POP     HL
+        CALL    UB_MARKDIR
+        JR      UB_RNPASS
+
+UB_MARKDIR:
         LD      A,1
         LD      (UB_FOUND),A
         LD      (UB_DIRTY),A
-        JR      UB_RNPASS
-
-UB_RNDONE:
-        JR      UB_ATDONE
+        RET
 
   ; Function 30 applies only the FCB's high attribute bits to all matching
   ; extents. Low seven-bit name/type characters and bytes 12..31 are untouched.
@@ -1451,9 +1454,7 @@ UB_ATPASS:                              ; atpass
         LD      C,080H
         CALL    UA_MERGE
         POP     HL
-        LD      A,1
-        LD      (UB_FOUND),A
-        LD      (UB_DIRTY),A
+        CALL    UB_MARKDIR
         JR      UB_ATPASS
 
 UB_ATDONE:                              ; atdone
