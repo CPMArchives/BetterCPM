@@ -122,7 +122,9 @@ def main():
                     continue
                 assert cpu.sp==sp and cpu.ix==0xA55A
                 if scenario=='missing':
-                    assert result==255 and trace[-3:]==['UB_BAD','UB_RETA','UB_RETHL']
+                    expected = 3 if fn in (33, 34, 40) else 255
+                    assert result == expected and trace[-2:] == ['UB_RETA', 'UB_RETHL']
+                    assert 'UB_BAD' not in trace
                     assert 'UB_EXTENT' not in trace and 'UB_IOWR' not in trace
                     assert cpu.mem[fcb:fcb+36]==before
                 else:
