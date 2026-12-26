@@ -15196,5 +15196,58 @@
       "EDR-1117"
     ],
     "title": "Link terminal selection and session services on one checked Banked disk"
+  },
+  {
+    "id": "EDR-1120",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Deployment and compatibility",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "27 December 2026. Owner approved 63K MMS for fresh cpmsim installations, preservation of working disks and unchanged RomWBW behavior. The selection mechanism is an implementation choice.",
+      "Related": "EDR-1114, EDR-1119",
+      "Subject": "BetterCP/M Banked cpmsim launcher in 1.3 R2"
+    },
+    "refs": [
+      "EDR-1114",
+      "EDR-1119"
+    ],
+    "title": "Default to the 63K MMS profile for new cpmsim installations"
+  },
+  {
+    "id": "EDR-1121",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Storage and memory management",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "27 December 2026. Owner approved the sizing goal for the roadmap. No implementation or release assignment was requested.",
+      "Related": "EDR-0194, EDR-0205, EDR-1076",
+      "Subject": "BetterCP/M Banked RAM disk sizing"
+    },
+    "refs": [
+      "EDR-0194",
+      "EDR-0205",
+      "EDR-1076"
+    ],
+    "title": "Allow user-selected RAM disk capacity up to available memory"
+  },
+  {
+    "id": "EDR-1122",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Build and distribution",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Engineering Assurance implementation under delegated maintenance authority.",
+      "Related": "EDR-0387, EDR-0452, EDR-0488",
+      "Subject": "Standard 1.4.2 Model 4 native build and complete source disks"
+    },
+    "refs": [
+      "EDR-0387",
+      "EDR-0452",
+      "EDR-0488"
+    ],
+    "title": "Use the bundled native build tools by default"
   }
 ]
