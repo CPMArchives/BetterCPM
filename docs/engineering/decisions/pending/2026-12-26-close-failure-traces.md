@@ -11,6 +11,10 @@ Record: 26 December 2026 · Implementer investigation under the authorized corre
 
 Standard issue #823 raised three questions. An extent switch calls UB_CCORE without inspecting A. An explicit Close after a denied random append returned FFh in Standard and 02h in Banked. A physical write failure followed by Ignore could leave an unpublished update despite a successful return.
 
+## Subsequent disposition
+
+**Deliberate departure from CP/M 2.2.** The [accepted stale FCB decision](2026-12-26-std-stale-fcb-retry.md) preserves the nonlocal exit and selects 03h for a missing dirty entry on a random switch, including retry. Standard PR #832 records the owner's separate decision to remove Ignore for failed writes. The investigation below describes the earlier code and its original findings.
+
 ## Decision
 
 Retain the existing nonlocal exit on failed logical Close. Verify it at the public interface. Use the cursor restoration in #829 for a denied activation and keep a valid directory-slot result on subsequent explicit Close. Do not translate all nonzero results into errors. Keep the physical Ignore decision open for the owner.
