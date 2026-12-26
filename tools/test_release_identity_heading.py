@@ -43,7 +43,7 @@ class ReleaseHeadingTests(unittest.TestCase):
             release=package['version']
             suffix=' candidate' if release in ('1.3', '1.4') and not package.get('status','').startswith('qualified') else ''
             self.assertTrue(images[0].startswith(('\r\nBetterCP/M '+release+suffix+'\r\n$').encode()))
-            expected='BetterCP/M '+release+suffix if release in ('1.1','1.2','1.3','1.4','1.4.1') else 'BetterCP/M development (after core 1.0)'
+            expected='BetterCP/M '+release+suffix if release in ('1.1','1.2','1.3','1.4','1.4.1','1.4.2') else 'BetterCP/M development (after core 1.0)'
             self.assertTrue(images[1].startswith(('\r\n'+expected+'\r\n$').encode()))
 
 
