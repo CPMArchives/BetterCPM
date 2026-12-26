@@ -55,7 +55,7 @@ def main():
             command += ['-id','1200','-it','-ix']
         elif scenario == 'ignore':
             command += key_args('I',delay=60)+['-iw','READ CALLER RESUMED after operator ignore.',
-                        '-id','120','-it']+key_args('I',delay=60)
+                        '-id','120','-it']+key_args('R',delay=60)
             command += ['-iw','FAULT PROVIDER COMPLETED BOTH CALLS','-id','120','-it',
                         '-iw','STATE D=00 U=00 TOP=D501','-id','120','-it','-ix']
         else:
