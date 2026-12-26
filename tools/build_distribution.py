@@ -122,7 +122,7 @@ def current_build(work, target, identity, reuse):
         run([sys.executable, 'tools/build_z80pack_bye.py'], root, root/'exit-build.log')
     # Clock packages are explicit target components, not taken from disk files.
     builder = 'frehd_time_rsx' if target == 'trs80gp' else 'zprtc_rsx'
-    run([sys.executable, f'tools/build_{builder}.py'], root, root / 'clock-build.log')
+    run([sys.executable, f'tools/build_{builder}.py', '--assembler', str(Path.home()/'bin/z80asm')], root, root / 'clock-build.log')
     artifacts = {str(p.relative_to(root)): digest(p.read_bytes())
                  for p in sorted((root / 'build').rglob('*')) if p.is_file()}
     stamp.write_text(json.dumps({'source': identity, 'artifacts': artifacts}, indent=2)+'\n')
@@ -291,7 +291,7 @@ def validate_config_cold_patch(target, raw, files, root):
         code=b''.join(record(n) for n in range(8,60))
         expected=descriptor(code,LAYOUT['SYSTEM'],(root/'build/z80pack/bios.lst').read_text(),fmt.spt,8)
     else:
-        expected=descriptor(image[512:1024],0x5000,(root/'build/trs80/stage1.lst').read_text(),80,4)
+        expected=descriptor(image[512:1024],0x5000,(root/'build/trs80/stage1.lst').read_text(encoding='latin1'),80,4)
     if program.count(expected)!=1:
         raise ValueError('CONFIG.COM cold IOBYTE patch descriptor does not match installed boot code')
 
