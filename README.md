@@ -154,6 +154,26 @@ Some embedded source/build records retain historical “candidate” or “hold�
 
 Download the System ZIP for your platform; Utilities are optional and separate. Extract into a new directory, verify checksums, preserve the supplied images and run writable copies. With Utilities, use A: System, B: primary Utilities, C: NOAH companion and D: work. The cpmsim and Model 4 packages include blank work media; without Utilities, use separate writable copies for B:, C: and D:. Model II can boot its System image alone; follow its BCM2SS media instructions.
 
+### Changing media safely
+
+Close files on every drive sharing the medium and select an unaffected
+drive. Use the platform's documented disk-change procedure. Exit the
+emulator before replacing a backing file from the host. When the
+platform has no supported live change procedure, restart from known
+media. Reopen files from scratch after the change.
+
+A program managing a supported disk change can use BDOS Function 13
+to reset the disk system. For a selective reset, select an unaffected
+drive first, use Function 37 with the affected drive mask, then reselect
+the target. Construct fresh file control blocks. A reset cannot repair
+an earlier overwrite.
+
+**If a disk changed unexpectedly, stop writing.** A plausible directory
+listing can coexist with stale allocation data. A new file can overwrite
+part of an existing one. Preserve a copy of the affected medium before
+attempting recovery. Check file contents and allocation ownership on a
+copy before resuming work.
+
 ### TRS-80 Model 4 / trs80gp
 
 Follow the [Model 4 installation guide](docs/platform/MODEL4-INSTALLATION.md). Select Model 4 in trs80gp, enable 80-track double-sided drives, and attach the matching DMK copies to physical drives 0–3. For example, with Utilities installed:
