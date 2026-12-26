@@ -240,7 +240,7 @@ def commands(name,case):
         if name=='fault-abort':
             return start+['-i','\x03','-id','10000']+send('TYPE BTONE.DAT')+mark('HEALTHY READ AFTER ABORT')+state
         return (start+['-i','I']+mark('READ CALLER RESUMED after operator ignore.')
-                +['-id','2000','-i','I']+mark('FAULT PROVIDER COMPLETED BOTH CALLS')+state)
+                +['-id','2000','-i','R']+mark('FAULT PROVIDER COMPLETED BOTH CALLS')+state)
     if name in SWAPS:
         text = 'OR-0143 RESET AND CREATE PASS' if name.endswith('reset') else 'Disk R/O'
         arg = ' R' if name.endswith('reset') else ''
@@ -331,8 +331,8 @@ def audit(name,case,packet,work,info):
             validate('STATE D=01 U=00 TOP=E101' in screens[-1], 'no recovered B0 state')
             if name=='fault-ignore':
                 validate('READ CALLER RESUMED after operator ignore.' in screens[3]
-                         and 'WRITE CALLER RESUMED after operator ignore.' in screens[4]
-                         and 'FAULT PROVIDER COMPLETED BOTH CALLS' in screens[4], 'missing ignored error witnesses')
+                         and 'WRITE CALLER RESUMED after operator retry.' in screens[4]
+                         and 'FAULT PROVIDER COMPLETED BOTH CALLS' in screens[4], 'missing read Ignore or write Retry witnesses')
             else:
                 validate('HEALTHY READ AFTER ABORT' in screens[3]
                          and all('READ CALLER RESUMED' not in t for t in screens),'abort failed')
