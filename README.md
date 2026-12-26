@@ -1,5 +1,7 @@
 # BetterCP/M
 
+**[Standard 1.4.2 candidate](docs/releases/RELEASE-NOTES-1.4.2.md)** — Safer disk writes, accurate random I/O status and batch recovery. The downloads below remain the published versions.
+
 **[BetterCP/M (Standard) 1.4.1](https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4.1) fixes a data integrity issue.** Rewriting an earlier part of a file on a disk with grouped extents could make later records unreadable while the file size still looked correct. Back up your images and install the matching 1.4.1 System and Utilities together for patched cpmsim, TRS-80 Model 4 or 64 KiB Model II. See [all platform downloads](https://cpmarchives.github.io/BetterCPM/#download).
 
 **If you suspect damage, stop writing to the disk and preserve a full image.** The fix prevents the faulty close. Existing directory entries require separate recovery. Read the [maintenance advisory](https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-RELEASE-NOTES.md) before attempting repairs.
