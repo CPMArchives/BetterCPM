@@ -636,7 +636,7 @@
     },
     "subsystem:BDOS": {
       "kind": "subsystem",
-      "version": "1.11",
+      "version": "1.12",
       "placement": "System",
       "roots": [
         "src/bdos/unified.mac"
@@ -645,7 +645,7 @@
         "tools/build_bdos.py",
         "tools/build_native_bdos.py"
       ],
-      "revision": 3,
+      "revision": 4,
       "api_version": "1.2",
       "tracking": "initial",
       "dependency_status": "roots-only; selected dependency closure pending"
@@ -1297,9 +1297,9 @@
       "component": "BetterCP/M",
       "identity": "Core OS",
       "interface_version": "-",
-      "implementation_version": "1.4.1",
+      "implementation_version": "1.4.2",
       "status": "maintenance",
-      "notes": "BetterCP/M (Standard) 1.4.1. Preserve grouped extent lengths on close."
+      "notes": "BetterCP/M (Standard) 1.4.2. Storage and batch recovery corrections."
     },
     {
       "component": "CCP",
@@ -1319,7 +1319,7 @@
       "component": "BDOS",
       "identity": "Basic Disk Operating System",
       "status": "completed",
-      "notes": "Close preserves later logical extents in the same directory entry. Public interface unchanged.",
+      "notes": "Refuse stale writes with 03h and report write failures. Correct random I/O and read-only file handling.",
       "component_ref": "subsystem:BDOS"
     },
     {
