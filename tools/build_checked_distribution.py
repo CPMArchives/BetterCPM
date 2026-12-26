@@ -34,7 +34,10 @@ def components(reuse):
     builders=('checked_resident_rsx','checked_carriers','checked_package','utilities',
               'fdf_catalog','ed','svctest','stattst','z80pack_bye')
     for name in builders:
-        subprocess.run([sys.executable,str(ROOT/'tools'/f'build_{name}.py')],cwd=ROOT,check=True)
+        command = [sys.executable, str(ROOT/'tools'/f'build_{name}.py')]
+        if name in ('svctest', 'stattst'):
+            command.extend(['--assembler', str(Path.home()/'bin/z80asm')])
+        subprocess.run(command,cwd=ROOT,check=True)
     out=ROOT/'build/z80pack';fmt=select_fdf(ROOT/'metadata/DISK.FDF',DEFAULT_FORMAT)
     payload=(out/'system-package/system-tracks.bin').read_bytes()
     raw=bytearray(b'\xe5'*fmt.image_bytes)
