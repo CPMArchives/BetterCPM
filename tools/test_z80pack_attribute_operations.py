@@ -26,12 +26,6 @@ PROBE = """        ASEG
         CALL 5
         CP 0FFH
         JP Z,BAD
-        LD A,(FCB+9)
-        AND 80H
-        JR Z,WRITABLE
-        LD A,0FFH
-WRITABLE:
-        LD (EXPECTED),A
         LD A,(OP)
         CP 'N'
         JR Z,RENAME
@@ -60,8 +54,7 @@ RENAME: LD HL,NEWNAME
 DELETE: LD C,19
 MUTATE: LD DE,FCB
         CALL 5
-        LD HL,EXPECTED
-        CP (HL)
+        OR A
         JR NZ,BAD
         LD DE,OK
         JR PRINT
@@ -70,7 +63,6 @@ PRINT:  LD C,9
         CALL 5
         JP 0
 OP:     DB 0
-EXPECTED: DB 0
 OK:     DB 'ATTRIBUTE OP PASS',13,10,'$'
 FAIL:   DB 'ATTRIBUTE OP FAIL',13,10,'$'
 NEWNAME: DB 2,'NEW     BIN'
@@ -118,7 +110,7 @@ def main():
         out = session(simulator, work / 'disks',
                       [(f'ATROP {op}\r'.encode(), b'A0>_ ', 15)], work / 'operation.txt')
         assert b'ATTRIBUTE OP FAIL' not in out, out
-        if op in 'WRZ':
+        if mask & 1:
             assert b'File R/O' in out and b'ATTRIBUTE OP PASS' not in out, out
         else:
             assert b'ATTRIBUTE OP PASS' in out, out
