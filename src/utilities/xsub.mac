@@ -73,6 +73,7 @@ XS_SOURCE:
         LD (XS_REQUEST+2),A
         JR ARG_OK
 ARG_BAD:
+        CALL    XS_CANCEL
         LD      DE,ARG_MSG
         LD      C,9
         JP      BDOS
@@ -107,12 +108,58 @@ XS_PRESENT:                             ; report XSUB already active
         JR      XS_PRINT
 
 XS_FAILURE:                             ; report BATCHIO load failure
+        CALL    XS_CANCEL
         LD      DE,XS_LOADERR
 
 XS_PRINT:                               ; print installer message
         LD      C,9
         CALL    BDOS
         JR      XS_DONE
+
+; Only a submitted command owns the reserved A0:$$$.SUB queue.
+; Use the same exact name and user convention as SUBMIT and CS_CANCEL.
+XS_CANCEL:
+        LD      A,(004AH)               ; CCP_SUBACTIVE
+        DEC     A
+        RET     NZ
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        PUSH    AF
+        LD      E,0
+        LD      C,32
+        CALL    BDOS
+        LD      DE,XS_QUEUE
+        LD      C,15                    ; last command may have no tail
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,XS_RESTORE
+        LD      A,(XS_QUEUE+9)
+        BIT     7,A
+        JR      NZ,XS_WARN
+        LD      C,29
+        CALL    BDOS
+        BIT     0,L
+        JR      NZ,XS_WARN
+        LD      DE,XS_QUEUE
+        LD      C,19
+        CALL    BDOS
+        CP      0FFH
+        JR      NZ,XS_RESTORE
+XS_WARN:
+        LD      DE,XS_UNSAFE
+        LD      C,9
+        CALL    BDOS
+XS_RESTORE:
+        POP     AF
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+XS_UNSAFE:
+        DB      'CANNOT CANCEL SUBMIT QUEUE',13,10,'$'
+XS_QUEUE:
+        DB      1,'$$$     SUB'
+        DS      24,0
 
 XS_WORKSPACE:                           ; publish caller-owned transaction space
         LD      HL,XS_END
