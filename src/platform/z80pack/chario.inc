@@ -9,12 +9,10 @@ BIOCONIN:
         LD HL,IO_CI
         JR IO_JUMP
 
-; Private last CONOUT byte for CCP prompt placement, immediately
+; Private last monitor output byte for CCP prompt placement, immediately
 ; before the handler addressed by the public CONOUT jump.
 BIO_LAST: DB 0
 BIOCONOT:
-        LD A,C
-        LD (BIO_LAST),A
         LD A,(0003H)
         LD HL,IO_CO
         JR IO_JUMP
