@@ -14848,7 +14848,7 @@
       "Assessment": "Unassessed",
       "Category": "Design and implementation",
       "History": "Accepted",
-      "Implementation": "Unimplemented",
+      "Implementation": "Partial",
       "Record": "2026-12-26, project owner direction for Standard 1.4.2 and Banked 1.2 before release. The prompt-positioning mechanism remains open.",
       "Related": "EDR-0505, EDR-0565, EDR-0610, EDR-0769, EDR-0865, EDR-0968",
       "Subject": "BetterCP/M Standard and Banked command display"
