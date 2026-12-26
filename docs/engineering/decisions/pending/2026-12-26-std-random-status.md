@@ -25,7 +25,7 @@ A retry must consult the intended extent and leave DMA alone on failure. A logic
 
 ## Consequences
 
-Preserve the private stack and state offsets. Recheck the scratch lifetime if extent lookup ever calls size services. A dirty FCB deliberately invalidated by deleting through another FCB stopped both a random switch and sequential rollover. BetterCP/M returns FFh on that switch where the reference returned 03h. The separate physical Ignore and publication investigation remains open.
+Preserve the private stack and state offsets. Recheck the scratch lifetime if extent lookup ever calls size services. A dirty FCB deliberately invalidated by deleting through another FCB stopped both a random switch and sequential rollover. The original candidate returned FFh on that switch where the reference returned 03h. The [subsequent owner decision](2026-12-26-std-stale-fcb-retry.md) restores 03h on the first attempt and deliberately departs from CP/M 2.2 by refusing the retry with 03h. Physical write recovery is tracked separately in Standard PR #832.
 
 ## Evidence
 
