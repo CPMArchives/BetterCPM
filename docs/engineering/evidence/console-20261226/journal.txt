@@ -1,0 +1,8 @@
+["",["","                Type TYPE README.TXT for more","|                                                            |"," - - -                                                  - - -","A0>"]," "]
+["DIR FRED.DAT\r",["|                                                            |"," - - -                                                  - - -","A0> DIR FRED.DAT","NO FILE","A0>"]," "]
+["TYPE FRED.DAT\r",["A0> DIR FRED.DAT","NO FILE","A0> TYPE FRED.DAT","NO FILE","A0>"]," "]
+["VER\r",["A0> TYPE FRED.DAT","NO FILE","A0> VER","BetterCP/M 1.4.2","A0>"]," "]
+["A_B",["A0> TYPE FRED.DAT","NO FILE","A0> VER","BetterCP/M 1.4.2","A0> A_B"]," "]
+["\b",["A0> TYPE FRED.DAT","NO FILE","A0> VER","BetterCP/M 1.4.2","A0> A_"]," "]
+["\u0018",["A0> TYPE FRED.DAT","NO FILE","A0> VER","BetterCP/M 1.4.2","A0>"]," "]
+PASS standard

@@ -19,10 +19,10 @@ def command(session, text, marker=None, timeout=90):
     deadline=time.monotonic()+timeout
     while time.monotonic()<deadline:
         screen=session.screen()
-        echoes=list(re.finditer(r'^[AB]0> *'+re.escape(text)+r'[ _]*$',screen,re.M|re.I))
+        echoes=list(re.finditer(r'^[AB]0> *'+re.escape(text)+r' *$',screen,re.M|re.I))
         echo=echoes[-1].end() if echoes else -1
         lines=screen.rstrip().splitlines()
-        prompt=bool(lines and re.fullmatch(r'[AB]0> *[_ ]*',lines[-1].strip()))
+        prompt=bool(lines and re.fullmatch(r'[AB]0> *',lines[-1].strip()))
         if echo>=0 and prompt:
             output=screen[echo:]
             if marker is None or marker in output:
