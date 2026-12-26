@@ -162,7 +162,10 @@ def main():
  # target BIOS, disk code, tables and overlays are kept only in our output.
  names=('bdos','fileloader') if args.resident_only else ('bdos','ccp','rcp_cpx','hello_cpx','rsxloader','rsxresolver','rsx_runtime_overlays','test_service_rsx','svctest','stateful_test_rsx','stattst','hello_rsx','echo_rsx','fdf_rsx','p2dos_rsx','zprtc_rsx','fileloader','utilities')
  for name in names:
-  subprocess.run([sys.executable,str(ROOT/'tools'/f'build_{name}.py')],check=True,stdout=subprocess.DEVNULL)
+  command = [sys.executable, str(ROOT/'tools'/f'build_{name}.py')]
+  if name != 'utilities':
+   command.extend(['--assembler', str(args.assembler.expanduser().resolve())])
+  subprocess.run(command,check=True,stdout=subprocess.DEVNULL)
  bios_source=read('src/bios/bios.mac')
  a=bios_source.index('BIOCONST:');b=bios_source.index('; ================================================================================',a)
  bios_source=bios_source[:a]+read('src/platform/z80pack/chario.inc')+bios_source[b:]
