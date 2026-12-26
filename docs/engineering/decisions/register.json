@@ -14854,6 +14854,7 @@
       "Subject": "BetterCP/M Standard and Banked command display"
     },
     "refs": [
+      "EDR-0235",
       "EDR-0505",
       "EDR-0565",
       "EDR-0610",
