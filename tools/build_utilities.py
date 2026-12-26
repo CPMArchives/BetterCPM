@@ -51,11 +51,10 @@ BUILDERS = (
 
 def main() -> None:
     for name in BUILDERS:
-        subprocess.run(
-            [sys.executable, str(ROOT / "tools" / f"build_{name}.py")],
-            cwd=ROOT,
-            check=True,
-        )
+        command = [sys.executable, str(ROOT / "tools" / f"build_{name}.py")]
+        if name != "fdb":
+            command.extend(["--assembler", str(Path.home() / "bin/z80asm")])
+        subprocess.run(command, cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

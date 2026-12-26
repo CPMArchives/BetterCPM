@@ -46,7 +46,7 @@ def companion_components(target):
     return COMPONENTS
 
 
-def media(artifacts, acceptance=None):
+def media(artifacts, acceptance=None, *, driver_args=('-T', 'raw')):
     root = Path(artifacts)
     receipt = json.loads(acceptance.read_text()) if acceptance else None
     reports = []
@@ -69,14 +69,14 @@ def media(artifacts, acceptance=None):
             for name,data in files.items():
                 source = work/name
                 source.write_bytes(data)
-                run('cpmcp','-T','raw','-f',definition,raw,source,'0:'+name)
+                run('cpmcp',*driver_args,'-f',definition,raw,source,'0:'+name)
                 extracted = work/('after-'+name)
-                run('cpmcp','-T','raw','-f',definition,raw,'0:'+name,extracted)
+                run('cpmcp',*driver_args,'-f',definition,raw,'0:'+name,extracted)
                 actual = extracted.read_bytes()
                 if (actual[:len(data)]!=data or not len(data)<=len(actual)<=(len(data)+127)//128*128
                         or not set(actual[len(data):])<={0,26}):
                     raise ValueError(f'NOAH media readback differs: {target} {name}, expected {len(data)}, actual {len(actual)}, prefix {actual[:len(data)]==data}, padding {set(actual[len(data):])}')
-            run('fsck.cpm','-T','raw','-f',definition,'-n',raw)
+            run('fsck.cpm',*driver_args,'-f',definition,'-n',raw)
             data = raw.read_bytes()
             image = raw_to_dmk(data,fmt) if native else data
             if native and dmk_to_raw(image,fmt)!=data:
