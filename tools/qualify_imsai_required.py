@@ -846,7 +846,7 @@ FAIL: DB 'NATIVE RAW IO FAIL',13,10,'$'
     elif name=='both-error-suspend':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());(w/'disks/driveb.dsk').write_bytes(image(bytes(20480),[('FAULT.COM',code),('BTONE.DAT',b'healthy'.ljust(128,b'\x1a'))]));before=(w/'disks/driveb.dsk').read_bytes();t=self.start(w);t.type_command('FAULT');t.expect('Bad Sector');self.drain(t,.25);assert b'READ CALLER RESUMED' not in t.data
      os.write(t.master,b'I');t.expect('READ CALLER RESUMED');t.expect('Bad Sector');self.drain(t,.25);assert b'WRITE CALLER RESUMED' not in t.data
-     os.write(t.master,b'I');t.expect('WRITE CALLER RESUMED');t.expect('FAULT PROVIDER COMPLETED BOTH CALLS');t.prompt('B');assert (w/'disks/driveb.dsk').read_bytes()==before
+     os.write(t.master,b'R');t.expect('WRITE CALLER RESUMED');t.expect('FAULT PROVIDER COMPLETED BOTH CALLS');t.prompt('B');assert (w/'disks/driveb.dsk').read_bytes()==before
      verdict('0581',True,'Native BDOS with declared one-shot final READ and WRITE status providers: neither direct caller continuation appears during a 250ms observation until a separate I choice is sent for each; both continue after I; disk bytes unchanged.')
     elif name=='abort-state':
      code=self.compile(w,'FAULT',(ROOT/'tests/fixtures/conformance/faultmore.mac').read_text());state=self.compile(w,'STATE',(ROOT/'tests/fixtures/conformance/returnstate.mac').read_text())
@@ -1095,7 +1095,7 @@ ERRMSG: DB 'NATIVE PAGE READ ERROR',13,10,'$'
    for item in ids.split():put(item,{'status':'PASS_EXTERNAL','predicate':detail},path)
   gate('external/physical-media/result.json','0143','Native logged-media replacement triggers BDOS read-only protection, then disk reset allows creation. Whole-image preservation and failed-read DMA are checked.')
   gate('external/physical-media/result.json','0390 0391','Actual public BIOS READ/WRITE success/nonzero physical-failure status and DMA preservation on missing/wrong-size/read-only media; the native 0457 transfer/protection/recovery result supplies the positive read/write control.')
-  gate('external/error-boundaries/result.json','0393 0394 0395 0396 0586 0587','Declared final BIOS-status providers drive the real BDOS into Bad Sector; ignore resumes read/write callers, Ctrl-C abandons the caller, and a healthy TYPE succeeds after abort. Separate native physical-media and logical-full results keep error namespaces distinct.')
+  gate('external/error-boundaries/result.json','0393 0394 0395 0396 0586 0587','Declared final BIOS-status providers drive the real BDOS into Bad Sector; Ignore resumes the read and Retry repeats the write, Ctrl-C abandons the caller, and a healthy TYPE succeeds after abort. Separate native physical-media and logical-full results keep error namespaces distinct.')
   gate('external/error-boundaries/result.json','0581','Caller is suspended at physical-error presentation until an operator decision. The dedicated both-error-suspend run separately checks 250ms suspension for both READ and WRITE.')
   r=json.loads((self.out/'layers/both-error-suspend/result.json').read_text());put('0581',r['verdicts']['0581'],'layers/both-error-suspend/result.json')
   for item in ('0405','0516'):put(item,json.loads((self.out/'external/directory-full/result.json').read_text()),'external/directory-full/result.json')
