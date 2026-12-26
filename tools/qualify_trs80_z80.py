@@ -191,7 +191,7 @@ def run(folder, staged, out, z80pack):
             log = out/(phase+'.bin')
             m = Machine(Path(temp), z80pack, staged, model2, disks, log)
             m.command(b'',b'A0>')
-            m.command(b'VER\r',(HEADING if VERSION == '1.4.1' else HEADING+' candidate').encode('ascii'))
+            m.command(b'VER\r',(HEADING+' candidate' if VERSION in ('1.3', '1.4') else HEADING).encode('ascii'))
             if phase == 'install':
                 if not model2:
                     m.command(b'SETBSYS\r',b'B SYSTEM READY')
