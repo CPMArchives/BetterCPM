@@ -1304,7 +1304,7 @@ UB_MBAD:                                ; mbad
 
 UB_DELETE:                              ; delete file
         CALL    UB_MCTX
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
         CALL    UB_DSETUP
         XOR     A
         LD      (UB_FOUND),A
@@ -1318,7 +1318,7 @@ UB_DPASS:                               ; dpass
         LD      A,(HL)
         POP     HL
         AND     080H
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
         LD      (HL),0E5H
         LD      A,1
         LD      (UB_FOUND),A
@@ -1328,11 +1328,11 @@ UB_DPASS:                               ; dpass
 UB_DDONE:                               ; ddone
         LD      A,(UB_FOUND)
         OR      A
-        JP      Z,UB_BAD
+        JR      Z,UB_MBAD
         CALL    UB_DIRFLUSH
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
         CALL    UB_ALLOGIN              ; rebuild ownership after releasing extents
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
         XOR     A
         RET
 
@@ -1352,7 +1352,7 @@ UB_DSETUP:                              ; dsetup
 
 UB_RENAME:                              ; rename file
         CALL    UB_MCTX
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
         LD      A,C
         LD      (UB_TMPDRV),A
         PUSH    IX
@@ -1366,7 +1366,7 @@ UB_RENAME:                              ; rename file
         LD      C,A
         LD      A,(UB_TMPDRV)
         CP      C
-        JP      NZ,UB_BAD
+        JR      NZ,UB_MBAD
 
 UB_RNAMES:
         PUSH    IX
@@ -1374,12 +1374,12 @@ UB_RNAMES:
         INC     HL
         PUSH    HL
         CALL    UA_NAME
-        JP      Z,UB_BAD
+        JR      Z,UB_MBAD
         POP     HL
         LD      DE,16
         ADD     HL,DE
         CALL    UA_NAME
-        JP      Z,UB_BAD
+        JR      Z,UB_MBAD
         PUSH    IX
         POP     HL
         ADD     HL,DE
@@ -1499,7 +1499,7 @@ UB_SZPASS:                              ; szpass
 UB_SZDONE:                              ; szdone
         LD      A,(UB_FOUND)
         OR      A
-        JP      Z,UB_BAD
+        JR      Z,UB_RBAD
         LD      HL,UB_MAXREC
         LD      DE,(UB_ITFCB)
         LD      BC,33
@@ -1529,25 +1529,22 @@ UB_EXTREC:                              ; convert extent position to random reco
         INC     HL
         LD      A,(HL)
         AND     03FH
-        LD      H,0
+        LD      H,D                     ; D still zero from DE=12
         LD      L,A
         ADD     HL,HL
         ADD     HL,HL
         ADD     HL,HL
         ADD     HL,HL
         ADD     HL,HL
-        LD      D,0
         ADD     HL,DE
         LD      A,L
         AND     1
-        JR      Z,UB_EXLOW
-        LD      A,080H
+        RRCA
 
 UB_EXLOW:                               ; exlow
         LD      B,A
         EX      (SP),HL
         LD      E,C
-        LD      D,0
         ADD     HL,DE
         LD      A,(HL)
         EX      (SP),HL
@@ -1624,7 +1621,10 @@ UB_RDCUR:                               ; rdcur
         CP      (IX+15)
         JR      NC,UB_REOF
         CALL    UB_RECMAP
-        JR      C,UB_RBAD
+  ; RECMAP returns Z on success or an unallocated block. NZ with carry
+  ; means an invalid index or block. Keep failures distinct from EOF.
+        JR      NZ,UB_RBAD
+        JR      C,UB_REOF
         LD      BC,(UB_DMA)
         CALL    BIO_SETDMA
         CALL    UB_IOREAD
@@ -1661,7 +1661,7 @@ UB_WRITE:                               ; write sequential record
 
 UB_WCORE:                               ; wcore
         CALL    UB_MCTX                 ; same drive selection and R/O gate as Make
-        JP      NZ,UB_BAD
+        JR      NZ,UB_RBAD
         LD      A,(IX+9)
         AND     080H
         JP      NZ,UB_FRO
@@ -1676,18 +1676,18 @@ UB_WCORE:                               ; wcore
 UB_WCUR:                                ; wcur
         CALL    UB_RECMAP
         JR      NC,UB_WMAPPED
-        JP      NZ,UB_BAD               ; only an empty allocation element is repairable
+        JR      NZ,UB_RBAD               ; only an empty allocation element is repairable
         LD      A,(UB_DSM+1)
         OR      A
         LD      A,(UB_RBNO)
         JR      Z,UB_WCHK8
         CP      8
-        JP      NC,UB_BAD
+        JR      NC,UB_WBAD
         JR      UB_WALLOC
 
 UB_WCHK8:                               ; wchk8
         CP      16
-        JP      NC,UB_BAD
+        JR      NC,UB_WBAD
 
 UB_WALLOC:                              ; walloc
         CALL    UB_ALFREE
@@ -1695,7 +1695,7 @@ UB_WALLOC:                              ; walloc
         PUSH    DE
         CALL    UB_ALMARK
         POP     DE
-        JP      NZ,UB_BAD
+        JR      NZ,UB_WBAD
         PUSH    IX
         POP     HL
         LD      BC,16                   ; B stays zero in both map-index paths
@@ -1791,7 +1791,7 @@ UB_RREAD:                               ; read random record
         CALL    UB_RDECODE
         LD      A,0
         CALL    C,UB_EXTENT
-        JP      C,UB_BAD
+        JP      C,UB_RESTORE
         PUSH    IX
         POP     DE
         CALL    UB_READCORE
@@ -1811,7 +1811,7 @@ UB_RWCOMMON:                            ; rwcommon
         CALL    UB_RDECODE
         LD      A,1
         CALL    C,UB_EXTENT
-        JP      C,UB_RETA               ; preserve allocation/directory-full distinction
+        JP      C,UB_RESTORE            ; preserve allocation/directory-full distinction
         PUSH    IX
         POP     DE
         CALL    UB_WCORE
@@ -1937,6 +1937,7 @@ UR_SWITCH:
         CALL    UB_CCORE
         POP     HL
 UR_DECODE:
+        CALL    UB_SAVEPOS
         LD      (IX+14),H
         LD      (IX+12),L
         SCF
@@ -1964,6 +1965,7 @@ UB_EXTENT:                              ; activate requested extent
         LD      A,(UB_IOMODE)
         OR      A
         JR      NZ,UB_EXTMAKE
+        LD      A,4                     ; missing extent
         SCF
         RET
 
@@ -1986,12 +1988,20 @@ UB_EXTFREE:
 ; Sequential Extent Rollover
 ; -------------------------------------------------------------------------------
 
+; Neither activation nor Close uses the Function 35/36 candidate record.
+; Save the cursor before binding a new extent to the caller's map.
+UB_SAVEPOS:
+        LD      B,(IX+12)
+        LD      C,(IX+14)
+        LD      (UB_CANREC),BC
+        LD      A,(IX+32)
+        LD      (UB_CANREC+2),A
+        RET
+
 UB_NEXTEX:                              ; advance to next sequential extent
-  ; A failed activation must retain EX, S2 (including its clean bit), and CR.
-  ; Keep the snapshot on the bounded private stack, never in caller scratch.
-        LD      H,(IX+12)
-        LD      L,(IX+14)
-        PUSH    HL
+        PUSH    AF
+        CALL    UB_SAVEPOS
+        POP     AF
         LD      (UB_IOMODE),A
         OR      A
         JR      Z,UB_NXCALC
@@ -2023,12 +2033,16 @@ UB_NXBAD:                               ; nxbad
         LD      A,5
         SCF
 UB_NXRETURN:
-        POP     HL
         RET     NC
+UB_RESTORE:                             ; preserve status and failure carry
+        LD      HL,(UB_CANREC)
         LD      (IX+12),H
         LD      (IX+14),L
-        LD      (IX+32),128
-        RET                             ; LD preserves the activation-failure carry
+        LD      B,A
+        LD      A,(UB_CANREC+2)
+        LD      (IX+32),A
+        LD      A,B
+        RET
 
   ; Map the current sequential record in UB_RFCB through EXM, BSH/BLM, the
   ; 8/16-bit allocation map, SPT/OFF, and BIOS sector translation.
@@ -2070,17 +2084,17 @@ UB_RBIX:                                ; rbix
         JR      NZ,UB_RMBAD
         LD      A,L
         LD      (UB_RBNO),A
+        LD      C,A                     ; retain index while testing DSM width
         PUSH    IX
         POP     HL
-        LD      DE,16
+        LD      DE,16                   ; D stays zero for either index width
         ADD     HL,DE
         LD      A,(UB_DSM+1)
         OR      A
-        LD      A,(UB_RBNO)
+        LD      A,C
         JR      Z,UB_RGET8
         ADD     A,A
         LD      E,A
-        LD      D,0
         ADD     HL,DE
         LD      E,(HL)
         INC     HL
@@ -2089,7 +2103,6 @@ UB_RBIX:                                ; rbix
 
 UB_RGET8:                               ; rget8
         LD      E,A
-        LD      D,0
         ADD     HL,DE
         LD      E,(HL)                 ; D remains zero from the byte-index setup
 
