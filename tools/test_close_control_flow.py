@@ -39,13 +39,22 @@ def main():
     names = ('UB_CCORE','UB_PUBLISH','UB_BAD','UB_RETA','UB_RETHL',
              'UB_EXTENT','UB_CLCLEAN','UB_DIRWRITE','UB_IOWR',
              'UB_IGNOR','UB_MABORT','UB_NXOPEN')
+    protected = 'UB_TRYWRITE' in labels
     watched = {labels[n]:n for n in names}
+    if protected:
+        # The new common dispatcher also carries reads. Count actual writes.
+        del watched[labels['UB_IOWR']]
+        watched[labels['UB_TRYWRITE']] = 'UB_IOWR'
+    replies = []
     trace = []
 
     class TraceMemory(bytearray):
         def __getitem__(self, key):
             if isinstance(key, int) and key == cpu.pc and key in watched:
                 trace.append(watched[key])
+            if key==foundation.BIOS_BASE+9 and key==cpu.pc and replies:
+                cpu.a = replies.pop(0)
+                return 0xc9
             return super().__getitem__(key)
 
     initial, sp = bytes(cpu.mem), cpu.sp
@@ -93,12 +102,18 @@ def main():
                     cpu.mem[bios+12] = 0xC9
                     cpu.mem[bios+9:bios+12] = bytes([0x3E,3 if scenario=='abort' else 73,0xC9])
                     cpu.mem[bios+3:bios+6] = bytes([0xC3,255,255])
+                reject_ignore = protected and scenario=='ignore'
+                if reject_ignore:
+                    # A rejected Ignore must leave the same caller suspended.
+                    replies[:] = [ord('I'),13,ord('A')]
                 before = cpu.mem[fcb:fcb+36]
                 result = call(fn, fcb)
-                status = 'WBOOT' if scenario=='abort' else hex(result)
+                status = 'WBOOT' if scenario=='abort' or reject_ignore else hex(result)
                 print(bsh,scenario,fn,status,' '.join(trace))
                 assert 'UB_CCORE' in trace
-                if scenario=='abort':
+                if scenario=='abort' or reject_ignore:
+                    assert not replies and 'UB_IGNOR' not in trace
+                    assert trace.count('UB_IOWR')==1
                     assert trace[-1]=='UB_MABORT' and 'UB_EXTENT' not in trace
                     assert cpu.mem[labels['UB_DIRTY']]==0
                     assert 'UB_IOWR' in trace and 'UB_CLCLEAN' not in trace
@@ -115,7 +130,7 @@ def main():
                     assert ('UB_EXTENT' in trace)==(fn!=16)
                     assert ('UB_IGNOR' in trace)==(scenario=='ignore')
                     if scenario=='ignore':
-                        # Characterization of the current policy, not a guarantee
+                        # Characterization of the legacy policy, not a guarantee
                         # that ignored writes reached the medium.
                         assert trace.index('UB_IGNOR') < trace.index('UB_CLCLEAN')
                         if fn in (21,34,40):
