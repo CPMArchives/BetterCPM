@@ -14862,5 +14862,339 @@
       "EDR-0968"
     ],
     "title": "Remove the fallback underscore and redundant command spacing in both editions"
+  },
+  {
+    "id": "EDR-1103",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Console compatibility and recovery",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner authorized a correction before Banked 1.2. Engineering Assurance selected the implementation and tests.",
+      "Related": "EDR-1102, EDR-0560",
+      "Subject": "BetterCP/M Banked 1.2 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0560",
+      "EDR-0861",
+      "EDR-1102"
+    ],
+    "title": "Reconcile the Banked IOBYTE on a direct warm return"
+  },
+  {
+    "id": "EDR-1104",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and verification",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Implementer choice during qualification of the owner's console fixes. Local trial only.",
+      "Related": "EDR-1102, EDR-0235, EDR-1103",
+      "Subject": "BetterCP/M Banked 1.2 live console"
+    },
+    "refs": [
+      "EDR-0235",
+      "EDR-0861",
+      "EDR-1102",
+      "EDR-1103"
+    ],
+    "title": "Provide sixteen banks for the Journal emulator"
+  },
+  {
+    "id": "EDR-1105",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Ownership and termination",
+      "History": "Proposed",
+      "Implementation": "Unimplemented",
+      "Record": "26 December 2026. Study author proposes a refinement of the shell contract after owner acceptance of the single-RSX three-level baseline.",
+      "Related": "EDR-1099, EDR-1106",
+      "Subject": "Banked nested shells"
+    },
+    "refs": [
+      "EDR-0127",
+      "EDR-0861",
+      "EDR-1099",
+      "EDR-1106",
+      "EDR-1107"
+    ],
+    "title": "Make abandoned shell cleanup independent of frame depth"
+  },
+  {
+    "id": "EDR-1106",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Ownership and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner requested continued study after accepting a single 768-byte RSX and three levels. The study author chose the two prototypes and recommends the manager approach for further qualification. No owner selection of an ownership mechanism is recorded.",
+      "Related": "EDR-1105, EDR-1107",
+      "Subject": "Banked nested shells"
+    },
+    "refs": [
+      "EDR-0127",
+      "EDR-0861",
+      "EDR-1105",
+      "EDR-1107"
+    ],
+    "title": "Compare a shell flag with a manager reservation"
+  },
+  {
+    "id": "EDR-1107",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "RSX lifecycle and cold initialization",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. The owner delegated implementation choices within the existing study limits. The implementer selected manager ownership for the experiment. No product interface or release approval is implied.",
+      "Related": "EDR-1106, EDR-1108",
+      "Subject": "Banked nested shells on MMS and fallback layouts"
+    },
+    "refs": [
+      "EDR-0127",
+      "EDR-0861",
+      "EDR-1106",
+      "EDR-1108"
+    ],
+    "title": "Separate shell reservations from callbacks and qualify session cleanup"
+  },
+  {
+    "id": "EDR-1108",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Product scope and implementation",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner accepted development through release preparation and authorized merging the two feasibility submissions. The implementer selected the candidate layout below for qualification. Publication and residual risk remain separate decisions.",
+      "Related": "EDR-1099, EDR-1107",
+      "Subject": "Banked 1.3 nested shells"
+    },
+    "refs": [
+      "EDR-0127",
+      "EDR-0861",
+      "EDR-0956",
+      "EDR-0971",
+      "EDR-1099",
+      "EDR-1107"
+    ],
+    "title": "Develop native sequential shells for Banked 1.3"
+  },
+  {
+    "id": "EDR-1109",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Error recovery and qualification",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Implementer decision during owner-authorized assurance of PR #66. Independent review and public release remain separate.",
+      "Related": "EDR-1108",
+      "Subject": "Banked shell-enabled CCP"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-0956",
+      "EDR-1099",
+      "EDR-1108"
+    ],
+    "title": "Refuse COM launch when the shell helper cannot be verified"
+  },
+  {
+    "id": "EDR-1110",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration and recovery",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner directed autonomous completion. The implementer chose the memory placement and test methods.",
+      "Related": "EDR-0861, EDR-1099, EDR-0969, EDR-0971, EDR-0972, EDR-1109, EDR-1111",
+      "Subject": "BetterCP/M Banked file associations"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-0969",
+      "EDR-0971",
+      "EDR-0972",
+      "EDR-1099",
+      "EDR-1109",
+      "EDR-1111",
+      "EDR-1119"
+    ],
+    "title": "Preserve shell recovery and execution accounting during file launches"
+  },
+  {
+    "id": "EDR-1111",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and compatibility",
+      "History": "Superseded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Engineering Assurance integration trial under delegated corrective authority. Merge and publication remain separate.",
+      "Related": "EDR-0861, EDR-1099, EDR-1102, EDR-1110, EDR-1119",
+      "Subject": "Banked optional three-level shell and CONFIG association integration"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1099",
+      "EDR-1102",
+      "EDR-1110",
+      "EDR-1119"
+    ],
+    "title": "Keep the association reply decoder clear of the Banked warm return"
+  },
+  {
+    "id": "EDR-1112",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Subsystem ownership and provider installation",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Owner approved Q2.1.1 through Q2.1.3 and commissioned the installation comparison. The test implementation is an engineering choice. Q2.1.4 remains open.",
+      "Related": "EDR-0269, EDR-1100",
+      "Subject": "Banked TCAP Q2.1.1 through Q2.1.4"
+    },
+    "refs": [
+      "EDR-0108",
+      "EDR-0269",
+      "EDR-0861",
+      "EDR-1100"
+    ],
+    "title": "Adopt one terminal owner per active display and separate console delivery"
+  },
+  {
+    "id": "EDR-1113",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "26 December 2026. Banked 63 KiB with Phase F MMS. Implementer experiment under the owner-authorized installation comparison. No final selection.",
+      "Related": "EDR-1112",
+      "Subject": "Banked TCAP Q2.1.4"
+    },
+    "refs": [
+      "EDR-0108",
+      "EDR-0269",
+      "EDR-0861",
+      "EDR-1112"
+    ],
+    "title": "Trial a fixed private execution slot for a replaceable ANSI personality"
+  },
+  {
+    "id": "EDR-1114",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and qualification",
+      "History": "Recorded",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner authorized autonomous continuation with a 512-byte MMS resident limit and 63 KiB TPA. The profile, packaging and space recovery are implementation choices. Release selection remains separate.",
+      "Related": "EDR-1112, EDR-1113",
+      "Subject": "Banked TCAP Q2.1.4 integration"
+    },
+    "refs": [
+      "EDR-0108",
+      "EDR-0269",
+      "EDR-0861",
+      "EDR-1112",
+      "EDR-1113"
+    ],
+    "title": "Package terminal selection in an optional Banked monitor profile"
+  },
+  {
+    "id": "EDR-1115",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Terminal management and placement",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner authorized autonomous TCAP development. The application library, capacities, handle lifetime and demo are implementation choices for a cooperative client. No default release or system-wide screen policy is selected.",
+      "Related": "EDR-1100, EDR-1114",
+      "Subject": "Banked TCAP application services and screen restoration"
+    },
+    "refs": [
+      "EDR-0108",
+      "EDR-0269",
+      "EDR-0861",
+      "EDR-1100",
+      "EDR-1114",
+      "EDR-1116"
+    ],
+    "title": "Render cooperative screen regions in a TCAP client"
+  },
+  {
+    "id": "EDR-1116",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Terminal management and placement",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner specified a cleaner demonstration with 80 columns and 24 rows. The implementer chose the layout, controls and transient storage limits.",
+      "Related": "EDR-1115",
+      "Subject": "Banked TCAP client geometry"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1115"
+    ],
+    "title": "Give the TCAP demo a full 80 by 24 desk"
+  },
+  {
+    "id": "EDR-1117",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Terminal management and integration",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner requested real line drawing only where supported and authorized integration into main. The implementer selected the opt-in profile, adapter and layout changes.",
+      "Related": "EDR-1114, EDR-1116",
+      "Subject": "Banked TCAP desk and host rendering"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1114",
+      "EDR-1116"
+    ],
+    "title": "Gate window borders on explicit DEC graphics support"
+  },
+  {
+    "id": "EDR-1118",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Terminal compatibility",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. The owner requested extraction after the DEC change reached main. The implementer chose a source-specific offline survey. No new runtime format or monitor was approved.",
+      "Related": "EDR-1117",
+      "Subject": "Banked TCAP screen definition survey"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1117"
+    ],
+    "title": "Separate archived Z-System definitions from active terminal profiles"
+  },
+  {
+    "id": "EDR-1119",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration and compatibility",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "26 December 2026. Engineering Assurance under delegated authority for final integration and qualification. Publication remains subject to owner authorization.",
+      "Related": "EDR-0861, EDR-1100, EDR-1102, EDR-1103, EDR-1108, EDR-1109, EDR-1110, EDR-1111, EDR-1114, EDR-1117",
+      "Subject": "BetterCP/M Banked 1.3 media, queue accounting and private memory"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1100",
+      "EDR-1102",
+      "EDR-1103",
+      "EDR-1108",
+      "EDR-1109",
+      "EDR-1110",
+      "EDR-1111",
+      "EDR-1114",
+      "EDR-1117"
+    ],
+    "title": "Link terminal selection and session services on one checked Banked disk"
   }
 ]
