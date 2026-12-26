@@ -14,6 +14,13 @@ The finalized visual design is defined in the [BetterCP/M Visual Identity standa
 
 The [Command and Utilities Reference](docs/manuals/Command-and-Utilities-Reference.md) covers System Disk commands, resident commands, and primary/companion Utilities programs.
 
+> [!IMPORTANT]
+> **Deliberate departure from CP/M 2.2 in the development build.**
+> After a file is deleted, stock CP/M can recreate a later extent when a
+> program retries a random write through a stale file control block.
+> BetterCP/M returns `03h` and refuses the repeated extent switch, keeping
+> the file deleted. [See the compatibility decision and recovery guidance](docs/user/CPM22-STALE-FCB.md).
+
 ## Goals
 
 BetterCP/M is designed around several principles:
