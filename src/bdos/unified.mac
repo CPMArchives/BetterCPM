@@ -1129,6 +1129,7 @@ UB_ACTIVATE:                            ; activate
         LD      (IX+15),A
 UB_ACTCLEAN:
         SET     7,(IX+14)               ; freshly activated FCB is clean
+UB_SLOT:
         LD      A,(UB_ITRET)
         OR      A
         RET
@@ -1173,19 +1174,23 @@ UB_OPMISS:                              ; opmiss
 
 UB_CLOSE:                               ; close file
 
-UB_CCORE:                               ; ccore
+        LD      A,0FFH                  ; explicit Close and sequential rollover
+UB_CCORE:                               ; A is the missing-entry status
         BIT     7,(IX+14)               ; UB_MCTX saves DE on dirty close
         JR      NZ,UB_CLCLEAN
+        PUSH    AF
         CALL    UB_MCTX
         JP      NZ,UB_BAD
         LD      BC,0140CH               ; copy 20 bytes from FCB offset 12
         CALL    UB_PUBLISH
-        JP      NZ,UB_BAD
+        POP     BC                      ; B is the caller-specific error
+        LD      A,B
+        JP      C,UB_RETA               ; keep dirty state and stop the switch
         SET     7,(IX+14)               ; Close/Make leave the active FCB clean
 
-UB_CLCLEAN:                             ; clclean
-        LD      A,(UB_ITRET)
-        RET
+UB_CLCLEAN:
+        JR      UB_SLOT
+        NOP                             ; preserve following resident addresses
 
   ; All drives share one ALV, rebuilt from the directory on drive changes.
   ; Publish new block ownership before a change can forget an unclosed FCB.
@@ -1195,10 +1200,9 @@ UB_CLCLEAN:                             ; clclean
 
 UB_PUBLISH:                             ; publish FCB range without changing caller
         PUSH    BC
-        LD      DE,(UB_ITFCB)
-        CALL    UB_OPENCORE
+        CALL    UB_OPENSCAN             ; both callers already ran UB_MCTX
         POP     BC
-        JP      C,UB_BAD
+        RET     C                       ; missing directory entry, no publication
   ; Open matched the physical EXM group and S2. If this logical extent
   ; precedes the recorded one, retain the later EX/RC and publish only
   ; the map. Compare the low five EX bits, keeping stored flags equal.
@@ -1718,7 +1722,7 @@ UB_WPUT8:                               ; wput8
 UB_WREMAP:                              ; wremap
         LD      BC,01010H               ; publish allocation map only
         CALL    UB_PUBLISH
-        JR      NZ,UB_WBAD
+        JR      C,UB_WBAD
         CALL    UB_RECMAP
         JR      C,UB_WBAD
         LD      A,(UB_ZMODE)
@@ -1932,6 +1936,7 @@ UR_SWITCH:
   ; RC is nonzero on both incoming branches; preserve the decoded target
   ; across Close. A genuine extent change must still commit dirty state.
         PUSH    HL
+        LD      A,3                     ; random I/O could not close current extent
         CALL    UB_CCORE
         POP     HL
 UR_DECODE:
@@ -2005,7 +2010,7 @@ UB_NEXTEX:                              ; advance to next sequential extent
         JR      Z,UB_NXCALC
         PUSH    IX
         POP     DE
-        CALL    UB_CCORE
+        CALL    UB_CLOSE
 
 UB_NXCALC:                              ; nxcalc
         LD      A,(IX+12)
