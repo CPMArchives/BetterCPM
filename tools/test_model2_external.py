@@ -195,7 +195,7 @@ def terminal_cases(library,out,packet,system):
                 result+=guest.step(b'TYPE BTONE.DAT\r',b'HEALTHY READ AFTER ABORT')
             else:
                 result+=guest.step(b'I',b'READ CALLER RESUMED after operator ignore.')
-                result+=guest.step(b'I',b'FAULT PROVIDER COMPLETED BOTH CALLS')
+                result+=guest.step(b'R',b'FAULT PROVIDER COMPLETED BOTH CALLS')
                 assert b'WRITE CALLER RESUMED' in result
             assert bytes(guest.drives[1])==original
         if name!='fault-suspended':
