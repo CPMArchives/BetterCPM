@@ -92,7 +92,8 @@ def checked_batchio(artifacts, profile_name):
     return relative, data, identity, contract['compatibility_id']
 
 
-def build(output, artifacts=ROOT, ddt_acceptance=None, toolchain_acceptance=None, dasm_acceptance=None, ted_acceptance=None, noah_acceptance=None, search_acceptance=None, crc_acceptance=None, md5sum_acceptance=None, *, model2_system=None):
+def build(output, artifacts=ROOT, ddt_acceptance=None, toolchain_acceptance=None, dasm_acceptance=None, ted_acceptance=None, noah_acceptance=None, search_acceptance=None, crc_acceptance=None, md5sum_acceptance=None, *, model2_system=None, posix_cpmtools=False):
+    driver_args = () if posix_cpmtools else ('-T', 'raw')
     from toolchain_distribution import companions, validate_acceptance
     accompanying = companions(artifacts)
     from dasm_distribution import companions as dasm_companions
@@ -153,10 +154,10 @@ def build(output, artifacts=ROOT, ddt_acceptance=None, toolchain_acceptance=None
                     return result
                 run('mkfs.cpm','-f',definition,str(raw))
                 for name,data in target_files.items():
-                    source=work/name;source.write_bytes(data);run('cpmcp','-T','raw','-f',definition,str(raw),str(source),'0:'+name)
-                    extracted=work/('readback-'+name);run('cpmcp','-T','raw','-f',definition,str(raw),'0:'+name,str(extracted))
+                    source=work/name;source.write_bytes(data);run('cpmcp',*driver_args,'-f',definition,str(raw),str(source),'0:'+name)
+                    extracted=work/('readback-'+name);run('cpmcp',*driver_args,'-f',definition,str(raw),'0:'+name,str(extracted))
                     actual=extracted.read_bytes();assert actual[:len(data)]==data and len(actual)<=((len(data)+127)//128)*128,name
-                run('fsck.cpm','-T','raw','-f',definition,'-n',str(raw))
+                run('fsck.cpm',*driver_args,'-f',definition,'-n',str(raw))
                 data=raw.read_bytes()
                 if native:
                     image=raw_to_dmk(data,fmt);assert dmk_to_raw(image,fmt)==data
@@ -241,7 +242,7 @@ def build(output, artifacts=ROOT, ddt_acceptance=None, toolchain_acceptance=None
             'trs80m2',companion_files,companion[1],receipt,noah_acceptance,paired_digest)
         companion_reports = [companion]
     else:
-        companion_reports=noah_media(artifacts, noah_acceptance)
+        companion_reports=noah_media(artifacts, noah_acceptance, driver_args=driver_args)
     for _,_,report in companion_reports:
         report['patch_companions']={n:sha(d) for n,d in patch_source_companions.items()}
         report['compare_companions']={n:sha(d) for n,d in compare_source_companions.items()}
@@ -313,6 +314,8 @@ def main():
     p.add_argument('--search-acceptance',type=Path,help='bind SEARCH native parity and execution to both exact disk images')
     p.add_argument('--crc-acceptance',type=Path,help='bind CRC native parity and execution to both exact disk images')
     p.add_argument('--md5sum-acceptance',type=Path,help='bind MD5SUM execution to exact paired images')
+    p.add_argument('--posix-cpmtools', action='store_true',
+                   help='Use the built-in raw driver of cpmtools compiled without libdsk')
     a=p.parse_args()
     if a.model2_system and a.output == ROOT/'build/utilities-disks':
         a.output = ROOT/'build/model2-utilities-disks'
@@ -324,7 +327,7 @@ def main():
             if name=='batch':command+=['--assembler',str(Path.home()/'bin/z80asm')]
             if name=='ted':command+=['--output',str(a.artifacts.resolve()/'build/utilities')]
             subprocess.run(command,cwd=a.artifacts.resolve(),check=True)
-    build(a.output.resolve(),a.artifacts.resolve(),a.ddt_acceptance,a.toolchain_acceptance,a.dasm_acceptance,a.ted_acceptance,a.noah_acceptance,a.search_acceptance,a.crc_acceptance,a.md5sum_acceptance,model2_system=a.model2_system)
+    build(a.output.resolve(),a.artifacts.resolve(),a.ddt_acceptance,a.toolchain_acceptance,a.dasm_acceptance,a.ted_acceptance,a.noah_acceptance,a.search_acceptance,a.crc_acceptance,a.md5sum_acceptance,model2_system=a.model2_system,posix_cpmtools=a.posix_cpmtools)
 
 
 if __name__=='__main__':main()
