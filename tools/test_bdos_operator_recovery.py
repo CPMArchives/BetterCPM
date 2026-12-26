@@ -60,13 +60,13 @@ def main() -> None:
     require('READ CALLER RESUMED' not in suspended,
             'physical failure returned without an operator choice')
 
-    ignored = run(image, workspace, 'ignore', [(2400, 'I'), (2400, 'I')])
+    ignored = run(image, workspace, 'ignore', [(2400, 'I'), (2400, 'R')])
     require('READ CALLER RESUMED after operator ignore.' in ignored,
             'read caller did not resume after Ignore')
-    require('WRITE CALLER RESUMED after operator ignore.' in ignored,
-            'write caller did not resume after Ignore')
+    require('WRITE CALLER RESUMED after operator retry.' in ignored,
+            'write caller did not resume after Retry')
     require('FAULT PROVIDER COMPLETED BOTH CALLS' in ignored,
-            'logical read/write path did not finish after Ignore')
+            'logical read/write path did not finish after Retry')
 
     # Control-C must abandon FAULTIO.  A subsequent resident command proves
     # that warm boot reconstructed a usable CCP rather than returning through
@@ -79,7 +79,7 @@ def main() -> None:
 
     print(workspace)
     print('Bad Sector presentation and caller suspension passed')
-    print('read/write Ignore continuation passed')
+    print('read Ignore and write Retry continuation passed')
     print('Control-C caller abandonment and CCP recovery passed')
 
 
