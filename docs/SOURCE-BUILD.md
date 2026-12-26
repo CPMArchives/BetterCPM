@@ -6,7 +6,20 @@ This is the build entry point supporting all four manuals. It covers the Standar
 
 Use the [platform instructions](releases/1.4-PLATFORM-QUALIFICATION.md#reproduction)
 for two matching System builds, then [build and verify the Utilities sets](releases/1.4-UTILITIES-QUALIFICATION.md#reproduce).
-Keep each platform's BATCHIO.RSX with its own System. To repeat the
+Install the selected assembler as `$HOME/bin/z80asm` for the standard platform
+and Utilities build commands. Use a writable temporary directory. Python
+honors `TMPDIR`. For Utilities and NOAH on cpmsim and Model 4, the default
+uses libdsk with explicit raw format. If your cpmtools were built with the
+POSIX driver alone, add `--posix-cpmtools` to the
+`tools/build_utilities_disk.py` command. This keeps file readback and
+filesystem checks enabled. It does not select tools for System builds.
+
+Keep each platform's BATCHIO.RSX with its own System. Rebuild both sets
+after changing the assembler or any input covered by the build contract.
+Two disks with the same displayed version can have different compatibility
+identifiers. Do not transplant identifiers or reuse an old acceptance receipt.
+
+To repeat the
 [TRS-80 desktop checks](releases/1.4-PLATFORM-QUALIFICATION.md#reproduce-the-two-trs-80-runs-on-macos),
 run the launcher from a macOS session with LaunchServices access.
 
