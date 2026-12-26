@@ -93,11 +93,6 @@ BUILD_INCLUDES = (
     ("CPXLINK.INC", "build/system/cpxlink.inc"),
 )
 
-TOOL_SEARCH = (
-    Path("/Users/nathanael/projects/git/cpm-compatibility/suite/build-tools"),
-    Path("/Users/nathanael/git/cpm-compatibility/suite/build-tools"),
-)
-
 def text_file(data: bytes) -> bytes:
     """Give a host text file the conventional CP/M text-file ending."""
     text = data.decode("ascii").replace("\r\n", "\n").replace("\r", "\n")
@@ -225,15 +220,24 @@ def extract_files(raw: bytes) -> dict[tuple[int, str], bytes]:
     return recovered
 
 
-def find_tools(explicit: Path | None) -> Path:
-    choices = (explicit,) if explicit else TOOL_SEARCH
-    for directory in choices:
-        if directory and (directory / "ZSM4.COM").is_file() and (directory / "LINK.COM").is_file():
-            return directory
-    raise SystemExit("ZSM4.COM and LINK.COM were not found; pass --tools DIRECTORY")
+def find_tools(explicit: Path | None) -> dict[str, Path]:
+    if explicit is None:
+        vendor = ROOT / "third_party"
+        paths = {"ZSM4.COM": vendor / "zsm4/ZSM4.COM",
+                 "LINK.COM": vendor / "dri-link/LINK.COM",
+                 "license": vendor / "zsm4/LICENSE"}
+    else:
+        paths = {"ZSM4.COM": explicit / "ZSM4.COM", "LINK.COM": explicit / "LINK.COM",
+                 "license": explicit / "zsm4-source/LICENSE"}
+    for name, path in paths.items():
+        if name == "license" and explicit is not None:
+            continue
+        if not path.is_file():
+            raise SystemExit(f"Missing native build input {path}. Supply --tools DIRECTORY.")
+    return paths
 
 
-def build_docs(mapping: list[dict[str, object]], tools: Path) -> tuple[bytes, bytes]:
+def build_docs(mapping: list[dict[str, object]], tools: dict[str, Path]) -> tuple[bytes, bytes]:
     areas = ["USER 0  BUILD SOURCES, BUILD.SUB, DOCS, ZSM4, LINK, BUILD TOOLS"]
     guide = """BETTERCP/M SOURCE AND NATIVE BUILD DISK
 
@@ -294,8 +298,8 @@ LINK.COM SHA256:
   {link}
 """.format(
         areas="\n".join(areas),
-        zsm4=hashlib.sha256((tools / "ZSM4.COM").read_bytes()).hexdigest(),
-        link=hashlib.sha256((tools / "LINK.COM").read_bytes()).hexdigest(),
+        zsm4=hashlib.sha256(tools["ZSM4.COM"].read_bytes()).hexdigest(),
+        link=hashlib.sha256(tools["LINK.COM"].read_bytes()).hexdigest(),
     )
     manifest = ["BETTERCP/M SOURCE FILE MAP", "", "CP/M NAME    SOURCE PATH", ""]
     for item in sorted(mapping, key=lambda row: (int(row["user"]), str(row["name"]))):
@@ -335,7 +339,7 @@ def main() -> None:
                     "source": str(build_sub.relative_to(ROOT))})
     for name in ("ZSM4.COM", "LINK.COM"):
         used[0].add(name)
-        files.append((0, name, (tools / name).read_bytes()))
+        files.append((0, name, tools[name].read_bytes()))
     for name in ("SUBMIT.COM", "SYSBUILD.COM", "SYSGEN.COM", "RESPACK.COM",
                  "RLMBUILD.COM"):
         used[0].add(name)
@@ -353,7 +357,7 @@ def main() -> None:
                  "R3MOVE.RSX", "R3COMIT.RSX", "R3RESOL.RSX"):
         used[0].add(name)
         files.append((0, name, (ROOT / "build/system" / name).read_bytes()))
-    license_path = tools / "zsm4-source/LICENSE"
+    license_path = tools["license"]
     if license_path.is_file():
         files.append((0, "ZSM4.LIC", text_file(license_path.read_bytes())))
         used[0].add("ZSM4.LIC")
