@@ -12,6 +12,8 @@ S=symbols(ROOT/'build/bdos/bdos.lst')
 def machine():
     c=Z80(b'');data=(ROOT/'build/bdos/bdos.bin').read_bytes()
     c.mem[L['BDOS']:L['BDOS']+len(data)]=data
+    c.mem[0] = 0xc3
+    c.setword(1, L["BIOS"]+3)  # abort uses the public WBOOT vector
     c.mem[L['BIOS']+3:L['BIOS']+6]=bytes((0xc3,SENTINEL&255,SENTINEL>>8))
     c.mem[L['BIOS']+6:L['BIOS']+9]=b'\x3e\xff\xc9'
     c.mem[L['BIOS']+9:L['BIOS']+12]=b'\x3e\x03\xc9'
