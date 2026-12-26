@@ -765,9 +765,7 @@ UB_CTXLOAD:                             ; ctxload
         LD      A,C
         LD      (UB_CTXDRV),A
         LD      A,1
-        LD      (UB_VALID),A
-        XOR     A
-        LD      (UBS_COK),A
+        LD      (UB_VALID),A            ; cache invalidated before SELDSK
         PUSH    BC
         CALL    UB_ALLOGIN
         POP     BC
@@ -933,19 +931,15 @@ UB_SFINIT:                              ; sfinit
         LD      (UB_ITUSER),A
 
 UB_SFLIVE:                              ; sflive
-        JR      UB_SEARCH
-
 UB_SNEXT:                               ; search next
 
 UB_SEARCH:                              ; search
         CALL    UB_ITER
         JP      C,UB_BAD
-        LD      (UB_ITRET),A
-        LD      HL,(UB_DIRBUF)
+        LD      HL,(UB_DIRBUF)          ; UB_ITER saved the slot and returned it in A
         LD      DE,(UB_DMA)
         LD      BC,128
-        LDIR
-        LD      A,(UB_ITRET)
+        LDIR                            ; preserves A
         RET
 
   ; Return A=slot and HL=entry for the next configured match. NZ means end/error.
@@ -965,13 +959,11 @@ UB_ITER:                                ; return next iterator match
         JP      NZ,UB_ITDONE
         LD      A,(UB_ITPOS)
         AND     3
+        RRCA                            ; slot 0..3 times 32
+        RRCA
+        RRCA
         LD      E,A
         LD      D,0
-        SLA     E
-        SLA     E
-        SLA     E
-        SLA     E
-        SLA     E
         ADD     HL,DE
         LD      A,(UB_ITMODE)
         OR      A
@@ -1044,10 +1036,7 @@ UB_ITFOUND:                             ; itfound
         LD      A,(UB_ITPOS)
         AND     3
         LD      (UB_ITRET),A
-        CALL    UB_ITSTEP
-        LD      A,(UB_ITRET)
-        OR      A                       ; preserve slot and clear carry
-        RET
+        JR      UB_ITSTEP               ; INC HL preserves slot and flags after AND
 
 UB_IALIVE:                              ; ialive
         LD      A,(HL)
@@ -1129,6 +1118,7 @@ UB_ACTIVATE:                            ; activate
         LD      (IX+15),A
 UB_ACTCLEAN:
         SET     7,(IX+14)               ; freshly activated FCB is clean
+UB_SLOT:
         LD      A,(UB_ITRET)
         OR      A
         RET
@@ -1154,9 +1144,7 @@ UB_OPNEXT:                              ; opnext
         JR      NZ,UB_OPMISS
         POP     HL
         LD      (UB_OPENENT),HL
-        LD      A,(UB_ITRET)
-        OR      A                       ; return slot with carry clear
-        RET
+        JR      UB_SLOT
 
 UB_OPMISS:                              ; opmiss
         POP     HL
@@ -1501,15 +1489,7 @@ UB_SZDONE:                              ; szdone
         OR      A
         JP      Z,UB_BAD
         LD      HL,UB_MAXREC
-        LD      DE,(UB_ITFCB)
-        LD      BC,33
-        EX      DE,HL
-        ADD     HL,BC
-        EX      DE,HL
-        LD      BC,3
-        LDIR
-        XOR     A
-        RET
+        JR      UB_COPYRR
 
   ; Function 36 and Size share this conversion from S2:EX plus an 8-bit record
   ; field into the 24-bit random-record form. HL=FCB/entry and C=record offset.
@@ -1578,13 +1558,14 @@ UB_SETRR:                               ; set random record from sequential posi
         LD      C,32
         CALL    UB_EXTREC
         LD      HL,UB_CANREC
+UB_COPYRR:                              ; Functions 35/36 return three bytes at IX+33
         PUSH    IX
         POP     DE
         LD      BC,33
         EX      DE,HL
         ADD     HL,BC
         EX      DE,HL
-        LD      BC,3
+        LD      C,3
         LDIR
         XOR     A
         RET
@@ -2408,7 +2389,7 @@ UB_DIRMISS:                             ; dirmiss
         CALL    UB_DIRPOS
         LD      BC,(UB_DIRBUF)
         CALL    BIO_SETDMA
-        CALL    UB_IOREAD
+        CALL    UB_IODIR
         XOR     A
         CALL    UB_CSUM                 ; compare a logged disk, seed a new login
         LD      A,1
@@ -2570,38 +2551,37 @@ UB_CSOUT:                               ; csout
         POP     AF
         RET
 
-  ; 08-Sep-2026 -- The BIOS has already tried the transfer again.  Do not
-  ; turn a hard error into EOF (or disk full) at the application interface.
-  ; Like CP/M 2.2, ^C abandons the call; any other key ignores this error.
-  ; Save the interrupted registers: console drivers need not preserve them.
-
-; ================================================================================
-; =                         BIOS Transfer Error Handling                         =
-; =                                                                              =
-; = Handles terminal BIOS read/write failures at the BDOS boundary and preserves =
-; = the CP/M retry/ignore/abort interaction without disguising hard errors.      =
-; ================================================================================
-; -------------------------------------------------------------------------------
-; Read/Write Error Recovery
-; -------------------------------------------------------------------------------
-
-UB_IOREAD:                              ; handle BIOS read failure
+  ; Final BIOS errors. Preserve the write type across BIOS and console calls.
+  ; Only a file data read permits salvage. A directory read may feed a write.
+UB_IOREAD:
+        LD      C,0FFH
+        JR      UB_IOWR
+UB_IODIR:
+        LD      C,0FEH
+UB_IOWR:                                ; writes enter with C = 0, 1 or 2
+        PUSH    BC
+        BIT     7,C
+        JR      Z,UB_TRYWRITE
+UB_TRYREAD:
         CALL    BIO_READ
         JR      UB_IORET
-
-UB_IOWR:                                ; handle BIOS write failure
+UB_TRYWRITE:
         CALL    BIO_WRITE
-
-UB_IORET:                               ; ioret
+UB_IORET:
+        POP     BC
         OR      A
         RET     Z
+UB_ASK:
         PUSH    BC
         PUSH    DE
         PUSH    HL
         PUSH    IX
         LD      HL,UB_SECMESSAGE
-
-UB_SECOUT:                              ; secout
+        INC     C                       ; only FFh permits file data salvage
+        JR      Z,UB_SECOUT
+        INC     HL
+        INC     HL
+UB_SECOUT:
         LD      A,(HL)
         OR      A
         JR      Z,UB_SECKEY
@@ -2611,26 +2591,36 @@ UB_SECOUT:                              ; secout
         CALL    BIO_CONOUT
         POP     HL
         JR      UB_SECOUT
-
-UB_SECKEY:                              ; seckey
+UB_SECKEY:
         CALL    BIO_CONIN
         CP      3
-        JR      NZ,UB_IGNOR
-  ; Never flush a failed directory write while reconstructing the CCP.
-        XOR     A
-        LD      (UB_DIRTY),A
-        JP      UB_MABORT
-
-UB_IGNOR:                               ; ignor
+        JR      Z,UB_IOABORT
+        AND     0DFH
+        CP      'A'
+        JR      Z,UB_IOABORT
         POP     IX
         POP     HL
         POP     DE
         POP     BC
+        CP      'R'
+        JR      Z,UB_IOWR
+        CP      13                      ; traditional read Ignore
+        JR      Z,UB_SALVAGE
+        CP      'I'
+        JR      NZ,UB_ASK
+UB_SALVAGE:
+        LD      A,C
+        INC     A
+        JR      NZ,UB_ASK
+UB_IGNOR:
         XOR     A
         RET
-
-UB_SECMESSAGE:                          ; secmessage
-        DB      13,10,'Bad Sector',13,10,0
+UB_IOABORT:
+        XOR     A
+        LD      (UB_DIRTY),A
+        JR      UB_MABORT
+UB_SECMESSAGE:
+        DB      'I/R/A - Bad Sector',13,10,0
 
 ; ================================================================================
 ; =                          Unified BDOS Working State                          =
