@@ -12,7 +12,7 @@ import shutil
 from tempfile import TemporaryDirectory
 import subprocess
 
-def make(asm,out,drive=1):
+def make(asm, out, drive=1, stale_fn=34, pause=False):
     body=['ASEG','ORG 100H','LD SP,4000H','LD DE,BUF','LD C,26','CALL 5']
     results=[]
     def emit(*lines):body.extend(lines)
@@ -55,7 +55,16 @@ def make(asm,out,drive=1):
     call(22,'dirty','DIRTY')
     call(21,'sequential','DIRTY')
     call(19,'remove','DEL')
-    call(34,'switch','DIRTY',512)
+    # Pause only in the host-driven test. The standalone ROM probe
+    # records the same statuses without requiring console input.
+    if pause:
+        emit('LD DE,PAUSE','LD C,9','CALL 5','LD C,1','CALL 5')
+    call(stale_fn,'switch','DIRTY',512)
+    call(stale_fn,'switch_retry','DIRTY',512)
+    for offset, name in [(14,'dirty_s2'), (15,'dirty_rc'), (32,'dirty_cr')]:
+        emit(f'LD A,(DIRTY+{offset})')
+        record(name)
+    call(16,'stale_close','DIRTY')
     emit('LD A,(DIRTY+12)');record('ex')
     call(15,'checknew','AFTER')
     emit('LD A,128','LD (DIRTY+32),A')
@@ -70,7 +79,9 @@ def make(asm,out,drive=1):
         name='CEHOLE  DAT' if f in ('LIVE','FO','FRESH') else 'CEDIRTY DAT'
         emit(f"{f}: DB {drive},'{name}'",'DS 24,0')
         if f=='AFTER':body[-1]='DB 4' + ',0'*23
-    emit('BUF: DS 128,65','RESULTS: DS 32,0','END')
+    if pause:
+        emit("PAUSE: DB 'DELETED-READY','$'")
+    emit('BUF: DS 128,65', f'RESULTS: DS {len(results)},0', 'END')
     out.with_suffix('.mac').write_text('\n'.join(line if ':' in line else '        '+line for line in body)+'\n')
     subprocess.run([asm,'-fb','-o'+str(out),out.with_suffix('.mac')],check=True)
     return results
@@ -80,7 +91,8 @@ def check(values):
     expected = dict(write0=0, write74=0, hole=1, untouched=90, seqhole=1,
                     range=6, zero=0, data0=65, missing=4, retry=4, postretry=90,
                     oldex=0, olds2=128, oldcr=0, last=0, data74=65,
-                    invalid=255, afterinvalid=90, sequential=0, switch=255,
+                    invalid=255, afterinvalid=90, sequential=0, switch=3, switch_retry=3,
+                    dirty_s2=0, dirty_rc=1, dirty_cr=1, stale_close=255,
                     ex=0, checknew=255, rollover=255, afterrollover=0, boundary=128)
     for name, value in values.items():
         if name in ('make','close','open','fresh','dirty','remove'):
@@ -92,7 +104,7 @@ def check(values):
         raise AssertionError(expected)
 
 
-def exercise(sim, system, diskdefs, assembler):
+def exercise(sim, system, diskdefs, assembler, stale_fn):
     import pexpect
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -101,7 +113,7 @@ def exercise(sim, system, diskdefs, assembler):
         boot = disks/'drivea.dsk'
         shutil.copyfile(system, boot)
         program = work/'probe.com'
-        fields = make(assembler, program, 2 if diskdefs else 1)
+        fields = make(assembler, program, 2 if diskdefs else 1, stale_fn, pause=True)
         if diskdefs:
             shutil.copyfile(diskdefs, work/'diskdefs')
             fmt, target = 'bettercpm-default', disks/'driveb.dsk'
@@ -122,11 +134,16 @@ def exercise(sim, system, diskdefs, assembler):
         try:
             child.expect(prompt)
             child.send('B:CE\r' if diskdefs else 'CE\r')
+            child.expect_exact('DELETED-READY')
+            deleted = target.read_bytes()
+            child.send('G')
             child.expect('RESULT=([0-9A-F]+)-END')
             values = dict(zip(fields, bytes.fromhex(child.match[1]), strict=True))
             child.expect(prompt)
             check(values)
-            print('PASS', values)
+            if target.read_bytes() != deleted:
+                raise AssertionError(f'F{stale_fn} stale FCB changed the disk')
+            print(f'PASS F{stale_fn} retry and unchanged disk', values)
         finally:
             child.close(force=True)
 
@@ -136,4 +153,6 @@ if __name__ == '__main__':
     for name in ('sim','system','--diskdefs'):
         parser.add_argument(name,type=lambda s:Path(s).resolve())
     parser.add_argument('--assembler',default='z80asm')
-    exercise(**vars(parser.parse_args()))
+    options = vars(parser.parse_args())
+    for fn in (33, 34, 40):
+        exercise(**options, stale_fn=fn)
