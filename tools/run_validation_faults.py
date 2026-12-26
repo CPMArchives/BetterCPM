@@ -54,10 +54,12 @@ def main():
         elif scenario=='ignore':
             commands += [(b'I',b'READ CALLER RESUMED after operator ignore.',30),
                          (b'',b'Bad Sector',30),
-                         (b'I',b'FAULT PROVIDER COMPLETED BOTH CALLS',30),
+                         (b'I',b'R/A - Bad Sector',30),
+                         (b'\r',b'R/A - Bad Sector',30),
+                         (b'R',b'FAULT PROVIDER COMPLETED BOTH CALLS',30),
                          (b'',b'A0>_ ',30),(b'BYE /Y\r',b'System halted',10)]
             trace=session(a.simulator.resolve(),disks,commands,run/'transcript.bin')
-            assert b'WRITE CALLER RESUMED after operator ignore.' in trace
+            assert b'WRITE CALLER RESUMED after operator retry.' in trace
             assert b'SETUP OR PROVIDER COUNT FAILED' not in trace
         else:
             commands += [(b'\x03',b'A0>_ ',30),(b'VER\r',b'BetterCP/M ',30),
@@ -69,7 +71,7 @@ def main():
     result={'baseline_sha256':report['sha256'],'provider_source_sha256':sha(source),
             'provider_binary_sha256':sha(program),'fixture_sha256':sha(fixture),
             'simulator_sha256':sha(a.simulator),'scenarios':results,
-            'scope':'live final-BIOS read/write Ignore, pending caller, Control-C abandonment and CCP reconstruction; not controller retry or ignored-data guarantees'}
+            'scope':'live final-BIOS read Ignore and write Retry, pending caller, Control-C abandonment and CCP reconstruction; not controller retry or ignored-data guarantees'}
     (work/'result.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({'scenarios':3,'status':'PASS','evidence':str(work)},indent=2))
 
