@@ -23,8 +23,10 @@ if __name__ == "__main__":
     boot.assemble(Path.home() / "bin/z80asm", boot.SOURCE / "boot.mac",
                   boot.BUILD / "boot.bin", boot.BOOT_ADDRESS)
     for component in COMPONENTS:
-        subprocess.run([sys.executable, str(ROOT / "tools" / f"build_{component}.py")],
-                       cwd=ROOT, check=True)
+        command = [sys.executable, str(ROOT / "tools" / f"build_{component}.py")]
+        if component not in ("fdf_catalog", "utilities", "system_package"):
+            command.extend(["--assembler", str(Path.home() / "bin/z80asm")])
+        subprocess.run(command, cwd=ROOT, check=True)
     from build_release_tcap import release_modules
     release_modules('model4')
     # The ROM/RAM ownership inventory is tied to emitted symbol addresses. Run
