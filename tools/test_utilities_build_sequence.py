@@ -10,8 +10,11 @@ class BuildSequence(unittest.TestCase):
         called=[]
         def run(command,**kwargs):
             called.append(Path(command[1]).stem)
+            if called[-1] == 'build_batch':
+                self.assertEqual(command[2:], ['--assembler', str(Path.home() / 'bin/z80asm')])
             self.assertTrue(kwargs['check'])
-        def package(*args, model2_system):
+        def package(*args, model2_system, posix_cpmtools):
+            self.assertFalse(posix_cpmtools)
             self.assertIsNone(model2_system)
             self.assertIn('build_patch',called)
             self.assertIn('build_compare',called)
@@ -29,6 +32,12 @@ class BuildSequence(unittest.TestCase):
         build.assert_called_once()
         self.assertEqual(build.call_args.kwargs['model2_system'], system)
         self.assertEqual(build.call_args.args[0].name, 'model2-utilities-disks')
+
+    def test_posix_driver_requires_explicit_selection(self):
+        with patch.object(sys, 'argv', ['build_utilities_disk.py', '--posix-cpmtools']), \
+             patch.object(disk, 'build') as build:
+            disk.main()
+        self.assertTrue(build.call_args.kwargs['posix_cpmtools'])
 
     def test_failed_builder_stops_packaging(self):
         import subprocess
