@@ -102,6 +102,7 @@ LG_REBOUND:
 
 CCP_LOOP:                               ; prompt for and dispatch next command
         CALL CCP_SNAPSHOT
+        CALL CS_KEYWAIT
         LD      A,5
         CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
         LD      DE,CCP_PROMPT
@@ -523,6 +524,28 @@ CS_A0CALL:                              ; call BDOS on the A0 command stream
         POP     AF
         RET
 CS_USER:        DB      0               ; user saved for one output file call
+
+; Cooked prompt output can consume a pending Ctrl-C and warm boot before
+; the usual post-echo key check. Test before that output on batch returns.
+; With no remaining record, leave the byte for normal interactive input.
+CS_KEYWAIT:
+        LD      A,(CCP_SUBACTIVE)
+        DEC     A
+        RET     NZ
+        LD      C,11
+        CALL    BDOS
+        OR      A
+        RET     Z
+        CALL    CS_PREP
+        LD      DE,LY_FCB
+        LD      C,15
+        CALL    CS_A0CALL
+        INC     A
+        RET     Z
+        CALL    CCP_VCANCEL
+        LD      E,0FFH
+        LD      C,6
+        JP      BDOS
 
 CS_CANCEL:                              ; cancel active SUBMIT stream
         LD      A,(CCP_SUBACTIVE)
