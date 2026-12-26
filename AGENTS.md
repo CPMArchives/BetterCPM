@@ -23,3 +23,20 @@ Preserve old IDs and record reversals. Keep historical status, implementation an
 independent assessment separate. Never mark your own work independently assessed.
 Run python3 tools/decisions.py check before submission and use the release check
 before publishing a release. Never edit generated register files directly.
+
+## Working across BetterCP/M projects
+
+Agree on objectives, constraints and acceptance criteria up front. Reuse what
+the owner has already established. Within that scope, proceed autonomously
+through investigation, implementation when authorized, testing and verification.
+Group related work into campaigns, reuse validated fixtures and run independent
+checks concurrently where practical. Preserve the agreed depth of review and
+report gaps, failures and assumptions alongside successful results.
+
+Record consequential decisions as they occur under EDR-0861, including those
+made during discussion and feasibility work. Report at significant milestones
+and completion. Consult the owner when a consequential architectural choice,
+conflicting requirements or an unexpected finding needs their judgment.
+Continue independent work while the decision is pending. Routine steps and
+subdivisions of an agreed task need no separate approval. This convention
+does not expand authority to merge, release or accept residual risk.
