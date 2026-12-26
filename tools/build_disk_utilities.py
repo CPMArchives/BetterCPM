@@ -74,7 +74,7 @@ def main():
     else:
         from build_trs80_boot import assemble as boot_assemble,SOURCE,BUILD,STAGE1_ADDRESS
         stage=boot_assemble(args.assembler,SOURCE/'stage1.mac',BUILD/'stage1.bin',STAGE1_ADDRESS)
-        io_records=[descriptor(stage,STAGE1_ADDRESS,(BUILD/'stage1.lst').read_text(),80,4)]
+        io_records=[descriptor(stage,STAGE1_ADDRESS,(BUILD/'stage1.lst').read_text(encoding='latin1'),80,4)]
         if args.config_extra_resident:
             io_records.append(descriptor(args.config_extra_resident.read_bytes(),LAYOUT['SYSTEM'],
                               (args.config_extra_resident.parent/'bios.lst').read_text(),args.config_extra_spt,8))
