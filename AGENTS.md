@@ -40,3 +40,19 @@ conflicting requirements or an unexpected finding needs their judgment.
 Continue independent work while the decision is pending. Routine steps and
 subdivisions of an agreed task need no separate approval. This convention
 does not expand authority to merge, release or accept residual risk.
+
+## Investigating missing or broken behavior
+
+Before proposing a replacement, trace the behavior through the relevant
+releases, decisions and source history. Identify the last verified working
+build and the first known divergence, including the edition, target and
+configuration. Check what was actually built and shipped. Distinguish a
+regression from an incomplete port, a deliberate change or a packaging error.
+Check the reason and authorization for the change. State any gaps in the
+evidence rather than guessing.
+
+Reproduce the behavior on comparable disposable fixtures where practical.
+Assess restoration or reuse first. Explain any demonstrated incompatibility
+that requires redesign. Record the cause, evidence and a regression test
+that checks the observable result. Run that test against the affected and
+corrected builds when available. Follow the decision recording rules above.
