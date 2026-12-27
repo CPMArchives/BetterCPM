@@ -124,7 +124,7 @@
   function focus() { keys.focus({preventScroll:true}); }
   function send(text) {
     if (!vm || vm.proc.halted || failed) return;
-    for (const c of text.replace(/\r?\n/g,'\r').slice(0,4096))
+    for (const c of text.slice(0,4096))
       if (c.charCodeAt(0)<128 && vm.queue.length<4096) vm.queue.push(c.charCodeAt(0));
     running = true;
     tick();
@@ -190,7 +190,9 @@
   keys.onbeforeinput = e => {
     if (e.inputType === 'deleteContentBackward') { e.preventDefault(); send('\b'); }
   };
-  keys.oninput = () => { const text = keys.value; keys.value = ''; if (text) send(text); };
-  keys.onpaste = e => { e.preventDefault(); send(e.clipboardData.getData('text')); };
+  // Ctrl-J and ArrowDown send LF for history. Normalize only text input and paste.
+  const sendText = text => send(text.replace(/\r?\n/g,'\r'));
+  keys.oninput = () => { const text = keys.value; keys.value = ''; if (text) sendText(text); };
+  keys.onpaste = e => { e.preventDefault(); sendText(e.clipboardData.getData('text')); };
   boot();
 })();

@@ -30,3 +30,5 @@ The emulator and compressed disks now download on page load. Returning from the 
 ## Evidence
 
 Compare website/index.html and website/live/console.js in Standard with the Banked homepage. The Standard test fixture is the four-drive cpmsim image website/live/standard-1.4.1.bin. Verify boot, command entry, retained state after expansion and independent card navigation. Public deployment and independent assessment remain outstanding.
+
+The owner reported that Ctrl-J submitted the recalled command. The adapter converted every LF to CR. Following the Banked adapter, the correction limits newline conversion to text input and paste. In a Standard 1.4.1 emulator test, entering VER and PATH then pressing Ctrl-K twice and Ctrl-J recalled PATH without submission. Down Arrow also recalled PATH and Return submitted it.
