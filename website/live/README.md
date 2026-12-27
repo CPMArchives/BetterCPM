@@ -1,8 +1,8 @@
 # Try It Live! • BetterCP/M Standard 1.4.1
 
-Select **Try It Live!** on the [Standard site](https://cpmarchives.github.io/BetterCPM/). At A0> try `VER`, `STAT MEM`, `DIR C:` or `DIR D:`. To copy a file to the blank work disk, enter `PIP B:README.TXT=A:README.TXT` followed by `DIR B:`.
+The [Standard site](https://cpmarchives.github.io/BetterCPM/) boots automatically. Click the console or select **Try It Live!** to type. Use the arrows on each Explore card to see examples. At A0> try `VER`, `STAT MEM`, `DIR C:` or `DIR D:`. To copy a file to the blank work disk, enter `PIP B:README.TXT=A:README.TXT` followed by `DIR B:`.
 
-Close pauses the machine. Reopen it on the same page to resume. Reset disks, reloading or leaving the page discards your changes. Use the [downloadable packages](https://cpmarchives.github.io/BetterCPM/#download) for persistent work, other platforms and host transfers.
+**Expand** and **Return** move the same session between views. Switching to a different tab pauses execution. Reset disks, reloading or leaving the page discards your changes. Use the [downloadable packages](https://cpmarchives.github.io/BetterCPM/#download) for persistent work, other platforms and host transfers.
 
 ## Media and emulator
 

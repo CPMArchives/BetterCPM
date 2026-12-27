@@ -65,27 +65,102 @@
 :root[data-theme="light"] .terminal .cursor{color:#004625}
 #try-live::before{border-left-color:#e29a08}
 @media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
-</style><link rel="stylesheet" href="live/console.css"></head><body>
+.hero .termbar{align-items:center;gap:8px}
+@media(max-width:500px){.hero .termbar span:last-child{display:none}}
+.hero .termbar .live-title{display:inline-flex;align-items:center;gap:.65em;background:var(--green);color:#142013;font-size:13px;font-weight:700;line-height:17px;padding:5px 10px;border-radius:5px;white-space:nowrap;cursor:pointer}
+.hero .termbar .live-title::before{content:"";border:solid transparent;border-width:5px 0 5px 8px;border-left-color:currentColor}
+.hero .termbar .live-title:hover{filter:brightness(1.12)}
+.hero .termbar span:last-child{margin-left:auto}
+.hero .termbar .lights{margin-right:auto}
+@media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
+
+#features .feature{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;padding-bottom:10px}
+#features .feature h3{line-height:1.3}
+#features .example pre{padding:8px 12px;margin:0 0 9px;background:var(--bg);border-left:2px solid var(--green);font-size:13px;line-height:1.45}
+#features .pages{display:grid;min-width:0}
+#features .pages>div{min-width:0}
+#features .pages>div[aria-hidden]{grid-area:1/1}
+#features .pages [aria-hidden="true"]{visibility:hidden}
+#features .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
+#features .pager button{appearance:none;background:none;border:0;color:var(--green);cursor:pointer;font:inherit}
+#features .pager button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+#features .pager .arrow{display:grid;align-items:center;justify-items:start;padding:0 4.5px;width:44px;height:44px;box-sizing:border-box;flex:none;border-radius:4px}
+#features .arrow::before{content:"";border-block:6px solid transparent;border-left:9px solid currentColor}
+#features .arrow.previous::before{justify-self:end;transform:rotate(180deg)}
+#features .pager .arrow:disabled{color:#747874;cursor:default}
+#features .pager .arrow:enabled:hover{color:var(--amber)}
+#features .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
+#features .try-example:hover{text-decoration:underline}
+#features .page-dots{display:flex;flex:none;align-items:center;gap:4px;margin-inline:2px}
+#features .page-dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.45}
+#features .page-dots .current{background:var(--green);opacity:1}
+#features .page-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style><link rel="stylesheet" href="live/console.css?v=inline1"></head><body>
 <!-- BetterCP/M family master outlines, 17 December 2026. The gold slash stays fixed in both themes. -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><g id="bettercpm"><g transform="translate(7 -4)"><g fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.21 1 34 0)"><path d="M3 23H64Q89 23 89 46V61Q89 78 73 85Q89 89 89 106V138Q89 162 65 162H3Q0 162 0 159V26Q0 23 3 23Z M35 54V72H46Q52 72 52 66V59Q52 54 46 54Z M35 101V125H47Q53 125 53 119V107Q53 101 47 101Z"/><path transform="translate(95)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(185)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(250)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(315)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(405)" d="M0 85Q0 61 25 61H56Q59 61 59 64V91Q59 94 56 94H41Q34 94 34 101V159Q34 162 31 162H3Q0 162 0 159Z"/><g transform="translate(471 0)"><path d="M0 61Q0 35 24 35H79Q82 35 82 38V68Q82 71 79 71H41Q34 71 34 78V119Q34 126 41 126H79Q82 126 82 129V159Q82 162 79 162H24Q0 162 0 137Z"/><g transform="translate(89 0)"><path d="M0 38Q0 35 3 35H63Q87 35 87 59V94Q87 119 63 119H35V159Q35 162 32 162H3Q0 162 0 159Z M35 68V90H45Q52 90 52 83V74Q52 68 46 68Z"/></g><g transform="translate(-647 0)"><path fill="#e29a08" d="M846 14Q847 12 849 12H876Q879 12 878 15L851 166Q850 169 847 169H818Q816 169 817 166Z"/></g><g transform="translate(231 0)"><path d="M0 38Q0 35 3 35H40Q43 35 44 38L62 88L80 38Q81 35 84 35H121Q124 35 124 38V159Q124 162 121 162H93Q90 162 90 159V100L73 144Q72 147 69 147H55Q52 147 51 144L34 100V159Q34 162 31 162H3Q0 162 0 159Z"/></g></g></g></g></g></defs></svg>
 <a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main" aria-label="BetterCP/M Standard"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Standard</span></a><div class="navlinks"><a href="#features">Explore</a><a href="#download">Downloads</a><a href="#developers">Developers</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header><main id="main">
 <div class="wrap platform-band" role="region" aria-label="BetterCP/M platforms"><input class="platform-toggle" type="checkbox" id="platform-pause"><div class="platform-controls"><p>One system. Across generations.</p><label class="platform-pause" for="platform-pause"><span class="platform-pause-text"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><span class="platform-control-name">Pause scrolling</span></span><span class="platform-resume"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg><span class="platform-control-name">Resume scrolling</span></span></label></div><div class="platform-marquee"><div class="platform-track"><ul class="platform-group" aria-label="Platforms"><li class="platform-item"><a href="#platform-cpmsim" aria-label="CPMSim z80pack"><span class="platform-logo"><span class="platform-wordmark">CPMSim</span></span><span class="platform-model">z80pack</span></a></li><li class="platform-item"><a href="#platform-altair" aria-label="MITS Altair"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/MITS_LOGO_1973.svg" alt="MITS" class="logo-mits" width="150" height="30" decoding="async"></span><span class="platform-model">Altair</span></a></li><li class="platform-item"><a href="#platform-model4" aria-label="TRS-80 Model 4"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/TRS-80_logo.svg" alt="TRS-80" class="logo-trs" width="150" height="30" decoding="async"></span><span class="platform-model">Model 4</span></a></li><li class="platform-item"><a href="#platform-kaypro" aria-label="Kaypro IV"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Kaypro_wordmark.svg" alt="Kaypro" class="logo-kaypro" width="150" height="30" decoding="async"></span><span class="platform-model">IV</span></a></li><li class="platform-item"><a href="#platform-imsai" aria-label="IMSAI Z80"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/IMS_Associates_logo.svg" alt="IMSAI" class="logo-imsai" width="81" height="38" decoding="async"></span><span class="platform-model">Z80</span></a></li><li class="platform-item"><a href="#platform-model2" aria-label="TRS-80 Model II"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/TRS-80_logo.svg" alt="TRS-80" class="logo-trs" width="150" height="30" decoding="async"></span><span class="platform-model">Model II</span></a></li><li class="platform-item"><a href="#platform-cromemco" aria-label="Cromemco Z-1"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Cromemco_logo_%281983%29.svg" alt="Cromemco" class="logo-cromemco" width="150" height="30" decoding="async"></span><span class="platform-model">Z-1</span></a></li><li class="platform-item"><a href="#platform-romwbw" aria-label="RomWBW HBIOS"><span class="platform-logo"><span class="platform-wordmark">RomWBW</span></span><span class="platform-model">HBIOS</span></a></li><li class="platform-item"><a href="#platform-kaypro" aria-label="Kaypro II"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Kaypro_wordmark.svg" alt="Kaypro" class="logo-kaypro" width="150" height="30" decoding="async"></span><span class="platform-model">II</span></a></li></ul><ul class="platform-group" aria-hidden="true"><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><span class="platform-wordmark">CPMSim</span></span><span class="platform-model">z80pack</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/MITS_LOGO_1973.svg" alt="MITS" class="logo-mits" width="150" height="30" decoding="async"></span><span class="platform-model">Altair</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/TRS-80_logo.svg" alt="TRS-80" class="logo-trs" width="150" height="30" decoding="async"></span><span class="platform-model">Model 4</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Kaypro_wordmark.svg" alt="Kaypro" class="logo-kaypro" width="150" height="30" decoding="async"></span><span class="platform-model">IV</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/IMS_Associates_logo.svg" alt="IMSAI" class="logo-imsai" width="81" height="38" decoding="async"></span><span class="platform-model">Z80</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a8/TRS-80_logo.svg" alt="TRS-80" class="logo-trs" width="150" height="30" decoding="async"></span><span class="platform-model">Model II</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Cromemco_logo_%281983%29.svg" alt="Cromemco" class="logo-cromemco" width="150" height="30" decoding="async"></span><span class="platform-model">Z-1</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><span class="platform-wordmark">RomWBW</span></span><span class="platform-model">HBIOS</span></span></li><li class="platform-item"><span class="platform-copy"><span class="platform-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Kaypro_wordmark.svg" alt="Kaypro" class="logo-kaypro" width="150" height="30" decoding="async"></span><span class="platform-model">II</span></span></li></ul></div></div></div>
-<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Standard 1.4.1 · Available now</div><h1 aria-label="BetterCP/M Standard"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Standard</span></h1><p class="lede">A compact, maintainable CP/M-compatible operating system for Z80 computers. Familiar to users. Open to developers. Designed to be understood.</p><div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#features">Explore</a></div><p class="notice">CP/M 2.2 compatibility baseline · Z80 · GPL-2.0-or-later</p></div><div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BETTERCP/M / SYSTEM CONSOLE</span></div><pre><span class="dim">A0&gt;</span>:VER /BANNER
-<span class="amber"> - - -                              - - -
-|                                        |
-|              BetterCP/M                |
-               Release 1.4.1
-
-        CP/M 2.2 Compatible System
-
-|                                        |
- - - -                              - - -</span>
-
-<span class="dim">A0&gt;</span>DIR A:
-<span class="dim">A0&gt;</span>PATH
-<span class="dim">A0&gt;</span><span class="cursor">&nbsp;</span></pre><div class="termnote">Illustrative command session · inspired by the BetterCP/M Visual Identity standard</div></div></div>
+<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Standard 1.4.1 · Available now</div><h1 aria-label="BetterCP/M Standard"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Standard</span></h1><p class="lede">A compact, maintainable CP/M-compatible operating system for Z80 computers. Familiar to users. Open to developers. Designed to be understood.</p><div class="actions"><button class="button primary" type="button" id="try-live" aria-controls="inline-console">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#features">Explore</a></div><p class="notice">CP/M 2.2 compatibility baseline · Z80 · GPL-2.0-or-later</p></div><div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><label class="live-title" for="live-keys">Try BetterCP/M Live!</label><span>STANDARD / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
+    <pre id="live-screen" tabindex="-1" aria-label="Z80 console output">Starting BetterCP/M Standard 1.4.1…</pre>
+    <textarea id="live-keys" aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+  </div></div>
+<div class="termnote"><span id="inline-state" role="status">Starting Standard…</span><button type="button" id="expand-console" aria-haspopup="dialog" aria-controls="live">Expand ↗</button></div></div></div>
 <div class="strip"><div class="wrap stats"><div class="stat"><div class="number">2.2</div><small>CP/M compatibility baseline</small></div><div class="stat"><div class="number">56 KiB</div><small>Unloaded TPA on cpmsim / Model II / Altair / IMSAI / Cromemco / RomWBW / Kaypro II/IV</small></div><div class="stat"><div class="number">9</div><small>Emulator targets</small></div><div class="stat"><div class="number">Z80</div><small>8-bit architecture</small></div></div></div>
-<section id="features"><div class="wrap"><div class="eyebrow">01 / The operating system</div><h2>Familiar by design. Better by architecture.</h2><p class="intro">BetterCP/M retains the familiar CP/M world of drives, user areas, transient programs and BDOS services, while providing a clean, documented foundation for its continued evolution.</p><div class="cards"><article class="card"><span class="tag">[01] COMPATIBILITY</span><h3>Your CP/M environment</h3><p>A CP/M 2.2 compatibility baseline backed by documented requirements and executable tests.</p></article><article class="card"><span class="tag">[02] DISK FORMATS</span><h3>100+ CP/M disk formats</h3><p>Built-in support for more than 100 CP/M disk formats. Assign formats to individual drives at runtime through CONFIG, without rebuilding the operating system.</p></article><article class="card"><span class="tag">[03] COMMAND LINE</span><h3>A more capable prompt</h3><p>Numeric command PATH, persistent command history, optional multiple command lines and system variables.</p></article><article class="card"><span class="tag">[04] ORGANIZATION</span><h3>Named directories</h3><p>Optional named directories make it easier to navigate drives and user areas without abandoning the CP/M model.</p></article><article class="card"><span class="tag">[05] EXTENSIONS</span><h3>Extend the system</h3><p>Loadable CPX commands and relocatable RSX services extend functionality without putting every feature in the resident core.</p></article><article class="card"><span class="tag">[06] CONSOLE</span><h3>Terminal flexibility</h3><p>Integrated ADM3A, VT52 and ANSI terminal personalities through TCAP 2.0.</p></article></div></div></section>
+<section id="features"><div class="wrap"><div class="eyebrow">01 / The operating system</div><h2>Familiar by design. Better by architecture.</h2><p class="intro">BetterCP/M retains the familiar CP/M world of drives, user areas, transient programs and BDOS services, while providing a clean, documented foundation for its continued evolution.</p><div class="cards"><article class="card feature">
+<span class="tag">[01] COMPATIBILITY</span>
+<div class="pages">
+<div><h3>Your CP/M environment</h3><p>A CP/M 2.2 compatibility baseline backed by documented requirements and executable tests.</p></div>
+<div class="example"><h3>Check the system version</h3><pre>VER /V</pre><p>See which versions of the command processor, BDOS and BIOS are running on this machine.</p></div>
+<div class="example"><h3>Copy a file to B:</h3><pre>PIP B:README.TXT=A:README.TXT
+DIR B:</pre><p>B: starts empty. Look for README.TXT on the work disk after PIP copies it from A:.</p></div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[02] DISK FORMATS</span>
+<div class="pages">
+<div><h3>100+ CP/M disk formats</h3><p>Built-in support for more than 100 CP/M disk formats. Assign formats to individual drives at runtime through CONFIG, without rebuilding the operating system.</p></div>
+<div class="example"><h3>Read the disk geometry</h3><pre>STAT DSK:</pre><p>On a fresh boot, look for 36 records per track and six reserved tracks on A:. Each logical record holds 128 bytes.</p></div>
+<div class="example"><h3>Compare two disks</h3><pre>DIR A:
+DIR B:</pre><p>A: holds the system. B: has the same format and starts blank, so you can use it for your own files.</p></div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[03] COMMAND LINE</span>
+<div class="pages">
+<div><h3>A more capable prompt</h3><p>Numeric command PATH, persistent command history, optional multiple command lines and system variables.</p></div>
+<div class="example"><h3>Trace the search path</h3><pre>PATH</pre><p>The live system searches the current drive and user area ($$:), then A0: and C0: for commands.</p></div>
+<div class="example"><h3>Recall a command</h3><pre>DIR C:</pre><p>After the listing, press Ctrl-K at the prompt to recall the command. Change C: to D: and press Return.</p></div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[04] ORGANIZATION</span>
+<div class="pages">
+<div><h3>Named directories</h3><p>Optional named directories make it easier to navigate drives and user areas without abandoning the CP/M model.</p></div>
+<div class="example"><h3>Name the utilities directory</h3><pre>RSX LOAD NDR
+NDR TOOLS C0:</pre><p>Start at A0: on a fresh boot. Load the named directory service, then give drive C, user 0 the name TOOLS.</p></div>
+<div class="example"><h3>Use your new name</h3><pre>TOOLS:
+DIR TED.COM
+A0:</pre><p>After assigning TOOLS on the previous page, switch to it and find the TED editor. A0: takes you back.</p></div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[05] EXTENSIONS</span>
+<div class="pages">
+<div><h3>Extend the system</h3><p>Loadable CPX commands and relocatable RSX services extend functionality without putting every feature in the resident core.</p></div>
+<div class="example"><h3>List command extensions</h3><pre>CPX LIST</pre><p>Look for RCP.CPX in the live system. The last line shows how much memory is available for programs.</p></div>
+<div class="example"><h3>Inspect resident services</h3><pre>RSX LIST
+DIR A:*.RSX</pre><p>Compare the loaded services with the files on disk. If you tried the named directory example, look for NDR in both lists.</p></div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[06] CONSOLE</span>
+<div class="pages">
+<div><h3>Terminal flexibility</h3><p>Integrated ADM3A, VT52 and ANSI terminal personalities through TCAP 2.0.</p></div>
+<div class="example"><h3>Check device assignments</h3><pre>STAT DEV:</pre><p>Find CON: in the list. The live system routes console input and output to CRT:.</p></div>
+<div class="example"><h3>Find the terminal drivers</h3><pre>DIR A:*.RSX</pre><p>Look for ADM3A, VT52 and ANSI. These files provide terminal support for different screens. The browser handles a subset of escape sequences.</p></div>
+</div>
+</article>
+</div></div></section>
 <section id="download"><div class="wrap"><div class="eyebrow">02 / Downloads</div><h2>Choose your platform.</h2><p class="intro"><strong>Standard 1.4.1 fixes a data integrity issue.</strong> Rewriting part of a file could make later records unreadable even when the file size looked correct. Back up your disks and install the matching 1.4.1 System and Utilities together. The other six platforms retain their 1.3 packages.</p><div class="downloads"><article class="card download" id="platform-cpmsim"><span class="tag">1.4.1 · Patched z80pack</span><h3>cpmsim</h3><p>Includes the patched z80pack build kit. Mount the HELP companion on C.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-System-cpmsim.zip">System package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-Utilities-1.4.1-cpmsim.zip">Utilities package ↓</a></article><article class="card download" id="platform-model4"><span class="tag">1.4.1 · Radio Shack</span><h3>TRS-80 Model 4</h3><p>Bootable 80-track double-sided DMK images.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-System-Model4.zip">System package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-Utilities-1.4.1-Model4.zip">Utilities package ↓</a></article><article class="card download" id="platform-model2"><span class="tag">1.4.1 · Radio Shack</span><h3>TRS-80 Model II</h3><p>64 KiB system · single-sided IMD media.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-System-Model2.zip">System package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-Utilities-1.4.1-Model2.zip">Utilities package ↓</a></article><article class="card download" id="platform-altair"><span class="tag">1.3 · z80pack · Z80 / Tarbell</span><h3>Altair</h3><p>64 KiB · fixed single-density media. System and three Utilities disks, with an offline emulator build included.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair.zip">System + Utilities package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Altair-Source.zip">Matching source ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Altair-1.3.txt">Altair checksums ↓</a></article><article class="card download" id="platform-imsai"><span class="tag">1.3 · z80pack · Z80 / SIO-2 / FIF</span><h3>IMSAI</h3><p>56 KiB unloaded TPA · four 8-inch single-density drives. System, three Utilities disks and a persistent launcher with a macOS arm64 emulator and offline sources.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI.zip">System + Utilities package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-IMSAI-Source.zip">Matching source ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-IMSAI-1.3.txt">IMSAI checksums ↓</a></article><article class="card download" id="platform-cromemco"><span class="tag">1.3 · z80pack · Z-1 / 16FDC</span><h3>Cromemco</h3><p>64 KiB · four fixed 8-inch single-density drives. System and three Utilities disks, native macOS arm64 launcher and offline emulator source included.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco.zip">System + Utilities package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Cromemco-Source.zip">Matching source ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Cromemco-1.3.txt">Cromemco checksums ↓</a></article><article class="card download" id="platform-romwbw"><span class="tag">1.3 · RomWBW · HBIOS</span><h3>RomWBW</h3><p>56 KiB unloaded TPA · fixed 8 MiB block filesystems. Combined System and Utilities, macOS arm64 emulator/ROM launcher and complete matching source included.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW.zip">System + Utilities package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-RomWBW-Source.zip">Matching source ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-RomWBW-1.3.txt">RomWBW checksums ↓</a></article><article class="card download" id="platform-kaypro"><span class="tag">1.3 · Kaypro · 1983</span><h3>Kaypro II / IV</h3><p>Authentic headerless raw-sector images: 40-track SS/DD for Kaypro II and DS/DD for Kaypro IV. VirtualKaypro is optional.</p><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-II.zip">Kaypro II package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-IV.zip">Kaypro IV package ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/BetterCPM-1.3-Kaypro-Source.zip">Matching source ↓</a><a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.3/SHA256SUMS-Kaypro-1.3.txt">Kaypro checksums ↓</a></article></div><div class="actions"><a class="button" href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-Source.zip">↓ 1.4.1 source · 399 MiB</a><a class="button" href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-Documentation.zip">↓ 1.4.1 manuals · 766 KiB</a></div><p class="notice"><strong>Suspect a damaged file?</strong> Stop writing to the disk and save a full image. This update prevents the error but cannot repair existing directory entries. <a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-RELEASE-NOTES.md">Read the recovery advisory ↓</a></p><p class="notice">Installation tests used cpmsim and a Z80 core with simulated TRS-80 peripherals. Physical hardware remains untested. Build the patched cpmsim using the included kit.</p><p class="notice"><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/v1.4.1">1.4.1 release notes ↗</a> · <a href="https://github.com/CPMArchives/BetterCPM/releases/download/v1.4.1/BetterCPM-1.4.1-SHA256SUMS.txt">1.4.1 SHA-256 checksums ↓</a> · <a href="https://github.com/CPMArchives/BetterCPM/releases">All releases ↗</a></p></div></section>
 <section id="start"><div class="wrap two"><div><div class="eyebrow">03 / Getting started</div><h2>Boot. Explore. Build.</h2><p class="intro">Start with the System package for your platform and add the matching Utilities package if desired. The Altair, IMSAI, Cromemco, RomWBW and Kaypro downloads combine both.</p><ol class="steps"><li>Download and verify your packages.</li><li>Extract them and preserve the original disk images.</li><li>Follow the platform guide to boot writable copies.</li><li>Explore the system from the command prompt.</li></ol><h3>Manage your disks</h3><p class="intro">Use CONFIG and DUP to manage disks, and SYSBUILD and SYSGEN to build and install systems. Drive counts and media formats vary by platform. RomWBW uses block bindings, FORMAT and SYSGEN.</p><div class="links installation-links"><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/CPMSIM-INSTALLATION.md">cpmsim installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/MODEL4-INSTALLATION.md">Model 4 installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/MODEL2-INSTALLATION.md">Model II installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/ALTAIR-INSTALLATION.md">Altair installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/IMSAI-INSTALLATION.md">IMSAI installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/CROMEMCO-INSTALLATION.md">Cromemco installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/ROMWBW-INSTALLATION.md">RomWBW installation ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/platform/KAYPRO-INSTALLATION.md">Kaypro II / IV installation ↗</a></div></div><div class="terminal"><div class="termbar"><span>QUICK REFERENCE</span><span>CP/M</span></div><pre><span class="amber">First commands</span>
 
@@ -105,15 +180,97 @@ D:  Work
 <section id="docs"><div class="wrap two"><div><div class="eyebrow">05 / Documentation</div><h2>Four manuals. One system.</h2><p class="intro">From your first CP/M command to adapting the operating system to new hardware.</p><div class="links"><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/manuals/Users-Guide.md">User's Guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/manuals/Command-and-Utilities-Reference.md">Command and Utilities Reference ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/manuals/Programmers-Guide.md">Programmer's Guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/manuals/Practical-Porting-Guide.md">Practical Porting Guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/1.x/docs/README.md">Documentation index ↗</a></div></div><div><div class="eyebrow">06 / The project</div><h2>Historically grounded. Forward looking.</h2><p class="intro">The goal is not simply to reproduce Digital Research CP/M source code, but to provide a well-specified, practical environment for small 8-bit systems. Design and acceptance are human-directed; AI assists implementation, analysis, testing and documentation.</p><div class="links"><a href="decisions.html">Engineering decision register →</a><a href="https://github.com/CPMArchives/BetterCPM/blob/main/AI.md">How AI is used ↗</a><a href="https://github.com/CPMArchives/BetterCPM/blob/main/specifications/VISUAL-IDENTITY.md">Visual identity ↗</a><a href="https://github.com/CPMArchives/cpm-tools">CP/M Tools ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Games">BetterCP/M Games ↗</a></div></div></div></section></main>
 <footer><div class="wrap foot"><div><a class="brand" href="#main" aria-label="BetterCP/M Standard"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Standard</span></a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM/issues">Report an issue ↗</a><br><a href="https://cpmarchives.github.io/rcpm-cpmsim/">HUMONGOUS RCP/M ↗</a></div></div></footer><script>
 (()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
+(() => {
+  const live = document.getElementById('try-live');
+  for (const card of document.querySelectorAll('#features .feature')) {
+    const pages = card.querySelector('.pages');
+    const panels = [...pages.children];
+    const title = panels[0].querySelector('h3').textContent;
+    let current = 0;
+    const pager = document.createElement('div');
+    pager.className = 'pager';
+    const button = (style, label, action) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = style;
+      el.setAttribute('aria-label', label + ' — ' + title);
+      el.addEventListener('click', action);
+      pager.append(el);
+      return el;
+    };
+    let launch;
+    if (live) {
+      launch = button('try-example', 'Try it live', () => {
+        live.click();
+      });
+      launch.textContent = 'Try it live ↗';
+      launch.setAttribute('aria-controls', 'inline-console');
+    }
+    const previous = button('arrow previous', 'Previous page', () => move(-1));
+    const status = document.createElement('span');
+    status.className = 'page-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    pager.append(status);
+    const dots = [];
+    if (panels.length > 2) {
+      const track = document.createElement('span');
+      track.className = 'page-dots';
+      track.setAttribute('aria-hidden','true');
+      for (const panel of panels) {
+        const dot = document.createElement('span');
+        track.append(dot);
+        dots.push(dot);
+      }
+      pager.append(track);
+    }
+    const next = button('arrow next', 'Next page', () => move(1));
+    function move(step) {
+      const target = current + step;
+      if (target < 0 || target >= panels.length) return;
+      const focus = document.activeElement;
+      current = target;
+      panels.forEach((panel,i) => panel.setAttribute('aria-hidden',String(i !== current)));
+      dots.forEach((dot,i) => dot.className = i === current ? 'current' : '');
+      previous.disabled = current === 0;
+      next.disabled = current === panels.length - 1;
+      if (launch) launch.hidden = current === 0;
+      const heading = panels[current].querySelector('h3').textContent;
+      status.textContent = (current+1) + ' of ' + panels.length + ' — ' + heading;
+      if (pager.contains(focus) && (focus.disabled || focus.hidden))
+        (next.disabled ? previous : next).focus({preventScroll:true});
+    }
+    move(0);
+    card.append(pager);
+    pager.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(event.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+    let start;
+    card.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, {passive:true});
+    card.addEventListener('touchcancel', () => { start = null; });
+    card.addEventListener('touchend', event => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5) && !window.getSelection()?.toString()) {
+        move(dx < 0 ? 1 : -1);
+      }
+    }, {passive:true});
+  }
+})();
 </script><dialog id="live" aria-labelledby="live-title">
   <div class="controls"><strong id="live-title">BetterCP/M Standard 1.4.1</strong>
     <button id="live-reset" type="button">Reset disks</button>
-    <button id="live-close" type="button">Close ×</button>
+    <button id="live-close" type="button">Return ×</button>
   </div>
-  <div class="glass">
-    <pre id="live-screen" tabindex="0" aria-label="Z80 console output"></pre>
-    <textarea id="live-keys" autofocus aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
-  </div>
+  <div id="expanded-console"></div>
   <div class="controls" id="live-commands">
     <span id="live-state" role="status">Starting…</span>
     <button type="button" data-run="DIR">DIR</button>
@@ -123,8 +280,8 @@ D:  Work
     <button type="button" data-run="DIR D:">DIR D:</button>
     <button type="button" data-run="ctrl">Ctrl-C</button>
   </div>
-  <p>Type at the prompt or try a command above. Close to pause. Reset disks or reload to discard changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
+  <p>Type at the prompt or try a command above. Return keeps this session running. Reset disks or reload to discard changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
 </dialog>
-<script src="live/console.js" defer></script>
+<script src="live/console.js?v=inline1" defer></script>
 </body></html>
 
