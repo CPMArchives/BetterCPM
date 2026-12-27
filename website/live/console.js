@@ -3,6 +3,8 @@
   const byId = id => document.getElementById(id);
   const open = byId('try-live'), dialog = byId('live'), screen = byId('live-screen');
   const keys = byId('live-keys'), state = byId('live-state'), reset = byId('live-reset');
+  const inline = byId('inline-console'), glass = inline.querySelector('.glass');
+  const inlineState = byId('inline-state');
   const buttons = [...dialog.querySelectorAll('[data-run]')];
   let vm, terminal, timer, factory, loading = false, running = false, failed = false;
 
@@ -93,6 +95,7 @@
 
   function status(label) {
     if (state.textContent !== label) state.textContent = label;
+    if (inlineState.textContent !== label) inlineState.textContent = label;
     reset.disabled = loading;
     for (const button of buttons)
       button.disabled = !vm || failed || vm.proc.halted || (running && button.dataset.run !== 'ctrl');
@@ -106,7 +109,7 @@
   }
   function tick() {
     clearTimeout(timer);
-    if (!dialog.open || !vm || failed) return;
+    if (document.hidden || !vm || failed) return;
     try {
       const until = performance.now()+12;
       while (running && performance.now() < until) {
@@ -120,7 +123,7 @@
   }
   function focus() { keys.focus({preventScroll:true}); }
   function send(text) {
-    if (!vm || vm.proc.halted || failed || !dialog.open) return;
+    if (!vm || vm.proc.halted || failed) return;
     for (const c of text.replace(/\r?\n/g,'\r').slice(0,4096))
       if (c.charCodeAt(0)<128 && vm.queue.length<4096) vm.queue.push(c.charCodeAt(0));
     running = true;
@@ -149,13 +152,22 @@
     } catch (error) { loading = false; fail(error); }
   }
   open.onclick = () => {
-    dialog.showModal();
     focus();
-    if (!vm) boot();
-    else tick();
+    inline.parentElement.scrollIntoView({block:'center'});
+  };
+  byId('expand-console').onclick = () => {
+    byId('expanded-console').append(glass);
+    dialog.showModal();
+    screen.scrollTop = screen.scrollHeight;
+    focus();
   };
   byId('live-close').onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) clearTimeout(timer); };
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    inline.append(glass);
+    screen.scrollTop = screen.scrollHeight;
+  };
+  document.addEventListener('visibilitychange', tick);
   reset.onclick = () => {
     if (!vm || confirm('Discard all browser disk changes and restart Standard?')) boot();
     focus();
@@ -180,4 +192,5 @@
   };
   keys.oninput = () => { const text = keys.value; keys.value = ''; if (text) send(text); };
   keys.onpaste = e => { e.preventDefault(); send(e.clipboardData.getData('text')); };
+  boot();
 })();
