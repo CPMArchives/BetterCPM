@@ -15249,5 +15249,509 @@
       "EDR-0488"
     ],
     "title": "Use the bundled native build tools by default"
+  },
+  {
+    "id": "EDR-1123",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-27, Banked 1.3 development, owner authorized investigation only",
+      "Related": "EDR-0375",
+      "Subject": "Banked 1.3 device extensions on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0016",
+      "EDR-0017",
+      "EDR-0375"
+    ],
+    "title": "Test an RSX 2.0 leaf as a BIOS character output driver"
+  },
+  {
+    "id": "EDR-1124",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Device qualification and interface design",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "2026-12-27, Banked, owner selected the initial test devices only",
+      "Related": "EDR-1123",
+      "Subject": "Banked 1.3 RSX 2.0 device study"
+    },
+    "refs": [
+      "EDR-0016",
+      "EDR-0375",
+      "EDR-1123"
+    ],
+    "title": "Exercise driver registration with a clock, serial controller and timer"
+  },
+  {
+    "id": "EDR-1125",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for investigation and then approved the architecture after the four-profile trial",
+      "Related": "EDR-1123",
+      "Subject": "Banked RSX 2.0 device registration Q1.1"
+    },
+    "refs": [
+      "EDR-0016",
+      "EDR-0375",
+      "EDR-1123"
+    ],
+    "title": "Adopt declarative registration with controlled initialization"
+  },
+  {
+    "id": "EDR-1126",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-27, Banked 1.3 development, owner approved the Q1.2 architecture after conditional acceptance and isolated testing",
+      "Related": "EDR-1125",
+      "Subject": "Banked RSX 2.0 Q1.2 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0016",
+      "EDR-0560",
+      "EDR-1103",
+      "EDR-1125"
+    ],
+    "title": "Adopt OS-controlled binding and optional logical device names"
+  },
+  {
+    "id": "EDR-1127",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture and feasibility",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for Q1.3 and Q1.3.1 for isolated feasibility testing. On 2026-12-28 the owner accepted Q1.3.1 only. Overall Q1.3 remains conditional.",
+      "Related": "EDR-1126",
+      "Subject": "Banked RSX 2.0 Q1.3 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0016",
+      "EDR-0560",
+      "EDR-1126"
+    ],
+    "title": "Protect live device routes and handle unavailable devices explicitly"
+  },
+  {
+    "id": "EDR-1128",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "User interface and packaging",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "2026-12-27, Banked 1.3, owner direction for cpmsim and RomWBW",
+      "Related": "EDR-1062, EDR-1120",
+      "Subject": "Banked MMS reporting and A0"
+    },
+    "refs": [
+      "EDR-1062",
+      "EDR-1120"
+    ],
+    "title": "Use STAT MEM for extended memory on Banked system disks"
+  },
+  {
+    "id": "EDR-1129",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Website interaction",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "27 December 2026, Banked 1.3 website preview, owner requested trial",
+      "Subject": "Banked web console"
+    },
+    "refs": [
+      "EDR-0235"
+    ],
+    "title": "Try a shared inline and expanded Banked console"
+  },
+  {
+    "id": "EDR-1130",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Website interaction",
+      "History": "Proposed",
+      "Implementation": "Implemented",
+      "Record": "27 December 2026, BetterCP/M Banked 1.3 website, proposed correction following an owner report.",
+      "Related": "EDR-1129",
+      "Subject": "Try It Live keyboard input"
+    },
+    "refs": [
+      "EDR-1129"
+    ],
+    "title": "Preserve forward history navigation in the browser console"
+  },
+  {
+    "id": "EDR-1131",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "User interface and demonstration",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "2026-12-27, Standard 1.4.1 website, owner direction and implementation choices",
+      "Related": "EDR-1129",
+      "Subject": "Standard website and browser session"
+    },
+    "refs": [
+      "EDR-0150",
+      "EDR-1129"
+    ],
+    "title": "Boot Standard in the homepage console and page each Explore card"
+  },
+  {
+    "id": "EDR-1132",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Command processing",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "2026-12-28, Banked after 1.3, owner direction for cpmsim and RomWBW",
+      "Related": "EDR-0159, EDR-0257",
+      "Subject": "CCP and CPX"
+    },
+    "refs": [
+      "EDR-0159",
+      "EDR-0257"
+    ],
+    "title": "Bind the Standard CPX runtime to Banked command memory"
+  },
+  {
+    "id": "EDR-1133",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Command processing",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "28 December 2026, owner direction to restore the standalone builder and qualify both CCPs while preserving the warm-return correction",
+      "Related": "EDR-1103",
+      "Subject": "Banked command processor replacement"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1102",
+      "EDR-1103"
+    ],
+    "title": "Retain standalone CCP replacement in Banked regression testing"
+  },
+  {
+    "id": "EDR-1134",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Command processing",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "28 December 2026, owner direction to extend replacement and regression coverage to both platforms and all six boots",
+      "Related": "EDR-1133",
+      "Subject": "Banked 1.3 command processor replacement"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1133"
+    ],
+    "title": "Qualify offline CCP replacement on each current Banked boot profile"
+  },
+  {
+    "id": "EDR-1135",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Command processing",
+      "History": "Proposed",
+      "Implementation": "Implemented",
+      "Record": "2026-12-28, Banked 1.3 maintenance and CPX integration, implementer correction for EA-111-01",
+      "Related": "EDR-1134",
+      "Subject": "Banked CCP monitor"
+    },
+    "refs": [
+      "EDR-0138",
+      "EDR-1134"
+    ],
+    "title": "Transfer monitor records through the application bank gates"
+  },
+  {
+    "id": "EDR-1136",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked 1.3 development, owner conditionally accepted Option E for isolated testing",
+      "Related": "EDR-1127",
+      "Subject": "Banked RSX 2.0 Q1.3.2 on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-1127"
+    ],
+    "title": "Separate device readiness from completion and waiting policy"
+  },
+  {
+    "id": "EDR-1137",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked 1.3 development, owner locked in backward compatibility and conditionally accepted opt-in Option E for isolated study",
+      "Related": "EDR-1127, EDR-1136",
+      "Subject": "Banked RSX 2.0 Q1.3.3 legacy I/O on cpmsim and RomWBW"
+    },
+    "refs": [
+      "EDR-0873",
+      "EDR-1127",
+      "EDR-1136"
+    ],
+    "title": "Limit legacy device recovery choices by operation state"
+  },
+  {
+    "id": "EDR-1138",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked 1.3 development, owner conditionally accepted D with B or C where available for isolated evaluation only",
+      "Related": "EDR-1137",
+      "Subject": "Banked RSX 2.0 Q1.3.3.1 console ownership"
+    },
+    "refs": [
+      "EDR-1137"
+    ],
+    "title": "Require explicit operator intervention for optional legacy recovery"
+  },
+  {
+    "id": "EDR-1139",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Accepted",
+      "Implementation": "Not established",
+      "Record": "2026-12-28, Banked 1.3 development, owner conditionally accepted Option E with Option D as the required legacy fallback for feasibility study",
+      "Related": "EDR-1138",
+      "Subject": "Banked RSX 2.0 Q1.3.3.2 printer recovery"
+    },
+    "refs": [
+      "EDR-1138"
+    ],
+    "title": "Let Skip end a failed print attempt without ending the application"
+  },
+  {
+    "id": "EDR-1140",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked 1.3 development, owner conditionally accepted E complemented by B and C for isolated feasibility work",
+      "Related": "EDR-1139",
+      "Subject": "Banked RSX 2.0 Q1.3.3.2.1 device resumption"
+    },
+    "refs": [
+      "EDR-1139"
+    ],
+    "title": "Resume suspended printer output within the running application"
+  },
+  {
+    "id": "EDR-1141",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked 1.3 development, investigator recommendation after owner authorized continuing feasibility work",
+      "Related": "EDR-1140",
+      "Subject": "Banked RSX 2.0 Q1.3.3.2.2 system control delivery"
+    },
+    "refs": [
+      "EDR-1140"
+    ],
+    "title": "Keep printer recovery reachable when application input is full"
+  },
+  {
+    "id": "EDR-1142",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Device integration",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked, owner authorized SIO and CTC integration and qualification under the existing compatibility and memory limits",
+      "Related": "EDR-1124, EDR-1125",
+      "Subject": "Banked RSX 2.0 drivers"
+    },
+    "refs": [
+      "EDR-0375",
+      "EDR-1124",
+      "EDR-1125"
+    ],
+    "title": "Keep timer interrupts within an active provider call and isolate SIO media"
+  },
+  {
+    "id": "EDR-1143",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked development, owner authorized integrated qualification on cpmsim and RomWBW",
+      "Related": "EDR-1126, EDR-1142",
+      "Subject": "Banked RSX 2.0 driver integration"
+    },
+    "refs": [
+      "EDR-0375",
+      "EDR-1126",
+      "EDR-1142"
+    ],
+    "title": "Qualify loadable drivers together on the ordinary console path"
+  },
+  {
+    "id": "EDR-1144",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-28, Banked development, implementer choices within owner-authorized emulator qualification",
+      "Related": "EDR-1143, EDR-1135",
+      "Subject": "Banked RSX 2.0 driver study"
+    },
+    "refs": [
+      "EDR-0375",
+      "EDR-1135",
+      "EDR-1143"
+    ],
+    "title": "Qualify drivers against the repaired Banked monitor and CPX"
+  },
+  {
+    "id": "EDR-1145",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-29, BetterCP/M Banked, PR #98, owner recovery requirement and developer implementation trial",
+      "Related": "EDR-1144, EDR-1139, EDR-1141",
+      "Subject": "Banked RSX device drivers"
+    },
+    "refs": [
+      "EDR-1139",
+      "EDR-1141",
+      "EDR-1144"
+    ],
+    "title": "Keep LIST recoverable on raw and managed terminals"
+  },
+  {
+    "id": "EDR-1146",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-29, BetterCP/M Banked PR #98, implementer test design following the Engineering Assurance remediation handoff",
+      "Related": "EDR-1145",
+      "Subject": "Banked RSX device drivers"
+    },
+    "refs": [
+      "EDR-1145"
+    ],
+    "title": "Distinguish queued input from an operator decision during LIST recovery"
+  },
+  {
+    "id": "EDR-1147",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-29, BetterCP/M Banked, PR 98, developer diagnostic method for central review",
+      "Related": "EDR-1146",
+      "Subject": "Banked LIST recovery"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1146"
+    ],
+    "title": "Test console input during the LIST question"
+  },
+  {
+    "id": "EDR-1148",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility and recovery",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "2026-12-29, Banked PR 98, implementation trial under owner-authorized remediation",
+      "Related": "EDR-1146, EDR-1147",
+      "Subject": "Banked RSX device drivers"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1146",
+      "EDR-1147"
+    ],
+    "title": "Require an explicit raw LIST intervention"
+  },
+  {
+    "id": "EDR-1149",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Integration qualification",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, Banked. Developer review method under delegated integration authority.",
+      "Related": "EDR-0861, EDR-1110, EDR-1119, EDR-1120, EDR-1148",
+      "Subject": "PR 98 Banked driver integration review"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1110",
+      "EDR-1119",
+      "EDR-1120",
+      "EDR-1148"
+    ],
+    "title": "Compare driver placement with the active resolver and terminal profiles"
+  },
+  {
+    "id": "EDR-1150",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory placement and compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026. Device Drivers integration under delegated corrective authority.",
+      "Related": "EDR-0861, EDR-1110, EDR-1119, EDR-1120, EDR-1149",
+      "Subject": "Banked character drivers, association resolver, shell recovery and TCAP"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1110",
+      "EDR-1119",
+      "EDR-1120",
+      "EDR-1149"
+    ],
+    "title": "Share the synchronous sector buffer in the driver integration trial"
+  },
+  {
+    "id": "EDR-1151",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release engineering",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "2026-12-30, Banked 1.4, owner approved release preparation in the Coordinator role; publication remains unauthorized",
+      "Related": "EDR-0861, EDR-1148, EDR-1150",
+      "Subject": "BetterCP/M Banked 1.4 release scope"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1148",
+      "EDR-1150"
+    ],
+    "title": "Release the qualified loadable driver architecture independently of unfinished memory and CCP programmes"
   }
 ]
