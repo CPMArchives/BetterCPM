@@ -15802,5 +15802,197 @@
       "EDR-1152"
     ],
     "title": "Stop a contiguous allocation run at the physical unit limit"
+  },
+  {
+    "id": "EDR-1155",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release engineering",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, owner approved through the Engineering Programme Coordinator",
+      "Related": "EDR-1151",
+      "Subject": "BetterCP/M Banked release sequence"
+    },
+    "refs": [
+      "EDR-1151"
+    ],
+    "title": "Target the consolidated CCP programme for Banked 1.5"
+  },
+  {
+    "id": "EDR-1156",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory architecture",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, implementer choice during the authorized 1.5 integration",
+      "Related": "EDR-1155, EDR-1149, EDR-1150",
+      "Subject": "Banked CCP and driver integration"
+    },
+    "refs": [
+      "EDR-1149",
+      "EDR-1150",
+      "EDR-1155"
+    ],
+    "title": "Preserve driver admission policy in the split CCP trial"
+  },
+  {
+    "id": "EDR-1157",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface",
+      "History": "Experimental",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, implementer trial for the authorized Banked 1.5 programme",
+      "Related": "EDR-1155, EDR-1134",
+      "Subject": "Banked replacement command processors"
+    },
+    "refs": [
+      "EDR-1134",
+      "EDR-1155"
+    ],
+    "title": "Trial session replacement through a shared command reader"
+  },
+  {
+    "id": "EDR-1158",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Memory architecture",
+      "History": "Experimental",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, implementer experiment for Banked 1.5",
+      "Related": "EDR-1155, EDR-0325, EDR-0365",
+      "Subject": "Dynamic CPX 2.0"
+    },
+    "refs": [
+      "EDR-0325",
+      "EDR-0365",
+      "EDR-1155"
+    ],
+    "title": "Trial direct CPX state ownership in the recovered CCP allocation"
+  },
+  {
+    "id": "EDR-1159",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Compatibility",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, implementer correction for the approved forward-history requirement",
+      "Related": "EDR-1155, EDR-0788",
+      "Subject": "Banked command console"
+    },
+    "refs": [
+      "EDR-0788",
+      "EDR-1155"
+    ],
+    "title": "Preserve distinct carriage return and line feed at RC2014 input"
+  },
+  {
+    "id": "EDR-1160",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, implementer trial",
+      "Related": "EDR-1155, EDR-1132",
+      "Subject": "Command latency on the split host"
+    },
+    "refs": [
+      "EDR-1132",
+      "EDR-1155"
+    ],
+    "title": "Measure and reduce Bank 2 expansion transfers"
+  },
+  {
+    "id": "EDR-1161",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Architecture",
+      "History": "Experimental",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, implementer trial within the approved CCP programme",
+      "Related": "EDR-1155, EDR-0811",
+      "Subject": "Banked split CCP recovery"
+    },
+    "refs": [
+      "EDR-0811",
+      "EDR-1155"
+    ],
+    "title": "Recover a damaged cold CCP segment from a checked alternate"
+  },
+  {
+    "id": "EDR-1162",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Scope",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, owner direction for Banked 1.5",
+      "Related": "EDR-1155, EDR-0350",
+      "Subject": "Command environment and location"
+    },
+    "refs": [
+      "EDR-0350",
+      "EDR-1155"
+    ],
+    "title": "Include both session stacks in Banked 1.5"
+  },
+  {
+    "id": "EDR-1163",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Recovery",
+      "History": "Experimental",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, implementer trial",
+      "Related": "EDR-1155, EDR-0325, EDR-0765",
+      "Subject": "Runtime CPX admission"
+    },
+    "refs": [
+      "EDR-0325",
+      "EDR-0765",
+      "EDR-1155"
+    ],
+    "title": "Recover the previous CPX profile after initialization fails"
+  },
+  {
+    "id": "EDR-1164",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Interface",
+      "History": "Experimental",
+      "Implementation": "In progress",
+      "Record": "30 December 2026, implementer experiment within the Banked 1.5 scope",
+      "Related": "EDR-1163, EDR-1155, EDR-0436, EDR-0765",
+      "Subject": "CPX replacement transaction"
+    },
+    "refs": [
+      "EDR-0436",
+      "EDR-0765",
+      "EDR-1155",
+      "EDR-1163"
+    ],
+    "title": "Replace a CPX in place using distinct backing files"
+  },
+  {
+    "id": "EDR-1165",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Performance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, implementer choice for developer qualification",
+      "Related": "EDR-1160, EDR-1155, EDR-1142",
+      "Subject": "Banked 1.5 CCP composition"
+    },
+    "refs": [
+      "EDR-1142",
+      "EDR-1155",
+      "EDR-1160"
+    ],
+    "title": "Retain the split command host and disclose interrupt latency"
   }
 ]
