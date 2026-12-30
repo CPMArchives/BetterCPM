@@ -18,7 +18,11 @@ under a unique descriptive slug. Commit it with the work. For an unchanged decis
 cite its EDR. Otherwise explain why no new decision was needed. Include that
 disposition in the pull request. Routine changes need no new record.
 
-Only Engineering Assurance assigns permanent IDs in CPMArchives/BetterCPM on main.
+Do not assign permanent EDR numbers unless acting in the designated Engineering
+Assurance role responsible for central consolidation under EDR-0861. In that
+role, assign permanent IDs only in CPMArchives/BetterCPM for main. All other
+threads submit unnumbered candidates. This authority does not approve product
+mergers, publication or changes to assessment status.
 Preserve old IDs and record reversals. Keep historical status, implementation and
 independent assessment separate. Never mark your own work independently assessed.
 Run python3 tools/decisions.py check before submission and use the release check
