@@ -15753,5 +15753,54 @@
       "EDR-1150"
     ],
     "title": "Release the qualified loadable driver architecture independently of unfinished memory and CCP programmes"
+  },
+  {
+    "id": "EDR-1152",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Qualification and resource accounting",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, Banked 1.4, owner-authorized isolated study under EDR-0861",
+      "Related": "EDR-0861, EDR-1120",
+      "Subject": "Banked MMS minimum-memory study"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1120"
+    ],
+    "title": "Measure pool capacity separately from machine capacity"
+  },
+  {
+    "id": "EDR-1153",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Public compatibility and deployment",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, implementer proposal following the owner-authorized PR 120 study",
+      "Related": "EDR-1152",
+      "Subject": "BetterCP/M Banked MMS discovery and small systems"
+    },
+    "refs": [
+      "EDR-1152"
+    ],
+    "title": "Keep discovery negative where no allocator is installed"
+  },
+  {
+    "id": "EDR-1154",
+    "meta": {
+      "Assessment": "Supported",
+      "Category": "Correctness and capacity",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "30 December 2026, Banked 1.4, owner authorized corrective integration after the minimum-memory investigation, submitted for independent review",
+      "Related": "EDR-1152",
+      "Subject": "Banked MMS allocation and rollback"
+    },
+    "refs": [
+      "EDR-1152"
+    ],
+    "title": "Stop a contiguous allocation run at the physical unit limit"
   }
 ]
