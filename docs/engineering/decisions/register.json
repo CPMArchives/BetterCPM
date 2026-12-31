@@ -16127,5 +16127,28 @@
       "EDR-1171"
     ],
     "title": "Accept Banked 1.5 residual device-service limits and prepare release"
+  },
+  {
+    "id": "EDR-1173",
+    "meta": {
+      "Assessment": "Under review",
+      "Category": "Memory ownership and maintenance",
+      "History": "Proposed",
+      "Implementation": "Implemented",
+      "Record": "31 December 2026, owner-authorized Banked 1.5.1 maintenance correction; central consolidation by the owner-designated Engineering Assurance editor; merger and publication withheld",
+      "Related": "EDR-0861, EDR-1108, EDR-1110, EDR-1119, EDR-1155, EDR-1157, EDR-1167, EDR-1172",
+      "Subject": "BetterCP/M Banked 1.5.1 association and buffered input"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1108",
+      "EDR-1110",
+      "EDR-1119",
+      "EDR-1155",
+      "EDR-1157",
+      "EDR-1167",
+      "EDR-1172"
+    ],
+    "title": "Separate application input from live associations in Banked 1.5.1"
   }
 ]
