@@ -16105,5 +16105,27 @@
       "EDR-1170"
     ],
     "title": "Isolate emulator polling delay in the Banked 1.5 CTC comparison"
+  },
+  {
+    "id": "EDR-1172",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release engineering",
+      "History": "Accepted",
+      "Implementation": "In progress",
+      "Record": "31 December 2026, BetterCP/M Banked 1.5, owner approved through Programme Coordinator",
+      "Related": "EDR-1151, EDR-1155, EDR-1167, EDR-1168, EDR-1169, EDR-1170, EDR-1171",
+      "Subject": "BetterCP/M Banked 1.5 release scope"
+    },
+    "refs": [
+      "EDR-1151",
+      "EDR-1155",
+      "EDR-1167",
+      "EDR-1168",
+      "EDR-1169",
+      "EDR-1170",
+      "EDR-1171"
+    ],
+    "title": "Accept Banked 1.5 residual device-service limits and prepare release"
   }
 ]
