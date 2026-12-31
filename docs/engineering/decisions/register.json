@@ -16170,5 +16170,25 @@
       "EDR-1173"
     ],
     "title": "Present Banked release history in a paged website card"
+  },
+  {
+    "id": "EDR-1175",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release communication",
+      "History": "Accepted",
+      "Implementation": "Experimental",
+      "Record": "1 January 2027, Banked 1.5 website, owner direction for preview; source date and status retained during central reconciliation under EDR-0861",
+      "Related": "EDR-0861, EDR-1155, EDR-1157, EDR-1173, EDR-1174",
+      "Subject": "Banked website"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1155",
+      "EDR-1157",
+      "EDR-1173",
+      "EDR-1174"
+    ],
+    "title": "Stop promoting the command-reader experiment in Banked website examples"
   }
 ]
