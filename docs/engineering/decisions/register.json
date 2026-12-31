@@ -15994,5 +15994,116 @@
       "EDR-1160"
     ],
     "title": "Retain the split command host and disclose interrupt latency"
+  },
+  {
+    "id": "EDR-1166",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "30 December 2026, Engineering Assurance measurement choice for PR 130",
+      "Related": "EDR-1142, EDR-1165",
+      "Subject": "Banked 1.5 CCP independent qualification"
+    },
+    "refs": [
+      "EDR-1142",
+      "EDR-1165"
+    ],
+    "title": "Measure interrupt opportunities on both sides of a masked CCP dispatch"
+  },
+  {
+    "id": "EDR-1167",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release engineering",
+      "History": "Accepted",
+      "Implementation": "Unimplemented",
+      "Record": "30 December 2026, owner direction following independent CCP qualification",
+      "Related": "EDR-0861, EDR-1151, EDR-1155, EDR-1165, EDR-1166",
+      "Subject": "Banked CCP release sequencing"
+    },
+    "refs": [
+      "EDR-0861",
+      "EDR-1151",
+      "EDR-1155",
+      "EDR-1165",
+      "EDR-1166"
+    ],
+    "title": "Stabilize the split CCP for 1.5 and investigate architecture for 1.6 in parallel"
+  },
+  {
+    "id": "EDR-1168",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Performance",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "30 December 2026, implementer correction under the owner-approved split CCP programme",
+      "Related": "EDR-1160, EDR-1165, EDR-1166, EDR-1167",
+      "Subject": "Banked 1.5 dispatch latency"
+    },
+    "refs": [
+      "EDR-1160",
+      "EDR-1165",
+      "EDR-1166",
+      "EDR-1167"
+    ],
+    "title": "Shorten split CCP transfers and restore RomWBW interrupt opportunities"
+  },
+  {
+    "id": "EDR-1169",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "31 December 2026, Engineering Assurance test method for the corrected split CCP",
+      "Related": "EDR-1160, EDR-1165, EDR-1166, EDR-1168",
+      "Subject": "Banked 1.5 independent latency qualification"
+    },
+    "refs": [
+      "EDR-1160",
+      "EDR-1165",
+      "EDR-1166",
+      "EDR-1168"
+    ],
+    "title": "Check CCP interrupt service across command boundaries and occupied environments"
+  },
+  {
+    "id": "EDR-1170",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Performance",
+      "History": "Experimental",
+      "Implementation": "Implemented",
+      "Record": "31 December 2026, Dynamic CCP test method following independent review of PR 130",
+      "Related": "EDR-1168, EDR-1169",
+      "Subject": "Banked 1.5 timer evidence"
+    },
+    "refs": [
+      "EDR-1168",
+      "EDR-1169"
+    ],
+    "title": "Count registered CTC callbacks separately from CPU entry"
+  },
+  {
+    "id": "EDR-1171",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Engineering assurance",
+      "History": "Experimental",
+      "Implementation": "Experimental",
+      "Record": "31 December 2026, Engineering Assurance method for PR 130",
+      "Related": "EDR-1142, EDR-1165, EDR-1169, EDR-1170",
+      "Subject": "Device-backed timer qualification"
+    },
+    "refs": [
+      "EDR-1142",
+      "EDR-1165",
+      "EDR-1169",
+      "EDR-1170"
+    ],
+    "title": "Isolate emulator polling delay in the Banked 1.5 CTC comparison"
   }
 ]
