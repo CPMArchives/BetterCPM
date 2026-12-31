@@ -16150,5 +16150,25 @@
       "EDR-1172"
     ],
     "title": "Separate application input from live associations in Banked 1.5.1"
+  },
+  {
+    "id": "EDR-1174",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Release communication",
+      "History": "Proposed",
+      "Implementation": "Experimental",
+      "Record": "31 December 2026, Banked 1.5 website, owner direction for preview; central reconciliation under EDR-0861",
+      "Related": "EDR-0861, EDR-0243, EDR-1129, EDR-1131",
+      "Subject": "Banked website"
+    },
+    "refs": [
+      "EDR-0243",
+      "EDR-0861",
+      "EDR-1129",
+      "EDR-1131",
+      "EDR-1173"
+    ],
+    "title": "Present Banked release history in a paged website card"
   }
 ]
