@@ -16190,5 +16190,27 @@
       "EDR-1174"
     ],
     "title": "Stop promoting the command-reader experiment in Banked website examples"
+  },
+  {
+    "id": "EDR-1176",
+    "meta": {
+      "Assessment": "Unassessed",
+      "Category": "Build and qualification",
+      "History": "Accepted",
+      "Implementation": "Implemented",
+      "Record": "1 January 2027, Banked 1.5.2. The owner authorized the correction, qualification, independent review and central intake. Merge and publication remain separate decisions.",
+      "Related": "EDR-0861, EDR-0515, EDR-0517, EDR-0704, EDR-1172, EDR-1173, EDR-1175",
+      "Subject": "Banked 1.5.2 release identification"
+    },
+    "refs": [
+      "EDR-0515",
+      "EDR-0517",
+      "EDR-0704",
+      "EDR-0861",
+      "EDR-1172",
+      "EDR-1173",
+      "EDR-1175"
+    ],
+    "title": "Bind Banked startup messages and release checks to one product version"
   }
 ]
