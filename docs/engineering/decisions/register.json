@@ -16194,11 +16194,11 @@
   {
     "id": "EDR-1176",
     "meta": {
-      "Assessment": "Unassessed",
+      "Assessment": "Supported",
       "Category": "Build and qualification",
       "History": "Accepted",
       "Implementation": "Implemented",
-      "Record": "1 January 2027, Banked 1.5.2. The owner authorized the correction, qualification, independent review and central intake. Merge and publication remain separate decisions.",
+      "Record": "1 January 2027, Banked 1.5.2. The owner approved recording the independent reviewer’s Supported assessment after publication.",
       "Related": "EDR-0861, EDR-0515, EDR-0517, EDR-0704, EDR-1172, EDR-1173, EDR-1175",
       "Subject": "Banked 1.5.2 release identification"
     },
